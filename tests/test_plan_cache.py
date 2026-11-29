@@ -1,4 +1,5 @@
 import argparse
+from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
@@ -19,7 +20,7 @@ class PlanCacheTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         (self.root / "baseline").mkdir()
         self.snapshot = self.root / "snapshot.db"
-        with sqlite3.connect(self.snapshot) as con:
+        with closing(sqlite3.connect(self.snapshot)) as con, con:
             con.execute("CREATE TABLE lines_snapshot(source_name TEXT, canonical_he_title TEXT,"
                         "line_index INTEGER, content TEXT, context_ref TEXT)")
             con.executemany("INSERT INTO lines_snapshot VALUES(?,?,?,?,?)",
@@ -49,7 +50,7 @@ class PlanCacheTests(unittest.TestCase):
             setattr(self.args, field, value)
             self.assertIsNone(load_plan(self.path, self.args), field)
             setattr(self.args, field, old)
-        with sqlite3.connect(self.snapshot) as con:
+        with closing(sqlite3.connect(self.snapshot)) as con, con:
             con.execute("UPDATE lines_snapshot SET content='changed' WHERE line_index=1")
         self.assertIsNone(load_plan(self.path, self.args))
 

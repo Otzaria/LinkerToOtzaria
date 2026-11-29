@@ -1,4 +1,5 @@
 import importlib.util
+from contextlib import closing
 import os
 from pathlib import Path
 import signal
@@ -116,7 +117,7 @@ class FrozenHandoffTest(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.snapshot = self.root / "snapshot.db"
         self.book = BookKey("Source", "ספר")
-        with sqlite3.connect(self.snapshot) as con:
+        with closing(sqlite3.connect(self.snapshot)) as con, con:
             con.execute("CREATE TABLE lines_snapshot_meta(key TEXT, value TEXT)")
             con.executemany("INSERT INTO lines_snapshot_meta VALUES (?,?)", [("schema_version", "2"), ("context_policy", "explicit-relative-v1")])
             con.execute("CREATE TABLE lines_snapshot(source_name TEXT, canonical_he_title TEXT, line_index INTEGER, content TEXT, context_ref TEXT)")
@@ -134,7 +135,7 @@ class FrozenHandoffTest(unittest.TestCase):
         hb = produced / "worker-heartbeats/test"
         hb.touch()
         (produced / "claims" / producer.claim_id(self.book)).mkdir()
-        with sqlite3.connect(self.snapshot) as con, patch.object(producer, "_recognize_batch", return_value=[{"entities": []}, {"entities": []}]):
+        with closing(sqlite3.connect(self.snapshot)) as con, con, patch.object(producer, "_recognize_batch", return_value=[{"entities": []}, {"entities": []}]):
             producer._produce_book(self.args, self.normalizer, con, self.book, "b" * 16, ((0, 2),), produced, hb)
         producer.finalize(self.args)
 
