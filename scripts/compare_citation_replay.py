@@ -16,6 +16,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import time
 
@@ -44,7 +45,47 @@ def save(path, value):
     tmp.replace(path)
 
 
+def validate_resolver_data():
+    """Reject incomplete local restores, notably missing Bavli passage metadata."""
+    from sefaria.system.database import db
+
+    required = ('index', 'non_unique_terms', 'texts', 'vstate', 'dibur_hamatchils', 'passage', 'marked_up_text_chunks',
+                'topics', 'topic_links')
+    counts = {name: db[name].estimated_document_count() for name in required}
+    missing = [name for name, count in counts.items() if not count]
+    if missing:
+        raise RuntimeError('restore the complete pinned resolver dump; missing collections: ' + ', '.join(missing))
+    # Ref.order_id() catches import errors and silently falls back to "Z".
+    # Force its catalog dependency to load before certifying paired results.
+    from sefaria.model import library
+    if not library.category_id_dict():
+        raise RuntimeError('resolver catalog ordering is unavailable')
+    return counts
+
+
+def get_citation_linker():
+    """Build the pinned real citation pipeline without the unused person graph.
+
+    Linker.bulk_link(type_filter='citation') never calls its named-entity
+    resolver. Retain the production builders for RefResolver, NER/normalizer
+    and categories; leaving the person resolver unset also fails loudly if an
+    audit accidentally requests named-entity resolution.
+    """
+    from sefaria.model import library
+    from sefaria.model.linker.linker import Linker
+
+    refs = library._build_ref_resolver('he')
+    ner = library._build_named_entity_recognizer('he')
+    categories = library._build_category_resolver('he')
+    return Linker(ner, refs, None, categories)
+
+
 def main():
+    # The paired engines share thousands of identical title/chapter patterns.
+    # Cache capacity affects audit runtime, not regex matching semantics.
+    re._MAXCACHE = 8192
+    if hasattr(re, '_MAXCACHE2'):
+        re._MAXCACHE2 = 4096
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--recorded-ner', required=True, type=Path)
     parser.add_argument('--baseline-code', required=True, type=Path)
@@ -63,11 +104,12 @@ def main():
     django.setup()
     from sefaria.model import Ref, library
 
+    resolver_data = validate_resolver_data()
     before = load_engine('audit_baseline', args.baseline_code)
     after = load_engine('audit_candidate', args.candidate_code)
     identity = dict(input_sha256=sha(args.recorded_ner),
                     baseline_sha256=before._audit_source_sha256,
-                    candidate_sha256=after._audit_source_sha256)
+                    candidate_sha256=after._audit_source_sha256, resolver_data=resolver_data)
     published = {}
     if args.published_book_hashes:
         identity['published_hashes_sha256'] = sha(args.published_book_hashes)
@@ -78,7 +120,7 @@ def main():
     for row in rows:
         books[row['source'], row['title']].append(row)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    linker = library.get_linker('he')
+    linker = get_citation_linker()
     ner = linker.get_ner()
     cache = {}
     for i, ((source, title), source_rows) in enumerate(books.items()):
@@ -112,6 +154,7 @@ def main():
             artifact = args.output_dir / f'{i:03d}-{label}.json'
             stamp = args.output_dir / f'{i:03d}-{label}-identity.json'
             cache_identity = dict(input_sha256=identity['input_sha256'], source=source, title=title,
+                                  resolver_data=resolver_data,
                                   engine_sha256=identity['baseline_sha256' if label == 'before' else 'candidate_sha256'])
             def fail(message):
                 raise AssertionError(message)

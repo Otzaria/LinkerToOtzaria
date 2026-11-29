@@ -1,0 +1,2159 @@
+{
+  "schema_version": 1,
+  "reviewed_commit": "85b7e6ed4e9e6c79ebba2f903eae9c498eea5ff6",
+  "engine": {
+    "baseline_sha256": "5be4ce41f528e6a5f798163faef9f4036c7a8bfc7dcba2d5bdf0f1c00cf83176",
+    "candidate_sha256": "672c8f6db6009443f1d6ad6c802dcb4af33c36a734917c191ea4700ae2bd5b53",
+    "resolver_data": {
+      "index": 6595,
+      "non_unique_terms": 3366,
+      "texts": 11638,
+      "vstate": 6697,
+      "dibur_hamatchils": 1068507,
+      "passage": 14261,
+      "marked_up_text_chunks": 1420191,
+      "topics": 40632,
+      "topic_links": 810391
+    }
+  },
+  "method": "Identical pinned NER, source rows, headings and real resolver. Every reviewed-revision record is first compared byte-for-byte with the stored prior replay. Corpus totals are independent candidate paragraphs, not a full production corpus relink.",
+  "historical_validation": [
+    {
+      "path": "citation-recovery-v41.json",
+      "sha256": "0320dbe06eb63141c40d81e15e4ac660ad51193d4d3967b376bf88a1e03bbff6"
+    },
+    {
+      "path": "citation-recovery-v41-review-fixes.json",
+      "sha256": "d9d076ba3b096d1e2964f291e1a140b6a058bf534f46a73ec70f5de72421ea69"
+    }
+  ],
+  "paired_corpus": {
+    "counts": {
+      "rows": 24716,
+      "before": 58889,
+      "after": 58886,
+      "unchanged": 58886,
+      "removed": 3,
+      "excluded_rows": 1,
+      "added": 0,
+      "changed": 0
+    },
+    "against_original_base": {
+      "before": 57633,
+      "after": 58886,
+      "added": 1253,
+      "removed": 0,
+      "changed": 0,
+      "rows": 24716,
+      "unchanged": 57633
+    },
+    "selected_books": 2427,
+    "changed_rows": 3,
+    "changed_books": 3
+  },
+  "complete_books": [
+    {
+      "source": "Sefaria",
+      "title": "ר\"ש משאנץ על משנה טהרות",
+      "lines": 396,
+      "source_book_hash": "a6771b916de22057",
+      "matches_published_book": true,
+      "before": 215,
+      "after": 215,
+      "counts": {
+        "unchanged": 215,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      },
+      "against_original_base": {
+        "before": 211,
+        "after": 215,
+        "unchanged": 211,
+        "added": 4,
+        "removed": 0,
+        "changed": 0
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "תוספות על יבמות",
+      "lines": 1551,
+      "source_book_hash": "4120fbdec71f00bb",
+      "matches_published_book": true,
+      "before": 1259,
+      "after": 1259,
+      "counts": {
+        "unchanged": 1259,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      },
+      "against_original_base": {
+        "before": 1256,
+        "after": 1259,
+        "unchanged": 1256,
+        "added": 3,
+        "removed": 0,
+        "changed": 0
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "ר\"ן על גיטין",
+      "lines": 1495,
+      "source_book_hash": "ff1c87a8b4012808",
+      "matches_published_book": true,
+      "before": 466,
+      "after": 466,
+      "counts": {
+        "unchanged": 466,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      },
+      "against_original_base": {
+        "before": 466,
+        "after": 466,
+        "unchanged": 466,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "רי\"ף בבא מציעא",
+      "lines": 1023,
+      "source_book_hash": "d5c1e24183bcfd1a",
+      "matches_published_book": true,
+      "before": 376,
+      "after": 376,
+      "counts": {
+        "unchanged": 376,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      },
+      "against_original_base": {
+        "before": 267,
+        "after": 376,
+        "unchanged": 267,
+        "added": 109,
+        "removed": 0,
+        "changed": 0
+      }
+    }
+  ],
+  "synthetic_review_cases": [
+    {
+      "case_id": "inside_round",
+      "content": "וכדאיתא (שבת דף ג.) איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_round"
+          },
+          "line_index": 200000,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 18,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "1876038f3f495bfe"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_round"
+          },
+          "line_index": 200000,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 18,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "1876038f3f495bfe"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_round"
+          },
+          "line_index": 200000,
+          "line_index_base": 0,
+          "start": 36,
+          "end": 41,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "1876038f3f495bfe"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_round"
+          },
+          "line_index": 200000,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 18,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "1876038f3f495bfe"
+        }
+      ]
+    },
+    {
+      "case_id": "inside_square",
+      "content": "וכדאיתא [שבת דף ג.] איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_square"
+          },
+          "line_index": 200001,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 18,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "04de33af82b48b41"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_square"
+          },
+          "line_index": 200001,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 18,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "04de33af82b48b41"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_square"
+          },
+          "line_index": 200001,
+          "line_index_base": 0,
+          "start": 36,
+          "end": 41,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "04de33af82b48b41"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_square"
+          },
+          "line_index": 200001,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 18,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "04de33af82b48b41"
+        }
+      ]
+    },
+    {
+      "case_id": "outside_square",
+      "content": "וכדאיתא ובשבת [דף ג.] איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 outside_square"
+          },
+          "line_index": 200002,
+          "line_index_base": 0,
+          "start": 38,
+          "end": 43,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "60438877eb5fd41d"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "inside_html",
+      "content": "וכדאיתא (<b>שבת</b> דף ג.) איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_html"
+          },
+          "line_index": 200003,
+          "line_index_base": 0,
+          "start": 12,
+          "end": 25,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "f61d6268dbc7eb2f"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_html"
+          },
+          "line_index": 200003,
+          "line_index_base": 0,
+          "start": 12,
+          "end": 25,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "f61d6268dbc7eb2f"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_html"
+          },
+          "line_index": 200003,
+          "line_index_base": 0,
+          "start": 43,
+          "end": 48,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "f61d6268dbc7eb2f"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_html"
+          },
+          "line_index": 200003,
+          "line_index_base": 0,
+          "start": 12,
+          "end": 25,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "f61d6268dbc7eb2f"
+        }
+      ]
+    },
+    {
+      "case_id": "inside_prefixed",
+      "content": "וכדאיתא (במסכת שבת דף ג.) איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_prefixed"
+          },
+          "line_index": 200004,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 24,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "87e515c60e82d37d"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_prefixed"
+          },
+          "line_index": 200004,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 24,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "87e515c60e82d37d"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_prefixed"
+          },
+          "line_index": 200004,
+          "line_index_base": 0,
+          "start": 42,
+          "end": 47,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "87e515c60e82d37d"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_prefixed"
+          },
+          "line_index": 200004,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 24,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "87e515c60e82d37d"
+        }
+      ]
+    },
+    {
+      "case_id": "nested_round",
+      "content": "וכדאיתא (שבת (דף ג.)) איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 nested_round"
+          },
+          "line_index": 200005,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 19,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "43429094bf44b317"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 nested_round"
+          },
+          "line_index": 200005,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 19,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "43429094bf44b317"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 nested_round"
+          },
+          "line_index": 200005,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 19,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "43429094bf44b317"
+        }
+      ]
+    },
+    {
+      "case_id": "nested_square",
+      "content": "וכדאיתא [שבת [דף ג.]] איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 nested_square"
+          },
+          "line_index": 200006,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 19,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "74ce7fe1394371ea"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 nested_square"
+          },
+          "line_index": 200006,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 19,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "74ce7fe1394371ea"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 nested_square"
+          },
+          "line_index": 200006,
+          "line_index_base": 0,
+          "start": 38,
+          "end": 43,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "74ce7fe1394371ea"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 nested_square"
+          },
+          "line_index": 200006,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 19,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "74ce7fe1394371ea"
+        }
+      ]
+    },
+    {
+      "case_id": "return_inside",
+      "content": "וכדאיתא (שבת דף ג.) איתא כך ואילו (בבא מציעא דף ד.) ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_inside"
+          },
+          "line_index": 200007,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 18,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "f314ff0524de8685"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_inside"
+          },
+          "line_index": 200007,
+          "line_index_base": 0,
+          "start": 35,
+          "end": 50,
+          "target_ref": "Bava Metzia 4a",
+          "source_hash": "f314ff0524de8685"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_inside"
+          },
+          "line_index": 200007,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 18,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "f314ff0524de8685"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_inside"
+          },
+          "line_index": 200007,
+          "line_index_base": 0,
+          "start": 35,
+          "end": 50,
+          "target_ref": "Bava Metzia 4a",
+          "source_hash": "f314ff0524de8685"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_inside"
+          },
+          "line_index": 200007,
+          "line_index_base": 0,
+          "start": 60,
+          "end": 65,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "f314ff0524de8685"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_inside"
+          },
+          "line_index": 200007,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 18,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "f314ff0524de8685"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_inside"
+          },
+          "line_index": 200007,
+          "line_index_base": 0,
+          "start": 35,
+          "end": 50,
+          "target_ref": "Bava Metzia 4a",
+          "source_hash": "f314ff0524de8685"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_inside"
+          },
+          "line_index": 200007,
+          "line_index_base": 0,
+          "start": 60,
+          "end": 65,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "f314ff0524de8685"
+        }
+      ]
+    },
+    {
+      "case_id": "return_square",
+      "content": "וכדאיתא (שבת דף ג.) איתא כך ואילו [בבא מציעא דף ד.] ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_square"
+          },
+          "line_index": 200008,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 18,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "6c3ba0ce3c9f5dee"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_square"
+          },
+          "line_index": 200008,
+          "line_index_base": 0,
+          "start": 35,
+          "end": 50,
+          "target_ref": "Bava Metzia 4a",
+          "source_hash": "6c3ba0ce3c9f5dee"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_square"
+          },
+          "line_index": 200008,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 18,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "6c3ba0ce3c9f5dee"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_square"
+          },
+          "line_index": 200008,
+          "line_index_base": 0,
+          "start": 35,
+          "end": 50,
+          "target_ref": "Bava Metzia 4a",
+          "source_hash": "6c3ba0ce3c9f5dee"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_square"
+          },
+          "line_index": 200008,
+          "line_index_base": 0,
+          "start": 60,
+          "end": 65,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "6c3ba0ce3c9f5dee"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_square"
+          },
+          "line_index": 200008,
+          "line_index_base": 0,
+          "start": 9,
+          "end": 18,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "6c3ba0ce3c9f5dee"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_square"
+          },
+          "line_index": 200008,
+          "line_index_base": 0,
+          "start": 35,
+          "end": 50,
+          "target_ref": "Bava Metzia 4a",
+          "source_hash": "6c3ba0ce3c9f5dee"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 return_square"
+          },
+          "line_index": 200008,
+          "line_index_base": 0,
+          "start": 60,
+          "end": 65,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "6c3ba0ce3c9f5dee"
+        }
+      ]
+    },
+    {
+      "case_id": "comma_rashi",
+      "content": "עיין (בראשית מח ח יב יג), בפירוש רש״י.",
+      "context": "Genesis 48:1",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_rashi"
+          },
+          "line_index": 200009,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "7a37e6d7bb54a946"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_rashi"
+          },
+          "line_index": 200009,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "7a37e6d7bb54a946"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_rashi"
+          },
+          "line_index": 200009,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "7a37e6d7bb54a946"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "comma_onkelos",
+      "content": "עיין (בראשית מח ח יב יג), בתרגום אונקלוס.",
+      "context": "Genesis 48:1",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_onkelos"
+          },
+          "line_index": 200010,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "57c084b3b193fbf0"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_onkelos"
+          },
+          "line_index": 200010,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "57c084b3b193fbf0"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_onkelos"
+          },
+          "line_index": 200010,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "57c084b3b193fbf0"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "comma_html",
+      "content": "עיין (בראשית מח ח יב יג), <b>בביאור</b> הגר״א.",
+      "context": "Genesis 48:1",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_html"
+          },
+          "line_index": 200011,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "0c8edd6edaafeb60"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_html"
+          },
+          "line_index": 200011,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "0c8edd6edaafeb60"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_html"
+          },
+          "line_index": 200011,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "0c8edd6edaafeb60"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "comma_niqqud",
+      "content": "עיין (בראשית מח ח יב יג), בְּפֵרוּשׁ רש״י.",
+      "context": "Genesis 48:1",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_niqqud"
+          },
+          "line_index": 200012,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "a3503ce81edf443f"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_niqqud"
+          },
+          "line_index": 200012,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "a3503ce81edf443f"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_niqqud"
+          },
+          "line_index": 200012,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "a3503ce81edf443f"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "comma_new_sentence",
+      "content": "עיין (בראשית מח ח יב יג),. בפירוש רש״י נאמר אחרת.",
+      "context": "Genesis 48:1",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_new_sentence"
+          },
+          "line_index": 200013,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "7bc38a96f9871eec"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_new_sentence"
+          },
+          "line_index": 200013,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "7bc38a96f9871eec"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_new_sentence"
+          },
+          "line_index": 200013,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "7bc38a96f9871eec"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_new_sentence"
+          },
+          "line_index": 200013,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "7bc38a96f9871eec"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_new_sentence"
+          },
+          "line_index": 200013,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "7bc38a96f9871eec"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 comma_new_sentence"
+          },
+          "line_index": 200013,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "7bc38a96f9871eec"
+        }
+      ]
+    },
+    {
+      "case_id": "new_sentence",
+      "content": "עיין (בראשית מח ח יב יג). בפירוש רש״י נאמר אחרת.",
+      "context": "Genesis 48:1",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 new_sentence"
+          },
+          "line_index": 200014,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "ece8f17e5900227b"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 new_sentence"
+          },
+          "line_index": 200014,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "ece8f17e5900227b"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 new_sentence"
+          },
+          "line_index": 200014,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "ece8f17e5900227b"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 new_sentence"
+          },
+          "line_index": 200014,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "ece8f17e5900227b"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 new_sentence"
+          },
+          "line_index": 200014,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "ece8f17e5900227b"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 new_sentence"
+          },
+          "line_index": 200014,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "ece8f17e5900227b"
+        }
+      ]
+    },
+    {
+      "case_id": "prose",
+      "content": "עיין (בראשית מח ח יב יג), ויש לדון בדבר.",
+      "context": "Genesis 48:1",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 prose"
+          },
+          "line_index": 200015,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "bfb1ee4f07b99272"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 prose"
+          },
+          "line_index": 200015,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "bfb1ee4f07b99272"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 prose"
+          },
+          "line_index": 200015,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "bfb1ee4f07b99272"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 prose"
+          },
+          "line_index": 200015,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "bfb1ee4f07b99272"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 prose"
+          },
+          "line_index": 200015,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "bfb1ee4f07b99272"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 prose"
+          },
+          "line_index": 200015,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "bfb1ee4f07b99272"
+        }
+      ]
+    },
+    {
+      "case_id": "attribute",
+      "content": "עיין (בראשית מח ח יב יג), <span title=\"בתרגום אונקלוס\">נאמר כך</span>.",
+      "context": "Genesis 48:1",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 attribute"
+          },
+          "line_index": 200016,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "869de8c8639741f0"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 attribute"
+          },
+          "line_index": 200016,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "869de8c8639741f0"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 attribute"
+          },
+          "line_index": 200016,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "869de8c8639741f0"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 attribute"
+          },
+          "line_index": 200016,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "869de8c8639741f0"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 attribute"
+          },
+          "line_index": 200016,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "869de8c8639741f0"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 attribute"
+          },
+          "line_index": 200016,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "869de8c8639741f0"
+        }
+      ]
+    },
+    {
+      "case_id": "chapter_rashi",
+      "content": "עיין בשילהי אין דורשין (דף יט.) בפירוש רש״י.",
+      "context": "Rash on Mishnah Tahorot 8:9:8",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 chapter_rashi"
+          },
+          "line_index": 200017,
+          "line_index_base": 0,
+          "start": 5,
+          "end": 30,
+          "target_ref": "Chagigah 19a",
+          "source_hash": "e51367063e0cf685"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "chapter_onkelos",
+      "content": "עיין בשילהי אין דורשין (דף יט.) בתרגום אונקלוס.",
+      "context": "Rash on Mishnah Tahorot 8:9:8",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 chapter_onkelos"
+          },
+          "line_index": 200018,
+          "line_index_base": 0,
+          "start": 5,
+          "end": 30,
+          "target_ref": "Chagigah 19a",
+          "source_hash": "9761c42fe4bc958c"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "chapter_comma",
+      "content": "עיין בשילהי אין דורשין (דף יט.), בפירוש רש״י.",
+      "context": "Rash on Mishnah Tahorot 8:9:8",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 chapter_comma"
+          },
+          "line_index": 200019,
+          "line_index_base": 0,
+          "start": 5,
+          "end": 30,
+          "target_ref": "Chagigah 19a",
+          "source_hash": "061eeab1775c53cf"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "chapter_html",
+      "content": "עיין בשילהי אין דורשין (דף יט.) <b>בביאור</b> רבנו חננאל.",
+      "context": "Rash on Mishnah Tahorot 8:9:8",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 chapter_html"
+          },
+          "line_index": 200020,
+          "line_index_base": 0,
+          "start": 5,
+          "end": 30,
+          "target_ref": "Chagigah 19a",
+          "source_hash": "4c69f2c03dbf0ac7"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "chapter_new_sentence",
+      "content": "עיין בשילהי אין דורשין (דף יט.). בפירוש רש״י נאמר אחרת.",
+      "context": "Rash on Mishnah Tahorot 8:9:8",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 chapter_new_sentence"
+          },
+          "line_index": 200021,
+          "line_index_base": 0,
+          "start": 5,
+          "end": 30,
+          "target_ref": "Chagigah 19a",
+          "source_hash": "f5fdea18610293f4"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 chapter_new_sentence"
+          },
+          "line_index": 200021,
+          "line_index_base": 0,
+          "start": 5,
+          "end": 30,
+          "target_ref": "Chagigah 19a",
+          "source_hash": "f5fdea18610293f4"
+        }
+      ]
+    },
+    {
+      "case_id": "chapter_prose",
+      "content": "עיין בשילהי אין דורשין (דף יט.) אמרו כן.",
+      "context": "Rash on Mishnah Tahorot 8:9:8",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 chapter_prose"
+          },
+          "line_index": 200022,
+          "line_index_base": 0,
+          "start": 5,
+          "end": 30,
+          "target_ref": "Chagigah 19a",
+          "source_hash": "88c9ada4b8acac7e"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 chapter_prose"
+          },
+          "line_index": 200022,
+          "line_index_base": 0,
+          "start": 5,
+          "end": 30,
+          "target_ref": "Chagigah 19a",
+          "source_hash": "88c9ada4b8acac7e"
+        }
+      ]
+    },
+    {
+      "case_id": "legacy_postfix",
+      "content": "עיין שבת (דף ג.) בפירוש רש״י.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 legacy_postfix"
+          },
+          "line_index": 200023,
+          "line_index_base": 0,
+          "start": 5,
+          "end": 15,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "b09a9dec5bd09000"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 legacy_postfix"
+          },
+          "line_index": 200023,
+          "line_index_base": 0,
+          "start": 5,
+          "end": 15,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "b09a9dec5bd09000"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 legacy_postfix"
+          },
+          "line_index": 200023,
+          "line_index_base": 0,
+          "start": 5,
+          "end": 15,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "b09a9dec5bd09000"
+        }
+      ]
+    },
+    {
+      "case_id": "inside_adverb",
+      "content": "וכדאיתא (עיין בשבת דף ג.) איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_adverb"
+          },
+          "line_index": 200024,
+          "line_index_base": 0,
+          "start": 14,
+          "end": 24,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "8cbdb6106716fef1"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_adverb"
+          },
+          "line_index": 200024,
+          "line_index_base": 0,
+          "start": 14,
+          "end": 24,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "8cbdb6106716fef1"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_adverb"
+          },
+          "line_index": 200024,
+          "line_index_base": 0,
+          "start": 42,
+          "end": 47,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "8cbdb6106716fef1"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review2 inside_adverb"
+          },
+          "line_index": 200024,
+          "line_index_base": 0,
+          "start": 14,
+          "end": 24,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "8cbdb6106716fef1"
+        }
+      ]
+    }
+  ],
+  "corpus_differences": [
+    {
+      "source": "Sefaria",
+      "title": "רי\"ף פסחים",
+      "index": 103,
+      "id": 7056438,
+      "book_id": 2438,
+      "content": "<i data-commentator=\"Hagahot HaBach\" data-label=\"ב\" data-order=\"2\"></i>(ואי קשיא לך הא דאמרינן (יבמות מ.) האי חלוט דאמרינן מצה היא למאי הילכתא אמר רבינא לומר שארס יוצא ידי חובתו בפסח התם שחלטו כרותחין הכא שחלטו בדבש דיקא נמי דקתני דומיא דאשישה ש\"מ) (דף לז.) תניא בית שמאי אומרין אין אופין פת מרובה ביום טוב ובית הלל מתירין והני מילי בשאר ימים טובים אבל בימות הפסח אסיר למילש <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ג\" data-order=\"3\"></i>ולמיפא יותר מחמשת רבעים קמח <i data-commentator=\"Sefer Mitzvot Gadol\" data-label=\"⚬\"></i><i data-commentator=\"Tur\" data-label=\"⚬\"></i><i data-commentator=\"Mishneh Torah, Leavened and Unleavened Bread\" data-label=\"⚬\"></i>ועוד <i data-commentator=\"Hagahot HaBach\" data-label=\"ג\" data-order=\"3\"></i>היינו שיעור חלה והיינו דאמר (דף מח.) רבא קבא <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ד\" data-order=\"4\"></i>מלוגנאה לפיסחא:",
+      "kinds": [
+        "rif_daf"
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף פסחים"
+          },
+          "line_index": 103,
+          "line_index_base": 0,
+          "start": 96,
+          "end": 104,
+          "target_ref": "Yevamot 40a",
+          "source_hash": "64d5fd82f8695dcd"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף פסחים"
+          },
+          "line_index": 103,
+          "line_index_base": 0,
+          "start": 250,
+          "end": 256,
+          "target_ref": "Pesachim 37a",
+          "source_hash": "64d5fd82f8695dcd"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף פסחים"
+          },
+          "line_index": 103,
+          "line_index_base": 0,
+          "start": 96,
+          "end": 104,
+          "target_ref": "Yevamot 40a",
+          "source_hash": "64d5fd82f8695dcd"
+        }
+      ],
+      "features": {},
+      "differences": [
+        {
+          "kind": "removed",
+          "features": [],
+          "anchor": "דף לז.",
+          "before": {
+            "book_key": {
+              "source_name": "Sefaria",
+              "canonical_he_title": "רי\"ף פסחים"
+            },
+            "line_index": 103,
+            "line_index_base": 0,
+            "start": 250,
+            "end": 256,
+            "target_ref": "Pesachim 37a",
+            "source_hash": "64d5fd82f8695dcd"
+          },
+          "after": null
+        }
+      ],
+      "manual_review": {
+        "verdict": "correct_recovery_conservatively_omitted",
+        "previous_printed_work": "Yevamot 40a",
+        "target_text_verified": true,
+        "note": "A parenthetical note cites Yevamot; the main discussion then returns to Pesachim without printing its title."
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "רי\"ף גיטין",
+      "index": 519,
+      "id": 7060351,
+      "book_id": 2448,
+      "content": "מן יומא דנן לאפוקי מדר' יוסי דאמר (ב\"ב דף קלו.) זמנו של שטר מוכיח עליו ולעלם (דף פו.) לאפוקי מדבעא מיניה רבא מרב נחמן דבעא מיניה רבא מר\"נ היום אין את אשתי ולמחר את אשתי מהו:",
+      "kinds": [
+        "rif_daf"
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף גיטין"
+          },
+          "line_index": 519,
+          "line_index_base": 0,
+          "start": 35,
+          "end": 46,
+          "target_ref": "Bava Batra 136a",
+          "source_hash": "be149ee5d4d612db"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף גיטין"
+          },
+          "line_index": 519,
+          "line_index_base": 0,
+          "start": 78,
+          "end": 84,
+          "target_ref": "Gittin 86a",
+          "source_hash": "be149ee5d4d612db"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף גיטין"
+          },
+          "line_index": 519,
+          "line_index_base": 0,
+          "start": 35,
+          "end": 46,
+          "target_ref": "Bava Batra 136a",
+          "source_hash": "be149ee5d4d612db"
+        }
+      ],
+      "features": {},
+      "differences": [
+        {
+          "kind": "removed",
+          "features": [],
+          "anchor": "דף פו.",
+          "before": {
+            "book_key": {
+              "source_name": "Sefaria",
+              "canonical_he_title": "רי\"ף גיטין"
+            },
+            "line_index": 519,
+            "line_index_base": 0,
+            "start": 78,
+            "end": 84,
+            "target_ref": "Gittin 86a",
+            "source_hash": "be149ee5d4d612db"
+          },
+          "after": null
+        }
+      ],
+      "manual_review": {
+        "verdict": "correct_recovery_conservatively_omitted",
+        "previous_printed_work": "Bava Batra 136a",
+        "target_text_verified": true,
+        "note": "The phrase about today and tomorrow belongs to Gittin 86a, following a printed Bava Batra citation."
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "רי\"ף שבועות",
+      "index": 15,
+      "id": 7002612,
+      "book_id": 2454,
+      "content": "ההיא דאמרינן (תהלים קכז) (נדה דף עא.) הנה נחלת ה' בנים וגו' א\"ר חמא בר חנינא בשכר שמשהין עצמן על הבטן בשעת ביאה כדי שיזרעו נשותיהן תהלה הקב\"ה נותן להן בשכרן בנים וכגון הא דאמר רב חמא (שם דף יז.) ישראל קדושים הן ואין משמשין מטותיהם ביום וכו' וכגון הא דתנו רבנן (גיטין דף ע.) הבא מבית הכסא אל ישמש מטתו עד שישהא שיעור חצי מיל מפני ששד של בית הכסא מלוהו ואם שמש הויין לו בנים נכפין וכגון הא דאמרינן הכא (דף יח:) והזרתם את בני ישראל מטומאתם אזהרה לבני ישראל שיפרשו מנשותיהן סמוך לוסתן:",
+      "kinds": [
+        "rif_daf"
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף שבועות"
+          },
+          "line_index": 15,
+          "line_index_base": 0,
+          "start": 14,
+          "end": 23,
+          "target_ref": "Psalms 127",
+          "source_hash": "081c20a01d88f56c"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף שבועות"
+          },
+          "line_index": 15,
+          "line_index_base": 0,
+          "start": 26,
+          "end": 36,
+          "target_ref": "Niddah 71a",
+          "source_hash": "081c20a01d88f56c"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף שבועות"
+          },
+          "line_index": 15,
+          "line_index_base": 0,
+          "start": 184,
+          "end": 193,
+          "target_ref": "Niddah 17a",
+          "source_hash": "081c20a01d88f56c"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף שבועות"
+          },
+          "line_index": 15,
+          "line_index_base": 0,
+          "start": 261,
+          "end": 272,
+          "target_ref": "Gittin 70a",
+          "source_hash": "081c20a01d88f56c"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף שבועות"
+          },
+          "line_index": 15,
+          "line_index_base": 0,
+          "start": 401,
+          "end": 407,
+          "target_ref": "Shevuot 18b",
+          "source_hash": "081c20a01d88f56c"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף שבועות"
+          },
+          "line_index": 15,
+          "line_index_base": 0,
+          "start": 14,
+          "end": 23,
+          "target_ref": "Psalms 127",
+          "source_hash": "081c20a01d88f56c"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף שבועות"
+          },
+          "line_index": 15,
+          "line_index_base": 0,
+          "start": 26,
+          "end": 36,
+          "target_ref": "Niddah 71a",
+          "source_hash": "081c20a01d88f56c"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף שבועות"
+          },
+          "line_index": 15,
+          "line_index_base": 0,
+          "start": 184,
+          "end": 193,
+          "target_ref": "Niddah 17a",
+          "source_hash": "081c20a01d88f56c"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף שבועות"
+          },
+          "line_index": 15,
+          "line_index_base": 0,
+          "start": 261,
+          "end": 272,
+          "target_ref": "Gittin 70a",
+          "source_hash": "081c20a01d88f56c"
+        }
+      ],
+      "features": {},
+      "differences": [
+        {
+          "kind": "removed",
+          "features": [],
+          "anchor": "דף יח:",
+          "before": {
+            "book_key": {
+              "source_name": "Sefaria",
+              "canonical_he_title": "רי\"ף שבועות"
+            },
+            "line_index": 15,
+            "line_index_base": 0,
+            "start": 401,
+            "end": 407,
+            "target_ref": "Shevuot 18b",
+            "source_hash": "081c20a01d88f56c"
+          },
+          "after": null
+        }
+      ],
+      "manual_review": {
+        "verdict": "correct_recovery_conservatively_omitted",
+        "previous_printed_work": "Gittin 70a",
+        "target_text_verified": true,
+        "note": "The local הכא returns to the source tractate, but the conservative work guard requires a printed tractate title."
+      }
+    }
+  ],
+  "complete_book_differences": [],
+  "previous_precision_review": {
+    "original_records": 538,
+    "retained_records": 538,
+    "retained_verdicts": {
+      "accept": 534,
+      "uncertain": 4
+    },
+    "removed_records": []
+  },
+  "acceptance": {
+    "unit_tests": 666,
+    "skipped": 12,
+    "real_resolver": {
+      "v36": {
+        "cases": 164,
+        "valid_links": 501,
+        "fixture_sha256": "64506a4f357dd39ee3d52b70bcc4087459209910622e048d8965fe2474702017"
+      },
+      "v41": {
+        "cases": 13,
+        "valid_links": 29,
+        "fixture_sha256": "8d8bb60d79ca654828a13a8dd4464e6d4094806bf3de82d2933d1864fc905054"
+      },
+      "v41_review": {
+        "cases": 11,
+        "valid_links": 15,
+        "fixture_sha256": "92360bd9a1cbc2039d438839c4643fb924ddfbc3f632e552222c394bda966005"
+      },
+      "v41_review2": {
+        "cases": 27,
+        "valid_links": 34,
+        "fixture_sha256": "76629537b94fa06d0287bea7ca74a1ff00f19f5a6120baf873264b05aec22e47"
+      }
+    },
+    "unit_log_sha256": "e5ad2408895095ed53b93a17121c9c6bb79ce5ebd5522e4b596914f97150aac1",
+    "total_real_cases": 215,
+    "total_valid_links": 579
+  },
+  "artifacts": [
+    {
+      "path": "/Users/david/.cache/linker-citation-audit/review2-corpus-0.jsonl.gz",
+      "sha256": "d397b729e3d91cc3211cfeae05101ccaebe532ab85d4a41cdef9beb99e56e688",
+      "input_ner_sha256": "5a94595dee7b6ce1496da2d1e31cf9cc85739d23bb0cc67dc3cb0729deb2cc29",
+      "seconds": 735.02
+    },
+    {
+      "path": "/Users/david/.cache/linker-citation-audit/review2-corpus-1.jsonl.gz",
+      "sha256": "68dc1987ba090899a79210259639425b18889412c8398db4199a1ba31a54b459",
+      "input_ner_sha256": "5198d985fd6d4dd9bb206635397f67ff947565ec509c0018e74d89941604098d",
+      "seconds": 733.19
+    },
+    {
+      "path": "/Users/david/.cache/linker-citation-audit/review2-corpus-2.jsonl.gz",
+      "sha256": "457ef2762f219e1c97cd2f19c503fe3f14fa17acb6cf8c8733b4e2164302b2d4",
+      "input_ner_sha256": "22f0fd712ab451ae83d04e507a1f37c610c51f45674bebb14f7a0639a5f53ee4",
+      "seconds": 702.52
+    }
+  ],
+  "retention_review_cases": [
+    {
+      "case_id": "retained_רש\"י על בבא קמא",
+      "content": "<b><b></b><i></i>היה גדי כפות לו כו' חייב</b> - על הגדי דבעלי חיים נמי אתרבו מאו הקמה ומשום דקם ליה בדרבה מיניה ליכא למפטריה דאינו חייב מיתה על העבד דהואיל ואינו כפות היה לו לברוח ופטור עליו ממיתה ומתשלומים אבל היה עבד כפות לו פטור אפילו על הגדי ועל הגדיש דחייב מיתה על העבד דכתיב נקם ינקם (שמות כ״א:כ׳) וקם ליה בדרבה מיניה ואפי' לא התרו בו שאינו נהרג הא קי\"ל (כתובות ד' לד:) דחייבי מיתות שוגגין פטורין ובגדי לא שני לן בין כפות לשאינו כפות ואיידי דנקט בעבד נקט בגדי ואיכא דאמרי בגדי נמי דוקא נקט סמוך פטור דהיה לו לברוח והכי קאמר היה עבד כפות לו או גדי סמוך לו פטור ואע\"ג דפשיט בשילהי פ' שני (כז.) שורו כממונו דאם הניח גחלת עליו ונשרף חייב התם הוא דהניח על גבי שור דלא היה לו לשור ליטול אבל הכא היה לו לברוח:",
+      "context": "רש\"י על בבא קמא, סא:, ט, א",
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רש\"י על בבא קמא"
+          },
+          "line_index": 2645,
+          "line_index_base": 0,
+          "start": 291,
+          "end": 302,
+          "target_ref": "Exodus 21:20",
+          "source_hash": "7dcc8c04ab9a0565"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רש\"י על בבא קמא"
+          },
+          "line_index": 2645,
+          "line_index_base": 0,
+          "start": 361,
+          "end": 374,
+          "target_ref": "Ketubot 34b",
+          "source_hash": "7dcc8c04ab9a0565"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רש\"י על בבא קמא"
+          },
+          "line_index": 2645,
+          "line_index_base": 0,
+          "start": 578,
+          "end": 596,
+          "target_ref": "Bava Kamma 27a",
+          "source_hash": "7dcc8c04ab9a0565"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רש\"י על בבא קמא"
+          },
+          "line_index": 2645,
+          "line_index_base": 0,
+          "start": 291,
+          "end": 302,
+          "target_ref": "Exodus 21:20",
+          "source_hash": "7dcc8c04ab9a0565"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רש\"י על בבא קמא"
+          },
+          "line_index": 2645,
+          "line_index_base": 0,
+          "start": 361,
+          "end": 374,
+          "target_ref": "Ketubot 34b",
+          "source_hash": "7dcc8c04ab9a0565"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רש\"י על בבא קמא"
+          },
+          "line_index": 2645,
+          "line_index_base": 0,
+          "start": 578,
+          "end": 596,
+          "target_ref": "Bava Kamma 27a",
+          "source_hash": "7dcc8c04ab9a0565"
+        }
+      ]
+    },
+    {
+      "case_id": "retained_תוספות ישנים על יומא",
+      "content": "<b>עיבורי דרעא אטוטפתא אסירא.</b> פי' בקונטרס לאחר תפילין של זרוע בשביל תפילין של ראש אסור ואין נראה לרבי דהא מקרא נפקא לן בפ' הקומץ רבה (מנחות לו.) ולטוטפות בין עיניך כל זמן שבין עיניך יהו שתים ואם כן על כרחו יקדים של יד על כן נראה לרבי כפי' ר\"ח בשם הגאון עבורי דרעא אטוטפתא כלומר כשחולץ תפילין להניחם בכיס אסור להעביר של זרוע תחילה להצניעם בכיס תחת אותו של ראש שהרי למחר כשיבא ליטלם כדי להניחם ימצא של ראש למעלה והוא יש לו להניח בכיס אותו של זרוע למעלה משום דבהו פגע ברישא כשמניחם תחילה ולהאי פירושא ל\"ג היכי עביד מאדרעא אטוטפתא ורבינו יהודה שמע בשם ה\"ר אליהו דקאי אהא דאמרינן בפ' קמא (דף ז:) חייב למשמש בתפילין ק\"ו מציץ כו' וקאמר כשממשמש חייב למשמש של זרוע תחילה דבדרעא פגע תחילה וגרס שפיר היכי עביד מדרעתא לטוטפתא פי' ממשמש של זרוע ואחר כך של ראש:",
+      "context": "תוספות ישנים על יומא, לג:, ב",
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "תוספות ישנים על יומא"
+          },
+          "line_index": 367,
+          "line_index_base": 0,
+          "start": 123,
+          "end": 136,
+          "target_ref": "Menachot 17a:16-38a:3",
+          "source_hash": "f3604e570ed0d992"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "תוספות ישנים על יומא"
+          },
+          "line_index": 367,
+          "line_index_base": 0,
+          "start": 138,
+          "end": 147,
+          "target_ref": "Menachot 36a",
+          "source_hash": "f3604e570ed0d992"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "תוספות ישנים על יומא"
+          },
+          "line_index": 367,
+          "line_index_base": 0,
+          "start": 579,
+          "end": 593,
+          "target_ref": "Yoma 7b",
+          "source_hash": "f3604e570ed0d992"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "תוספות ישנים על יומא"
+          },
+          "line_index": 367,
+          "line_index_base": 0,
+          "start": 123,
+          "end": 136,
+          "target_ref": "Menachot 17a:16-38a:3",
+          "source_hash": "f3604e570ed0d992"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "תוספות ישנים על יומא"
+          },
+          "line_index": 367,
+          "line_index_base": 0,
+          "start": 138,
+          "end": 147,
+          "target_ref": "Menachot 36a",
+          "source_hash": "f3604e570ed0d992"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "תוספות ישנים על יומא"
+          },
+          "line_index": 367,
+          "line_index_base": 0,
+          "start": 579,
+          "end": 593,
+          "target_ref": "Yoma 7b",
+          "source_hash": "f3604e570ed0d992"
+        }
+      ]
+    }
+  ],
+  "target_text_review": [
+    {
+      "target": "Bava Kamma 27a",
+      "phrase": "גחלת",
+      "phrase_present": true,
+      "excerpt": "יא: ממשמע שנאמר ״ושלחה ידה״ – איני יודע שהחזיקה?! מה תלמוד לומר ״והחזיקה״? לומר לך: כיון שנתכוין להזיק – אף על פי שלא נתכוין לבייש. ואמר רבה: הניח לו גחלת על לבו, ומת – פטור. על בגדו, ונשרף – חייב. אמר רבא: תרוייהו תננהי. על לבו – דתנן: כבש עליו לתוך האור או לתוך המים, ואינו יכול לעלות משם, ומת – חייב. דחפו לתוך האור או לתוך המים, ויכול לעלות משם, ומת – פטור. בגדו – דתנן: ״קרע את כסותי״, ״שבר את כדי״ – חייב. ״על מנת לפטור״ – פטור. בעי רבה: הניח גחלת על לב עבדו, מהו? כגופו דמי, או כממונו דמי? אם תמצא לומר כגופו דמי, שורו מהו? הדר פשטה: עבדו כגופו, שורו כממונו.    הדרן עלך כיצד הרגל    מתני׳   המניח   את הכד ברשות הרבים, ובא אחר ונתקל בה ושברה – פטור. ואם הוזק בה – בעל החבית חייב בנזקו.   גמ׳   פתח בכד, וסיים בחבית! ותנן נמי: זה בא בחביתו וזה בא בקורתו, נשברה כדו של זה בקורתו של זה – פטור. פ"
+    },
+    {
+      "target": "Yoma 7b",
+      "phrase": "למשמש",
+      "phrase_present": true,
+      "excerpt": " ומי לא בעי מינם?! אלא: תמיד מרצה הוא. ולרבי יהודה נמי, הא כתיב ״תמיד״! ההוא תמיד שלא יסיח דעתו ממנו, כדרבה בר רב הונא. דאמר רבה בר רב הונא: חייב אדם למשמש בתפיליו בכל שעה ושעה, קל וחומר מציץ:"
+    },
+    {
+      "target": "Pesachim 37a",
+      "phrase": "אין אופין",
+      "phrase_present": true,
+      "excerpt": "י טעמא? אי משום דקא טרח טירחא דלא צריך, מאי איריא בפסח? אפילו ביום טוב נמי! אין הכי נמי, והאי תנא ביום טוב של פסח קאי. תניא נמי הכי, בית שמאי אומרים: אין אופין פת עבה ביום טוב, ובית הלל מתירין. תנו רבנן: יוצאין בפת נקיה, ובהדראה, ובסריקין המצויירין בפסח, אף על פי שאמרו אין עושין סריקין המצויירין בפסח. אמר רב יהודה: דבר זה שאל בייתוס בן זונין לחכמים: מפני מה אמרו אין עושין סריקין המצויירין בפסח? אמרו לו: מפני שהאשה שוהה עליה ומחמצתה. אמר להם: אפשר יעשנה בדפוס ויקבענה כיון! אמרו לו: יאמרו כל הסריקין — אסורין, וסריקי בייתוס — מותרין. אמר רבי אלעזר בר צדוק: פעם אחת נכנסתי אחר אבא לבית רבן גמליאל, והביאו לפניו סריקין המצויירין בפסח. אמרתי: אבא, לא כך אמרו חכמים, אין עושין סריקין המצויירין בפסח? אמר לי: בני, לא של כל אדם אמרו, אלא של נחתומין אמרו. איכא דאמרי, הכי קאמר ליה: לא של נחתומין אמרו, אל"
+    },
+    {
+      "target": "Gittin 86a",
+      "phrase": "אשתי",
+      "phrase_present": true,
+      "excerpt": "לאפוקי מדבעא מיניה רבא מרב נחמן – דאמר: ״היום אי את אשתי ולמחר את אשתי״. גופו של גט שחרור: ״הרי את (בת) [בן] חורין״; ״הרי את לעצמך״: אתקין רב יהודה בשטר זביני דעבדי: ״עבדא דנן מוצדק לעבדו; ופטיר ועטיר מן חרורי, ומן עלולי, ומן ערורי מלכא ומלכתא; ורשום דאיניש לא אית עלוהי, ומנוקה מכל מום, ומן שחין דנפיק עד טצהר חדת ועתיק״. מאי אסותיה? אמר אביי: גינברא, ומרתכא, וכבריתא, וחלא דחמרא, ומשחא דזיתא, ונטפיק חיורא; ושייפי ליה בגדפא דאווזא.   מתני׳   שלשה גיטין פסולין, ואם נשאת הוולד כשר – כתב בכתב ידו, ואין עליו עדים; יש עליו עדים, ואין בו זמן; יש בו זמן, ואין בו אלא עד אחד; הרי אלו שלשה גיטין פסולין, ואם נשאת – הולד כשר. רבי אליעזר אומר: אף על פי שאין עליו עדים, אלא שנתנו לה בפני עדים – כשר, וגובה מנכס"
+    },
+    {
+      "target": "Gittin 83b",
+      "phrase": "אשתי",
+      "phrase_present": true,
+      "excerpt": " מאית, ומקיימא ליה לתנאיה! אלא אימא: ״כל ימי חייכי״ – אין זה כריתות, ״כל ימי חיי״ או ״חיי פלוני״ – הרי זה כריתות. בעא מיניה רבא מרב נחמן: ״היום אי את אשתי, ולמחר את אשתי״, מהו? תיבעי לרבי אליעזר, תיבעי לרבנן. תיבעי לרבי אליעזר – עד כאן לא קאמר רבי אליעזר התם, אלא דלמאן דקא שרי – קא שרי לעולם; אבל הכא – לא. או דלמא לא שנא. תיבעי לרבנן – עד כאן לא קאמרי רבנן התם, אלא דלא פסקה מיניה לגמרי; אבל הכא, כיון דפסקה – פסקה. בתר דבעיא, הדר פשטה:"
+    },
+    {
+      "target": "Shevuot 18b",
+      "phrase": "והזרתם",
+      "phrase_present": true,
+      "excerpt": "א עליו. אשכחן עשה, לא תעשה מנלן? אמר רב פפא, אמר קרא: ״לא תקרב״; ״לא תקרב״ נמי לא תפרוש הוא, דכתיב: ״האמרים קרב אליך אל תגש בי כי קדשתיך״. תנו רבנן: ״והזרתם את בני ישראל מטמאתם״ – אמר רבי יאשיה: מיכן אזהרה לבני ישראל שיפרשו מנשותיהן סמוך לוסתן. וכמה? אמר רבה: עונה. אמר רבי יוחנן משום רבי שמעון בן יוחאי: כל שאינו פורש מאשתו סמוך לוסתה, אפילו הויין לו בנים כבני אהרן – מתים; דכתיב: ״והזרתם את בני ישראל מטמאתם והדוה בנדתה״, וסמיך ליה: ״אחרי מות״. אמר רבי חייא בר אבא אמר רבי יוחנן: כל הפורש מאשתו סמוך לוסתה – הויין לו בנים זכרים, דכתיב: ״להבדיל בין הטמא ובין הטהר״, וסמיך ליה: ״אשה כי תזריע וילדה זכר״. רבי יהושע בן לוי אמר: הויין לו בנים ראויין להוראה, דכתיב: ״להבדיל... ולהורות״. אמר רבי חייא בר אבא, אמר רבי יוחנן: כל המבדיל על היין במוצאי שבתות – הויין לו בנים זכרים; דכתיב: ״להבדיל בין הקדש ובי"
+    }
+  ],
+  "source_database": {
+    "path": "/Users/david/Downloads/otzaria_latest/otzaria/seforim.db",
+    "bytes": 4899323904,
+    "sha256": "6ea764191e78c79374fe9a374eb4e30e3e01dcbadba44762452cf440df196b42"
+  },
+  "lexical_pattern_census": {
+    "scope": "Lexical paragraph counts inside the already selected 24,717-row corpus; these are candidates, not counts of incorrect or missing links.",
+    "counts": {
+      "recognized_citation_with_comma_attribution": 21,
+      "recognized_chapter_with_postfix_attribution": 14,
+      "rif_title_inside_brackets": 54
+    },
+    "examples": {
+      "recognized_citation_with_comma_attribution": [
+        {
+          "title": "בת עין",
+          "index": 1759,
+          "content": "<b>וזהו</b> בחינת קטורת שהכניסו בני אהרן למקדש (ויקרא י א), ואמר רבי ישמעאל שתויי יין נכנסו למקדש וכו' (ויק\"ר יב ה), פירוש יין מרמז לב' בחינות הנ\"ל, היינו ב' יודי\"ן מרמזים א' על בחינת יציאת מצרים, והשנייה מרמזת לבחינת קבלת התורה. והנו\"ן מרמזת על בחינת חמשים ימי הספירה. ובני אהרן השיגו אותן הבחינות יי\"ן בשלמות, ונכנסו למקדש באותן הבחינות, כמאמר לא אישתכחו כוותייהו בישראל (זח\"ג נו:), והכניסו בחינת קטורת בשלמות הבחינות הנ\"ל. רק שהשם יתברך רצה להמשיך בחינת יראה לעולם הזה על ידם כמאמר הכתוב (שמות כט מג) ונקדש בכבודי וגו' בקרובי אקדש (ויקרא י ג), לכן נכנס בהם שום בחינה שאינה שלמות, ותיכף ראו בעצמם עון הקלקול, ומסרו נפשם להשי\"ת בגודל תשובה מיראה עילאה עד שיצאה נשמתם בנשיקה כדאיתא באור החיים (ויקרא טז א ד\"ה או יאמר), ובזה המשיכו בחינת היראה בעולם."
+        },
+        {
+          "title": "פרדס יוסף",
+          "index": 4547,
+          "content": "וכל זר ל\"י תרומה, ביומא (פ\"ג.) באחזו בולמוס טבל ותרומה פלוג' מה מאכילין, ועפרד\"י דרוש י\"ט שהק' על הר\"ן דמחללין שבת על חולי ולא מאכילין נבלה שיש ריבוי לאווין על כל כזית, וחילול שבת בשחיטה רק פעם א', וק' דכאן פשיטא דצריך לתקן התרומה, ומאכילין אותו התרומה דרק איסור באותו כזית, ובטבל עובר על כל כזית ע\"ש מ\"ש בזה, ופליאה בעיני מה דפשיטא לי' דטבל לא משום תרומה רק גזה\"כ שטבל במיתה, וצ\"ע שלא הביא שפלוגתת הראשונים הוא, ברש\"י יבמות (פ\"ו.) דכל טבל אסור משום עירוב תרומה, ותוס' הק' עליו דא\"כ הי' ראוי שיהי' טבל מותר לכהן, ומלשון הר\"מ פי\"ב הי\"ט מתרומות ג\"כ משמע כרש\"י, ועי' תוס' קידושין (ל\"ח.) ד\"ה והה\"ד, ועי' רע\"ב ותפא\"י תרומות פ\"ט מ\"ד מ\"ש דרובן חולין, דאיסור טבל משום דמעורב בו תרומה, וכ\"כ רש\"י סנהד' (פ\"ג.), וע\"ע בנדה (ד\"ז.) טבל פתירא בי' תרומה, וכ\"כ הר\"ן נדרים (פ\"ד:), וע\"ש שהק' דראוי שיתבטל התרומה בטבל, וע\"ש במשניות ווילנא בתפארת יעקב, וראיתי בס' אתוון דאורייתא כלל ב' שהאריך בזה, ועל קו' הר\"ן תי' לפמ\"ש הר\"ן בע\"ז בסוגי' דזוז\"ג דהיכי דאפשר להיתר להיות כאיסור, ואיסור א\"א לעשות כהיתר לא בטיל ע\"ש, ושפיר אין תרומה מתבטל בטבל, דאפשר להיתר להיות כאיסור דעושה אדם כל כרי תרומה, ואף שצריך שישייר חטה א' שיהי' ניכרים כפ\"ד מ\"ה, עכ\"ז זאת החטה א\"א שתבטל את החטה של תרומה שהוא רק חד בחד ע\"ש, וכ\"מ בירושלמי חלה פ\"ג ה\"ה - גם להפמ\"ג בפתיחה לתערובות פ\"א ח\"א היכי דאין רוב היתר מבורר אינו מבטל האיסור, כגון, שנתערבו ג' חתיכות מג' בהמות, א' ניטל כבד ונשאר כזית במקום מרה, והב' נשאר במקום דבוקה בכליות, והג' במקום דבוקה לטרפש, אף דב' חתיכות כשרים מ\"מ אין ההיתר מבורר, ועי' פתחי תשובה סי' מ\"א סק\"א, וא\"ש קו' ר\"ן דכל חטה וחטה ראוי' שיקרא עלי' שם תרומה, ואין ההיתר מבורר ומשו\"ה לא מבטל התרומה שבו, ובגדולי טבל הוי תרי משהו, דטבל אסור רק משום עירוב משהו תרומה שבו, וכשנתבטל אח\"כ טבל בגידולי' הו\"ל ב' משהו ומותר לפמ\"ש בט\"ז יו\"ד סי' צ\"ב סקט\"ז, וא\"ש קו' תי\"ט נדרים פ\"ד מ\"ד דטבל הוי דשיל\"מ ע\"ש, ובב' משהו אף דשיל\"מ מותר ובגידולין הקילו בזה: ובמנ\"ח מ' ר\"פ אות ד' הביא ר\"מ פ\"ט ה\"י מתרומות, שאם מכר פרתו לישראל ולקח דמים אף שלא משך, אסור להאכילה תרומה שד\"ת מעות קונות, ובאבני מלואים סי' כ\"ח מביא ראי' דקנין דרבנן ל\"מ לדאורייתא, דנימא כיון דהפקר ב\"ד הפקר הוי קנין דאו' ע\"ש אריכות ובקומץ מנחה, ויש בזה קונטרס מיוחד בחמדת ישראל ח\"א (דף קט\"ז.) - ובמנ\"ח מ' רפ\"א כ' דלכאו' נ' דתרומה ככל איסורין דאינו חייב שלכד\"א, אבל להשאג\"א סי' ע\"ו דביה\"כ חייב שלכדה\"א דלא כ' לא יאכל רק לא תעונה, ולא פטרינן ביה\"כ רק אכילה גסה מטעם פרט למזיק, א\"כ בתרומה דגמ' ממעט פרט למזיק, א\"כ שלכד\"א חייב, אך בתוס' פסחים (כ\"ו.) ד\"ה שאני במעילה ילפי' חטא חטא מתרומה, א\"כ במעילה ג\"כ פטור שלכד\"א כמו בתרומה וע\"ש במנ\"ח אם אכל איסור ביה\"כ שלכד\"א חייב אף על האיסור, כיוןדתורה אחשבי' אכילה לענין יה\"כ הוי נמי אכילה לאיסור, כסברות השעה\"מ בגה\"נ של נבלה כיון דחייב משום גיד אף דאין בגידין בנו\"ט, מ\"מ עץ הוא ותורה אסרתה ממילא חייב נמי משום נבלה, אבל לא דמי לשם, בגיד דכ' לשון אכילה ע\"כ לא יאכלו וגו' ומ\"מ חייב משום גיד, ממילא נחשב נמי אכילה לענין איסור, אבל ביה\"כ דלא כ' אכילה רק לא תעונה, ולכן חייב על שלכד\"א דלאו עינוי הוא א\"כ אינו מוכח דהתורה אחשבי' כילה, א\"כ לענין איסור דכ' אכילה א\"ח אף ביה\"כ, ועי' בזה בנובי\"ת או\"ח סי' קט\"ו: ובר\"מ פ\"ח ה\"ה ממ\"א האוכל גה\"נ טמאה פטור דאין בגידין בנו\"ט ואינו נוהג בטמאים, ובה\"ו, האוכל גה\"נ של נבלה חייב ב', ותמהו כיון דאין בגידין בנו\"ט למה חייב משום נבלה וכמו בטמאה, וי\"ל דלכאו\"ק אמאי א\"ח שלכד\"א בכל איסורין נימא אחשבי' מדחזינן דאכל וער\"מ פ\"ה ה\"ה משבועות שבועה שאוכל ואכל דברים שא\"ר פטור שיצא ידי אכילה, וכן בשבועה שלא אכלתי ואכל שא\"ר, חזינן דסברא דאחשבי' סברא טובה, אבל ניחא לסברות לח\"מ שם, דהר\"מ כ' שם בנשבע להבא שלא יאכל ואכל שא\"ר פטור דאינו נחשב אכילה, והביא בשם הר\"ן דבאמת באוכל שא\"ר חשוב אצלו, ובשבועה שאוכל יוצא בזה דאי לא נחשב אצלו למה אכל, וכן נשבע שאכל ודאי נחשב אצלו כשאכל, אבל בנשבע להבא אחזוקי אינשא ברשיעא לא מחזקינן, ואמרי' להיפך אילו הי' נחשב אצלו לא הי' אוכל לעבור על שבועה, וידוע ד' הרשב\"א ורדב\"ז הובא במל\"מ פ\"י הי\"ח מגירושין, גבי אין אדם עושה בעילתו בעולת זנות, אבל אם בא על נדה דחזינן דהוא רשע לא אמרי' אין כו', וא\"כ א\"ש דגה\"נ של טמאה דמטעם טמאה פטור לא מחזקינן לי' לרשע, אדרבה מדחזינן דאכל ע\"כ אינו נחשב אצלו, אבל בגה\"נ של נבלה דמחייב משום נבלה, ולא שייך לא מחזקינן לי' ברשע דהוי רשע משום גיד, וע\"כ חייב משום נבלה: ובענין תרומה כתבתי בגליון למשניות תרומות הערות ואעלה אותם כאן: פ\"א מ\"א חמשה אין תרומתן תרומה חש\"ו עכו\"ם ותורם שאינו שלו, ובתפא\"י שלא ברשות בעלים, ואפ\"ה בתרם משלו ה\"ז תרומה, ערשב\"א נדרים (ל\"ו:) דזכות ל\"ש רק כשמפריש משלו על של חבירו אבל משל חבירו צריך דעת בעלים, ועיו\"ד סי' שכ\"ח ס\"ג וקצה\"ח סי' רמ\"ג, וערמב\"ן גיטין (נ\"ב) משמע דגם במפריש פירות חבירו על חבירו שייך זכיה, ועי' הגהות אמרי ברוך שם ויד שאול: והנה טבל בכ\"ש אוסר דכהתירא כך איסורו. דחטה א' פוטרת הכרי, בע\"ז (ע\"ג:) ובתד\"ה טבל, דבנדרים (נ\"ח.) וירושלמי כ' הטעם משום דשיל\"מ ולמה צריך ב' טעמים, ותי' דכהתירא כך איסורו ל\"ש בטבל לתרומת מעשר דיש לו שיעור, ומשום דשיל\"מ פעמים אין הבעלים בעיר ע\"ש, ולכאו' לפ\"מ דפסק בפ\"ד ה\"ב מתרומות דיכול לתרום משלו על של חבירו אפי' שלא מדעתו, א\"כ אף אין הבעלים כאן יכול להפריש ובחרש עי' נובי\"ק אה\"ע סי' נ\"ג, ובטורי אבן ריש חגיגה ד\"ה תנינא, דרק לפעמים החרשות סיבה הגורמת שאינו מדבר, ולהכי נכלל בשם חרש גם שאינו מדבר, אבל העיקר שם חרש על שאינו שומע בלבד פ\"ב מ\"ו תי\"ט סד\"ה כל, ועי' ביש סדר למשנה בזה, וי\"ל דבבכורות (נ\"ג:) ושני מינין דעלמא מנלן ומשני דמדרבנן, וע\"ש בתוס' דתרומת פירות דרבנן. וד' ר\"מ פ\"ב ה\"א מתרומות דתרומת פירות מדאו', ובספרי הובא בתוס' ועכ\"מ ומל\"מ, וא\"כ הר\"מ דבא ליתן טעם על כל מינין שלא יתרמו מזה על זה, ל\"ה סגי בדרשות דש\"ס משום דאכתי ק' שאר מינין מנ\"ל. ולזה הביא מדכ' כדגן מן הגורן, דלדעתו דס\"ל כספרי קאי קרא זה על כל המינין, אבל לש\"ס דילן גם פסוק זה לא איירי בתרומת פירות, ניחא לי' להביא הפסוק המוקדם בתורה, ועי' מזה בס' יבין שמועה מהג' שו\"ת שמן רוקח: פ\"ד ה\"ב תפא\"י אות ו' חולין שהופרש ממנו המעשר, א\"צ שיהי' המעשר קיים בשעת אכילת החולין, וכן מפורש בתוספתא פ\"ה דתרומות בדברי ר\"מ דאף שלא היתה אותה הסאה קיימת מפריש עלי' ואוכל, וע\"ס עטור בכורים, ושו\"ת פני האריה החי סי' כ\"ב: פ\"ד מ\"ג במשנה ראשונה, מראב\"ד פ\"ג ה\"כ שהטעם מוקף שלא יוכל לכוון שלא ממוקף, וכ\"כ בש\"ך יו\"ד סי' של\"א סקמ\"ט, ועי' דגול מרבבה וחכמת שלמה: פ\"ד מ\"ה שיהי' ניכרין, ועי' פ\"א מ\"ט מחלה, ורי\"ט אלגזי הל' חלה סי' ח' נסתפק אי בעינן שישייר שיעור כזית, או אפי' חצי זית חשוב שיעור עש\"ה, ובאתוון דאורייתא כלל כ\"ה, וע\"ע שו\"ת הרד\"ד קמא או\"ח סי' ל\"ה ד\"ה ולפ\"ז: פ\"ו מ\"ג תי\"ט נפשי חותה מאיסור, עי' חו\"מ סי' רל\"ד ס\"ב, וש\"ך יו\"ד סי' קי\"ט סקכ\"ז, ובס' קול סופר נסתפק אם האכיל תרומה לפועלים קטנים אי שייך בהו חותה דקטן לא הוזהר, או נימא כמג\"א סי' שמ\"ג דעכ\"פ הוא פגום. וגם שלא יהי' חוטא נשכר: פ\"ו מ\"ד בתוס' רע\"ק אות מ\"ד אף אי לפי דמים משלם מ\"מ שמין התרומה שאכל וכו', ועי\"ל בפשיטות כיון דנתפסין בקדושת תרומה א\"כ הכהן אינו משיג יותר ממה שמפסיד, דגם התשלומין אינן שווין דהא הם נעשין תרומה, וז\"פ וברור, וכ\"כ במשנה ראשונה כאן ותו\"ח ומנ\"ח מ' רפ\"א: פ\"ז מ\"א במזיד אינו משלם חומש, ותי\"ט מר\"מ שמזיד גדול עונו מנשוא, וכ\"כ הכ\"מ בפ\"ו ה\"א ממעילה הטעם דמעילה רק בשוגג, ועי' במשנה ראשונה שהביא מהרש\"א סנהד' ס\"ד., וזה ל\"ש בנלמד במה מצינו ששניהם שווים ע\"ש, ועי' בזה בפנ\"י קידושין (ב'.) תד\"ה וב\"ש, ומל\"מ פ\"ב הי\"ז מנזירות, גנת וורדים כלל ה', מלא הרועים ח\"ב בנין אב אות ג', ועמה\"ד אות ט', אתוון דאורייתא כלל כ\"ה, בית האוצר ח\"א כלל נ\"ו, ופרד\"י יתרו (קנ\"א): פ\"ח מ\"ג יגמור, עי' משנה ראשונה שהביא ר\"מ פ\"ה הכ\"ב ממעשר לא יגמור אכילתו בשבת עד שיעשר כו', וע\"ש במל\"מ דהוכיח מהכא דשרי לעשר בשבת דבר שלא נגמר מלאכתו, כיון דמה\"ת לא בא לעונת המעשרות ואיסורא דשבת רביע עלה רק מדרבנן ל\"ה כתיקון, והא דאין מגביהין תרומות ומעשרות ביצה (ל\"ו:) דוקא בדבר שחיובו מה\"ת, ומסברא כן הוא דעיקר טעמא דשבת קובעת משום וקראת לשבת עונג, ואיך יצוייר דטעם יהי' סיבה שלא יאכל, והא קרא צוח ככרוכי' כו' קום אכול, ומי לא עסקינן דאין לו דבר אחר לאכול עש\"ה, אבל צ\"ע דבריו דא\"כ בטבל דרבנן כגון עציץ שאינו נקוב מותר לעשר בשבת, ובעירובין (ל\"א:) במשנה אין מערבין בטבל ומוקי בגמ' בטבל דרבנן ע\"ש, ואי דהוי מותר לעשר ממילא הוי מותר לערב וצע\"ג, שו\"ר דטבל מצד עצמו לא חזי אף דיכול להפריש, וכתוס' עירובין שם (ל':) ד\"ה ולפרש דבעי שיהי' חזי השתא, ועי' תפא\"י שם אות י\"ז, וע\"ע פנ\"י ביצה (ל\"ד) ד\"ה שבת, וביאור גר\"א יו\"ד סי' של\"א ס\"ק קע\"ה: פ\"ח מ\"ח רע\"ב אף תרומה טמאה בעי שימור, עי' אבני מלאים בשו\"ת סי' י\"ח שמחדש להפו' דאין מבטלין איסור לכתחלה רק מדרבנן, מ\"מ בתרומה יהי' מה\"ת משום דע\"י הביטול נעשית חולין ופקע מיני' קדושת תרומה, ועובר על עשה ושמרת את תרומתי בביטול זה, דצוותה תורה לשמור קדושת תרומה לבל להפקיעה ולחללה עש\"ה, ולכאו' לפ\"ד אסור ג\"כ לאתשולי דג\"כ מפקיע לחולין, ואי\"ל דעוקר למפרע, ואגמ\"ל דלא הי' תרומה מעולם, ז\"א להב\"י יו\"ד סי' רכ\"ח דאם נדר מבני עיר, אסור לשאול מאדם שבאותו עיר אף דעוקר למפרע, ואגמ\"ל ע\"י השאלה שהי' מותר להנות ממנו, עכ\"ז אסור לישאל, דהשאלה גופי' הנאה הוא, וכמו כן בשאלה בתרומה אסור להפקיע קדושת תרומה, אך בנדרים (נ\"ט.) אי' דתרומה לא מצוה לאתשולי אבל רשות איכא נסתר הנ\"ל, ועי' אתוון דאו' כלל ט\"ו שהרחיב הדיבור בענין זה, (ומש\"ל כ\"ב ט\"ז ולקמן פסוק כ' ממנ\"ח) - ועי' שבת פ\"א מ\"ד בי\"ח דבר, בתוס' רע\"ק אות י\"ד בשם מהרש\"א, דהוי לי' למנקט תרומה טמאה שבמיתה, וי\"ל דחיוב מיתה רק בכזית, אבל העשה לשמרה בטהרה אפי' בפחות דג\"כ שם תרומה עליו ומסתמא בפיו מעט אוכלים ועשו\"ת כתב סופר יו\"ד סו\"ס ס' שהביא שטמ\"ק ב\"ב (פ\"ז.) בהטיף ג' טיפין בתרומה אמאי הקילו וכו', הרי דגם בתרומה דרבנן, ועי' שד\"ח ח\"י בפאת השדה מער' א' אות ו': פ\"י מ\"ה רע\"ב אין העץ מצטרף עם הפריו וכו', הפמ\"ג בשער התערובות ח\"ג פ\"א נסתפק באם חצי זית בשר שחיטה וח\"ז נבלה נפלו לס' חצאי זתים ירקות, אי מותר דיש ס' כנגד האיסור או דטעם בשר נרגש וחיך אוכל יטעם ע\"ש, והנה קשה מכאן דאין טעם ההיתר מצרף שיאסר בנו\"ט, וכה\"ק בשו\"ת שאילת שלום יו\"ד סי' ס\"ג, וכן ק' מערלה פ\"ב מט\"ז חתיכה של ק\"ק כו' מותר לכהן אף דטעמן שוה מסתמא, והנה באו\"ה כלל כ\"ה דין כ\"ג כ' דמותר להוסיף היתר ול\"ש מצא מין את מינו וניער דהיתר אינו מינו של איסור, ובענין זה יש מקומות הרבה בפמ\"ג ואפרטם: בפמ\"ג שם סופ\"ד ובמשבצות סי' צ' סוסק\"ב ד\"ה והנה, צ\"ב סקט\"ז, צ\"ח רסק\"ג, צ\"ט סקי\"ג, ק' סק\"א ד\"ה ויצא, בשפ\"ד סי' י\"ג סקי\"ז, פ\"ז סק\"ג, באו\"ח באשל תנ\"ב סק\"ו, ומשבצות שי\"ח סקט\"ו, וע\"ע בהגהות הגרי\"ש על פמ\"ג יו\"ד, שו\"ת בית שלמה סי' קכ\"ה, ברוך טעם שער התערובות ד\"ד פ\"ד בהג\"הבשם הגהות מרדכי פכ\"ה סי' תשל\"א, בשו\"ת פנ\"י בפסקים סי' שס\"ח, בס' משמרת שלום על פמ\"ג יו\"ד צ\"ב סקט\"ז, ושו\"ת מהר\"ם שיק יו\"ד סי' קי\"ד, והרוצה לעמוד על הדברים יעיין בהמקומות שציינתי ויתברר לו: פ\"י מ\"י כבושה אוסרת, ובחוו\"ד סי' ק\"ה סק\"ב מ\"ש בזה בכבוש בהתירא בלע מותר, ותרומה הוי התירא כמ\"ש רשב\"א ע\"ש, ובהגהות רש\"ש פ\"ה מ\"ו, ועי' בשביעית פ\"ז מ\"ז ובתי\"ט שם, ועי' מג\"א סי' תמ\"ז סקט\"ז דכבוש בהתירא בלע מותר ע\"ש בשם ד\"מ, ועי' ס' שערי שמחה שער ב' סי' י\"א בזה, ושואל ומשיב תליתאה ח\"א סי' תי\"ג: פי\"א מ\"י במשנה ראשונה הביא ר\"ש בהנאת כילוי אסור מדרבנן, ובצרכי רבים לא גזר ובטבל מה\"ת, ועמ\"ש במל\"מ פ\"ב הי\"ד מתרומות, וענובי\"ת או\"ח סי' קל\"ד, דהוכיח מר\"מ פ\"ה ה\"ט מאסורי מזבח דהנאה של כילוי בטבל רק מדרבנן, וע\"ע רשב\"א שבת (כ\"ו.) ועי' בשד\"ח מער' ט' כלל י', וע\"ע מל\"מ פי\"א הי\"ח מתרומות, ובמנ\"ח מ' ר\"פ אות ד' דאף אי הנאת כילוי דרבנן בזרים בתרומה, מ\"מ בטבל מה\"ת, ועפנ\"י שבת, ובמנ\"ח מ' רפ\"ד אות ב' דז\"פ דאין הנאת כילוי יותר מאכילה, רק דאכילה חמור דהוי בלאו נוסף או בחיוב מיתה בידי שמים, אבל איסור יש ע\"ש, והנה מילתא דפשיטא לי' נסתפקו האחרונים אי כל הנאת כילוי יש חיוב מיתה ביד\"ש, ועי' בזה באתוון דאורייתא כלל כ\"ה, וע\"ע בשבת (כ\"ו.) ברש\"י ותוס', ומנחות (ס\"ז: ופסחים ל\"ד.) - ובמנ\"ח הק' להסוברים הנאת כילוי רק מדרבנן אמאי לא יהי' מה\"ת הא מוטל עליו מ\"ע דהפרשה, אך ז\"א דרק אם רוצה לאכול יש מ\"ע דהפרשה, אבל באינו רוצה לאכול אין כאן מצות הפרשה, וכמו שחיטה דאין מצוה חיובת, וכ\"ה במג\"א סי' ח' סק\"ב, אך הט\"ז ביו\"ד סי' א' סקי\"ז, כ' דטבל אינו דומה לשחיטה, ואף אם אינו רוצה לאכול מצוה להפריש - ואם א' אוכל תרומה והקיאה אי מותר לזר יש שיטות דדוקא בכהן האוכל דנתחלל בהיתר מותר לזר אח\"כ, ועמל\"מ פי\"א רה\"ח מתרומות דלשיטות דגם נתחללה באיסור הוי מחוללת, א\"כ טבל דילפי' מולא תחללו א\"כ אם נתחלל שוב אין כאן איסור, ובמנ\"ח מ' רפ\"ד אות ב' כ' דז\"ד בטבל לתרומה דנפק\"ל מולא יחללוהו, אבל הטבול למעשרות דנפק\"ל מלא תוכל לאכול לא נתחלל והיא כשאר איסורין עש\"ה: פ\"ט מ\"א שנות אליהו, הפה שאסור, בכתובות (י\"ח:) מבואר דאין אדם משים עצמו רשע אפי' ע\"י הפה שאסור ע\"ש וצ\"ע, ועי' בית האוצר ח\"א כלל ק' ושם במשנה ד' הביא הפריש בין הקדש למע\"ש, ובבית האוצר כלל, ק\"א, הביא מפ\"ד מ\"א דמע\"ש ועוד מקומות, דאין חילוק בין מע\"ש להקדש דאין לו אלא מקומו ושעתו וצ\"ע ובר\"מ פי\"א ה\"ח מתרומות סך כהן בשמן תרומה ומעגל ישראל על גביו, וע\"ש במל\"מ דוקא בתרומה אבל בטבל אף שנתחלל אסור, וד' כ\"מ ומל\"מ צע\"ג שלא הביאו תוס' מנחות (ס\"ט.) ד\"ה דבלע ותו\"י כתובות (ל':) - וע\"ע ביראים סי' קע\"ד ובס' סביב ליראיו שם הביא נמ\"י דכהן טמא א\"מ אלא באוכל תרומה טהורה ולא בתרומה טמאה, ח\"מ אף על תרומה טמאה, וכמ\"ש ר\"מ פ\"ו ה\"ו מתרומות, וי\"ט ה\"ב מסנהדרין, ועל ח\"מ ושעה\"מ, ובר\"מ מפורש בירושלמי בכורים פ\"ב ה\"א, והטעם כמ\"ש רדב\"ז דבשלומא הכהן דטהורה מותרת, הטמאה מחוללת ועומדת, אבל בישראל דאפי' טהורה אסורה א\"כ אפי' אם הוא טמא והתרומה טמאה אינה נקראת מחוללת: ובר\"מ פ\"י ה\"ב כשם אכילת תרומה בכזית כן שתייתה בכזית, וכ' כ\"מ שהוא מתוספתא פ\"ו. ומפרש בחסדי דוד שאיסור שתי' ילפי' מלא יאכל כאכילה, וק' דבדם כ' וכל דם לא תאכל, ואעפ\"כ אי' ביבמות (קי\"ד) דבכזית וע\"ש בערוך לנר, ובקובץ דרושים חוב' ז' סי' ס\"ב כ' אחי הרה\"ג ר' שלמה זאב נ\"י דעיקר שם דם נופל על צליל כמנחות (כ\"א.) דבעינן ראוי לזריקה, והו\"א שאינו חייב אם הוקפה, וכ' תורה בלשון אכילה לרבות אף נקרש, והר\"מ כ' בלשונו האוכל מן הדם כזית חייב אבל בלא נקרש דינו ברביעית ע\"ש הרבה, ובשו\"ת רע\"א סי' קנ\"ד, ושו\"ת הרד\"ד או\"ח קמא סי' ח' -: במנ\"ח מ' ר\"פ אות ב' הביא ר\"מ פ\"ז הי\"ז מתרומות דעבד של ב' שותפים אסור בתרומה, ובפנ\"י גיטין (מ\"א:) הביא שהוא משנה מפורשת בפ' אלמנה לכ\"ג ס\"ז., ובזית רענן אמור יצא לידן בדבר חדש דעבד של ב' כהנים אינו אוכל בתרומה דצ\"ל קנין כספו המיוחד לו ע\"ש, וק' מיבמות (ס\"ז.) בת ישראל שניסת לכהן לא יאכל עבדיו בתרומה מפני חלקו של עובר, וערש\"י שעובר פוסל וא\"מ, או דעובר במעי אמו זרה הוא זר, א\"כ מבואר דעבד של ב' שותפים אוכל בתרומה, ועי' קול תורה שנה ב' סי' י\"ב ומנ\"ח וקומץמנחה העיר בזה ולא הביא זי\"ר - ובפנ\"י קידושין ר\"פ האומר ד\"ה מעכשיו כ' במקדש מעכשיו ולאחר ל' יום ובא אחר וקדשה תוך ל' יום אפי' ב' כהנים לא תאכל בתרומה, דלא הוי קנין כספו של כל א', ומגיטין (מ\"ב.) בולד כהנית שנתערב בולד שפחה, מיקרי קנין כספו דאם יבא אליהו ויאמר בחד דהוא עבד ע\"ש וה\"נ אוכל ממנ\"פ – ובענין תרומה עי' הרבה בבית האוצר ח\"א מסי' קס\"ז עד קע\"ב – ובענין ארוסה בס' אמבוהא דספרי דף ר\"ב:"
+        },
+        {
+          "title": "שו״ת מוהר״ץ",
+          "index": 801,
+          "content": "<b>תרגום</b> כתובים כתבו התו' (שבת קט\"ו ע\"א, ב\"ק ב' ע\"ב) שלא חברו ר' יוסף דהרי עדיין בזמן ר\"ג הזקן נמצא תרגום איוב, וע' ריטב\"א מובא בכותב ריש מגילה, אולם התעוררו מן (מגילה כ\"א ע\"ב) במגילה והלל עשרה מתרגמין, הרי שהיה תרגום כתובים נמצא אז ורש\"י מחק גירסא זאת, דהרי אין תרגום בכתובים, והחכם ר\"י צונץ התעורר דהרי רש\"י עצמו (תענית י\"ח ע\"א) מביא תרגום תהלים, וכן (מגילה י\"ג ע\"ב) מביא רש\"י תרגום אסתר, ואנכי אוסיף דהרי רש\"י (חגיגה כ\"ב ע\"ב) ד\"ה ויצבט לה תרגם ואושיט לה, הרי דמביא תרגום רות, ועוד מצאתי רש\"י בפירושו לשמואל א' י\"א פסוק ח' ויפקדם בבזק, הביא קרא משלי כצרור אבן במרגמה וגו' והתרגום היך ביזקא דכיפא בקלעא ע\"ש, ותרגום זה נמצא אצלנו אות באות במשלי על פסוק זה הרי דהשתמש רש\"י ז\"ל בתרגומים אלו, ויותר תמוה דהרי במדרש מובא כבר תרגום ירושלמי על תהלים ע' תנחומא פ' פקודי וז\"ל וכן אמר דוד ירושלים הבנויה כעיר שחברה לה יחדיו, ותרגם ירושלמי דמתבניא ברקיע לאתחברא כחדא בארעא, ונמצא כן לפנינו וכבר התעורר בזה החכם הנ\"ל, והנה מכאן אין ראי' גדולה כל כך דאפשר דדבר זה הוא הוספה מזמן אחרון על הגליון כמו שנמצא במדרש זה מאמר מן ר' שרירא גאון, ומן ר' משה הדרשן, אולם אנכי מצאתי ענין חדש דבמדרש רבה מביא קרא עם תרגום, ונמצא אצלנו בתרגום ירושלמי: ע' ב\"ר פי\"ג לבשו כרים הצאן, אריב\"ל בשעה שהמטר יורד בהמה מבקשת תפקידה, מ\"ט לבשו כרים הצאן, ולבשו דוכרניאי ענא, וכן הוא לפנינו בתרגום תהלים שם, וע' תוס' (ר\"ה ח' ע\"א) ד\"ה לבשו: וכן מצאתי ב\"ר ר\"פ וישב, נסו ואין רודף רשע, ערק רשיעי ולא רדיפין לי' כן הוא באמת בתרגום משלי אות באות: וגם תוס' השתמשו הרבה בתרגום כתובים ע' תוס' (ע\"ז י\"ב ע\"ב) ד\"ה הבולע נימא, ותוס' (שם כ\"ב ע\"ב) ד\"ה רגלא, וע' תוס' (ב\"ב ד' ע\"א) ד\"ה שכל הביאו תרגום אסתר וע' (שם ט\"ז ע\"ב) ד\"ה בכוחלא שהביאו תרגום שיר השירים, אולם ט\"ס נפל שם במ\"ש תרגם יונתן נרד וכרכם, ובאמת תרגום שיר השירים אינו מן יונתן, רק היה כתוב ת\"י היינו תרגום ירושלמי וטעו והדפיסו יונתן כמ\"ש לעיל בשם הגאון אזולאי ע\"ד התוס' סוף חגיגה, עכ\"פ הביאו תרגום שה\"ש, והחכם הנ\"ל מביא כי הערוך מביא במקומות אין מספר תרגום כתובים, וצ\"ל דזה דכ' רש\"י דאין תרגום בכתובי', היינו כי לא נתחב' התרגו' בימי התנאים, ומפ\"ז לא יתכן לשון הברייתא, בהלל ובמגילה עשרה מתרגמים דהרי אז לא היה כתובים מתורגם, אבל פשיטא דבזמן חכמי א\"י בעלי המדרש וירושלמי נתקן תרגום זה, ומפני שהיה יקר תרגום זה בצרפת לא השתמש רש\"י בו רק לפרקים כגון בעת חברו מסכת תענית ופי' על שמואל. וגם תרגום כתובים נלקה בחסר ויתיר, ומצינו במדרש מובאים איזהו תרגומים על מקראי קודש בכתובים ואינם לפנינו, ע' ב\"ר ר\"פ וישלח קדמה פניו הכריעהו, קדמי לרשע עד דלא יקדמונך ולא נמצא אצלנו ע\"ש, וע' (נזיר ג' ע\"א) דיש ספרים דגרסו ומתרגם ר' יוסף ושולח מים על פני חוצות, דכד משקין מיא לפירו ורבו, ודגריס הכי לא משתבש, דהרי תרגום איוב היה עדיין בזמן רבן גמליאל הזקן כמו שנזכר (שבת קט\"ו ע\"א) אולם תרגום זה אשר מביא הש\"ס לא נמצא אצלנו<sup class=\"footnote-marker\">21</sup><i class=\"footnote\">אחר שהחלטנו למעלה פ\"ג דתלמוד בבלי מאוחר לירושלמי, וגם הראינו דבמדרש רבה נזכר הרבה ענינים מן תרגום ירושלמי, הנה יוקשה לנו הרי אנו רואיו בתרגום ירושלמי הרבה אגדות מבבלי, כמו הך אגדה (חולין ס' ע\"ב) דהלבנה אמרה א\"א לשני מלכי' להשתמש בכתר אחד וא\"ל הקב\"ה לכי ומעטי עצמך, נזכר בת\"י (בראשית א' ט\"ז) וז\"ל ומן בתר כן אשתעית סיהרא עלוי שמשא לישנא תליתאי ואזדרעת, וע' טור או\"ח ה' שבת סי' רפ\"א בשם אביו הרא\"ש דיש גורסים בתפלת אל אדון בשבת ראה והקטין צורת הלבנה והכוונה שראה טענות הלבנה נגד החמה, והקטינה ע\"ד אגדה הלזו, ומכאן תשובה להחלטת הרב הגדול הכולל מוה' שי\"ר דתפלה זו מן האיסיים נתקנה, ובלי ספק הם לא יתמכו יסודותם על אגדות כאלו, ובפרט להכניס ענינים אלו בתפלות, ואגדה זו מאמירת לה\"ר לא נמצא באגדות א\"י, וגם לא בספר פרקי דר' אליעזר: וכן (שם פסוק כ\"ז) וברא ד' ית אדם ברמ\"ח אברין ובתלת מאה ושיתין וחמשא גידין וזה לא נמצא בשום אגדה, וע' (מכות כ\"ג ע\"ב) שס\"ה מצות ל\"ת נגד שס\"ה ימים, אבל שס\"ה גידין לא נמצא בשום אגדה תלמודית, רק בספרי הקבלה המאוחרים. (שם ה' כ\"ד) וקרא שמי' מטטרון ספרא רבא, הנה הך דחנוך הוא מטטרון, וכל ענין מטטרון לא נמצא בשום אגדת ארץ ישראל, וע' תוס' (יבמות ס\"ז ע\"ב) ד\"ה שר העולם: דהביאו דחנוך הוא מטטרון מן מס' דרך ארץ, ולא זכרו תרגום זה, אע\"פ דהי' כבר מסודר לפניהם וע' תוס' (ברכות ח' ע\"ב) אפילו עטרות ודיבון, ואפשר ד\"ז הוא הוספה: (שם י\"ט כ') הנה נא העיר הזאת קרובה לנוס והוא מצער קרתא הדא קרובא מותבנהא וכו' והוא נבחר וקלילן חובהא (שבת י\"ב ע\"ב) אבל במדרשי א\"י לא מצאתי דרשה זו: (שם כ\"א כ\"ב) ותקח לו אשה מארץ מצרים ותרגם ונסיב ית עדישא ותרכה ונסיבת לה אמה ית פטימא, כבר כתבתי במאמר אגרת בקרת כי הרב החכם הכולל מוה' נחמן הכהן עוררני, דהרי ידענו כי עדישא אשת מחמד, ופטימא היתה בתו של מחמד נביא הישמעאלים, שהיה כבר אחר חתימת שני התלמודים, ומחבר זה התרגום כבר ידע זאת ע\"כ שהיה אחר חתימת התלמוד:<br><b>עוד</b> פ' מקץ שלשה השריגים שלשה ימים תלתא אבהת עלמין אינון אברהם יצחק [ויעקב] כן הוא (חולין צ\"ב ע\"א) אבל לא נמצא במדרש וירושלמי ע\"ז: שם את שני בני תמית ית בני תקטול בשמתא נגד המדרש פ' מקץ וגם נגד גמרא (מכות י\"ב ע\"ב) דוקא יהודה נידה עצמו אבל לא ראובן. שם וטבוח טבח והכן ופרע בית נכסתא וסב גיד נשיא (חולין צ\"א ע\"א) פרע להם בית השחיטה, והכן טול גיד הנשה ע\"ש, וזה רק בבבלי ולא בשום מדרש א\"י. פ' ויגש ושאול בן הכנענית תרגם ושאול הוא זמרי דעבד עובדי דכנענאי בשיטים לא נמצא במדרש רק בבבלי (סנהדרין פ\"ט ע\"ב). פ' ויגש ומקצה אחיו לקח חמשה אנשים ויציגם לפני פרעה תרגם ומקצת אחוי דבר חמשה גוברין זבולון דן ונפתלי גד ואשר, וזה דעת הבבלי (ב\"ק צ\"ב ע\"א) דאותן שנכפלו בשמות המה החלשים ואותן הציג לפני פרעה, אבל דעת המדרש שהוא אגדת א\"י אותן שלא נכפלו המה החלשים והן ראובן שמעון לוי ויששכר ובנימין, (ע\"י) [עי'] תוס' שם בב\"ק וגם רש\"י כאן, ולפ\"ז ראינו דתרגום זה הוא תרגום של א\"י וכאן הלך בשיטת הבבלי נגד אגדת ירושלמי:<br><b>שם</b> ואת העם העביר אותם לערים תרגם ועמא דקריתא אעבר למדינתא מן בגלל אחוי דיוסף דלא יתקרון גלוילאי כן הוא אצלנו בבלי (חולין ס' סוף ע\"ב) אבל אין זכר לזה במדרש א'י. שם וישב ישראל בארץ מצרים בארץ גושן ויאחזו בה, תרגם ויתיב ישראל בארעא ומצרים ובנו להון בתי מדרשים כן הוא אצלנו (יומא כ\"ח ע\"ב) מימיהון של אבותינו לא פרשה ישיבה מהם, היו במצרים ישיבה עמהם וע' ג\"כ רמב\"ם פ\"א מה' עכו\"ם כי מש\"ס דיומא הוציא דבריו, ומרן הכ\"מ לא העיר שם על המקור, עכ\"פ דברי התרגום המה ע\"פ הבבלי הנ\"ל. פ' ויחי כי עלית משכבי אבך אז חללת יצועי עלה, תרגם ארום אתחשיב לך כאלו עלתה לאיתא דמשמיש עמה אבוך בעידן דבלבילתא שויי דסליקה עלה, כן הוא בבלי (שבת נ\"ה ע\"ב) כל האומר ראובן חטא אינו אלא טועה אלא שבלבל יצועי של אביו: פ' ויחי וישאו אותו בניו וגו' ויקברו אותו במערת שדה המכפלה ובתרגום שם ושמיע פתגמא לעשו רשיעא וכו' ולא היה שביק ליוסף למקבר ית אבוי וכו' רמז לחושים בר דן ונטל סייפא וקטל רישא דעשו וכו' ע\"ש כל הענין לא מצאתי במדרש רק בש\"ס בבלי (סוטה י\"ג ע\"א): פ' וארא השכם בבקר וגו' הנה יוצא המימה הא נפיק למינטר קוסמין עילוי מיא היכא כאמגושא, ענין זה דפרעה אמגושא הי' (מועד קטן ח\"י ע\"א) פרעה שהי' בימי משה אמגושי הי', וכמדומה לי דלא מצאתי לשון אמגושי בשום מקום בתלמוד א\"י, דכל הכת הזה הי' רק בבבלי, פ' בשלח פן ינחם העם בראותם מלחמה דילמא יתהוון עמא במיחמהון וכו' בני חילא משבטא דאפרים וכו' היינו הוו גרמיא יבושיא דאתא יתהון מימרא דד' על ידי דיחזקאל, נמצא אצלנו (סנהדרין צ\"ב ע\"ב) מאי ניהו מתים שהחיה יחזקאל אמר רב אלו בני אפרים ע\"ש, ולא מצאתי ענין זה במדרשי א\"י. פ' בשלח וילכו שלשת ימים במדבר ולא מצאו מים וטיילו תלתא יומין במדברא בטלין מן פקודיא (ב\"ק פ\"ב ע\"א): ועל קרא שם שם לו חק ומשפט תרגם גזירת שבת וקיים איקר אבא ואמא דיני פדעא ומשקופי וקנסין דמקנסי לחייביא, ואולם (סנהדרין נ\"ו ע\"ב) אמרינן שבת ודינים וכיבוד אב ואם במרה נאמר, ואולי חבלות וקנסות בכלל דינים הם אולם שם נאמר דנצטוו על ז' מצות בני נח ג\"כ, ובמ\"א הארכתי בזה, וכדברי תרגום מבואר גם כן במכילתא, ומה שסיים ותמן נסייא בנסיונא עשיריתא, אפילו יפרש דהעם ניסו להקב\"ה בעשרה נסיונות, הנה יוקשה (דבעירובין ט\"ו ע\"א) מבואר דבמרה לא הי' רק נסיון אחד ע\"ש וצ\"ע. מה שתרגם והכינו אשר (יבואו) [יביאו] אשר נאמר במן, ויערבון בבתיהון וישתתפון בדרתיהון תמוה דהרי עירובי חציררת ושתופי מבואות אינם רק דדרבנן, ואיך נוכל להכניס דרשות אלו במצות המפורשות בתורה, וע' רש\"י לקמן שבו איש תחתיו אל יצא איש ממקומו מכאן סמכו לתחום שבת ועקרו אינו רק מד\"ס ע\"ש, וכן צ\"ל דברי המתרגם שלנו כי תרגם שמה ג\"כ, ולא יפוק אינש מאתרי' לטיילא בר מתרין אלפי גרמידי, וע' (שבת פ\"ז ע\"ב) מר סבר אשבת אפקוד אתחומין לא אפקוד, ומ\"ס אתחומין נמי מפקוד וע' תוס' ד\"ה אתחומין: שם ויבא עמלק וילחם עם ישראל ברפידים תרגם והוה נסיב וקטל גוברין מדבית דן דלא הוה עננא מקביל יתהון מן בגלל פולחנא נוכראה די ביניהון, כוונתו על פסל מיכה שהי' אצל שבט דן בשעת עברם בים ע' (סנהדרין ק\"ג ע\"ב): פ' יתרו והודעת להם את הדרך ילכו בה, תרגם ותהודע להון ית צלותא דייצלון בבית כנשתהון וית אורחא דיבקרון למריעין ודיהכון למקבור מתיא ולמגמול בה חיסדא, הנה (ב\"ק סוף דף צ\"ט וריש ק' ע\"א) תני ר' יוסף והודעת להם זה בית חייהם, ופירש\"י היינו ת\"ת, את הדרך זו גמילות חסדים ילכו ביקור חולים, בה זו קבורה, אשר יעשון לפנים משורת הדין, הנה כל הדרש של התרגום מבואר שם, אבל הך ויהודע לן צלותא דיצלון בבית כנשתהון לא נמצא שם ולא בש\"ס (ב\"מ ל' ע\"ב) ולא עוד רק דעת הרמב\"ן בס' המצות מ\"ע ה' תפלה אינה רק דרבנן, ואפילו לשיטת הרמב\"ם דס\"ל בריש ה' תפלה כי תפלה דאורייתא אבל מודה דנוסח התפלה לכ\"ע אינו רק דרבנן, וצ\"ל דגם זו אינו רק אסמכתא דהרי למדו מכאן בקור חולי' וגמילו' חסדים, ומ\"מ כ' הרמב\"ם פי\"ד דאבל ה\"א דכל אלו אינם רק דרבנן ואסמכינהו על קרא ואהבת לרעך כמוך ע\"ש, ואולי ס\"ל להרמב\"ם ז\"ל כיון דפרשה זו אמרה יתרו אין לחשוב הדרשות היוצאות מן דרבנן למצות ובפרט אם ס\"ל דיתרו בא קודם מתן תורה הנה כלל גדול אצלנו אין למדין דבר מקודם תורה, ע' רמב\"ם פ\"א מה' אבל ה\"א דאע\"ג דנאמר ויעש לאביו אבל שבעת ימים ניתנה תור' ונתחדש דאין אבלות רק יום א': שם פ' יתרו ויתיצבו בתחתית ההר, תרגם ומן יד תלש מארי עלמא ית טוורא וזקפי' באוירא, (שבת פ\"ח ע\"א) ואין זכר לדרוש זה במכילתא ומדרשות של חכמי א\"י. פ' משפטים אם שלש אלה לא יעשה לה ותפוק מגן בלא כסף ברם גט יהיב לה תמוה מאוד, מדוע יהיה כאן גט כיון דלא קדשה, וצריך לומר דכיון דקי\"ל (קידושין י\"ט ע\"א) דלא כר' יוסי בר' יהודא ומעות הראשונות שנותן האדון להאב בתורת קידושין נותן, וא\"כ איך אפשר שיפקעו הקידושין בלא כלום ומפ\"ז הצריך המתרגם גט לאשה שנמכרה ולא יעדה לעצמו ולא לבנו ולא סייע בפדיונה, אבל צ\"ע כי לא מצינו שום תנא דיסבור כן ואצלנו הלכה דמעות הראשונות לקידושין ניתנו ע' רמב\"ם פ\"ד מה' עבדים ה\"ז וצ\"ע: שם וכי ינצון אנשים ונגפו אשה הרה וגו' ענוש יענש ומתרגם מתקנסא יתקנס וולדא צ\"ע דבריו דמי וולדות ממון גמור ולא קנס. שם זובח לאלהים יחרם כל מאן דדבח לטעוות עממיא יתקטל בסייפא ונכסוי יתגמרון צע\"ג, דהרי קי\"ל הרוגי ב\"ד נכסיהם ליורשים (סנהדרין מ\"ח ע\"ב) וליכא מאן דפליג. פ' תשא ושמרו בני ישראל את השבת לעשות את השבת, תרגם וינטרון בני ישראל ית שבתא למיעבד תפנוקי שבתא צ\"ע דהרי עוגג שבת לא למדו חז\"ל (שבת קי\"ג שם קי\"ט) רק מדברי קבלה מדכתיב וקראת לשבת עונג, וע' רמב\"ם פ' שלשים מה' שבת ה\"א ארבע מ\"ע יש בשבת שנים מן התורה זכור ושמור ושנים מדברי סופרים כיבוד ועונג ומתפרשים ע\"י הנביאים ואולם ע' (יבמות צ\"ב ע\"א) למען תלמוד ליראה את ד' אלהיך כל הימים זו שבתות וימים טובים, וכ' רש\"י שם הוי למד להזהיר שלא לבטל עונג שבת, וע' שו\"ת הרשב\"א סי' קכ\"ז דכ' דהוא דרשה גמורה ע\"ש. פ' תשא וירא העם כי בושש משה תרגם כד חמין דעבר זימנא דקבע להון ואזל סיטנא ואטעינן הוא מאמר ש\"ס בבלי (שבת פ\"ט ע\"א) בא שטן וערבב את העולם ואין זכר לזה במדרש: פ' תשא הגה אנכי כורת ברית נגד כל עמך אעשה נפלאות תרגם ברם ממך יפקון אוכלוסין דצדיקין וכו' ואסליקונין מתמן ואשרינון מן לגיו לנהר סמבטיון לא נמצא במדרשות רק אגדה מקובלת בפי המון העם כי בני משה שוכנים מעבר לנהר סמבטיון: פ' שמיני קאפ' י\"א פסוק א' ויתפרשון מסואבות תמני סרי מיני טרפות לא נמצא רק בבלי (חולין מ\"ב ע\"א). פ' אחרי ושלח ביד איש עתי המדברה ויפטור ביד גבר די מזמן מן אשתקד למהך למדברא דבריו צ\"ע אם אמנם דרשינן (יומא ס\"ו ע\"ב) עתי שיהא מזומן אבל רק מזומן מערב יו\"כ, ולא משנה העבר וע' רש\"י ורמב\"ם דפירשו שיהא מזומן מעיו\"כ. פ' קדושים ואהבת לרעך כמוך תרגם ותרחמית לחברך דמן את סני לך לא תעביד לי', כן הוא (שבת ל' ע\"א) מאמר הלל לגר, ולא מצאתי זה בתרגומי בבל, והנפלא בזה דהלל שהי' בבלי בחר בתרגומים שנהגו בני א\"י: שם ובשנה הרביעית יהיה כל פריו קודש הלולים לד' תרגם יהא כל אינבי' קודש תושבחן קדם ד' מתפרק מן כהנא הנה (ברכות ל\"ה ע\"א) דרשו קודש הלולים שאומרים עליו שירה, אולם מה שסיים מתפרק מן כהנא תמוה מה ענין כהן לכאן? הרי הבעלים מחללים אותו והוא להם וע\"ז נאמר ואיש את קדשיו לו יהיה ע' רמב\"ם סוף ה' נטע רבעי, וכ\"מ שם וצ\"ע: שם ולא תעוננו תרגם ולא אחורי סנהדרין עיינין דבריו תמוהים, ושמעתי כי היה כתוב ולא אחודי עיינין כמו שדרשו (סנהדרין ס\"ה ע\"ב) מעונן זה האוחז את העינים, ואחד רשם לו על הגליון כי פירוש זה דמעונן היינו אחודי עינים נמצא בסנהדרין, וטעה המדפיס והדפיס תיבת סנהדרין בתוך התרגום ואמת: פ' קדושים ואיש אשר יתן שכבתו בבהמה מות יומת ואת הבהמה תהרוגו תרגם ותקטלון ית אתתא באטלת אבנין, וית בעירא בקולפי קולפא פי' הערוך ערך קלף דהוא מכה בשבט, וקשה דאנן קי\"ל (סנהדרין כ' ע\"א) כמיתת הבעלים כך מיתת השור, וע' (שם נ\"ד ע\"ב) דילפינן דמיתת הבהמה בסקילה, וע' רמב\"ם פי' המשניות שם לפי שנא' ואת הבהמה תהרוגו, ונאמר במסית כי הרוג תהרגנו, וכמו שמסית נסקל כמו כך הבהמה, ואיך כתב התרגום וית בעירא בקולפי וצע\"ג, ועוד מיתת קולפי היינו ע\"י הכאה בשבט, ולא שמענו כלל מיתה כזו, ורק ד' מיתות שמענו סקילה שריפה הרג וחנק, זולת זה לא ידענו עונש אחר?: שם ואיש אשר יקח את אחותו וגו' חסד הוא תרגם ארום חסדא עבדית עם קדמאי מן בגלל דיתמלא עלמא מנהון כוונתו למ\"ש (שם נ\"ח ע\"ב) אמרתי עולם חסד יבנה קין נשא אחותו ע\"ש. פ' אמור ועניתם את נפשותיכם, תרגם ותענון ית נפשתיכון במיכלא ומשתיא והניית בין בני, ותמרוקין, ותשמיש ערסא, וסנדלא, הנה ד' עינויים אינם רק דרבנן, ואפשר דס\"ל כשיסת הר\"ן ר\"פ בתרא דיומא דכל עינויים המה מה\"ת, רק דהתורה מסרה להחכמים כמו מלאכת חול המועד, והם התירו במלך ובכלה דרשות להם לרחוץ, והניית בין בני היינו הנאת המרחץ דבני בלשון תרגום מרחץ, אולם לאו דוקא רחיצה במרחץ נאסרה ביו\"כ, רק כל רחיצה אף נטילת ידים נאסר וצ\"ע ועיין לעיל פ' אחרי קאפ' ט\"ז ך\"ט שם הגירסא ובין הויית בני וצ\"ל הניית בני, ומ\"ש כאן הניית בין בני, הנה תיבת בין הוא ט\"ס. פ' בחוקותי לא מאסתים לכלותם תרגם לא אמאסינון במלכותא דבבל ולא ירחק מימרא יתהון לשיצאותאון במלכותא דיוון, למפסק קיימא במלכותא דאדום, ארום אנא ד' אלהיכון ביומא דגוג, ע' תורת כהנים פ' בחקותי לא מאסתים בימי אספיאנוס -היינו רומי והוא אדום - ולא געלתים בימי יון לכלותם להפר בריתי בימי המן כי אני ד' בימי גוג, ועיין (מגילה י\"א ע\"א) דמצינו שתי דרשות שונות על פסוק מן רב ומן מתניתא, ובשתיהם נכלל גם הצלה דהמן מה שנחסר פה בתרגום. פ' בהעלותך, איש כי יהיה טמא לנפש או בדרך רחוקה, תרגם לטמי בר נש דמית או דייב סגיר או דמרחק באורח עלמא בקריית לילה הנה מה שכלל בקרא זה זב ומצורע אינו לפי הדין, כיון דמקרא זה נשמע איש נדחה ואין צבור נדחה (פסחים ס\"ז ע\"א) וזה דוקא בטומאת מת אכל ברוב זבים אין פסח בא בטומאה, ועוד מה שכלל כאן טומאת קרי, הנה בכה\"ג קי\"ל שוחטין וזורקין על טמא שרץ אחר שטבל והזה דהרי יכול לטבול ולטהר ולאכול הפסח בלילה, וזה היה השאלה של טמאי מתים שהיה שביעי שלהם והיה יכולים לאכול הפסח בלילה כמו שדרשו (פסחים צ' ע\"ב) ולא יכלו לעשות הפסח ביום ההוא אבל בלילה יכולים, ורק בטומאת מת גלי תורה דאין שוחטין וזורקין אבל לא בשאר טומאות ע' רמב\"ם פ\"ז מה' ק\"פ ולשיטת הראב\"ד גם בטמא מת שו\"ז אחר שטבל והוזה, עכ\"פ מדנדחו כאן לפסח שני, ע\"כ לא איירי פרשה זו בטומאת קרי, דאינו רק טמא עד הערב, ואיך תרגם דמירחק באורח עלמא בקריית לילה וצע\"ג. פ' שלח ויקריבו אותו המוצאים אותו מקושש עצים תרגם וקריבו יתי' בתר דאתרו בי' ותלשי סהדיא דהשכחו יתי' תלש קיסין ע' (סנהדרין מ' ע\"א) המוצאים אותו מקושש מכאן דצריך לקבלת התראה ולפי' התוס' על התראה תוך כדי דיבור, או ע\"ז שצריך שיאמר על מנת כן אני עושה. פ' שלח ועשו להם ציצית ויעבדון להון ציצית לא מן נימיא ולא מן סיסיא ולא מן גרדיא אלהין לשומהון יעבדון ע' (סוכה ט' ע\"א). פ' קרח ואם בריאה יברא ד' ופצתה, ואם לא אתברי פום לארעא מן שירויא אתברי לה כדין (נדרים ל\"ט ע\"ב): פ' חקת ונתתם אותה אל אלעזר וגו' ושחט אותה לפניו תרגם וכהנא אוחרא יכוס יתה קדמוי בתרין סימניא וכו' ונבדיקנה בי\"ח טרפות הדין דפרה אדומה פסולה כשהיא טרפה ילפינן (חולין י\"א ע\"א) משום דחטאת קריא רחמנא, אולם להיפך אמרינן שם דאין אפשרות בבדיקה אחר טריפות משום דכ' ושחט ושרף מה שחיטתה כשהיא שלימה כך שריפתה כשהיא שלימה וצ\"ע ומ\"ש וכהנא אחרא יכוס פסק כרב דשחיטת פרה בזר פסולה (יומא מ\"ב ע\"א), אולם מה שתרגם על ואסף איש טהור ויכנוש גבר כהין דכי ית קוטמא דתורתא וכן תרגם בסמוך (פסוק י\"ט) והזה הטהור וידי כהנא דכיא צ\"ע דהרי אמרינן (שם מ\"ג וע\"א) ואסף איש טהור להכשיר הזר וכן אמרו שם הכל כשרין להזות, וליכא מאן דפליג: שם הנוגע במת לכל נפש אדם, תרגם דיקרב בשכיבא לכל בר נשא, ואפילו לילדא בר ירחין צריך להגיה בר תשעה ירחין כמ\"ש בסמוך פסוק י\"ג כל דיקרב בשכיבא ובוולדא בר תשעה ירחין צע\"ג דהרי אפילו הנפל מטמא כל שמא לאויר העולם, ול\"א חז\"ל בכ\"מ כלו חדשיו בעינן, ה\"מ לפדיון בכור, ולאבילות, ולענין מילה וכדומה, אבל מה ענין טומאת מת לנפל? ובפירוש אמרו במשנה (נזיר מ\"ט ע\"ב) על המת ועל כזית מן המת הנזיר מגלח, ומוקי ר' יוחנן בנפל שלא נקשרו אבריו בגידין, וע' תוס' שם, וגם (חולין פ\"ט ע\"ב) דעל טומאת אהל נאמרו דברי ר\"י וצ\"ע: ומה שתרגם פסוק ך\"ב וכל אשר יגע בו הטמא וכל מידעם דיקריב בי' מסאבא ולא בהיסטא, צ\"ע דהרי טומאת הסיט כטומאת משא בכ\"מ ע' רמב\"ם פ\"א מה' טומאת מת: שם ויעש משה נחש נחושת וגו' והביט אל נחש נחושת, תרגם והוה כד נכית חיויא וכו' ומכוון ליבי' לשום מימרא ד' (משנה ר\"ה ך\"ט ע\"א) וכי נחש ממית או מחיה אלא בזמן שמתכוונים לבם לאביהם שבשמים: תרגום על והב בסופה ונחלים ארנון דשני מצורעים היו והלכו בסוף המחנה (ברכות נ\"ד ע\"ב) וכן תרגומו על כן יאמרו המושלים ביצרם באו ונחשוב חשבונו של עולם נמצא (ב\"ב ע\"ח ע\"ב) וכן מה שמספר התרגום פסוק ל\"ה דעוג עקר הר בר שיתא פרסא וזמין ד' זוחלא ופכר טוורא הכל מבואר (ברכות נ\"ד ע\"ב) אכן בשינוי קצת, דשם איתא עקר הר בר תלתא פרסא ושם נאמר דהנמלים נקרו את ההר: פ' בלק קאפ' ך\"ב ל' ואמרת לית הדא אתנא דידי שאילא היא בידי וסוסיא דידי שריא ברטיבא (ע\"ז ד' ע\"ב) ורק אגדה בבלית היא ולא ירושלמית: שם פסוק ל\"ט היא קרתא דסיחון הוא ברושא לא ידענו שום עיר בא\"י בעבר הירדן ושמה ברישא, זולת עיר ברוססא או בורסא, במחוז נאטאליען, לא רחוקה מעיר קאנסטאנטינא: שם קאפ' ך\"ד ב' וחזא ית ישראל שריין לשבטיהון ולא הוו תרעיהון מכוונין קבל תרעי חבריהון (ב\"ב ס' ע\"א): שם פסוק י\"ט וישיצי שיזבותא דמשתייר מן קאנסטנטוני, כבר התעוררו המבקרים, דמכאן מוכח דתרגום יונתן עה\"ת היה בזמן אחרון עת התחילה אמונת הנוצרים בימי הקיסר קאנסטאנטין אשר הסיב עיר ביצאנץ על שמו, ועשה בעיר קאנסטאנטינאפעל בירת מלכותו. שם פסוק ך\"ה ויפקון באוכלוסין סגיאין מן למברניא בלי ספק כוונתו על מדינת לאמבארדיא אשר עיר מייאלאנד הבירה בתוכה ועם לאנגבארדן אשר יצאו מן מדינות אשכנז, במאה החמישית למספרם, כבשו את חלק איטליא התחתון, והסיבו המדינה על שמם, וגם מזה מוכח שנתייסד תרגום זה אחר חתימת תלמוד בבלי, וכבר זכרו המבקרים גם ראי' זו. ך\"ה פסוק ד' סב ית כל ריש עמא ומני יתהון דיינין וידונין דינין דקטולין (סנהדרין ל\"א ע\"א) חלק להם בתי דינים. שם פסוק ז' וחמא פנחס בן אלעזר ואדכר הלכתא וכל הענין (שם פ\"ב ע\"א): פ' פנחס שם פסוק י\"ב ואעבדיני' מלאך קיים ויחי לעלמא למבשרא גאולתא בסוף יומיא, עיין רש\"י (ב\"מ קי\"ד ע\"א) דפנחס זה אליהו, ובאליהו נאמר סוף מלאכי הנני שולח לכם את אליהו לפני בוא יום הגדול: שם פסוק י\"ג וחילף דאחד רומחא בדרעי' וכו' יזכון כהניא לתלת מתנן (חולין קל\"ד ע\"ב): וכן מה שתרגם פ' ט\"ו כזבי בת צור דמתקרי' שלונאי, מאמר ר' ששת (סנהדרין פ\"ב ע\"ב): תרגם קאפ' כ\"ו פסוק י\"א בני קרח לא מיתו במותנא ולא לקו ביקודתא (שם ק\"י ע\"א): שם קאפ' ך\"ז פסוק ד' לית אנן חשובין כביר ואמו כנטרא יבם (ב\"ב קי\"ט ע\"ב): שם קאפ' ל\"ג והוה כיון דחמא בלעם חייבא את פנחס כהנא ופרח בתרי' וכו' (סנהדרין ק\"ו ע\"ב) נזכר דמצאו בפנקס של בלעם דפנחס הרגו: שם פסוק ך\"ב ברם לחודהון בלא חלדותהון הכוונה בלי חלודה, דאם יש חלודה על הכלים, אין מועיל הגעלה עיין או\"ח סי' תנ\"א: וכן מ\"ש קאפיטול ל\"ב פסוק ל\"ו וית קרתא דתרין שוקהא מכבשן במרמירא היא בירשא לא ידענו כוונתו, וארלי כמ\"ש למעלה על עיר ברוססא, ואינה רחוקה מן ים מארמארע, אשר אצל העיר קאנסטאנטינאפעל מתאחד עם הים השחור, ואצל עיר גאליפאלי מתאחד עם ים האיים או ים התיכון. ל\"ה פסוק ך\"ה ומטול דלא צלי ביומא כיפורי בקודש קודשיא על ג' עבירן קושטן וכו' טעם זה מבואר (מכות י\"א ע\"א) שהיה להם לבקש רחמים על בני דורן, אולם בתלמודנו אינו מבואר על יו\"כ, אבל ממילא ידוע דתפלת כה\"ג בק\"ק עשתה רושם. פ' דברים א' ט\"ו וסוכלתנון מרעיוניהון לא אשכחית (נדרים ך' ע\"ב) ואלו נבונים לא אשכח. שם ב' ו' אוכל תשברו מאתם עיבררא תזבון מנהון כד חי, הנה בישולי עכו\"ם אינו רק דרבנן ולא נאסר אז, וגם לאסור משום שנתבשל בכליהם הרי סתם כלים של עכו\"ם אינם בני יומם, ובל\"ז אם נאכל כמות שהוא חי שוב אין על הבישול שום איסור דכללא היא דנאכל כמות שהוא חי א\"ב משום בישולי עכו\"ם: ג' פסוק י' וכל הבשן עד סלכה תרגם וכל מתנן עד סלווקיא הכוונה על מדינות קילקי דמצינו בתלמוד ה\"פ גריס הקילקי, ואצלנו בשם ציליציא ולדעת התרגום היינו סלכה. שם פסוק י\"ג בית פלך טרגונא היינו מדינת טרכונא אשר היה שייך לבני הורדוס כמבואר ביוסיפון מלחמות הרומיים, וכן מצינו בירושלמי מגילה ספרא דטרכונת וכן הגירסא כאן במכונה ירושלמי אטרכונא: פ' ואתחנן פסוק כ\"ה ההר הטוב הזה והלבנון וטוור לבנון דבי' עתיד למשרי שכינתא, (גיטין נ\"ו ע\"ב) ואין לבנון אלא בהמ\"ק וע' (יומא ל\"ט ע\"ב) למה נקרא שמו לבנון שמלבין עונותיהם של ישראל, פ' ראה קאפ' י\"ג ו' והנביא ההוא וגו' יומת, תרגם ונבי שיקרא וכו' יתקטל בסייפא וכן לקמן פ' שופטים קאפ' ח\"י פסוק ך' הכפיל הדבר דנביא שקר מיתנבא בשם ע\"ז מיתתו בסייף זה נגד ההלכה (סנהדרין פ\"ט ע\"א) נביא שקר מיתתו בחנק דכל מיתה האמורה סתם הוא חנק, וע' רמב\"ם פ\"ט מה' יסה\"ת וצע\"ג. שם קאפ' י\"ד ז' השסועה שלולא דלי' תרין רישין ותרין שדראין הואיל ולית בזיני' חזי לאתקיימא, כן הוא (חולין ס' ע\"ב) אולם צריך להגיה כאן כמו התם תרין גבין ולא תרין רישין: שם י\"ד ך\"א לא תבשל גדי בחלב אמו תרגם לית אתם רשאין למבשלא כל דכן למיכול בשר בחלב, הנה הרמב\"ם פ\"ט מה' מא\"ס ה\"ך כ' דבשר בחלב אסור בבישול כל שכן באכילה, ושתק התורה מבת מפני שכ\"ש מבת הבת ע\"ש, ועתה טעם הרמב\"ם מבואר בתרגום דאכילה אסור משום כ\"ש מבישול: שם ט\"ז ג' שבעת ימים תאכל עליו מצות שבעת ימים תיכלון לשמי' פטיר, לא ידעתי פירושו אכילת מצה כל שבעה אינו חובה גם א*צ לשמה? פ' שופטים ט\"ז ך\"א היכמא דליתיכון רשאין למנציב אשירתא וכו', היכדין ליתיכון רשאין גברא טיפשא עם דייניא חכימא (סנהדרין ז' ע\"ב): שם פסוק ך'\"ב היכמא דליתיכון רשאין למקמא קמא, היכדין ליתיכון רשאין למנאה לפרנסא גברא זדנא דרחקי' ד', הנה כלשון זה כ' הרמב\"ם פ\"ג מה' סנהדרין ה\"ח וז\"ל ועוד אמרו כל המעמיד דיין שאינו הגון כאלו הקים מצבה שנא' ולא תקים לך מצבה ע\"ש ומרן הכ\"מ תמה דלא ידע המקור לדברי רבינו, ועתה דברי רבינו מפורשים בתרגום ירושלמי וע' מהרי\"ק שורש קי\"ז דרמז הכ\"מ עליו דהביא ראי' מדברי המדרש. שם קאפ' י\"ז פסוק א' לא תזבח לד' אלהיך וגו' כל דבר רע תרגם או כל מדעם ביש דגזיל ואנוס, דרשא זו לא מצאתי בשום מקום ובש\"ס (סוכה ל' ע\"א) טרחו למצוא קרא דדברי קבלה דכ' הקריבהו לפחתך, ולא למדו מכאן: שם פסוק ט\"ו שום תשים עליך מלך, תרגם תתבעון אולפן מן קדם ד ומבתר כדין תמנון עליכון מלכא, כוונתו דקודם המנויה צריכים לשאול באורים ותומים, ובזה יתיישב הקו' איך כעס הקב\"ה על ישראל כששאלו מלך בימי שאול: שם פסוק ט\"ז לחוד לא יסגון לי' על תרין סוסוון, לא ידעתי פירושו ואנה מצינו, כי אסור לו למלך להחזיק יותר מב' סוסים, אולי דריש מיעוט סוסים שנים: ויכתבון לו סביא ית פרשא אורייתא הדא, המצוה שיכתוב בעצמו, ולא הזקנים, וכן החוב לכתוב לו שתי ספרי תורות, וגם לא סגי פ' המלך לבד רק כל התורה כולה, ובפרט דאין כותבין פרשיות פרשיות וגם אם אין החוב רק על פרשה אחת צריך לכתוב כלה מטעם זה כמ\"ש הרמב\"ם פ\"ז מה' יס\"ת ה\"א ע\"'ש, וע' רמב\"ם פ\"ב מה' מלכים: פ' תצא י\"ט פסוק ט\"ו לא יתקיים סהדי דחד בגבר לכל סרחן וכו' ברם על מימרא דחד למתפרעא על טומרייא על מיא, סהיד חד יומי למכפור ית מה דמסהיד עלוי, הכוונה דעל הנסתרות אשר נגלו ע\"י המים היינו סוטה שנודע לנו מצב הדבר ע\"י שתיית מים המאירים, ובזה קי\"ל דאם יש עד אחד שנטמאה אינה שותה, ע' פ\"ק דסוטה, וכן חייבה התורה שבועה נגד עד אחד וז\"ב: שם פ' ך\"ב פסוק ך\"ב כי ימצא איש שוכב עם אשה תרגם ואפילו אין מעברא לא תשהינא עד דתיליד (עירוכין ז' ע\"ב), ולנערה לא תעשה דבר תרגם לית לעולימתא דין קטול אלהין גברא יפטריני' מני' בגיטא, כבר התעוררו בזה הרב פני יהושע והרב הפלאה חי' (כתובות נ' ע\"ב) דהרי אנן קי\"ל אונס בישראל מותר, ונאמר והיא לא נתפשה אסורה הא נתפסה מותרת, והנה הגאונים הללו רצו לתרץ דהתרגם דגם אשת ישראל צריכה גט, ס\"ל כאבוה דשמואל דחיישינן שמא נתרצית לבסוף, ואולם גם לאבוה דשמואל אינה רק חשש דרבנן, אבל לא מה\"ת, ובתשובה להרב החריף מהו' צבי הירש טעבעלס כ\"ץ מפראג הארכתי, ויהי' נדפס אי\"ה בחלק שו\"ת ואכ\"מ. שם קאפ' ך\"ג פסוק ך\"ב כי תדור גדר וגו' כי דרוש ידרשנו ד אלהיך, תרגום ארום מתבע וכו' ובקורבנא לא יהא חוב ופסולא, דבהפתיק מרא עלמא קאי, כוונתו דמפ\"ז אין הקרבן פסול משום דכל היכי דאיתא בי' גזא דרחמנא איתא, (ר\"ה ו' ע\"א) ואפותיקי הוא עניין קיום כמו אוצר המכונה בלשון חז\"ל בי גזא. שם קאפ' ך\"ד פסוק ו' לא יחבול רחים ורכב ולא יהוי גבר אסר חתנין וכלין בחרשין, הגה מצאתי דוגמתו במדרש בראשית רבה פ' ך' על קרא והוא ימשול בך א\"ר יוסי הגלילי יכול ממשלה מכל צד, ת\"ל לא יחבול רחים ורכב והכוונה שלא ישמש שלא כדרכו, וכמדומה לי שראיתי הערה זו בס' אחד. שם שם פסוק י\"ז ולא תחבול בגד אלמנה תרגם ולא ימשכן חד מנכון כסו דארמלתא דלא יקומין שיבבון בישין ויפקון עלה טיבביש (צ\"ל שמא) ביש כד תהדרון משכונא לה, והוא אצלנו (ב\"מ קט\"ו ע\"א סנהדרין ך\"א ע\"א) ר\"ש אומר עליה אין ממשכנין אותה, מפני שזקוק להחזיר לה ומשיאה שם רע בשכנותיה ע\"ש. שם ך\"ה פסוק ג' ארבעים יכנו לא יוסיף, תרגם ארבעים יצליף וחסיר חד ילקנו לא ישלים דלמא יוסיף למלקייה על ל\"ט אילין מלקות ויסתכן, טעם זה מבואר ברמב\"ם פי' המשנה פ\"ג דמכות על המשנה שם (ך\"ב ע\"א) כמה מלקין מ' חסר אחת שנאמר במספר ארבעים, כ' וידוע שזה שנא' ארבעים וכו' וילקה למטה מן הארבעים כפי מה שיוכל לסבול כדי שלא ימות ע\"ש, וכ\"כ בספרו הי\"ד פי\"ז מה' סנהדרין ה\"א שכ' בזה\"ל לפיכך אמרו חז\"ל אפילו הבריא ביותר מכין אותו ל\"ט שאם יוסיף לא הכהו רק מספר הראוי ע\"ש: שם פסוק י\"ב וקצותה את כסה ותקטעון ית פיסת ידה, פה צע\"ג בכ\"מ דרכו של תרגום לפרש כפי ההלכה, יד תחת יד מתרגם דמי ידא חליף ידא, וכן בכ\"מ וכאן תרגם לפי פשוטו כי לפי ההלכה גם כאן הוא ממון ולא קציצת יד, ע' רש\"י חומש כאן וצ\"ע. פ' תבא ך\"ו פסוק ג' ובאת אל הכהן, ותעלון לות כהנא די יהוי ממני לכהן רב, ואולם לפי ההלכה לא שמענו שנצטרך בהבאת הביכורים כהן גדול, וסגי בכל כהן שיהיה, ואולי עיקר הבאתו היה להממונה על המקדש היינו כה\"ג, ויתכן ג\"כ לשון המקרא אשר יהיה בימים ההם, אבל הוידוי והתנופה כשרים בכל כהן ומפ\"ז בפסוק ד' ולקח הכהן תרגם ויסב כהנא ולא פרט כהן רב: שם ך\"ח פסוק ל\"ו ועבדתם שם אלהים אחרים עץ ואבן, הנה אונקלס תרגם ותפלח תמן לעמא פלחא טעוותא אעא ואבנא, ובת\"י ותהווי מסקי ארנונין לפלחי טעוון, וע' רמב\"ם פי' המשנה (ע\"ז י\"א ע\"ב) כ' בזה\"ל ולפיכך יודע לך שכל עיר של אומה שיש להם בית ע\"א, בלי ספק אותה העיר אסור לעבור בה בכוונה וכ\"ש לדור, אבל אנחנו תחת ידיהם וכו' ונתקיים בנו ועבדתם שם אלהים אחרים מעשה ידי אדם – מעשה ידי אדם לא נמצא בקרא וט\"ס נפל בדברי הרמב\"ם - עץ ואבן עכ\"ל, וכוונתו לדברי התרגומים הללו בביאור הפסוק: פ' וילך ל\"ח פסוק י\"ב הקהל אנשים ונשים וטף תרגם גובריא למילף ונשיא למשמע וטפלא לקבולי עליהון אגרא (חגיגה ג' ע\"א) אנשים באים ללמוד נשים לשמוע טף ליתן שכר למביאיהן: פ' האזינו ל\"ב פסוק ד' הצור תמים פעלו רבון כל עלמיא ד' מרבע יומא לד חולקין, ג' שעות עסוק בתורה, ג' עסוק בדינא ג' (מכרזג) [מכרז ג'] בין גבר לאיתא וגזר למרומם ומאיך, וג' מפרנס כל ברייתא (ע\"ז ג' ע\"ב), אכן שם נאמר ג' משחק עם לויתן, ופי' המתרגם היינו מזווג (זיויגום) [זיווגים], דלויתן היינו חיבור וזיווג, כמ\"ש בירושלמי מ\"ק פ\"ק סוף ה\"ה תני לא תעורר אשה על לוויתה במועד ומפרש היינו בעלה שנא' העתידים עורר לויתן וע' רש\"י איוב ג' ז' דרמז לדברי ירושלמי וע' ויקרא רבה פ\"ה דר' יוסי ב\"ח השיב למטרוניתא דהקב\"ה מזווג זיווגים ע\"ש: פ' ברכה ל\"ג פסוק י\"ט, כי שפע ימים (יונקו) [יינקו] תרגם ויתפרנקון מן טריתא, וחלזונא ואחדון ויצבעון מאדמי' תיכלא לחוטי גולותהון, ומן חלא מפקין אספקלרינן ומנא זגונותא, כ\"ז אצלנו אות באות (מגילה ו' ע\"א). בסיפור מיתת משה רבינו כי מת בז' אדר ונולד ג\"כ ביום זה, אצלנו (קדושין ל\"ח ע\"א). ושאר סיפור מיתת משה נלקח מספר דברי הימים של משה, ונזכר ג\"כ בילקוט: הרבה סיפורים בתרגום הוציא מאיזהו ספרי אגדה אשר נעלמים עד כה מאתנו, כמו פ' ברכה ל\"ד פסוק ג', וית גלוות תלמידי אלישע, דגלי מן קרוות דקליא מאתן אלפין, לא ידענו ענין זה: ענין ארמילוס רשיעא הנזכר שמה, וגם ביונתן בן עוזיאל בתרגומו על (ישעי' י\"א פסוק ד') על קרא וברוח שפתיו ימית רשע, תרגם ג\"כ ובמליל שפיתי' ימית ארמילוס רשיעא, וע' מ\"ש בס' הדרשות מהחכם רי\"צ שהתעורר ג\"כ בזה: וענין ארמילוס שיהיה בימי המלך המשיח היא אגדה מקובלת באומה, ולא נתבארה בפרטות במדרשות, רק בספ' סדר היום ובמלכיאל ובשאר ספרים אחרונים המדברים מאיכות ביאת משיח:<br><b>היוצא</b> מן המקובץ, כי אם אמנם אין להכחיש קדמות תרגום ירושלמי, אשר כבר המשנה הזכירה אותו, בפ\"ג דמגילה, האומר מזרעך לא תתן להעביר למולך לא תתן לאעברא בארמיותא, ועוד קודם לזה הזכיר הלל הנשיא את תרגומו ואהבת לרעך כמוך מה דלך סני לחברך לא תעביד, ובמדרש וירושלמי נזכר ה\"פ תרגום, אשר אנו מוצאים בת\"י עה\"ת לפנינו, ע\"כ מוכרחים אנו להחליט דבזמן קודם לא היה רק תרגום לבד, לפרש הכתובים בלשון המדובר, ופי' התורה לפי ההלכה, אכן בה\"פ נטה מן ההלכה, כמו שהראיתי למעלה והציג דינים חדשים לפנינו, ומפ\"ז לא היתה פעולתו רצויה בעיני בעלי התלמוד, ונתנו לתרגום בבלי היינו תרגום של אונקלס משפט הבכורה, כי אונקלס לא פירש המקראות ע\"ד דרשה רק לפעמים רחוקים, בשירת הים, ובשירת האזינו, (לברכת) [וברכת] משה ופ' בלעם, ובדינים הנצרכים להמון בירר הקרא לפי ההלכה, ובאותן הדינים המסורים רק לב\"ד, תרגם דברים ככתבם, אבל עכ\"פ לא הכניס בפירושים הלכות חדשות להיפך מן ההלכה, כמו שהנהיג המתרגם הירושלמי כמ\"ש למעלה, ופה אעיר עוד על מ\"ש פ' אמור ך\"ג מ\"ב דסוכה צריך שתהיה לשם ד' כבית שמאי (סוכה ט' ע\"א), ואולם בסוף הימים אחר חתימות שני התלמודים, הנה הוסיפו בו דרשות ואגדות מן המכילתא ספרא וספרי תנחומא פרקי דר' אליעזר וגם מספרי הקבלה, כמו שמצינו במיתת משה פ' שמות במראות הסנה נזכר שם מלאך זגנואל, ובפ' ברכה במיתת משה שמות המלאכים, יודיאל, אוריאל, יפיפיה, ובפרט הרבה דרשות ואגדות מש\"ס בבלי הוסיף המקבץ האחרון בתרגום זה, עד שפסק, להיות תרגום ושב להיות מדרש בכל פרטיו, ונזכרו הרבה וויכוחים פ' בראשית דיבור ד' עם המלאכים בשעת הבריאה, טענות קין, וענין ארוך לבאר דברי אברהם שאמר במה אדע כי אירשנה, ומצינו שמה העתקות אות באות מן המדרש כמו בסוף פ' וישב ולא אדכר כתבא דכתיב ליט יהוי גברא די יתרחיץ בבישרא, ובמדרש ע\"ז נאמר ארור הגבר אשר שם בשר זרועו, העתיק לשון המדרש שם לדרוש הפסוקים, וכדומה מצאתי שם הרבה דרשות אשר מסיים זה שאמר הכתוב, ומני אז נתקבל אצלנו כמדרש התורה, וזה הוא הטעם אשר לענין שנים מקרא ואחד תרגום, אגו נותנין לאונקלס היתרון, כי אונקלס הוא רק מתרגם, ותרגום ירושלמי שלפנינו הוא מדרש, וע' תוס' (ברכות ח' ע\"ב) כי מן הדין מותר לקיים שנים מקרא ואחד תרגום בירושלמי, ובכ\"ז לא הנהיגו מאז בכל תפוצות הגולה רק בתרגום בבלי המכונה אונקלס, מפני שקרוב יותר לפשט:<br><b>ועתה</b> נשים עין על התרגומים הנמצאים אצלנו, על שאר כתבי קודש ונתחיל מן <b>יונתן בן עוזיאל</b> על נביאים ראשונים ואחרונים:<br><b>הנה</b> בתרגומו על נביאים ראשונים מצאתי מובא בו איזהו אגדות, אשר מצינו בתלמוד ובמדרש, ואחר כי תרגום יונתן היה נודע היטב לחז\"ל שוב יקשה מדוע ל\"א דבר בשם אומרו ועכ\"פ מדוע לא הביאו סיוע לדבריהם מן התרגום: (שופטים ה' ז') הרים נזלו מפני ד', תרגום טורא דתבור טורא דחרמון וכו' מתרגשין דין עם דין וכו' דין אמר עלי תשרי שכינתא וכו' תשרי שכינתא על טורא דהוא חלש זעיר מכל טוריא וכו', (מגילה ך\"ט ע\"א) למה תרצדון הרים גבנונים למה תרצו דין וע' ילקוט תילים ותרגום שם: (שופטים י\"ח ל\"ט) ותהי חוק בישראל תרגם והוי לגזירא בישראל, בדיל דלא לאסקא גבר ית ברי' וכו' כמה דעבד יפתח ולא שאל לפנחס כהנא, ואלו שאל הוי פריק יתי' בדמין, (ע' מדרש פ' חיי שרה וס\"פ בחקותי), וע' רש\"י (תענית ד' ע\"א) ד\"ה לא צויתי שמביא דברי התרגום ודברי המדרש ג\"כ: (שמואל א' ב' ה') שבעים בלחם נשכרו תרגם על בנוהי דהמן אתנביאת ואמרת דהוו שבעין בלחמא וכו' (מגילה ט\"ז ע\"ב) דרשו על בניו של המן וע' רש\"י שם שמביא תרגום יונתן כאן: (שמואל א' י\"ג א') בן שנה שאול במלכו תרגם כבר שנא דלית ליה חובין (יומא ך\"ב ע\"ב וירושלמי פ\"ג דבכורים) כבן שנה שלא טעם טעם חטא, ומי שנתמנה נשיא מוחלין לו עונותיו. שם שם פסוק ד' ויפקדם בטלאים תרגם באמרי פסחיא ע' רד\"ק ואברבנאל, ובאמת מצינו (פסחים ס\"ד ע\"ב) פעם אחת ביקש אגריפוס לדעת מנין ישראל א\"ל לכהן גדול תן עיניך בפסחים ע\"ש, ראינו דע\"י מנין הפסחים ידעו מספר עם ישראל: שם שם ט\"ו, י\"ז, ראש שבטי ישראל אתה, תרגם ברם זכות שבטא דבנימין אבוך גרמא לך די בעו למעבר בימא קדם בני ישראל, כן הוא (סוטה ל\"ז ריש ע\"א) וע' רש\"י תילים ס\"ח, שמביא תרגום דכאן, וכן פי' תרגום על תילים פסוק זה דשם בנימין צעיר רודם, ורש\"י ז\"ל לא היה לפניו תרגום תילים, ומפ\"ז הביא שם תרגום יונתן כאן ע\"ש. שם ך' ט\"ז וביקש ד' מיד אויבי דוד, ואתפרע לי' ד' מיד סנאי דוד, ע' רש\"י דהכוונה כיון שאמר אתה וציבא תחלקו את השדה יצאה ב\"ק רחבעם וירבעם יחלקו המלכות, (יומא ך\"ב ע\"ב) וכן ת\"י: שם שם פסוק י\"ט ביום המעשה תרגם ביומא דחולא ע' רש\"י (מגילה כ\"ב ע\"ב) ד\"ה ראשי חדשים דמכאן מוכח דראש חודש לאו יום החול רק אסור קצת בעשיית מלאכה והיינו לנשים, כמפורש בפדר\"א פמ\"ו ע\"ש וע' מרן ב\"י טואו\"ח ה' ר\"ח סי' תי\"ז: שמואל ב' ך\"ב ך\"ו, עם חסיד תתחסד עם אברהם דאשתכח חסיד קדמך בויקרא רבה פ' שמיני מובא בילקוט. שם שם פסוק ך\"ח את עם עני תושיע וית עמא בית ישראל דמתקרו בעלמא הדין עם חשיך בילקוט כאן בשם מדרש: שם ך\"ג ז' ובאש שרוף ישרפו בשבת עתידין לאתוקדא יוקדון באתגלאה בית דינא רבה למיתב על כורסא דינא, כן הוא שוחר טוב מובא בילקוט שרוף ישרפו בשבת זו סנהדרי גדולה שבלישכת הגזית: שם שם ך\"ד ט\"ו מהבוקר עד עת וועד מעדן דמתנכיס תמידא ועד דמתסק (ברכות ס\"ב ע\"ב) אמר שמואל סבא משעת שחיטת התמיד עד שעת זריקתו ע\"ש: (מלכים א', ו' א') בחדש זיו תרגם בירח זיו נצניא, כן (ר\"ה י\"א ע\"א) דאית בי' זיוא לאילנא וע' רש\"י כאן: מלכים ב' ד' א' ואשה אחת מנשי בני הנביאים עבדך אישי מת, תרגם עבדך עובדיה מת כן הוא בשמות רבה פל\"א ובתנחומא פ' משפטים מובא תוס' (ע\"ז ך\"ו ע\"ב) ד\"ה אני שונה. כל אלו הדרשות בנביאים ראשונים מצאתי להם סמך בדחז\"ל, ועוד נמצאו בתרגום יונתן ראשונים הרבה דרשות אשר לא מצאתי להם עדיין מקור, ובקצת התעורר החכם ר\"י צונץ, ומצאתי יהושע ז' ך\"ו ואוקידו יתהון בנורא בתר דרגימו יתהון באבניא, נגד דעת חז\"ל (סנהדרין מ\"ד ע\"א) דאמרו (כראוי) [הראוי] לסקילה לסקילה לשריפה לשריפה, שופטים ד' ה' והיא יושבת תחת תומר דבורה מתפרנסא מן דילא, ולה דקלין ביריחו פרדסין וכו': שופטים ה' ך', טבתא יעל וכו' דקיימת מה דכתיב בספר אורייתא דמשה לא יהוי תיקון זיין דגבר על אתתא, ולא יתקן גבר בתקוני אתתא, הנה נוסף על מה שהוציא הקרא מפשוטו, העתיק כאן דברי אונקלס על התורה דברים ך\"ב ה' אות באות וכן מלכים ב', י\"ד ו', העתיק ג\"כ דברי תרגום אונקלס דברים ך\"ד ט\"ז ובזה התעורר החכם הנ\"ל, וכן תרגומו על שירת דבורה שופטים ה', תפלת חנה שמואל א' ב', ושירת דוד שמואל ב' ך\"ב, ודברי דוד האחרונים שם ך\"ג מלאים דרשות אף שלא ידעתי מקורם:<br><b>ועתה</b> נבא לתרגום יונתן על נביאים אחרונים, להראות כי תרגומו מלא מדרשות חז\"ל, ומשונה בזה מתרגומו על ראשונים, כי שם אינו רק ענין ספור ממקרה שקרה לעם ישראל, לכן לא ס\"י בתרגומו מן הפשט, רק במקומות מועטים, לא כן בנביאים אחרונים כי רובם וכן כלם המה דברו תוכחות נכתבו במליצה ושיר, לכן ביאר בתרגומו ענין המקרא ע\"פ דרשות אמונות אמתיות ובגאולה העתידה: (ישעי' ה' ב') ויבן מגדל וגם יקב חצב בו ובניתא מקדשא ואף מדבחא יהבית לכפרא (סוכה י\"ט ע\"א) רק בשינוי קצת ע\"ש וע' בתוס' שם: שם פסוק י\"ז ורעו כבשים כדברם ויתפרנסין צדיקיא כמא דאמיר עליהון (פסחים ס\"ח ע\"א), והנפלא כיון דשם הביא בשם תרגום זה על סוף הפסוק וחרבות מתים גרים יאכלו כדמתרגם ר\"י ונכסת רשיעיא צדיקים יחסנון, א\"כ מה מקום לקו' רבא אי כתיב בחרבות כדאמרת, וכי יחלוק רבא על התרגום שבא מקבלת הנביאים. שם ח' ב' ואעידה לי עדים נאמנים את אוריה הכהן ואת זכרי' בן יברכיהו ית לוטיא דאמרית לאיתאה בנבואת אוריה וכו' כן כל נחמתא דאמרית לאיתאה בנבואת זכרי' וכו', כן הוא אצלנו (מכות ך\"ד ע\"'ב) מאמר ר\"ע אחר שנתקיימה מובטחים שתתקיים גם נבואת זכרי' ע\"ש: יו\"ד פסוק ל\"ב עוד היום שם יש בתרגום אגדה ארוכה מגודל מחנה סנחרב מנין משריתי' מאתן ושתין אלפין רבוא חסר חד וכו' וכן אתו על אברהם וכן עתידין למיתי על גוג ומגוג וכו', כל הענין נזכר (סנהדרין צ\"ה ע\"ב) ושם מובא אגדה זו קצתה ברייתא וקצתה בשם מתניתא תנא ואביי נשאול שמה מה היא הפי' דחסר חד אם חסר חד אלף או חד ריבוא. ל\"ב ך' אשריכם זורעי על כל מים טוביכון צדיקיא עבדתון לכון עובדין טבין (ע' ב\"ק י\"ז ע\"א): שם מ\"א ב' מי העיר ממזרח צדק מי אייתי בגלאי ממדינחא אברהם בחיר צדיקיא (סנהדרין ק\"ו ע\"ב): שם מ\"ח ח' גם לא שמעתי גם לא ידעתי אף לא שמעתי מילי נביאייא עיין רש\"י כאן שהביא זאת בשם תנחומא: מ\"ט ט\"ו התשכח אשה עולה כל ענין התרגום מבואר אצלנו אות באות טענת עם ישראל עם הקב\"ה (ברכות ל\"ב ע\"ב) דרשו' עולא: (ירמי' ט' ך\"ב) אל יתהלל חכם בחכמתו לא ישתבח שלמה בר דוד חכימא בחוכמתא ולא ישתבח שמשון בגבורתא, כיוצא בזה תמצא ילקוט כאן בשם תנחומא על שלמה ועל שמשון. י\"ב ד' את רגלים רצת וילאוך ואיך תתחרה עם הסוסים, כל ענין התרגום מבואר אות באות (סנהדרין צ\"ו ע\"א ע\"ש): שם מ\"ה ג' ומנוחה לא מצאתי ונבואה לא אשכחית, כן הוא במכילתא מובא ילקוט כאן: (יחזקאל א' ג') על נהר כבר, תרגם תוב תניניא ואתמלל עמי' במדינת ארע כסדאי ע' רש\"י כאן דכוונתו שכבר דיבר בא\"י, וכן הוא בריש מכילתא ריש פ' בא: ט\"ז ו' ואומר לך בדמיך חיי בדמא דמהולתא וכו' ובדם פסחא אפרוק יתכון בילקוט בשם פרקי דר\"א: מ\"ד ך\"ה, אשר תהיה אלמנה מכהן יקחו די תהי ארמלתא שאר כהניא יסבון (קידושין ע\"ח ע\"ב) - ומ\"ש רש\"י כאן ד\"ה אשר תהיה אלמנה פרט לגרושה (וחליצה) [וחלוצה] אע\"פ שהיא פנויה אסורה אף להדיוט צע\"ג דהרי חליצה אינה רק מדרבנן -: (הושע ג' ב') ואכרה לי בחמשה עשר כסף וחומר שעורים ופרקתינון במימרי ביום חמשא עסר לירח ניסן (חולין צ\"ב ע\"א) בט\"ו זה ט\"ו בניסן שבו נגאלו ישראל ממצרים: (מלאכי א' א'), ביד מלאכי דיתקרי' שמי' עזרא ספרא, כן הוא אצלנו (מגילה ט\"'ו ע\"א). והחכם רי\"צ התעורר מדברי התרגום ישעי' י\"ב ג' דתרגם ושאבתם מים בששון ממעיני הישועה, ותקבלון אולפן חדת בחדוא מבחורי צדיקיא, ובירושלמי רפ\"ה דסוכה אומר דמפ\"ז נקרא בית השואבה כי משם שואבין רוח הקודש דכ' ושאבתם מים בששון ע\"ש וע\"כ לפי התרגום על שאיבת ענינים הרוחניים הכתוב מדבר, וע' ג\"כ יפה מראה שם: עוד בעמוס ח', ה', מתי יעבור החודש ונשבירה שבר, אימתי ימטי ירח עיבורא, רמז לעיין (ב\"ב צ' ע\"ב) אולם שם לא הביאו לשון תרגום ובהעדר המתרגם ג\"כ אנו יודעים מפשטות המקרא דעל מפקיעי שערים הכתוב מדבר:<br><b>והנה</b> כאשר דקדקתי וחפשתי היטב מצאתי בי נבואת ישעי' אחרי כי נבואה לעתיד התרגום מלא דרשות, ואולם בירמי' ויחזקאל לא תמצא הרבה דרשות, רק כל מגמותיו ע\"פ הרוב לפרש הפסוק ע\"ד פשט והדרשות המה מועטות ואולם בתרי עשר אחז דרכו בדרשות, ורובם המה דרשות ארוכות ולא מצינו להם עד כה סמך בדברי האגדות ומדרשות לפנינו, רק אותן הנזכרים למעלה ועוד איזהו מהן אשר לא הבאתי במנין מפני אהבת הקיצור:<br><b>עוד</b> התעורר החכם הנ\"ל כי מצא ברד\"ק יחזקאל ל\"ד ט' דהביא בזה\"ל ויונתן חדש בו בתוספות, ואולם אנכי מצאתי ה\"פ כי ביונתן עצמו יש הוספות, והמה מצויינין בציון ונכתב עליו תוספות, ע' יונתן שופטים י\"ד ל\"ט ועיין יונתן ישעי' מ\"ט פסוק ך\"ד ך\"ה, שמה נאמר סתם תרגם הפסוק כפשוטו ואח\"ז נאמר הפשט בדרך דרש, ומצויין שמה תוספות אחרים, וכן שירת דבורה ושירת חנה, כל אלו הדרשות בתרגום המה מוסגרים בשני חצאי לבנה, ובלי ספק בדפוסים הראשונים היה כתוב שמה ג\"כ תוספת, ומזה אנו למדין כי הרבה דרשות ביונתן לא הי' בעיקר תרגום שלו רק באו אחרונים והוסיפו, ובזה יש לתרץ דהרבה דרשות אשר מצינו בו, ומוזכרים בדחז\"ל, ולא התעוררו כי שאבו מן יונתן, והיינו כי אלו הדרשות אינם מעיקר התרגום רק תוספות המה, וציוני תוספות נשמטו ברובי הדפוסים ולא נשארו לפנינו רק מעט:<br><b>טרם</b> אכלה לדבר מענין יונתן אמרתי לעורר כאן, על הסתירה דבתרגום מלכים תרגם אניות תרשיש ספינות אפריקא כמו (מלכים י' ך\"ב), ואולם בתרגומו לישעי' ך\"ג א' וביונה א' ג' תרגם ספינת ימא, ובירמי' יו\"ד ט' תרגם ג\"כ תרשיש אפריקא: עוד מצאתי כי בקרא ישעי' מ' ב' נאמר כי לקחה מיד ד' כפלים בכל חטאתיה, ויונתן תרגם ארי קבילת כס תנחומין מן קדם ד' כאלו לקת על חד תרין, ונראה שהיתה לפניו הגירסא לקתה בתא\"ו. וכן בתרגום זכרי' י\"ד ה' כתיב ונסתם גי הרי ותרגם ויסתתים כאלו היה כתוב ונסתם בחיר\"ק:<br><b>עתה</b> נבא לענין תרגום ירושלמי על כתובים, הנה אף כי מביא הרבה דרשות חז\"ל כאשר אבאר לקמן, בכ\"ז לא סר מן הפשט ברוב הפעמים, ולפ\"ז יש להחליט כי לא יצא תרגום כתובים, מן מתרגם ירושלמי על התורה, אחר כי מצינו בת\"י על התורה כי הוא מלא דרשות, בלי ספק היה לו כאן דרך יותר מסולל להרחיב הדברים באגדות, ומזה אנו שופטים, כי אב אחד לא הוליד ת\"י על (התורהו)[התורה ו]תרגום כתובים, רק יצאו מידי מחברים שונים: (תהלים ד' ה') ודומו סלה ואדכרו יום מיתתא לעלמין (ברכות ה' ע\"א). שם ו' זבחו זבחי צדק כבשו יצריכון ויתחשיב לכון כנכסת צדקיא, כן הוא במדרש שוחר טוב ובילקוט כאן, ובלבד שתדום מעבירה אם אתה עושה כן, ראה מה כתיב זבחו זבחי צדק מעלה עליך כאלו עשית מזבח והקטרת עליו קרבנות הרבה, זבח לא כתיב אלא זבחי ע\"ש: שם ז' א' על דברי כוש בן ימיני על תבירא דשאול בר קיש דמן שבט בנימין הנה גם (מועד קטן [ט\"ז] ע\"ב) דרשו ענין זה על שאול ודרשו מה כוש משונה בעורו אף שאול משונה במעשיו, אולם הוא תרגם שאול בר קיש, כאלו היה כתוב לפניו בן קיש בקי\"ף: שם ט' על מות לבן על מיתתא דגברא די נפיק מביני משירייתא כוונתו על גלית הפלשתי שיצא מן מערכות היינו משירייתא, וכן בפסוק וא\"ו אבדת רשע תרגם הובדתא גלית רשיעא, אולם לא ידעתי מה ענין לבן לגלית וגם המקור לאגדה זו נעלם ממני: שם י\"ז י\"ד ממתים ד' וצדיקיא דמסרון נפשיכון מטולתך ד' למיתותא בארעא, ע' ילקוט שהביא בשם מדרש פ' צו, ד\"א ממתים ידך מדבר בדורה של גזירה מה גבורים הם שנתנו נפשם על קדושת שמך: תרגום על קאפ' י\"ח נעתק מן יונתן שמואל ב' ך\"ב אך בשינויים קטנים, לפי ההבדל בין הקרא עצמו: י\"ט ב' השמים מספרים כבוד אל דמסתכלון בשמיא משתעין יקרא דד', במדרש ש\"ט ובילקוט א\"ר פנחס הכהן ממה שהשמים מורידין גשמים וכו' הבריות אוכלין ומקלסין: ך\"ב א' על אילת השחר על תקוף קורבן תדירא דקרצתא לא ידעתי לפרשו, וגם דמה שייכות לתפלה זו עם תמיד של שחר?: מ\"ב ז' וחרמונים מהר מצער, ועמא דקבילו אורייתא בטורא דסיני כן הוא במדרש ובילקוט מהו מהר מצער זה הר סיני וכן פרש\"י כאן: מ\"ה א' על שושנים לבני קרח על יתבי סנהדרין דמשה דאתאמר ע\"י דבני קרח, ע' ילקוט מנין אתה יודע שמשה ואהרן וכל ישראל באין לשמוע שיר של בני קרח, שנאמ' משכיל שיר ידידות משמיע ידידות של הקב\"ה ע\"ש: מ\"ט ט\"ו מזבול לו מן בגלל דאושיטו ידיהון וחבילי בית מדור שכינתי' דילי, (ר\"ה י\"ז ע\"א): נ' ב' מציון מכלל יופי ושירוי ברית עלמא מציון כן הוא בירושלמי נזיר פ' כהן גדול בפרקי דר\"א, מובא ברמב\"ם ובמרן כ\"מ פ\"ב מה' בית הבחירה ה\"ב דהעולם נברא ממקום מזבח: שם פסוק י' י\"א, הרי דילי כל חיות חורשא ועתידות לצדיקיא בגן עדן, ותור בר דרעי בכל יומא בטורין אלפא וכו' ותרנגול ברא דקרצולי שריין בארעא (ב\"ב ע\"ג ע\"ב ע\"ד ע\"ב) וזה הנקרא זיז שדי ע\"ש: ס' א' על שושן עדות על עתיק סהדותא די בני יעקב ולבן פרשין ע\"י דוד, ע' רש\"י כאן, וכן הוא במדרש ב\"ר פע\"ד כשהלך יואב לעשות מלחמה עם ארם, א\"ל אנו בני לבן ואתם בני יעקב לא כרתו ברית אתנו ע\"ש. ומ\"ש נפלו מן חיליהון דדוד ויואב תריסר אלפין צ\"ע, שסותר הפסוקי', ואולי כוונתו ליישב הסתיר' דהרי בד\"ה נאמר שמונה עשר אלף, ועוד דנאמר אלהים זנחתנו פרצתנו אנפת תשובב לנו, דמזה מוכח דגם מן ישראל נפלו הרבה: ס\"ח ז' אלהים מושיב יחידם ביתה, אלהא די מזווג זווגים יחידאין לבר זוגא, כן דרשו חז\"ל (סוטה ב' ע\"א) קרא זה על זיוג, וכן מוציא אסירים בכושרות ע\"י מעשה הכשרים שבהן כן נדרש במכילתא ר' נתן אומר בהכשרות שלהם ר\"ח בן עקיבא אומר בזכות אברהם ע\"ש ובילקוט: שם פסוק יו\"ד גשם נדבות תניף אלהים כד שמעו בית ישראל ית קל גבורתך פרחו נפשיהון מן יד אחיתו עליהון טלין דתחויתא (שבת פ\"ח ע\"א): שם י\"ז למה תרצדון הרים גבנונים לית רעות למתן אורייתא על טוריא גיותנין הא טור סיני דמכיך (מגילה ך\"ז ע\"א) למה תרצו דין עם סיני כלכם בעלי מומין אתם: שם ך\"ז ממקור ישראל ברכו ד' עוברא במעי אמהון זרעא דישראל (כתובות ז' ע\"ב). ע\"ח מ\"ט ישלח בם חרון אפו עברה וזעם, וגרי בהון מאתן וחמשין מחן, הכוונה ע\"פ האמור באגדת ליל פסח שכל מכה היה מחמשה מכות: שם ס\"ד כהניו בחרב נפלו הוספה בתרגום - היינו גרשם בתוך ב' חצאי לבגדי ונכתב ת\"א היינו תרגום אחר - בעידן דשבו פלישתאי ארונא נפלו חפני ופינחס, וע' רש\"י כאן דפירש כן, ובילקוט ג\"כ נזכר דהכוונה על חפני ופינחס: פ\"ו י\"ז עשה עמי אות לטובה תרגם בזמן דעייל שלמה ברי ית ארונא בבית מקדשא יתפתחון תרעיא אמטולת כן הוא (שבת ל' ע\"א): צ\"ב א' מזמור שיר ליום השבת שבחת ושירא די אמר אדם קדמאה, כן הוא בב\"ר ומובא בילקוט כאן: ק\"א א' חסד ומשפט אשירה לך אין חיסדא את גמול עמי אין דינא את עביד עמי על כולי אשבח (ברכות ס' ע\"ב): ק\"ד כ\"ו לויתן זה יצרת לשחק בו לויתן דין בריתא למגחך בי' לצדיקיא בסעודת בית מדורא (ב\"ב ע\"ד ע\"ב): ק\"ה ל\"ז, ויוציאם בכסף ובזהב ואין בשבטיו כושל, ואפקינן בסימא ובדהבא ולא אתדנו עם מצראי למתקלא, הכוונה על מה שספרו (סנהדרין צ\"א ע\"א) דבימי אלכסנדר מוקדן באו המצרים לדון עם ישראל שיחזרו להם כסף וזהב שנטלו מן המצרים בצאתם, והשיב גביהא בן פסיסא שיחזרו להם המצרים שכר שעבוד ע\"ש, וזה כוונת התרגום דהוציאם בכסף ובזהב, ובכ\"ז בעת שדנו עם המצרים נדון זה צדקו במשפט: קי\"ח ך\"ב אבן מאסו הבונים טליא שביקו ארדיכליא הוה ביני בניא דישי וכו' מן קדם ד' הות דא אמרו ארדיכליא, היא פרישא קדמנא אמרו בנוי דישי, כל ענין זה דפסוקים אלו באו מישי ואחי דוד, ושמואל ודוד, נמצא אצלנו (פסחים קי\"ט ע\"א) אולם בשינוי קצת ע\"ש: ק\"ד א' שירא דאתאמר על מסיקין דתהומא, וכן בכל ט\"ו שיר המעלות והוא אצלנו (סוכה נ\"ג ע\"א וע\"ב ובירושלמי סנהדרין פ' חלק): קכ\"ב ג' ירושלים הבנויה כעיר שחברה לה יחדו ירושלים דמתבניא ברקיעא הנך קרתא וכו' (תענית ה' א') ומי איכא ירושלים של מעלה, אין, דכ' ירושלים הבנויה ע\"ש. קכ\"ו ו', הלוך ילך ובכה וגו', מהלך יהלוך בבכותא תורא דמסבר נגרא דבר זרעא, וכו' ורעי חזיז מן תלמא (תענית ה' ע\"א) שור כשהוא חורש הולך ובחזירתו אוכל חזיז מן התלם:<br><b>עוד</b> מצאתי בתרגום תילים הרבה דרשות אשר לא ידענו המקור מתלמוד ומדרש עד כה, כמו מ\"ב ז' וחרמונים מהר מצער ויתבי טורי חרמוני ועמא דקבילו אורייתא בטורי דסיני: נ\"א ט'. נ\"ז ג'. ס\"ח כל הקאפיטעל הוא ע\"פ דרוש הרבה מהם במדרשות. ע\"ד ט\"ו. ק\"ז, י' טו\"ב, ל\"ג. ק\"י א'. קל\"ז ז' ח', וכדומה עוד הרבה, עוד מצאתי הרבה תרגומים שתרגם היה כתוב בנוסחאות אחרות מכפי אשר לפנינו. קאפ' ב' ט' תרועם בשבט ברזל, תתברון היך כחוטרא דפרזלא והיה גורס תרועם כשכם בכ\"ף לא בבי\"ת: ג' ז' לא אירא מרבבות עם, לא תדחל ממצותא דעם, היה לפניו הנוסחא לא תירא ולפנינו אירא, ועוד לפנינו מרבבות עם והוא תרגם כאלו כתיב מריבות עם. ה' ט' למען שוררי ותרגם בגלל תושבחי כאלו היה כתוב למען שירתי וכדומה הרבה:<br><b>בתרגום</b> משלי לא מצאתי שום ביאור על דרך דרוש, רק כל תרגומו בדרך פשט ומזה יש ללמוד כי לא יצא מן המתרגם על תהלים רק ממחבר אחר, וגם משונה בלשונו ג\"כ ומעתיק בדרך קצרה, ומצאתי כי בהרבה מקומות תרגומו מורה כאלו היה לפניו נוסחאות אחרות, כמו ו' ז', אשר אין לה קצין דלית לה חצדא, והנה חצדא תרגום של קצור, ותרגם כאלו היה כתוב אשר אין לה קציר: ז' ך\"ב וכעכס אל מוסר אויל, ואיך כלבא לאסורא, ואולי עדיין חסר התרגום אל מלה עברית אויל ובפסוק שלאח\"ז עד יפלח חץ כבידו, תרגם ואיך אילא דמפריח גירא בכבדי', והנה אין זכר בקרא איל, ואולי תרגם כאלו אויל הוא מיותר וא\"ו. וכאלו כתיב איל בפסוק שלאחריו עד יפלח חץ כבידו איל: ח' כ\"ז, בחקו חוג על אפי מים, ועד חג חוגתא, תרגם כאלו כתיב בחגו בגימ\"ל: י' ד', ראש עשה כף רמיה, מסכינתא ממככא לגברא רמיה ואין לנו תרגום על תיבת כף: י' ד', כסף נבחר סאמה גביא ולעיל, ח' י\"ט, ותבואתי מכסף נבחר ועללתי מן סניא גביא ואולי ט\"ס במקום אחד: י\"א ד', וצדקה תציל ממות, וצדקתא מפלטא מן מותא בישא הוסיף תיבת בישא ליתר ביאור, דהרי אנו רואים נותני צדקה שמתים, לכן הוסיף בישא, אולי ע\"ד שאחז\"ל מצלת מדינה של גיהנם עיין ילקוט כאן: שם ה' צדקת תמים תישר דרכו וגו' התרגום אין לו שום התיחסות למקרא, ובפסוק שלאחריו צדקת ישרים תצילם וגו' ג\"כ אין להתרגום שום ענין להמקרא אולם ט\"ס נפל כאן, ונתהפכו התרגומים ותרגום מפסוק וא\"ו שייך לפסוק ה\"א, ומפסוק ה\"א שייך לוא\"ו ואמת: שם פסוק י\"ח שכר אמת קושטי' הוא אגריה אע\"ג דבמקרא נאמר שכר בסגו\"ל, תרגם כאלו כתיב בשו\"א וע' רש\"י: שם כ\"ה, ומרוה גם הוא יורה ומאן דמאליף אף הוא יליף, עדחז\"ל שדרשו (סנהדרין צ\"ב ע\"א) כל המלמד תורה בעה\"ז זוכגה ומלמדה לעוה\"ב שנא' ומרוה גם הוא יורה ע\"ש: י\"ב י\"ט, ועד ארגיעה לשון שקר, וסהדא מסתרהיב בלישנא דשיקרא תרגם כאלו כתוב ועד בציר\"י: נ\"ג י\"ב תוחלת ממשכה טב מן דמשדי למעדרי'? נעלם ממני כוונתו: י\"ד ו' ודעת לנבון נקל וידיעתא למאן דמתבין זלילא לפע\"ד צ\"ל קלילא: שם ט' ובין ישרים רצון ובינת תריצו רעותא, כאלו היה כתוב ובין בחיר\"ק: ט\"ו ד' מרפא לשון עץ חיים וסלף בה שבר ברוח. אסיותא דלישנא אילנא דחיי ודאכיל מן פירוהי נשבע סופו ביאור על עץ חיים, אולם התרגום על וסלף בה שבר ברוח חסר: י\"ז כ\"ב, לב שמח יטיב גהה ליבא חדיא משפיר גופא כאלו היה כתיב יטיב גוה שפירושו גוף: י\"ט ו' וכל הרע לאיש מתן ודלבישין יהיב מוהבתא לפנינו כתיב הרע בציר\"י, שנעשה אוהבים וריעים, והוא תרגם כאלו היה כתוב הרע בפת\"ח: ך' ד' מחורף עצל לא יחרוש מתחסד עטלא לא שחיק תרגם לשון חירוף ובזיון. שם י\"ד רע רע יאמר הקונה חברא לחברא נאמר דקנית כאלו היה כתיב רע בציר\"י: כ\"א נר רשעים ושרגא דרשיעי לחטיאי כאלו היה כתוב נר בציר\"י, ולפנינו נר בחיר\"ק: ך\"ו ושכר עוברים ורויא עבר ימא, נראה כי מפרש כאלו ושיכור עבר ים, כי השיכור דומה לו בעיניו כאלו עובר בלב ים, ע' למעלה, ך\"ד ל\"ד והיית כשוכב בלב ים: ך\"ז ט\"ז, ושמן ימינו נקרא ותרגם ובשמא דימינא מתקריא כאלו היה כתוב ושמו: שם י\"ט כמים הפנים לפנים, היך מיא והיך פרצופי דלא דמיא חד לחד, היכנא לבהון דבני נשא לא דמין חד לחד, ענין זה הוא אצלנו, (ברכות נ\"ח ע\"א) כשם שאין דעתם דומים זה לזה כך אין פרצופיהן דומה זה לזה: ל' פסוק ל\"א ומלך אלקים עמו, ומלכא דקאים וממלל בית עממיא, כאלו היה כתוב עמו בפת\"ח: איוב א' ג', הדרשה ז' אלף צאן אלף לכל אחד ואלף גמלים לבת, וה' מאות צמד בקר לעצמו וה' מאות אתונות לצורך אשתו, לא מצאתי עדיין בספרי המדרשות: א' ו' ויהי היום והוה ביומא דינא בריש שתא עיין ט\"ז א\"ח סימן תקצ\"ז דהביא בשם המדרש ויהי היום שנא' באלישע ג\"ן ר\"ה היה, ובסמוך פסוק י\"ג ויהי היום והוה אתחולי יומא שבועתא אולי ס\"ל להתרגום דהחוב להתענות בראש השנה, וכיון דנאמר ובניו ובנותיו אוכלים ושותים, ובפרט נאמר הבקר היו חורשות, ושביתת בהמתו הוא דבר תורה, ומפ\"ז תרגם שהיה בחול ורק למעלה דכתיב ויבא גם השטן ע\"כ היינו בר\"ה שאז דרכו להשטין על הבריות, ועל הך ויהי ביום השלישי בסוף קאפ' ב' א', תרגום שביק סרחנא היינו יו\"כ, ואולם (יומא ך' ע\"א) אמרינן ביום כיפור לית לי' לשטן רשות לאסטוני': ב' י' בכל זאת לא חטא איוב בשפתיו, תרגם בכל דא לא חב איוב בספתוהי, ברם ברעיוניו הרהר במילין (ב\"ב ט\"ז ע\"א) אמר רבא בשפתיו לא חטא אבל בלבו חטא: שם י\"א כד חמון ית אילני פרדסהון (ב\"ב ט\"ז ע\"ב): שם ג' והלילה אמר הורה גבר ומלאכא די ממני על עיבור (נדה ט\"ז ע\"ב) מלאך הממונה על הריון לילה שמו. ה' י' הנותן מטר על פני חוצות, ומשלח מים על פני חוצות, דיהיב מטרא על אפי ארעא דישראל, ומשדר מיא על מחוזי עממיא (תענית י' ע\"א) א\"י משקה הקב\"ה בעצמו, וכל העולם ע\"י שליח מפסוק זה. י\"ד י\"ד, ואולם הר נופל יבול וברד לוט דאתפריש מאברהם, דמתיל לטור רם ב\"ר פ' נ\"ב, ומובא כאן בילקוט, ואולם הר נופל זה לוט: שם י\"ח, אך בשרו עליו יכאב, ברם בשרי' עד לא יסתתים גוללא עלוהי כאיב (שבת קנ\"ב ע\"ב), שם ונפשו עליו תאבל, ונפשי' שבעת יומי אבלא עלוי מתאבלא, (שם קנ\"ב ע\"א) א\"ר חסדא נפשו של אדם מתאבלת עליו כל שבעה: ך\"ד י\"ט, ציה גם חום יגזלו מימי שלג, מטול דבטילו אפרשותא דמעשרא דאתפקדא בעידן חומא דקייטי (שבת ל\"ב ע\"ב) בשביל דברים שצויתי אתכם בימות החמה וכו' וע' ירושלמי פ\"ק דר\"ה, ותוספות תרגום זה אע\"פ שנדפס על פסוק ך' שייך לפסוק י\"ט: כ\"ה ב' המשל ופחד עמו מיכאל מימינא והוא דאשא וכו' ע' ילקוט כאן בשם תנחומא, וע' ירושלמי פ\"ב דר\"ה ורש\"י כאן מבוארים כ\"ד התרגום: ך\"ח ך\"ב, אבדון ומות באזנינו שמענו שמעה, בי אבדנא ומלאך מותא אמרו באתהבא לישראל שמענא שמועתה, ע' רש\"י ואגדה זו היא (שבת פ\"ט ע\"א). למ\"ד ד' הקוטפים מלוח עלי שיח דשבקין פתגמי אורייתא מן לוח לבהון מטול מילי דעלמא וכו', (ע\"ז ג' ע\"ב חגיגה י\"ב ע\"ב): שם י\"ט ואתמשל כעפר ואפר אקשו יתי לאדם דאתברא מן טיני ואמתיל לאברהם דאדמי לעפר וקטם, ע' רש\"י דהביא דרשה זו בשם תנחומא: ל\"ב ב' ממשפחת רם מן גניסת אברהם עיין רש\"י וילקוט, וכן הוא ירושלמי ספ\"ה דסוטה ממשפחת רם בן אברהם. ל\"ג ך\"ג אם יש עליו מלאך מליץ, מזדמין מלאכא חדא פרקליטא מן ביני אלף קטיגוריא (שבת ל\"ב ע\"א) אפילו ט' מאות ותשעים ותשעה מלמדים עליו חובה: ל\"ז א' אף לזאת יחרד לבי על בנוי דאהרן אתנבי עיין ויקרא רבה אחרי מות פ' ך' בענין מיתת בני אהרן שדרש ג\"כ קרא זה. שם י\"ג אם לשבט אם לארצו, אין מטרא דפרענותא ביממיא ובמדבריא, אין מטרא רזיא לאשני טורא וגלמתא, אין מטרא ניחא לתקלא כפורי (תענית ח' ע\"ב): שם כ\"א ועתה לא ראו אור בהיר היא בשחקים, והשתא לא אסתכלו באורייתא אתעביד, שמיא בהירי מן לאחתא טלא ומטרא (תענית ז' ע\"ב). מ\"ב י\"ד, שם האחת ימימה ושם השנית קציעה, דהוה שופרתא כיממא וכו' דהות יקירא כעין קציעתא (ב\"ב ט\"ז ע\"ב), ואולם קרן הפוך פירשו בתלמוד ככורמא דרישקא, ובתרגום איך אזמרגדא: הכלל מה שהוצאתי מן התרגום איוב כי באו (שמ ההרבה) [שמה הרבה] דרשות, מהם נמצאו בתלמוד ומדרשות ומהם הרבה דרשות אשר לא נודעו לנו, גם נזכר שמה, סמאל שר של אדום (ך\"ח י') שלא נמצא זכרו רק בפרקי דר' אליעזר, ובש\"ס (סוטה י\"ב ע\"ב), ורובי הדרשות מצויינים בשם ת\"א (היינו תרגום אחר או תוספות אחרים): ואע\"פ דהיה כבר לפני בעל הערוך והזכירו ה\"פ, בכ\"ז אין זכרו ברש\"י על איוב:<br><b>עתה</b> לא נשאר לנו לדבר עוד, רק מן תרגום חמש מגילות, אשר הראינו בפנים כי כבר היה נוכח עיני רבותינו רש\"י ותוספות והערוך, אבל אין זכר לתרגום זה בספרי התלמוד מפני שהיה מאוחר לזמן חכמי שני התלמודים בבלי וירושלמי, ואיכות ומהות התרגומים הללו, לאסף ולקבץ כל המדרשים שנזכרו בבבלי ומדרש ולהציגם פה, ויותר נאות לקראם מדרש חמש מגילות, מלכנותם בשם תרגום אשר לא יתכן להם שם זה בשום אופן וע' רש\"י מלכים פ' יו\"ד י\"ט דמכנה באמת תרגום זה בשם מדרש אסתר ע' רי\"צ, ונזכרו האגדות פה בלשונותם, ונתחיל מן תרגום ראשון של אסתר, כי נאמר בלשון המדרש, תפלת אסתר, ותפלת עם ישראל בעת שיצאו הרצים, והטעם מה שיעצו זרש וחכמיו של המן לתלות מרדכי על העץ וכדומה הרבה אגדות ממדרש וילקוט ובפרט כל האגדות בבלי פ\"ק דמגילה, נזכרו ג\"כ בתרגום, כמו ושתי עשתה מלאכה עם בנות ישראל בשבת, וצוה להביאה לפניו ערומה, והשתמש בכלי בית המקדש, ושאל עצה מבני יששכר לדון ושתי, והדרשות על שמות השרים שתר כרשנא, והך דממוכן זה המן, ואסתר התנהגה במצות התורה ומנתה שבת על ידי הנערות, והביאו לה מאכלים כשרים, וכי המן היה לו אנדרטא על צוארו, והיה מקדם עבד למרדכי מזדבן בטולמא דלחמא, ושהיה להמן ר\"ח בנים כמנין ורו\"ב, ובגתן ותרש מספרים בלשון טרסי ומרדכי ידע בשבעים לשון, ועיקר גזר דין על ישראל היה מפני שנהנו מסעודת אותו רשע, גם הדרוש עד חצי המלכות ולא דבר שחוצץ למלכות, היינו בנין בית המקדש וכדומה עוד הרבה נלאיתי לספרם, כלם באו לתרגום זה ממה שראה בתלמוד בבלי: וראי' ברורה לזה כי תלמוד בבלי היה כבר מסודר לפני תרגום זה, דהרי תרגם פרשה וא\"ו י\"ב, אבל וחפוי ראש, אבל על ברתי' ומתעטיף על רישי' כאבלא על ברתי', והנה אין שום רמז רחוק בתרגום ממאורע זו מבתו של המן, דבתו הפילה עליו עביט של מימי רגלים, והפילה עצמה מן הגג ומתה, וענין זה מקורו רק (מגילה ט\"ז ע\"א), ועל כרחך התרגום סמך עצמו בדרוש זה על מה שנודע לנו מאורע זו מן ש\"ס בבלי זולת זה אין לדברי התרגום אבל על ברתי' שום הבנה: ועפ\"ז תבין ג\"כ דברי רש\"י (שם שם ריש מ\"א) מלמד ששמשי מוחק וגבריאל כותב, ופרש\"י דהכוונה על מה שנזכר בעזרא דשמשי כתב שטנה על ישראל, ואולם בפשיטות היה יכול לפרש, כי הש\"ס סמך עצמו על מה שנזכר בתרגום אסתר פרשה ה' י\"א, דשמשי בנו של המן היה סופר למלך, וע' ג\"כ פרשה ט' י\"ד, כי שמשי נתלה עם שאר עשרת בני המן ביחד, ואחר שהיה בנו של המן שונא למרדכי בלי ספק היה משתדל למחוק כל דבר, שהיה יכול לסבב טובה למרדכי, ורש\"י היה לפניו כבר תרגום זה כמ\"ש בפנים, וזה היה דרך היותר נכון לפרש הגמרא, אלא ודאי דלרש\"י היה פשוט דבבלי קדם לתרגום זה, ואין אפשרות דהתלמוד יסמוך עצמו על מה דמבואר בספר שחברו חכם אחרון וז\"ב:<br><b>תרגום שני</b> על אסתר מובא ברש\"י פ' דברים ג' ד', בביאור מלת טרכונא בתרגום, דתרגום שני משתמש בתיבה זו על פלטין המלך ונמצא איזהו פעמים כאן, וכן ברש\"י מלכים א' בביאור כסא שלמה וכבר התעורר בזה החכם רי\"צ. וכאן מועתקין דברי הש\"ס, ורוב הפתיחות למגילת אסתר מש\"ס שלנו ומן המדרש, וענין כסא שלמה מבואר בילקוט בשם מדרש אבא גוריון, וסיים ובתרגום מוסף, עכ\"פ תרגום שני היה כבר לפני בעל הילקוט, ענין החידות אשר נסתה מלכת שבא את המלך נזכר קצת בספר יוסף הכהן נגד הצורר אפיאן שמה בח\"ב מעתיק מן ספרי הצורים הרבה ענינים משלמה ומן חירם ע\"ש: בנבואת ירמי' על חורבן הבית מסופר שמה, ובכי בכיא רביא ומרירא, וכן אמר פתיתני ד' ואפת שבשתני ד' ואשתבישת תקיפתא יתי ויכילתא, מביא תרגום יונתן על פסוק זה ירמיה ך' ג' ע\"ש, ובספור החורבן ע\"י נבוכדנצר מספר ג' מאות וששים גמלין טעונין נרגין דפרזלא וכו', אולם (סנהדרין צ\"ו ע\"ב) הגירסא ג' מאות לבד, וכל ענין הסיפור מהליכת ירמי' על קברי אבות הוא במדרש קינות: שם על פסוק בהראותו כתיב דידי כספא דידי דהבא אמר ד' מרי, חלוותא, ולפנינו בתרגום חגי ב' ח' לא נאמר מרי חלוותא, ואולי כוונתו על תרגום ירושלמי נביאים. איש יהודי כ' ושמעי הוה חייב דיתקטיל בדינא דמשה דיינא דקושטא לא תצער ורבא בעמך לא תלוט, הנה סיפא דקרא נמצא באונקלס פ' משפטים כ\"ב כ\"ז, תרגום על נשיא בעמך לא תאור, אולם הך דיינא דקושטא לא תצער, על אלהים לא תקלל אינו באונקלס ולא בירושלמי. על פסוק הפיל פור מסיים דהכדין כתיב וכנוני ימא יסגון בנוי בני אנשא על ארעא הענין לשון אונקלס פ' ויחי מ\"ח ט\"ז על קרא וידגו לרוב בקרב הארץ: על הכתוב הכסף נתון לך הביא התרגום שני, עליך אתקיים כתבא דכתיב קדשא דדהבא בנחירי' דחזירי' וכו', ואת דמי לאתתא דשפירא וסרי טעמא, לשון תרגום משלי י\"א כ\"ב. ובהאי שעתא דחזיתי' אסתר למרדכי רכיב על סוסיא ענתה ואמרת עלך אתקיימא דכתיב בכתובי קדישא, מקים מעפרא מסכינא, ומן קלקלתא למכיכי רוחא, למותבא יתון עם שלטונין וכורסא יקרא מחסין יתון, הנה בתרגום תהלים קי\"ג, ח', לא נמצא תרגום זה, ואולם ביונתן שמואל א' ב' ח', תרגום קרוב לזה אכן ג\"כ בשינוי קצת, וכן התרגום על הפכת מספדי למחול לי לא נמצא לפנינו (תהלים ל' י\"ב): ויאמר חרבונה הנה העץ גבוה חמשים אמה ועל מרדכי אתקיים מה דכתיב בכתבי קדישי כד רעי מן קדם ד' ארחתי' דגברא אוף בעל דבבי' יתמכון עמי' כן הוא בתרגום משלי ט\"ז ז'. עכ\"פ זכינו לדון כי תרגום זה מאוחר, דחוץ מה שהיו ערוכים לפניו כל אגדות בבלי ומדרש, הנה גם תרגום כתובים היה כבר נוכח עיניו:<br><b>תרגום שיר השירים</b> גם הוא מן המאוחרים, ובפרשה א' פסוק א' דהיכדין כתיב ומפרש על ידוי דישעי', שירא הדין יהא לכון לחדוא, כליל אתקדשית חגא דפסחא, וחדות לבא בעמא דאזלין לאתחזאה קדם ד' תלת זמנא בשתא וכו', הנה ביונתן (ישעי' למ\"ד כ\"ט) לא נמצא זאת, ואולי כוונתו על תרגום ירושלמי נביאים. ב' ט\"ו אחזו לנו שועלים קטנים, ואתא עלון עמלק די נטר דבבו על עסק ברכתא וכו', משבטו דדן, פירושו זה הוציא מן תרגום ירושלמי על התורה, ס\"פ בשלח קרא ויבא עמלק, ואולם פ' ב' וא\"ו, שמאלו תחת לראשי, היכמא דמסובר תורבינא ית ינקא, נמשך לתרגום אונקלס פ' בהעלותך כאשר ישא האומן את היונק כמא דמסובר תורביינא, ובירושלמי כמא דמסובר פדגוגא ע\"ש, וכן כאן פסוק י\"ב הנצנים נראו בארץ מביא כבר שמעתון מה דאמרית לי' ואף ית עמא די ישתעבדון בהון דאין אנא ובתר כן יפקון בקנינא סגי, לשון אונקלס פ' לך ט\"ו י\"ד, וירושלמי שם תרגם באופן אחר ע\"ש, ואולם בענין הדרשות נמשך בכל תרגומו אחר תרגום ירושלמי על התורה, וע\"פ הרוב דברי התרגום זה מותאמים עם מדרש חזית, והמעיין משם ימצא כאן מועתקים דבריו וע\"פ הרוב גם בלשון אין הפרש בשניהם. וכפי הנראה נעשה תרגום זה בבבל בישיבת הגאונים אחרי כי בהרבה מקומות מתרגומו מזכיר לשבח את ראשי הישיבות (ע') [פ'] ז' ג' שררך אגן הסהר וריש מתיבתך די בזכותי' מתפרנסין כל עלמא וכו' ועוד בסמוך פסוק ה' צוארך ואבבית דינא דדאין דינך וכו' ורב בית אבא לבית יהודה דמי לדוד מלכא כו' כוונתו על ראשי הגלות שהי' מבית דוד, ועיין ג\"כ בסוף הספר היושבת בגנים ויתנבא בבי מדרשא עם חברי סנהדרין, ושאר עמא דצייתין לקל ריש מתיבתא:<br><b>תרגום רות</b> ג\"כ נתחבר ע\"פ המדרש ואגדות חז\"ל, אכן פ' א' ט\"ז אמרית נעמי אתפקדנא למיטר שביא ויומא טבא, בדיל דלא להלכא בר מתרין אלפין אמין (ביבמות מ\"ז ע\"ב) נאמר סתם אמרה לה אסור (לך) [לן] תחום שבת, ואולי מתחומין דשנים עשר מיל דהוא דאורייתא, אבל בתרגום מפורש אלפים אמה וזה לכ\"ע אינו רק דרבנן, וכן פרש\"י כאן אסור לן יחוד מיחוד אשת איש היא דהוא דבר תורה, ואולם בתרגום נאמר אפקידנא דלא למבת בחדא עם עממיא מיחוד עם עכו\"ם דאינה רק גזירת ב\"ד של דוד (ע\"ז ל\"ו ע\"ב) והנה התרגום בזה וכן בהך דאנו חייבים בתרי\"ג מצות ואסירא לנו ע\"ז העתיק לשון הבבלי, אולם במדרש דריש דאסור לילך לבתי טרטיאות ואסור ללין בבית שאין בו מזוזה ע\"ש: פסוק י\"ז באשר תמותי אמות אמרית נעמי אית לן ארבע דיני מותא רגימא אבנא ויקדת נורא וקטילת סייפא וצליבת קיסא, תימה איך אפשר לכלול מיתת חנק בכלל צליבת קיסא הרי היה חניקה בצואר כמפורש בסנהדרין, ועוד רק הנסקלין היו נתלין ולא הנחנקין וכבר ראיתי להרב טורי זהב אהע\"ז סימן י\"ז שעמד ע\"ד התרגום בזה ע\"ש. ומה שתרגם אמרית נעמי אית לנא בית קבורתא הפירוש שני בית הקברות כדמפרש בגמ' יבמות ומדרש. ג' ח' וכבש יצרא היכמא דעבד יוסף צדיקא היכמא דעבד פלטיאל בן ליש דנעץ סייף (סנהדרין ך\"א ע\"ב). ד' וא\"ו, לית אנא יכיל למפריק לי על דאית לי אתתא לית לי רשו למיסב אוחרניתא דלמא תהי למצו בביתא, היינו משום דאז היה רשות לישא שתי נשים וגם במקום מצות יבום גם בזמנינו ליכא איסור, ואף דלא היה יבום גמור מ\"מ מצוה הוה ואיסור ליכא ומפ\"ז מסיים דחשש כי אשתו תמחה בדבר, ובמדרש נאמר דחשש שהיתה מואבית ולא ידע מחידוש הלכה דמואבי ולא מואבית: בסוף הספ' ועובד אוליד ית ישי דמתקרי' נחש בגין דלא אשכחית בי' עילא וכו' ועל ההיא עיטא דנחש וכו' (ב\"ב ס\"פ ראשון) דישי מת בעטיו של נחש:<br><b>תרגום קינות</b> הוא ע\"פ המדרש כמו היכמא דאתדנו אדם וחוה ואספיד מרי עלמא עליהון איכה, וכן כי המרגלים חזרו בט\"ב ודברו לה\"ר על א\"י, ובשביל עון שלא שלחו עבדיהם נענשו, כ\"ז במדרש וכן הך דרשה לקומי רוני דיהיה עוסקים במשנה בלילה ובפתגמי אורייתא ביום נזכר במדרש ס\"פ תשא ובאבות דר' נתן, והדרש על קרא טבעו בארץ שעריה טבעו בארעא תרעהא על די נכסו חזירא ענין זה לא נמצא (סנהדרין צ\"ו ע\"ב) אשר מדבר מענין טביעת השערים רק בתרגום שני בפתיחה נזכר, ועד כאן לא יהבין נפשתהון לאתפתחא (היינו השערים מביהמ\"ק) עד דאתא פרניטוס ונכס חזירא וזרק מן דמי' וסאיב יתי' ואח\"ז פתח ע\"ש, עכ\"פ ראינו דתרגום זה הוא מאוחר אחר שכבר היה נוכח עינינו תרגום שני על מגילת אסתר אשר נתחבר בזמן הגאונים, וגם תרגום קינות בלי ספק נתחבר בזמן זה ומוזכר כבר בערוך ערך בלוגדקא ע\"ש: זולת זה התרגום אינו מרובה בדרשות כמו שאר תרגומי חמש מגילות:<br><b>נשאר</b> לנו לדבר עוד מן תרגום <b>קוהלת</b> אשר מרובה בדרשות כמו יתר תרגומי חמש מגילות, והנה התחיל פתגמי נבואה דאתנבא שלמה קהלת, ואנחנו ידענו דקוהלת אינו רק חכמתו של שלמה ולא מצד הנבואה, עיין (מגילה ז' ע\"א) ולא נחלקו כלל בקוהלת והרמב\"ם דס\"ל פ\"ט מה' אבות הטומא' דקהלת מטמא את הידים מסיים אע\"ג דחכמתו של שלמה אלמא דבזה ליכא מאן דפליג וצ\"ע: א' י\"ג אני קהלת הייתי מלך ושדר לפני אשמדי מלכא דשידי וטרד יתי' מן כורסא מלכותא, כל הענין משלמה דאטרד ממלכותי' (גיטין ס\"ח ע\"ב) ובמדרש נזכר ענין זה רק כענין ידוע ומפורסם: ב' ה', עשית לי גגות ופרדסים אנציבית לי כרמין ביבנה בכאן יש ט\"ס כי כל הענין נזכר במדרש פיסקא כנסתי, שמה נאמר בזה\"ל בניתי לי בתים אלו בתי כנסיות ובתי מדרשות נטעתי לי כרמים אלו שורות של ת\"ח שהם יושבים שורות שורות ככרם, כדתנן זה דרש ראב\"ע בכרם ביבנה ע\"ש, והנה שלמה לא עשה ישיבות ביבנה דבזמנו לא היה עדיין עיר יבנה - וידענו דבימי בית שני נבנית ע\"י הורודוס ובניו - רק מכרם ביבנה יש ראי' דישיבת חכמים מקרי כרם, ומתוך המדרש נעתק כאן בתרגום תיבת יבנה: ג' ה', עת לחבוק ועת לרחוק מחבק עידן בחיר לגפפא אתתא, ועידן בחיר לרחקא מגפפא בשבעת ימי אבלא, ומדוע לא תרגם בימי נדותה, אולם בקרא נאמר עת לרחוק מחבק, ולא נאמר עת שלא לחבוק, והנה האשה נקראת מחבק, ואמרו (שבת ס\"ה ע\"ב) זקנים הראשונים אמרו שהנדה לא תכחול עד שבא ר\"ע ולמד א\"כ אתה מגנה על בעלה ע\"ש, ראינו דא\"צ לרחקה בימי נדתה ורשות לה לכחול וללבוש בגדי צבעונים רק שאסור בקירוב בשר, וכאן שנאמר עת לרחוק מחבק, שצריך להרחיקה לגמרי ומפ\"ז תרגם על שבעת ימי אבלות, וכמדומה לי שראיתי כן בס' תולדות אדם מהגאון מהר\"ז מווילנא: ז' ב' טוב ללכת אל בית האבל וגו' והחי יתן אל לבו ויתן לליבי' מילי דמותא (כתובות ע\"ב ע\"א): ז' י\"ט, החכמה תעוז לחכם מעשרה שליטים וחוכמת יוסף בר יעקב וכו' גם במדרש קוהלת נדרש על יוסף ואחיו, אולם שמה נאמר החכמה תעוז זה יעקב מעשרה שליטים שירדו למצרים ולא ידעו שיוסף חי ע\"ש, ועיין רש\"י כאן שהביא כדברי המתרגם ואולי ט\"ס במדרש: י' ח', מסיע אבנים ורבשקה אחוהי עתיד למסגד לצלמא (סנהדרין ס\"ו ע\"א) רבשקה ישראל מומר היה, ולהתרגום היה מקובל ג\"כ דהיה אחיו של חזקיה: י\"ב ב', עד אשר לא תחשך השמש עד דלא ישתני זיו יקרי' וכו' כל הענין הוא (שבת קנ\"א ע\"ב קנ\"ב ע\"א) ובמדרש קוהלת כל ענין הדרוש וע' רש\"י כאן: י\"ב י', בקש שלמה בעא שלמה וכו' למידן דינין על הרהורי לבא דאנשא ובלא סהדי, בכן אתאמר לי' ברוח נביאה מן קדם ד', הא כבר אכתוב בספר אורייתא על ידוהי דמשה וכו' על מימר סהדיא מקים פתגם (ר\"ה ך\"א סוף ע\"ב) כל ענין זה: ומכל זה נתברר כי תרגום קהלת הוא ג\"כ מהתרגומים המאוחרים, וכבר היו לפניו אגדות בבלי וירושלמי, ובפרט מצאתי שמה מובא שמות מלאכים אשר אין זכרם בתלמוד, כמו פ' יו\"ד כ' גם במדעך מלך אל תקלל וגו' כי עוף השמים וגו', ארום רזיאל מלאכא מכריז בכל יומא, וכן מה שתרגם פ' ג' י\"א, את הכל עשה יפה בעתו, אף ית שמא רבא דהות מפרש על אבן שתיה כסיא מינן וכו' ואין לדבר זה שום רמז בש\"ס ומדרשים דשם המפורש חקוק על אבן שתיה. ובפרט בפ' י\"ב י\"א דברי חכמים כדרבונות נזכר שמה, מרי הלכתן ומרי מדרשין, וזה מורה שנגמר בזמן מאוחר, בימי הגאונים שעסקו בא\"י רק באגדות ובבבל בסידור ההלכות:<br><b>היוצא</b> מכל המקובץ כי תרגום אונקלס עדיין אצלנו מימי עזרא, ונשכח במשך הזמן ויסדו אונקלס מחדש בימי חורבן הבית לפני ר\"א ור\"י, ורדף בכל עת רק אחר הפשט, ומפני שהיה מיועד להמון העם הרחוק כל ענין שיכול לסבב אמונת שוא וטפל ע\"י פשטות המקרא, וכן בענין המצות אלו אשר מסורים לכל, תרגם לפי ההלכה, ויש להוסיף כאן וכתבתם על מזוזות, דלפי פשוטו שיכתוב על הדלת עצמו, לכן תרגם ותכתבינן על מזוזין ותקבעינן בסיפי ביתך, היינו שיכתוב בפ\"ע ואח\"כ יקבע בסיפי ביתא, וכן תרגם פ' משפטים ך\"ב למ\"ד ובשר בשדה טרפה, ובשר דתליש מן חיוא חייא, ותרגם פ' ואתחנן ג' ך\"ה ההר הטוב הזה והלבנון טורא טבתא ובית מקדשא כמו שביארו בש\"ס (יומא ל\"ט ע\"ב) דמפ\"ז נקרא בהמ\"ק לבנון שמלבין עונותיהן של ישראל. והשתדל בכל עוז להשריש אמונת גמול ועונש אשר לא נתבאר מפשטות המקרא, וכבר הבאתי לעיל הרבה מזה, והיה תרגומו חשוב וספון בעיני בעלי התלמוד, ולא סרו חז\"ל להביא ראיות בכל עת מתרגומו: כאשר פרטתי בפנים, כל המקומות בש\"ס שהובאו דבריו, ויש להוסיף עוד מה שמצינו (יומא נ\"ג ע\"ב) בתפלת כהן גדול ביום כיפור לא יעדי עבד שולטן מדבית יהודה, כל התפלה היא בלשון הקודש, ודבר זה לבד בלשון תרגום, אכן דבר זה הוא תרגומו של אונקלס, על קרא בברכת יעקב פ' ויחי, לא יסור שבט מיהודה, תרגם לא יעדי עבד שולטן מדבית יהודה, ודברים שבכתב אין לאמרם בע\"פ, ומפ\"ז הכניס בתפלתו לשון התרגום, עכ\"פ למדין כי עוד קודם אונקלס, היינו בזמן ששמשו הכהנים במקדש ד', היה ענין התרגום ידוע, רק דנשתכח הסדר ויסדו אונקלס מחדש. תרגום יונתן מקובל ג\"כ מפי הנביאים ומובא בתלמוד הרבה ממנו, וכבר הראיתי בפנים כי בשירת דבורה העתיק לשון אונקלס לא ילבש גבר שמלת אשה, אע\"פ שהיה קודם אונקלס, מ\"מ אונקלס לא היה המחדש: וכן ראינו כי בכל מקום דכתיב חרב בנביאים תרגם דמקטלין בחרבא, וכן נהג בענין עולם הבא מתרגם מותא תנינא, (ישעי' כ\"ב י\"ד) עד יכופר להם עון הזה עד תמותון, תרגם עד דמותין מותא תנינא, וכן תרגם אונקלס פ' ברכה יחי ראובן ואל ימות יחי ראובן בחיי עלמא ומותא תנינא אל ימות. ולא תרגם רק נביאים מפני דהיו נקראים לפני המון העם בהפטורה, ועל תורה כבר קדמו עזרא, ועל כתובים כיון דלא קורין בהפטורה שמה, לא החשיב להכרח לתרגם, ובריש מגילה נתנו טעם אחר דנשמע בת קול שלא יתרגם כתובים מפני שיש בו קץ משיח: תרגום ירושלמי היה ג\"כ עה\"ת מחכמי א\"י, והיה נודע לחכמי המשנה והתלמוד, ובפרט לישיבת ארץ ישראל, אולם לא נתקבלו דבריו כ\"כ מפני דתרגם להיפך מן ההלכה, ולבסוף עשו בו תוספות מן המדרשים, עד ששב להיות מדרש ולא תרגום. והיה לקדמונים ג\"כ תרגום ירושלמי על נביאים ומובא ברש\"י ותוס', ונאבד עתה אצלנו: תרגום ירושלמי על כתובים, היינו על תהלים הוא מרובה מדרשות חז\"ל בש\"ס בבלי, ועל משלי תרגם ע\"פ הרוב דברים ככתבם ולשונו משונה הן מן ת' ירושלמי על התורה, והן מן תרגום תהלים, ותרגום ה\"פ כאלו היה נוסחת המקרא לפניו באופן אחר מכפי אשר אצלנו במסורה: תרגום איוב יתכן שבא מן מתרגם תהלים, אחר שלשונותם שווים, וגם הוא מלא דרשות: תרגום חמש מגילות מלוקט מש\"ס בבלי וירושלמי ומדרשים ונכון לכנותם בשם מדרש ולא בשם תרגום, רק תרגום איכה אינו מרובה כל כך בדרשות וע\"פ הרוב מעתיק שמה, הדברים כפשטם: תרגום שני על אסתר, מלוקט ג\"כ מן מדרשות וגמ' אולם בהרבה דברים נ\"ל כי מדרש אבא גוריון אשר מובא בילקוט אסתר היה לו למעיין כמ\"ש במ\"א. וזה מה שרציתי לבאר:</i>:"
+        },
+        {
+          "title": "איזהו מקומן על עירובין",
+          "index": 10447,
+          "content": "<b><big>כמאן</big> כרבי אליעזר דאמר אינו צריך לבטל רשות לכל אחד ואחד -</b> יש לעיין הא טעמא דר' אליעזר משום דהמבטל בעין יפה מבטל וכאילו ביטל לכולם, אבל הכא אפילו ביטל בהדיא לכולם לא יועיל דהא אין ביטול רשות מחצר לחצר - עי' מש\"כ לבאר תוס' ר\"פ, וראה עוד קרן אורה, חזו\"א (פה. כא.), וביאורים (כ\"א) לחי' המאירי."
+        },
+        {
+          "title": "באר מרים",
+          "index": 289,
+          "content": "<b>וכן חייב על אבר מן החי, ועל בשר מן החי בכל שהוא, שלא ניתנו השיעורין אלא לישראל בלבד, ומותר הוא בדם מן החי.</b> ידועה בזה קושיית בעל השאג\"א (וכן הק' בחסדי דוד בתוספתא פי\"א דע\"ז ה\"ד עיי\"ש) והובא בשו\"ת פני ארי' סי' ע\"ז (עיין במנ\"ח מצוה תנ\"ב), ובשו\"ת חת\"ס יור\"ד סו\"ס ע' עיי\"ש, דלמש\"כ הרמב\"ם דב\"נ חייב על כ\"ש מבמה\"ח, למ\"ל כלל לאיסור אבר מן החי, והרי כל אבמה\"ח צריך משהו בשר ושוב חייב מצד בשר מן החי, עיין במש\"כ בזה, והאריכו בזה הרבה מן האחרונים ז\"ל, ובעז\"ה אענה גם אני חלקי בזה.<br/><b>עיין </b>בכס\"מ להלן בהי\"א, שהק' עמש\"כ הרמב\"ם חיוב ב\"נ בבמה\"ח, מהמבואר בחולין דף קב: מחלוקת ר\"י ור\"ל, דלר\"י איסור במה\"ח נפק\"ל מקרא דבשר בשדה טרפה לא תאכלו, ולר\"ל נפק\"ל מקרא דלא תאכל הנפש עם הבשר דהיינו אבמה\"ח ובמה\"ח, והרמב\"ם בפ\"ד מהל' מאכ\"א ה\"י ופ\"ה ה\"ב פסק כר\"י דחייב משום טרפה, וא\"כ ב\"נ שאינם אסורין בטרפה מהיכן יאסרו בבמה\"ח, עיי\"ש הניח בצ\"ע, ועיין בלח\"מ שם שכ' דבב\"נ דנפק\"ל איסור אבמה\"ח מקרא דאך בשר בנפשו דמו לא תאכלו הרי להדיא בקרא בשר, ובב\"נ גלי קרא שגם בשר בכלל אבמה\"ח ומש\"ה אסור לכו\"ע, עיי\"ש, ובאמת היא ק' רמב\"ן בחולין דף קכט: דמבואר שם איסור במה\"ח בב\"נ, והק' הרמב\"ן כנ\"ל לר\"י, עיין ברשב\"א ור\"ן שם שכתבו משמו כנ\"ל דבב\"נ להדיא בשר, אלא שהפלתי בסי' ס\"ב ס\"ק ג' הק' איפכא דא\"כ מנ\"ל אבמה\"ח אחרי דקרא בבמה\"ח מיירי, (ועיי\"ש בפלתי בשם הרמב\"ן דבב\"נ תרוויהו מישתמעי, וליתא ברמב\"ן שלפנינו) ועיי\"ש בפלתי דאמנם אינו חייב משום אבמה\"ח אבל למעשה חייב משום במה\"ח דסגי במשהו בב\"נ וכנ\"ל בק' השאג\"א, אבל א\"א לפרש זה ברמב\"ם שכ' איסור מיוחד מצד אבמה\"ח ומצד במה\"ח ויק' כנ\"ל מנ\"ל אבמה\"ח, ועיין בחסדי דוד לתוספתא ע\"ז סופ\"ט ג\"כ דן בזה וכ' דתרווייהו מישתמעי, וצ\"ע, וביותר יק' מש\"כ המאירי בסנהדרין דף נו. דנפק\"ל אבמה\"ח מקרא דנח דאך בשר וכו' והוסיף ע\"ז דבמה\"ח בכלל אבמה\"ח, הרי דנקט קרא באבמה\"ח ולא בבמה\"ח, וא\"כ איך הוי במה\"ח בכלל למאי דקיי\"ל כר\"י דבמה\"ח משום טרפה אסור ולא מאיסור אבמה\"ח, וכק' הכס\"מ.<br/><b>ועיין </b>בלשון הרמב\"ם בפ\"ה ממאכ\"א ה\"א וז\"ל, מפי השמועה למדו שזה שנאמר בתורה לא תאכל הנפש עם הדם, לאסור אבר שנחתך מן החי, ועל אבמה\"ח הוא אומר לנח אך בשר בנפשו דמו לא תאכלו וכו', ע\"כ, והרי הרמב\"ם בישראל מיירי שאינו אלא איסור אבמה\"ח, שע\"ז כ' הרמב\"ם וכן הוא אומר לנח וכו', דמבואר להדיא דקרא בנח באבמה\"ח מיירי ולא בבמה\"ח כמוש\"כ הפלתי, וכן מבואר ממש\"כ הרמב\"ם לעיל בה\"א הוסיף לנח אבמה\"ח, ולפלתי במה\"ח הו\"ל למימר, וכן בברייתא בדף נו. כדחשיב ז' מצוות ב\"נ חשיב אבמה\"ח ולא במה\"ח, ועיין בפלתי שם שעמד ע\"ז וכ' שהוא לשון מושאל וכולל במה\"ח ואבמה\"ח, עיי\"ש הניח בדוחק, (ואולי הסוגיא לפי\"מ דנפק\"ל אבמה\"ח מקרא דאכל תאכל ולא אבמה\"ח, ורק למש\"כ הרמב\"ם מקרא דנח התם בשר כתיב) ויותר מפורש בדברי הרמב\"ם להלן בהי\"ג בסו\"ד עיי\"ש ואבר ובשר הפורשין מן המפרכסת וכו' הרי זה אסור לב\"נ משום אבמה\"ח, ומיירי הרמב\"ם על בשר ומ\"מ כ' משום אבמה\"ח, הרי שזהו עיקר האיסור, ומבואר מזה ג\"כ דעיקר קרא רק באבמה\"ח מיירי דמש\"ה תלי לה הרמב\"ם באבמה\"ח, (ועיין בזה בשו\"ת בית שערים יור\"ד סי' קט\"ז וברי\"פ על הרס\"ג ל\"ת ס\"ב) וא\"כ שוב יק' ק' הכס\"מ דמנ\"ל במה\"ח בב\"נ, ועיין בחינוך מצוה ע\"ג לגבי במה\"ח, שלא כ' שנוהגת בכל באי עולם כדרכו במצוות הנוהגות בב\"נ, וכ' שם המנ\"ח דדעתו דשרי ב\"נ בבמה\"ח, אכן במצוה תנ\"ב כ' החינוך דנוהגת בכל באי עולם והזכיר שם גם במה\"ח, עיי\"ש, ומזה דבב\"נ עיקרו הוא אבמה\"ח ובשר בכלל ומש\"ה לא הזכירו במצוה ע\"ג בפנ\"ע דהתם על חיוב מיוחד מצד במה\"ח הוא דליכא בב\"נ, וע\"ז יק' ק' הכס\"מ דמ\"ש מישראל שאין במה\"ח בכלל אבמה\"ח, וכנ\"ל.<br/><b>ובעצם </b>מש\"כ הרמב\"ם (וכנ\"ל דהכי מוכח בחולין דף קכט: כמבואר ברמב\"ן הנ\"ל) דבמה\"ח נוהג בב\"נ, צ\"ע דא\"כ יק' ק' השטמ\"ק בבכורות דף ו: אות ב, דמ\"ט לא מייתי שם הסוגיא מקור להיתר חלב מאאע\"ה דכתיב בי' ויקח חמאה וחלב, ועיי\"ש דהתם ב\"נ הוו ושרי, והק' הרי\"ט אלגזי שם (ועיין שו\"ת עונג יו\"ט סי' ס\"ה בהגה\"ה שם) דהתינח אם איסור חלב משום דם הוא, אבל למבואר שם בגמ' משום דליכא מידי דאתי מחי ושרי רחמנא והא חלב כאבמה\"ח דמי עיי\"ש, הרי ב\"נ אסור באבמה\"ח, ובע\"כ שמותר בבמה\"ח וחלב לבמה\"ח דמי, עיי\"ש, ועיין בפלתי סי' פ\"א ס\"ק ז' עמד ג\"כ בזה, ועיי\"ש דגם בישראל אסור רק משום יוצא ואין בזה קרא בב\"נ, עיי\"ש, (ועיין שו\"ת חת\"ס יור\"ד סי' י\"ט הובא בפ\"ת סי' ס\"ב ס\"ק ב' דפשיט\"ל איסור יוצא בב\"נ, עיי\"ש שהרעיש על הביצים איך מותרין לב\"נ), והרי בגמ' קרי לי' אבמה\"ח ולא משום יוצא, וע\"ז יק' כנ\"ל דמ\"ט לא מייתי ראי' מאברהם.<br/><b>והנה </b>במש\"כ כאן הרמב\"ם איסור ב\"נ בכ\"ש שלא ניתנו שיעורין לב\"נ, וכ\"כ המאירי בדף נו: עיי\"ש, (ולשון המאירי הוא שלא ניתנו השיעורין כולם, וי\"ל) כ' הרדב\"ז הטעם, דהדבר ידוע דכל השיעורין הלל\"מ והלל\"מ לא ניתנה אלא לישראל, ועיין בתוס' חולין דף לג. בד\"ה אחד, ובתוס' הרא\"ש שם, מפורש דגם בב\"נ בעי כזית עיי\"ש ובראש יוסף שם, ובפרמ\"ג יור\"ד סי' ס\"ב במ\"ז ס\"ק א', ועיין בטור עה\"ת בראשית פ\"ב ט\"ז שכ' לתרץ ק' הראשונים, (רש\"י סנהדרין דף נז. בד\"ה למישרי, ותוס' שם בדף נו: בד\"ה אכל, ובחי' הר\"ן ויד רמ\"ה בדף נט: ועוד) דלמ\"ל איסור אבמה\"ח באדה\"ר ותיפו\"ל שבלא\"ה לא הותר לו בשר באכילה כמבואר בגמ' סנהדרין דף נט:, ועיי\"ש כ' נפק\"מ לאבר שאין עליו כזית בשר דמצד בשר מותר ומצד אבמה\"ח אסור, הרי דס\"ל דיש שיעורין בב\"נ, ועיי\"ש בתו\"ש, (ועיין בשו\"ת טוט\"ד קמא סי' צ\"ד שהוכיח ממה שלא תירצו רש\"י ותוס' כן, דס\"ל דגם מצד בשר חייב בכ\"ש, וסותר המבואר בדבריהם בחולין דף לג. הנ\"ל, ועיין בזה בספרו קנאת סופרים סי' ה', עיי\"ש).<br/><b>ועיין </b>בפלתי בסי' ס\"ב בס\"ק ג' הנ\"ל, וכ\"ה בפרמ\"ג בסי' ס\"ב שם, שכ' דתלוי במש\"כ הרש\"ל והרא\"מ שהובאו במשל\"מ פ\"א מהל' חמץ ומצה ה\"ז, ופ\"ז מהל' שבועות ה\"א, דאכילה היא כ\"ש, והלל\"מ דכזית לגבי מלקות איתמר, (ועיין ברי\"פ על הרס\"ג ל\"ת ל' מכמה ראשונים שבח\"ש יש לאו ממש עיי\"ש) אבל המשל\"מ שם הכריח מכמה סוגיות דאכילה לא משמע אלא כזית עיי\"ש, ובמש\"כ בזה הפרמ\"ג בפתיחה להל' פסח (ועיין תוס' נזיר דף לו. בד\"ה אה\"נ, דגם לאביי דדריש מכל שאור לחייב על הקטרת פחות מכזית, לגבי אכילה ל\"ש לדרוש כן דאין אכילה פחות מכזית, ומפורש כדעת המשל\"מ דעצם לשון אכילה הכי משמע ולא שהוא הלל\"מ לפטור, שהרי מצד זה גם הקטרה הוי בעי כזית, ומרבוי חייב, ומ\"ט לא נימא כן גם לגבי אכילה) וא\"כ הרמב\"ם כרא\"מ וליכא הלל\"מ בב\"נ, ותוס' כמשל\"מ דלשון אכילה בכזית הוא וה\"ה בב\"נ, ועיין בשו\"ת חקרי לב אוה\"ח סי' נ\"ח שדן באריכות בענין זה ובקשר לדברי הרמב\"ם כאן, עיי\"ש, (ומה שהק' שם דאם אכילה משמע כזית למ\"ל להלל\"מ, לכאורה להנך שיטות עיקרו הוא דאכילה אינה כ\"ש (ועיין בכס\"מ בפ\"א מחו\"מ ה\"ז) וגלי הללמ\"מ דהיינו כזית, וממילא זוהי אכילה שבתורה).<br/><b>ועיין </b>בכנה\"ג יור\"ד סי' ס\"ב שהק' מהמבואר בגמ' חולין דף צו: לגבי גיה\"נ, ובדף קב. לגבי אבמה\"ח, דלא מיחייב בהו אבריה פחות מכזית, דכיון דכתיב בהו אכילה בע\"כ לכזית עיי\"ש, (ועיין עוד בזה בס' גילוי דעת ליור\"ד סי' ס\"ב מכמה וכמה סוגיות בכה\"ג, וממש\"כ הרמב\"ם בפיה\"מ פ\"ז דתרומות מ\"ג עיי\"ש אמר קרא ואיש כי יאכל קודש בשגגה וכו' עד שיהא בו שיעור אכילה והפחות בשיעורין כזית, והוא כנ\"ל) וא\"כ הכא דכתיב לא תאכלו הרי בע\"כ משמע כזית ומ\"ט כ' הרמב\"ם לחייב בכ\"ש, ועיי\"ש דכיון דבישראל אסור ח\"ש ה\"ה בב\"נ, ובב\"נ אזהרתן זוהי מיתתן ומש\"ה נהרג מדין ח\"ש, וכעי\"ז כ' בשו\"ת שו\"מ מהדורא ג' ח\"א סי' ת\"ב עיי\"ש, וסו\"ס לא א\"ש שהרי כתיב אכילה ואי למעשה חייב בלא אכילה (דכנ\"ל היינו כזית) מ\"ט כתיב אכילה, וכן צריך מקור דרבוי דח\"ש לחייב ישראל מקרא דכל חלב אזיל נמי על ב\"נ, וביותר קשה (וראיתי שכבר עמדו בזה) שהרי רבי יהודא בחולין דף צו: הנ\"ל קאמר לגבי גיה\"נ דכיון דכתיב בי' אכילה ל\"ש לחייב בפחות מכזית, ור\"י ס\"ל דגיה\"נ נוהג בב\"נ, עיין בחולין דף ק: במתני' שם, וא\"כ קרא דעל כן לא יאכלו דמייתי מינה ר\"י לגיה\"נ, בב\"נ נאמר, ומזה להדיא דגם אכילה דב\"נ בכזית היא, והדר יק' מאכילה דכתיב באבמה\"ח, וכנ\"ל.<br/><b>ובעיקר </b>מש\"כ הרדב\"ז מצד הלל\"מ בב\"נ, עיין בשו\"ת חת\"ס יור\"ד סי' שי\"ז, ובשו\"ת ברית יעקב חאו\"ח סי' כ\"א, ושו\"ת שו\"מ מהדו\"ק ח\"א סי' ר\"ל, ושו\"ת מחנה חיים ח\"ב סי' כ\"ב, והגהות המנ\"ח על הרמב\"ם להלן פ\"י ה\"ב, ובמנ\"ח מצוה ק\"צ ס\"ק כ', ומצוה כ\"ו ס\"ק ה', ובאו\"ש פ\"ג מאיסו\"ב ה\"ב שהק' מדברי הרמב\"ם בפ\"י ה\"ב דקטן פטור בב\"נ, והרי כ' בשו\"ת הרא\"ש דגדלות די\"ג שנים מהלל\"מ הוא, ובב\"נ ליכא הלל\"מ, ועיי\"ש בחת\"ס שהרמב\"ם מיירי בקטן שאין בו דעת ומה\"ט הוא דפטור, אבל הרמב\"ם סתם וכ' קטן סתם, ומשמע קטן שבכה\"ת כולה, וכן ממש\"כ הרמב\"ם ולעולם אין עונשין מהן לא קטן ולא חרש וכו', דצ\"ב מאי לעולם והו\"ל למימר ואין עונשין וכו', אלא שהוא המשך למש\"כ ברישא פטור אונס בב\"נ והוא משום שלא נעשה מדעתו, וית' אי\"ה במקומו שם, וע\"ז כ' ולעולם דהתם תלוי אם מדעת או לא אבל בהנהו לעולם וכו' דאין תלוי במה שאינו מדעתו אלא במה שהוא קטן, וא\"כ להדיא מדברי הרמב\"ם דכל קטן פטור, ויק' כנ\"ל, ועיי\"ש בחת\"ס בשם תשובה מאהבה, שהק' בנזיר דף סב. דממעט מופלא הסמוך לאיש עכו\"ם לגבי נדרים ונדבות, והרי גדלות הלל\"מ דליתא בעכו\"ם והכל תלוי בדעת, (ועיי\"ש בחת\"ס שכ' דל\"ק שהרי דין נדרים מישראל נפקא ומש\"ה אינו אלא לפי\"מ שיכול ישראל לידור, ואינו מובן כלל שהרי הנידון אינו לגבי נדר אלא לגבי גדלות דב\"נ דבלא הלל\"מ נעשה גדול ע\"י בר דעת גרידא וגדול הוא, וממנ\"פ מהיכן יהא לו דין מופלא סמוך לאיש אחרי שכבר איש הוא, וצע\"ג) ועיין עוד בס' חלקת יואב או\"ח סי' א' מכמה ראיות דגדלות דב\"נ כבישראל היא עיי\"ש, ויק' כנ\"ל, ועיין עוד בס' ראש יוסף לחולין דף לג. שהק' מהגמ' בחולין דף ג: בשחיטת כותי דחותך כזית ונותן לו עיי\"ש, ואם כזית מהלל\"מ הוא הרי כותים לא ס\"ל הלל\"מ, ולמ\"ל כזית, וגם אם אכל פחות מכזית הוי ראי' ששחטו כהוגן עיי\"ש, ובס' חמדת ישראל כאן מש\"כ בזה, עיי\"ש.<br/><b>ונראה </b>בהקדם מש\"כ הרמב\"ם לעיל בה\"א דו' מצוות נאמרו לאדם הראשון, והוסיף לנח אבמה\"ח שנאמר אך בשר וכו', ועיי\"ש בכ\"מ שהק' מהמבואר בברייתא בדף נו: על ז' מצוות נצטוה ודריש לאבמה\"ח מקרא דמכל עץ הגן אכול תאכל ולא אבמה\"ח, ועיי\"ש דכיון דמבואר בגמ' דף נט: דאדה\"ר לא הותר לו בשר באכילה במילא אסור בכל בשר ול\"ש איסור מיוחד דבמה\"ח, ובע\"כ רק נח נאסר, וקרא דמייתי בדף נו: אסמכתא בעלמא הוא, והלח\"מ שם הק' מהמבואר בגמ' דף נז. דתנא דבי מנשה יליף איסור אבמה\"ח לא מקרא דויצו וכו', אלא מקרא דאך בשר וכו', ועיי\"ש בגמ' ואידך, (דדריש מויצו לז' מצוות) ההוא למישרי שרצים הוא דאתא, ולמש\"כ הכס\"מ הרי לעצם האיסור הוא דאתי, דקרא דויצו אינו אלא אסמכתא, ויותר יש להקשות שהרי מבואר בגמ' שם לתנא דפליג אתנא דבי מנשה דקרא דכירק עשב נתתי למישרי בשר הוא דאתי, הרי דס\"ל דאדה\"ר לא הותר לו בשר באכילה ומ\"מ ס\"ל איסור אבמה\"ח בקראי דאדה\"ר, הרי מזה שלא כהכרח הכס\"מ דלא יתכן איסור אבמה\"ח כשבלא\"ה אסור בבשר, ומהטעם שכ' רש\"י ותוס' בזה, וית' אי\"ה להלן, והדר יק' מ\"ט לא פסק כן הרמב\"ם, עיין בזה בהגהות עמק המלך על הרמב\"ם בה\"א שם, ומצד שני מבואר בב\"ר פל\"ד י\"ח, אדה\"ר שלא הותר לבשר תאוה לא הוזהר על אבמה\"ח, אבל בני נח שהותרו לבשר תאוה הוזהרו על אבמה\"ח, והוא להדיא כסברת הכס\"מ, אבל צ\"ע כנ\"ל מדברי הש\"ס.<br/><b>ועיין </b>בחסדי דוד לתוספתא סופ\"ט דע\"ז שהק' דמ\"ט חייב מיתה באבמה\"ח כמבואר בגמ' דגלי רחמנא בחדא וה\"ה בכולהו, והרי אבמה\"ח לאו בכלל כולהו, שנאסר אח\"כ אצל נח, ומה ראי' מחיוב מיתה דמצוות אדה\"ר לאיסור אבמה\"ח, ועיי\"ש דקרא דאך בשר הוא שלגבי אבמה\"ח לא חל ההיתר שנאמר על הבשר ונשאר באיסורו מקרא דאכול תאכל שבגמ' דף נו:, והו\"ל ככל אידך מצוות, עיי\"ש, והוא נגד מש\"כ הרמב\"ם דלאדה\"ר ניתנו רק ו' מצוות, אכן עיין ברא\"מ בראשית פ\"ט ד' שג\"כ כ' דאבמה\"ח מאכל תאכל, אלא דכנ\"ל ס\"ד בכלל היתר בשר וע\"ז קרא דאך בשר בנפשו שנשאר באיסורו, וכלשון הגמ' בדף נט: אדה\"ר לא הותר וכו' וכשבאו בני נח הותר להם שנאמר כירק עשב וכו', יכול לא יהא אבמה\"ח נוהג בו ת\"ל אך בשר, ומשמע כנ\"ל, והמהרש\"א בדף נט. תמה עליו דהתם בסוגיא רב קאמר לה, ואיהו ס\"ל בדף נו: דאין ז' מצוות אצל אדה\"ר, עיי\"ש אלוהים אני לא תקללוני וכו', ולדידי' אמרה הגמ' דאבמה\"ח מקרא דאך בשר נפיק, אבל אם ס\"ל ז' מצוות באדה\"ר מהיכ\"ת ס\"ד דהיתר בשר גם על איסור מיוחד דאבמה\"ח נפיק דמה ענין זל\"ז, ועוד הק' המהרש\"א מהסוגיא בדף נז. הנ\"ל דאידך ההוא למישרי שרצים וכו', ולמש\"כ רא\"מ הרי בעי לקרא שלא יהא אבמה\"ח בכלל היתר בשר, עיי\"ש דחאו מכל וכל, אכן לשון הגמ' בדף נט: יכול לא יהא אבמה\"ח נוהג בו וכו' משמע כרא\"מ דאזיל גם למ\"ד דס\"ל איסור אבמה\"ח באדה\"ר, שעד עכשיו נהג וס\"ד דשוב לא ינהג, וע\"ז קמ\"ל דמ\"מ נוהג, דלמש\"כ מהרש\"א הו\"ל למימר מותר, עיין בזה בשו\"ת יד אליהו סי' מ\"ה, ושוב צ\"ע כנ\"ל מה ענין זל\"ז ומ\"ט בגמ' נז. למישרי שרצים, אכן בתוס' דף נט. בד\"ה אף, הק' עמש\"כ בגמ' שם מחלוקת ת\"ק ור\"ח בן גמליאל בקרא דאך בשר וכו', דלת\"ק היינו אבמה\"ח ולרחב\"ג אף הדם מן החי, והק' תוס' דהרי אבמה\"ח למישרי שרצים הוא דבעי לה כמבואר בגמ' דף נז. הנ\"ל ואיך קאמרי רבנן זה אבמה\"ח, (ועיי\"ש בערל\"נ והגהות מלוא הרועים שם, שכ' דאין ראי' מלשון חכמים דמהכא ילפינן אבמה\"ח אלא הכונה אבר ולא דם ושרצים עיי\"ש, אכן תוס' הרי נקטו מלשון זה וכו' דלרבות קאתי וע\"ז הק' כנ\"ל) וא\"כ מבואר כרא\"מ דגם אם מאכל תאכל נפקא בעי קרא לאבמה\"ח, אלא שכנ\"ל הק' תוס' שהוא נגד הסוגיא בדף נז. הנ\"ל, אכן עיין בחי' הר\"ן לדף נו: כ' עמשה\"ק שם כנ\"ל איך שייך באדה\"ר איסור אבמה\"ח ובלא\"ה לא הותר לו בשר, עיי\"ש דעיקר קרא דאכול תאכל בא למעט בשר, אלא דכשהותר בשר אבמה\"ח לא הותר, ונשאר איסורו מקרא דאכול תאכל, ותמוה כנ\"ל דא\"כ מ\"ט בגמ' למישרי שרצים ואיצטריך לעצם האיסור, ואמנם עיין בר\"ן בדף נז. כ' דה\"ה דהומ\"ל ההוא למישרי בשר הוא דאתא וכלהלן בדף נט. יכול לא יהא אבמה\"ח וכו', עיי\"ש, אלא שתמוה האיך אמרה הגמ' למעט פרט כשצריך קרא לעצם האיסור דעד השתא רק מצד בשר אסור, ומאי הומ\"ל הוא, ועיי\"ש בר\"ן בדף נו. שעמש\"כ לעיל הוסיף, ומיהו בהדיא נאסר לב\"נ אבמה\"ח מקרא דאך בשר וכו', ומשמע דאין נפק\"מ אם מאכל תאכל ומאיסור בשר שנשאר לגבי אבמה\"ח הוא או מקרא דאך, והרי נפק\"מ כנ\"ל לק' החס\"ד לגבי חיוב מיתה שאם אינו מאכול תאכל מהיכ\"ת חיוב מיתה, וכן צ\"ב דסו\"ס מה ענין היתר בשר שעכ\"פ אותו איסור נשאר לגבי אבמה\"ח, והרי ב' ענינים נינהו וכשהותר בשר בטל איסור שמקרא דאכל תאכל האוסר בשר, ומהיכ\"ת האי איסור שהוא מצד בשר לגבי אבמה\"ח מיהת, וכעין משה\"ק מהרש\"א הנ\"ל על דברי הרא\"ם דמה ענין הס\"ד דבהיתר בשר יהא היתר על אבמה\"ח, דמה ענין זל\"ז, ועיי\"ש בסו\"ד שכ' הר\"ן דאמנם מאך בשר, אלא דברייתא דמייתי מקרא דאכול תאכל (דאתי לבשר) רמז לאבמה\"ח, ומה ענין רמז זה כשאינו אסור אלא מצד אך בשר בנפשו למה שהסיק הר\"ן, (ועיין במש\"כ בזה בה\"א שם) ועיין בדבריו בדף נט: מפורש יותר דאיסור בשר מאכל תאכל הוא ועיי\"ש דא\"כ למ\"ל איסור בשר מקרא דלכם יהא לאכלה ולכל חית הארץ ולא חית הארץ לכם שהובא בגמ' שם, עיי\"ש דאכל תאכל אינה מניעה מפורשת אל הבשר לגמרי אלא שיש ללמוד ממנה קצת איסור וי\"ל דקאי על אבמה\"ח דחמיר טפי, עד דאתא קרא דלכל חית הארץ דאיתכלל בי' כל איסור בשר, עיי\"ש, ואינו מובן שאם מצד הקרא אין משמעות אלא לאבמה\"ח מהיכ\"ת לבתר קרא דכל חית הארץ שגם איסור בשר בכלל קרא דאכול תאכל הוא, וכן דסו\"ס למ\"ל להאי קרא והוא מפורש בקרא דכל חית הארץ, וע\"ז לא דן הר\"ן כלל.<br/><b>ונראה </b>בזה במש\"כ רש\"י בדף נז. בד\"ה כירק, ותוס' בדף נו: בד\"ה אכל, ובר\"ן נט: בשם תוס', דאע\"פ שאדה\"ר נאסר לו בשר מ\"מ בעי לאיסור אבמה\"ח, דלא נאסר לאדם אלא להמית ולאכול אבל ממה שמתה מאלי' שריא, ואתי לאפוקי אבמה\"ח דאפי' נפל מאליו אסור, עיי\"ש, ועיין ברמ\"ה בדף נט: נקט בדעתם שהאיסור הוא בהריגת הבהמה, והיינו משום דלגבי איסור הבשר מ\"ש בשר זה מזה שזה אסור וזה מותר, וע\"ז הק' רמ\"ה דא\"כ אין האיסור באכילת בשר אלא בהריגת בהמות, והגמ' נקטה האיסור באכילה ולא בהריגה, וכן הק' דבשר סתם קאמר ולא הוזכר דווקא דהרג הבהמה, וכן הק' מק' הגמ' שם ממלאכי השרת שהיו צולין לו בשר וכו' והרי לא הותר לו בשר, והרי התם לא מיירי בבע\"ח דקטיל להו איהו, ועיי\"ש דעת הרמ\"ה דבבשר אינו אלא שלא הותר לו, דמסתמא כל הנבראות שבעולם היו אסורות לו כעבד שאין לו רשות ליהנות עד שיטול רשות מרבו, ומאי דאישתרי אישתרי ובשר דלא אישתרי לא אישתרי, אבל אזהרה ליכא אלא באבמה\"ח, ונפק\"מ לחיוב מיתה שאינו אלא באזהרה, עיי\"ש, ומזה צ\"ע לרש\"י ותוס' דמשמע שגדר איסור בשר הוא כגדר איסור אבמה\"ח לחיוב מיתה, ומ\"ט לשון הגמ' דלא הותר לו בשר והרי הוזהר עליו, וכמו שהוכיח מזה הרמ\"ה, ועיין בשו\"ת מחנה חיים ח\"ב יור\"ד סי' ז' וח' דן שם מ\"ט כ' תוס' במתה מאליה ולא בעבר והרג אם מותר באכילה, ועיי\"ש בסי' ח' מהמהר\"ם שיק שהוא איסור אכילה כשהרג, ובעל המחנה חיים שם כ' דבקרא דכל חית השדה לא כתיב אלא שלא הותר להרוג ולא לאיסור אכילה, ויק' כנ\"ל, עיי\"ש, אכן יק' כנ\"ל ק' רמ\"ה שבגמ' הנידון על היתר בשר לאכילה ולא על הריגת בע\"ח, (ועיין בס' עשרה מאמרות מאמר חקור דין ח\"ג פכ\"א שמותר להרוג לצורך עורו ושוב מותר גם בשרו עיי\"ש במפרש, ועיין גם בערוך לנר בדף נט: שם ג\"כ כ\"כ מהמבואר בגמ' דלא הותר לו בשר לאכילה משמע הריגה שלא לאכילה מותר, וצ\"ב הגדר דנמצא הריגה מותרת מצד עצמה, ואכילה גם מותרת, ומהו האיסור דהריגה לצורך אכילה, וכן דלפי\"ז לאחר שלא הרג מותר, ותמוה כנ\"ל מק' רמ\"ה דמאי קשיא ממאכה\"ש).<br/><b>ולכן </b>נראה במש\"כ רש\"י בדף נו: בד\"ה אכל תאכל, וז\"ל העומד לאכילה, ולא תאכל אבמה\"ח דבהמה בחייה אינה עומדת לאכילה אלא לגדל ולדות, ע\"כ, ונראה מזה דכשם שלא מצינו איסורי אכילה אחרים בב\"נ ה\"ה אבמה\"ח בב\"נ אינו איסור אכילה (ועיין במהרש\"א גיטין דף ז. במש\"כ ביקשו להאכילו דבר גדול דהיינו אבמה\"ח, וכ' מהרש\"א דהוי דבר גדול משום שהוא איסור אכילה היחידי שישנו בב\"נ, עיי\"ש וי\"ל) ועיין רש\"י פ' שמיני (ויקרא פי\"א ב') במש\"כ באיסורי אכילה דבר אל בני ישראל, עיי\"ש ממדרש משל לרופא שנכנס לבקר את החולה וכו' דישראל שראויין להיות חיים ודבוקין במקום הבדילם מן הטומאה וכו' אבל עכו\"ם בלא\"ה מתים ואין נפק\"מ מה יאכלו, עיי\"ש, וה\"ה לאיסור אכילה דאבמה\"ח, אלא דיסוד האיסור הוא כמוש\"כ בחי' הגרש\"ש נדרים סי' א', דביאור איסור חפצא דנדרים הוא שסיבת האיסור מצד החפץ הוא שדינו שלא ליהנות ממנו, ומשא\"כ שאר איסורים ודאי החפץ אסור, אבל סיבת האיסור מצד ישראל הקדוש הוא, עיי\"ש לענין עדל\"ת בנדרים ובגזילה, וי\"ל דה\"ה בגדר זה הוא איסור אבמה\"ח בב\"נ, והיינו לשון הגמ' לגבי אדה\"ר לא הותר לו בשר באכילה, שמוכח כנ\"ל לדעת רש\"י ותוס' שהוא איסור, ומ\"ט לשון לא הותר, אלא שהכונה היא שהבשר אינו עומד לאכילה דזהו לשון לא הותר שאינו עומד לזה, ומצד זה אסור אחרי שהוא נגד מה שעומד לזה החפץ, ומציאות החפץ לזה ולא לזה ועי\"ז אסור לפגוע בחפץ ע\"י עשי' למה שאינו עומד, ובגדר זה הוא איסור אבמה\"ח, כמוש\"כ רש\"י שעומדת לגדל ולדות ולא לאכילה, ומשו\"ז בהמה חי' אסורה אכילתה, שע\"י אכילתה עושה בה מה שאינה עומדת, ודינה למה שעומדת הוא, וגדר זה אינו אלא בחיי' דבהמה לאו לאכילת בשר עומדת, אבל לאח\"מ בשר הוא ולא בהמה, ובשר לאכילה קאי, ומתה מאלי' חשיב בשר ומותר, דאין כאן נידון על בהמה שהרי מצד עצמה נגמרו חיי' ואינה אלא בשר, ומשא\"כ בנהרגה הו\"ל נידון של אכילת בהמה, שהרי מצד עצמה עדיין בהמה היתה ולא בשר, ובהמה לאו לאכילה קאי, ואין בזה נפק\"מ אם הוא אחר הריגה, דאין האיסור בהריגה, וכנ\"ל מק' רמ\"ה דאיסור בשר קאמר ולא איסור הריגה, אלא שבנהרגה כנ\"ל הו\"ל בהמה שלא הותרה, שאינה עומדת לזה, ועי\"ז פגיעה במה שעומדת ואסור, ועיין בפלתי סי' כ\"ז ס\"ק א', שהק' מהמבואר בגמ' זבחים דף קטז. דקרבנו של הבל לחד מ\"ד שלמים הי', והרי לא הותר לאכילה ונעשה נותר, ואין מביאין קדשים לבית הפסול עיי\"ש, ולמש\"כ כיון שדין קרבן הוא לאכילת בשר, הרי בהמה זו עומדת היא לאכילת בשר מהל' קרבן שבה, וכל שעומדת לזה אין איסור, אחרי שכל האיסור מחמת שאינה עומדת לזה הוא, וכן א\"ש משה\"ק במחנה חיים שם, דמ\"ט לא תירצו תוס' דנפק\"מ באיסור אבמה\"ח בנוסף על איסור בשר, בקרבן דשרי באכילה ותלש ממנו אבר ברוב שחיטה דאסור משום אבמה\"ח עיי\"ש, ולמש\"כ אם אסור משום בשר גם במתה מאלי' (אי לאו תירוץ התוס') בע\"כ איסור בשר הוא ולא מצד הבהמה שאינה עומדת לזה, וגם קרבן אסור, ורק לפי תירוץ תוס' דשרי מתה מאלי', וכנ\"ל שאינו איסור בשר, שוב שרי גם קרבן, וא\"כ בע\"כ לתירוץ תוס' דשרי מתה מאלי' ואחרי תירוץ זה שוב א\"צ נפק\"מ בהיכ\"ת, דכבר יש נפק\"מ רגילה ופשוטה.<br/><b>ונראה </b>יותר בזה, דלמשנ\"ת איסור בשר ג\"כ מקרא דאכל תאכל הוא, ומה\"ט חייב ע\"ז מיתה כמבואר בשיטת רש\"י ותוס' ול\"ק ק' הרמ\"ה, אלא דאי לאו קרא דלכם יהי' לאכלה וכו' ולא חית השדה לכם, דמיירי על הריגתה וכנ\"ל מק' המחנ\"ח, בהמה לאחר מיתה עומדת לאכילה כיון שעומדת להריגה ועי\"ז לאכילת בשרה אח\"כ, (ורק אבמה\"ח שהוא מחיים שאני) ול\"ש איך מתה, וע\"ז נאמר בקרא דולא חית השדה לכם גילוי שאינה עומדת וניתנת להריגה, ושוב אסור מקרא דאכול תאכל שנאמר בו האיסור על אכילת דבר ומהות שאינו עומד לאכילה, אלא שמ\"מ מבואר בגמ' איסור מיוחד מצד מה שהוא אבמה\"ח, שע\"ז כ' רש\"י ותוס' נפק\"מ בנשר מאליו, וא\"ש רא\"מ הנ\"ל דס\"ד בכלל היתר בשר ה\"ה אבמה\"ח ולזה בעי קרא דאך בשר, שתמה מהרש\"א כנ\"ל מה ענין זל\"ז, דלמשנ\"ת הרי יסוד האיסור חד הוא, וס\"ד היתר דנח לא שבשר עומד לאכילה, אלא דמותר גם מה שאינו עומד, וממילא גם אבמה\"ח שרי, וע\"ז קמ\"ל קרא דאך בשר או דלגבי זה לא בטל, או שנתחדש שם איסור דאבמה\"ח בגדר אחר, אלא שכנ\"ל לשון נוהג משמע שאותו איסור נשאר ולגבי זה לא נאמר היתר.<br/><b>ומבואר </b>שפיר דברי הר\"ן שנתקשינו בהם לעיל, דאכול תאכל לאיסור בשר ולא סגי לאיסור דקרא דולא חית השדה וכו', דמצד זה לא הי' חייב מיתה וכק' הרמ\"ה, ובע\"כ לקרא דאכול תאכל שכנ\"ל קמ\"ל קרא דולא חית השדה שלא רק בחיי' אינה עומדת לבשר אלא גם בנהרגה או מתה וממילא א\"צ לאיסור אבמה\"ח, לפי\"מ דלא ס\"ל לר\"ן לחלק בין נהרגה למתה מאלי', אלא כשהותר י\"ל או שבטל כל איסור דאכל תאכל, ואיסור אבמה\"ח מקרא דאך בשר בגדר איסור דישראל הוא, או דהותר רק לאח\"מ ולא מחיים ונשאר איסור אבמה\"ח מקרא דאכול תאכל, וס\"ל לר\"ן כצד השני שנת', וזהו מש\"כ דאכול תאכל רמז לאבמה\"ח, דאמנם למעשה כתיב האיסור בקרא דאך בשר, אבל באופן עיוני נשאר האיסור דאכול תאכל, ומדין שאר ז' מצוות ב\"נ, והיינו רמז שכ' הר\"ן, וזוהי ג\"כ שיטת הרמב\"ם בה\"א הנ\"ל, דודאי אבמה\"ח נאסר לאדה\"ר, אלא שנאסר בכלל שאר איסור בשר וכמוש\"כ הכס\"מ וכנ\"ל מדברי הב\"ר, ומצוה זו לא חשבה הרמב\"ם בכלל מצוות ב\"נ, כיון שבטלה אצל בני נח, אבל למעשה שפיר מבואר בברייתא האיסור מאכול תאכל, דכנ\"ל מאיסור זה אסור לדידן, ורק כדמיירי הרמב\"ם על מי שנצטוה במצות ב\"נ, שפיר כ' לגבי אבמה\"ח שהוא מצווי דנח שהרי מצווי דאדה\"ר לא הי' שם איסור דאבמה\"ח אלא מצד בשר סתם, ואולי זוהי ג\"כ כוונת הכס\"מ במש\"כ דאכול תאכל רק אסמכתא היא, דהכונה היא כמוש\"כ הר\"ן שלא זהו מקור האיסור המפורש בתורה, אבל למעשה אחרי המפורש, בקרא דאכול תאכל הוא, והיינו אסמכתא, וכמובן דמה\"ט חייב ע\"ז מיתה שהרי הוא מאיסור ז' מצוות דב\"נ חייב עליהן מיתה, אלא שמ\"מ בר\"ן משמע דגם איסור דקרא דאך בשר סגי לחייבו מיתה, וגם ע\"ז אמרינן גלי רחמנא בחדא וה\"ה באידך המבואר בגמ' דף נז., אבל בדעת הרמב\"ם שפיר י\"ל כנ\"ל מצד אכול תאכל.<br/><b>ולפי\"ז </b>נראה לענין המבואר בגמ' דקרא דאך בשר להיתר שרצים הוא דאתי, דעיין בלשון רש\"י בדף נז. בד\"ה למישרא שכ' וז\"ל, משום שהוזהרו באבמה\"ח מאכול תאכל אתא האי קרא למישרי אבמה\"ח בשרצים וכו' עיי\"ש, וצ\"ב הדגשת רש\"י דבעי היתר משום שהוזהרו מאכול תאכל, ומה לו להזכיר מקור האיסור שעלי' קאי, ועיקרו הו\"ל למימר דבעי קמ\"ל דשרצים מותר, ונראה דעיין ביור\"ד סי' י\"ג סעיף א' ברמ\"א דבחגבים ליכא משום אבמה\"ח, עיי\"ש, ועי\"ש בפר\"ח הביא מדברי הגמ' בחולין דף קב. דדריש ר\"י ור\"א מקרא דלא תאכל הנפש וכו' כל שאתה מצווה על דמו (דהיינו נפש כדמייתי שם בגמ' מקרא דכי הדם הוא הנפש) אתה מצווה על בשרו, ועי\"ש טמאים נמי הואיל ואתה מצווה על דמו אתה מצווה על אבריו, ורבנן סברי לא תאכל וכו' אלא בשר לחודי', כל שבשרו מותר אתה מצווה על אבריו וכל שאין בשרו מותר אי אתה מצווה על אבריו, וא\"כ בחגבים שאין בהם איסור דם, לכו\"ע דרשינן מי שאי אתה מצווה על דמו אי אתה מצווה על אבמה\"ח, (והוא מפורש ברש\"י שם בד\"ה טמאין וכו' עיי\"ש לא יצאו מכלל אזהרתו אלא שרצים דגים וחגבים ומהלכי שתים, וברש\"י שבת דף צ: בד\"ה א\"ה, כ' דחגב אין בו איסור אבמה\"ח משום שאין טעון שחיטה, וסותר מש\"כ בחולין הנ\"ל, ועיין בפרמ\"ג סי' י\"ג הנ\"ל במ\"ז ס\"ק א' כ' ב' טעמים הנ\"ל עיי\"ש), ובפרי תואר שם הק' דהיקש דכל שאתה מצווה נאמר בסוגיא שם לחומרא לחייב לר\"י ור\"א בטמאה, ומנ\"ל מהאי היקש לקולא עיי\"ש ובפרמ\"ג הנ\"ל, וביד אברהם ביור\"ד שם כ' דבלא\"ה מותר מהיתר שרצים דסוגיין וק\"ו דגים וחגבים שדמן מותר לגמרי, עיי\"ש, אכן י\"ל למשנ\"ת דאיסור אבמה\"ח דב\"נ הוא גדר אחר מאיסור אבמה\"ח דישראל, שבישראל הוא איסורי אכילה ובב\"נ בגדר לא הותר וכנ\"ל, (ושו\"ר בס' נאות יעקב סי' י\"ב בשם הגרי\"י זצ\"ל מפוניבז' כ' ג\"כ ב' גדרים נפרדים באיסור ב\"נ ובאיסור ישראל, עיי\"ש לפי דרכו) ומש\"ה ל\"ש למילף היתר ישראל מהיתר ב\"נ, ובע\"כ לקרא דדמו שכ' מזה רש\"י היתר ישראל בשרצים וחגבים, (ולפי\"ז בעי קרא בב\"נ גם לדגים, ומה שלא הוזכר בסוגיא הוא משום דע\"ז איכא מי איכא מידי דישראל שרי וב\"נ אסור, דל\"ש בשרצים שעכ\"פ אסור ישראל משום איסור שרצים, וכמבואר בכה\"ג בתוס' חולין דף לג. בד\"ה אחד, ושו\"ר שכ\"כ בהעמק שאלה ש' ו' א' עיי\"ש) וכ\"ז משום שהוא איסור בפנ\"ע, אבל אם הי' אותו גדר איסור דישראל א\"צ קרא להיתר שרצים בב\"נ וילפינן לה מישראל, (ואין לטעון דאכתי לא נאמרה פרשת איסור לישראל, דהכ\"נ דרשת דמו חלוק מבשרו לגבי חיוב כרת בדם ל\"ש בב\"נ דגם דם בהמה מותר לו (ושו\"ר במרכה\"מ להלן בהי\"ד העיר מזה) (אי לאו דנימא למה דמשמע קצת מרש\"י הנ\"ל ובדבריו בדף נט: בד\"ה אמר רב הונא, דמה דשרצים דמו כבשרו הו\"ל אינו חלוק מבשרו ואין תלוי באיסור כרת, אבל א\"כ דגים וחגבים שאין דמן כבשר ליחייבו ב\"נ אי לאו מי איכא מידי, ומ\"ט לא הוזכר כלל בגמ', וגם משמעות דברי רש\"י מצד איסור דם הוא), ובע\"כ שהתורה כתבה הדין לפי דיני ישראל המבוארים באותה תורה, והא משווי לי' אינו חלוק, וה\"ה גוף האיסור לפי דיני ישראל שלאח\"כ הוא, ושו\"ר במרכה\"מ בהי\"א כאן דן בזה דבעכו\"ם דמו חלוק מבשרו ועיי\"ש היקש לישראל, והוא על דרך משנ\"ת) ומבואר מש\"כ רש\"י לפי שהוזהרו מאכל תאכל, דכנ\"ל לפי\"ז גדר האיסור הוא שאינה עומדת לזה ול\"ש לאיסורו של ישראל ומש\"ה ס\"ד ה\"ה שרצים ובעי קרא להתיר.<br/><b>וא\"ש </b>בזה משה\"ק בפלתי סי\"ג ס\"ק ב' על מש\"כ הפר\"ח הנ\"ל בטעם ההיתר, דא\"כ מה מק' הגמ' בחולין דף קב. הנ\"ל דר\"י למ\"ל קרא לאיסור טמאים, ליתי איסור אבר וליחול על איסור טמאה, לשיטתו בגיה\"נ דבכה\"ג איסור חל על איסור שכן נוהג בב\"נ, עיי\"ש, והרי בעי לקרא להיתר דגים וחגבים עיי\"ש, ולמש\"כ י\"ל בהקדם משה\"ק שם הרשב\"א דמה מתרץ הגמ' דבעי קרא לר\"א דס\"ל נוהג בטמאה ולא ס\"ל כר\"י בגיה\"נ, והרי רבנן דפליגי אר\"י במתני' דף ק: שם וס\"ל דאין גיה\"נ נוהג בטמאה הוא רק משום דס\"ל דגיה\"נ אינו נוהג בב\"נ ומש\"ה לא חשיב מוסיף על איסור טמאה עיי\"ש בסוגיא, וא\"כ אבמ\"ה דלכו\"ע נוהג בב\"נ הו\"ל מוסיף לכו\"ע ושוב יק' למ\"ל קרא לר\"א, עיי\"ש, ולמש\"כ נראה, דיסוד משנ\"ת בגדר איסור אבמה\"ח בב\"נ שאינו כבישראל הוא מצד זה שלא מצינו איסורי אכילה בב\"נ וכנ\"ל, אבל לר\"י דס\"ל גיה\"נ נוהג בב\"נ (גם אם הכונה היא לבני יעקב) וס\"ל דשייך איסורי אכילה בב\"נ, גם איסור אבמה\"ח בגדר איסורי אכילה הוא, ולפי\"ז מה דס\"ל לר\"י דגיה\"נ חשיב מוסיף על איסור טמאה משום ב\"נ, אינו אלא למשנ\"ת לר\"י לשיטתו דגיה\"נ דב\"נ הוא אותו גדר איסור דדיינינן בי' לגבי ישראל, ועי\"ז בהאי איסור דישראל חשיב מוסיף מה שאיסור זה נוסף בב\"נ, אבל אילו הי' זה גדר איסור אחר בב\"נ הרי בגדר איסור דישראל לא נוסף איסור, דב\"נ בגדר אחר אסור ולא הוי חשיב מוסיף, וא\"ש ק' הרשב\"א (וי\"ל זה בכוונת תירוצו עיי\"ש) דאי ר\"א לא ס\"ל כר\"י בגיה\"נ, אבמה\"ח הוא איסור אחר בב\"נ ולא חשיב מוסיף בב\"נ, ומש\"ה בעי קרא לאיסור אבמה\"ח בטמאה, וא\"ש בזה משה\"ק תוס' בחולין דף קג. בד\"ה מר סבר, דאם בהמה בחייה לאו לאברים עומדת לא חייל איסור אבמה\"ח על איסור טרפה כמבואר בגמ' שם, והרי הוי מוסיף מצד ב\"נ עיי\"ש, ולמשנ\"ת לדידן ב\"נ לא חשיב מוסיף, דרק לר\"י לשיטתי' מק' הגמ' מצד מוסיף, (ועיין בזה בס' נאות יעקב סי\"ג וית' אי\"ה להלן) וממילא א\"ש ק' הפלתי, שהרי כנ\"ל לר\"י איסור אבמה\"ח דישראל וב\"נ דמו זל\"ז, ושוב יש ללמוד היתר דם שרצים בישראל מב\"נ, ושפיר מק' הגמ' קרא לר\"י למ\"ל, דא\"צ קרא לדם שרצים דבלא\"ה מותר מהיתר שרצים בב\"נ.<br/><b>ולפי\"ז </b>א\"ש מש\"כ רא\"מ הנ\"ל דבעי קרא דאך בשר שלא יהא אבמה\"ח בכלל היתר בשר, והק' מהרש\"א שהרי בגמ' מבואר דבעי קרא למישרי שרצים, דלמשנ\"ת רק לפי\"מ דבעי קרא להיתר שרצים שכנ\"ל משום דאבמה\"ח דב\"נ הוא גדר איסור מצד הבהמה שאינה עומדת לזה, מה\"ט ס\"ד שיותר אבמה\"ח בכלל היתר בשר, וא\"כ תרוויהו אמת, דקרא למש\"כ רא\"מ בעי לה, אבל אין זה אלא משום דבעי קרא גם להיתר שרצים, ומש\"ה נקטה הגמ' בדף נז. היתר שרצים דקמ\"ל בגדר הנ\"ל דשוב בעי גם קרא כמשמעות הגמ' בדף נט: שלא יהא אבמה\"ח בכלל היתר בשר, וא\"ש ג\"כ ק' תוס' בדף נט. הנ\"ל על משמעות דברי רבנן דבעי קרא לאיסור אבמה\"ח ולא רק להיתר שרצים, דאמנם מצד היתר שרצים שוב בעי קרא לעצם האיסור, וכנ\"ל דאל\"כ בכלל היתר בשר הי'.<span style=\"color:#999\">*)</span><br/><span style=\"color:#999\">*) וי\"ל דידעו זה גם התוס', וא\"ש מה\"ט משה\"ק מהרש\"א בדף נט. שם דמ\"ט העמידו תוס' דבריהם עמש\"כ דעת ר\"ח אף דם מן החי, וקושייתם על ת\"ק דאמר זה אבר מן החי היא, ולמש\"כ י\"ל דס\"ל דרבנן לא דרשי הקרא כפשטי' דמיירי על דם כדס\"ל לרחב\"ג, משום דס\"ל לרבנן דגדר איסור דב\"נ הוא כגדר איסור דישראל, וכיון דבישראל אין בדם משום אבמה\"ח לא נקטינן הכי גם בב\"נ, ומש\"ה לא דרשו כדעתו של רחב\"ג, וא\"כ מדברי רבנן דפליגי עלי' דרחב\"ג מבואר שהוא אותו גדר איסור, דלפי\"ז בהיתר בשר א\"צ קמ\"ל לאיסור אבמה\"ח, דמה ענין זל\"ז וכק' מהרש\"א הנ\"ל, וא\"צ קרא אלא למישרי שרצים, ומש\"ה שפיר הק' על משמעות דברי רבנן דאיצטריך קרא לעצם האיסור, ומיושב מ\"ט העמידו הק' על הא דדם מן החי דכנ\"ל רק לפי מחלוקת דדם מן החי קשיא, ומ\"מ לא יק' למ\"ל כלל קרא לשרצים ותיפו\"ל מישראל וכנ\"ל, די\"ל דעת תוס' כנ\"ל בשם ס' יד אברהם דאמנם היתר ישראל מהיתר ב\"נ נפיק, וס\"ל כנ\"ל מס' יפת תואר דמהיקש לדם לא ילפינן להקל, ומש\"ה ל\"ק להו אלא למ\"ל קרא לאבמה\"ח.</span><br/><b>ומיושב </b>ג\"כ מש\"כ הר\"ן כנ\"ל דהומ\"ל קרא לאיסור אבמה\"ח, שתמוה כנ\"ל אי בעי קרא לאיסור מ\"ט נקטה הגמ' פרט דהיתר ולא לעצם האיסור, דלמשנ\"ת אמנם קרא עצמו משמע דלאיסור אתי, וכנ\"ל משום דאיסור אבמה\"ח מישך שייך לאיסור בשר דאדה\"ר, אלא שהמקור לזה הוא הצורך להיתר שרצים, וא\"כ עיקר תירוץ הגמ' הוא דבעי קרא דאך בשר משום שגדר איסורו הוא כנ\"ל, ועי\"ז היתר שרצים, וע\"ז כ' הר\"ן דה\"ה מה\"ט ומהאי גדר בעי קרא שלא יהא בכלל היתר בשר, אבל כיון שכנ\"ל ב' הדברים תלויים זב\"ז, שפיר י\"ל דנקט חדא והומ\"ל אידך, שהכל ענין אחד הוא, וא\"ש היטב דברי הר\"ן.<br/><b>ומעתה </b>נראה לענין מש\"כ הרמב\"ם דחייב בכ\"ש שלא ניתנו השיעורין אלא לישראל בלבד, בהקדם מש\"כ הרמב\"ם בפ\"א מהל' חמץ ומצה ה\"ז, דהאוכל מן החמץ עצמו בפסח כל שהוא הרי זה אסור מה\"ת שנאמר לא יֵאכל חמץ, ועיי\"ש בכס\"מ שהק' דמקרא איפכא הו\"ל למילף מיני' דלא יאכל שיעור אכילה משמע, עיי\"ש הניח בצ\"ע, (מלבד משה\"ק שם דלמ\"ל ילפותא מיוחדת בחמץ ותיפו\"ל מאיסור ח\"ש דכה\"ת, והאריכו בזה האחרונים ז\"ל ואכ\"מ) ועיין בשו\"ת מהרלנ\"ח סי' י\"ח כ' דלשון יֵאכל משמע מצד הדבר ולא מצד האוכל, ומצד הדבר משמע כ\"ש (ומ\"מ לא לקי אלא בכזית דהלל\"מ לענוש בכזית) ובשו\"ת חקרי לב או\"ח סי' נ\"ח, הק' מהמבואר בגמ' שבועות דף כב. דבנדר בסתם הוי כ\"ש, וכשהזכיר אכילה הוי בכזית עיי\"ש, והרי נדרים הוי איסור חפצא שגם אכילה שבה היא בכ\"ש, ועיי\"ש עוד הק' מהמבואר ביומא דף פ. דילפינן טומאת אוכלים בכביצה ממש\"כ מכל האוכל אשר יאכל, והרי אדרבא יאכל כ\"ש משמע, עיי\"ש בחק\"ל.<br/><b>ונראה </b>בביאור הדבר, שאין הנידון בלשון הכתוב, אלא בענין האסור, ועיין במלבי\"ם (הובא בציוני מהר\"ן בהל' חו\"מ שם) בפ' צו, (ויקרא פ\"ו ט') עמש\"כ שם מצות תאכל וכו', ובתו\"כ שם דאפילו כ\"ש, דכל שתלה הדין בנפעל גם בכ\"ש ישנו קיום הדין עיי\"ש והשווה לזה המלבי\"ם את דברי הרמב\"ם הנ\"ל בפ\"א ה\"ז, והוא מתאים למש\"כ בס' בית הלוי ח\"א סי' ב' ס\"ק ז', דמצוות אכילת קדשים קיום דין החפץ הוא, ומתקיים גם בפחות מכזית, עיי\"ש מדברי הגמ' בפסחים דף ג: שבחילוק לחם הפנים הגיעו כפול, ומשמע דגם בכה\"ג מתקיימת המצוה דאכילת קדשים עיי\"ש, וא\"כ לגבי נדר אע\"פ שהוא איסור חפצא, מ\"מ נראה בהקדם משה\"ק תוס' שבועות שם בד\"ה אבל, עמש\"כ בגמ' דנדר בכ\"ש וז\"ל, תימה דחמיר קונם מהקדש דאיהו גופיה לא אסיר אלא משום דהוי כהקדש והקדש בעי ש\"פ, ע\"כ, ואינו מובן דמי תלאו בהקדש, ואסור משום שלא אמר לשון אכילה וממילא כ\"ש משמע ומה זה ענין להקדש שהוא איסור התורה והתורה לא חייבה אלא בש\"פ, ומזה מוכרח שגם בשאינו מזכיר אכילה כוונתו לאכילה שבעלמא היא כזית, אלא שכיון דנדר איסורו מצד החפצא שלא יאכל וכהקדש, נקטינן כוונת אכילה בגוונא של איסור אכילה מצד החפץ כבהקדש, וע\"ז שפיר הק' תוס' דעכ\"פ לא עדיף מהקדש שאיסור חפצא דידי' אינו אוסר כ\"ש אלא ש\"פ ומ\"ט אינו כן בנדר, והניחו בתימא, וא\"כ כשמזכיר אכילה אע\"פ שכנ\"ל בלא\"ה כוונתו לאכילה בע\"כ הכונה לאכילה מצד הגברא האוכל, שהרי מצד החפץ גם בלא הזכרת אכילה כוונתו לאכילה, וכיון שהכונה מצד האוכל היא ואצלו אינו אלא בכזית מש\"ה לא נתכוון לאסור אלא כזית, וכן ל\"ק מטומאת אוכלין שהרי בע\"כ הנידון הוא כלפי החפץ לטומאתו, ומש\"ה בקרא לשון יֵאכל על החפץ שע\"ז מיירי קרא, אלא שמ\"מ משמעות הקרא שתלוי באכילה ע\"י אחרים ואכילת אחרים היינו כביצה, ובקצרה שאינו תלוי בלשון הכתוב אלא בענין הנושא שעליו הדין וכשתלאו באכילת גברא גם לשון יאכל לא משמע כ\"ש, ובאכילת מנחות ובאיסור חמץ תלה הכתוב הדין מחמת החפץ מדשני קרא וכתב יֵאכל ובדין זה אין שיעור כזית וגם כ\"ש אסור, ומשא\"כ בטומאת אוכלין דמש\"כ יאכל אינו שינוי, דבע\"כ אחפץ קאי, שוב נקטינן אכילה מצד האוכל שאינו כ\"ש.<br/><b>ולפי\"ז </b>לענין אבמה\"ח בב\"נ, שלמשנ\"ת איסורו מצד החפץ הוא, אע\"פ שלא כתיב יֵאכל, כיון שאינו תלוי במה דכתיב אלא בנושא, מצד הדבר גם כ\"ש הוא נגד דין הדבר, וזהו האיסור של האוכל, ומש\"ה חייב בכ\"ש, וחזינן גדר זה במש\"כ תוס' בברכות דף לט. בד\"ה בצר, וברא\"ש שם פ\"ו סי' ט\"ו, ובתוס' סוכה דף כו: בד\"ה לא בירך, עיי\"ש דצריך ברכה שלפניה גם על כ\"ש, דאסור ליהנות מעוה\"ז בלא ברכה, (עיין ברכות דף לה.) שהוא ג\"כ בגדר הנ\"ל וכמבואר בגמ' דף לה. שם שהוא בגדר מעילה, ועיי\"ש מקרא דהשמים שמים לה' והארץ נתן לבני אדם דהיינו לאחר ברכה, דהיינו דמצד הדבר שהוא לה' לא ניתן להנאה אלא ע\"י ברכה, ומצד הדבר אסור גם כ\"ש, ובגדר זה הרי הוא ג\"כ איסור אבמה\"ח בב\"נ, ומש\"ה כ\"ש, אלא שכנ\"ל גם בחמץ איסור ומ\"מ מהלל\"מ לעונש בכזית, וע\"ז כ' הרמב\"ם שלא ניתנו שיעורין לב\"נ, היינו הלל\"מ לפטור ולהקל ממה שמתחייב מעיקר הדין לא ניתן אלא לישראל, אבל גדלות שכל ענינה הוא מהלל\"מ לקבוע ענין גדלות ל\"ש בזה ב\"נ מישראל, ורק לענין ההלל\"מ באבמה\"ח שאינו לקבוע גדר אכילה, דכנ\"ל לעולם כ\"ש הוי אכילה, ואינו אלא לפטור מעונש, בזה כ' הרמב\"ם דפטור זה רק לישראל נאמר, ותו ל\"ק מגיה\"נ לר\"י דכתיב בב\"נ ובעי כזית וכנ\"ל, דגיה\"נ לר\"י נת' לעיל שהוא בגדר שאר איסורי אכילה, ובהו גם בב\"נ אכילה בכזית, ורק אבמה\"ח אע\"ג דכתיב אכילה וכנ\"ל מהמשל\"מ שאינה אלא בכזית, מ\"מ כל שהנידון מצד החפץ הוא גם כ\"ש הוי אכילה, וכן ל\"ק מחולין דף ג: הנ\"ל דכותים ג\"כ ס\"ל אכילה רק בכזית, דכנ\"ל ודאי לענין איסורי אכילה, הלל\"מ פירוש דאכילה הוא ולכו\"ע בכזית, ואבמה\"ח שאני וכמושנ\"ת.<span style=\"color:#999\">*)</span><br/><span style=\"color:#999\">*) ויבואר בזה מש\"כ הרמב\"ם דין אבמה\"ח בוכן למש\"כ בה\"ח לענין פמשו\"פ, דצ\"ב דהתם מדין אי מחילה בב\"נ הוא ומה זה ענין לכזית שהוא משום שלא ניתן אלא לישראל, עיין בזה במנ\"ח מצוה ק\"ל ורכ\"ד ובחמד\"י כאן, ולמש\"כ נראה עפימשנ\"ת בה\"ט בגדר איסור ב\"נ בגזילה, שהוא רק מצד הפסד הממון לבעלים ולא כאיסור דישראל שהוא ג\"כ מצד עצם מעשה המכוער של הגזילה עיי\"ש, דלפי\"ז בישראל איסור מצד העושה ואינו תלוי רק מצד הפסד זה שניטל ממנו החפץ, ומשא\"כ בב\"נ רק מצד הנגזל, ונת' כבר מדברי הגרש\"ש דגזל הוי כאיסור חפצא שאיסורו מצד הנגזל, דמה\"ט לא אמרינן בזה עדל\"ת, וממילא לענין זה כ' הרמב\"ם וכן, דכשם שבגזילת ב\"נ יסוד איסורו לא מצד מעשה הגברא אלא מצד דין הנגזל, ה\"ה אבמה\"ח דב\"נ לאו איסור אכילת גברא הוא אלא דין החפץ שלא ליאכל על ידו אחרי שאינו עומד לזה, דמשו\"ז כנ\"ל גם בפחות מכזית, ובזה דמי ענין זה לאיסור גזילה שג\"כ שאני בזה ב\"נ מישראל, והוי אבמה\"ח בוכן לאיסור גזילה דב\"נ.</span><br/><span style=\"color:#999\">ועיין בדו\"ח רעק\"א לפסחים דף כב: שכ' ליישב משה\"ק שם עמש\"כ בגמ' שם בק' הגמ' מניין שלא יושיט אבמה\"ח לב\"נ מלפני עור הא לכלבים שרי, ויק' לחזקיה דכל לא יאכל אחד איסור אכילה ואחד איסור הנאה במשמע, עיי\"ש, והק' רעק\"א דילמא מיירי בטמאין דקיי\"ל כרבנן דאין אבמה\"ח נוהג בו ומותר בהנאה, ואסור לב\"נ משום אבמה\"ח, (ועיין פלתי סי' כ\"ז ס\"ק ב' וסי' ס\"ב ס\"ק ג') ועיי\"ש שתירץ דאילו הי' אסור בהנאה גם לב\"נ אסור, ושוב יש בזה משום מי איכא מידי וכו' אחרי שישראל אע\"פ שאסור משום טומאה (דמש\"ה ליכא בזה מי איכא מידי כמוש\"כ תוס' בחולין דף לג. בד\"ה אחד) אבל הרי אינו אסור בהנאה, ושוב שרי גם לב\"נ, ובע\"כ בטהורה איירי עיי\"ש, הרי דפשיט\"ל לרעק\"א דאי אסור ישראל בהנאה ה\"ה לב\"נ, (וכן נקט בפשיטות בשו\"ת ברית יעקב סי' כ\"ב עיי\"ש) ותמה באמרי בינה טרפות סי' ז' דמנ\"ל איסור הנאה בב\"נ, ורק בישראל מקרא דנבלה ילפינן לא יאכל לאיסור הנאה ומה זה ענין לב\"נ, ועיי\"ש שכן מבואר להדיא בשו\"ת מהרי\"ל סי' קס\"א, עיי\"ש, ולמש\"כ אבמה\"ח בב\"נ הוי כדכתיב לא יֵאכל, שבזה לכו\"ע הוי איסור הנאה, כדס\"ל לר\"א בדף כא: שם, ורק משום אי איסור ישראל מותר, דהו\"ל מי איכא מידי, אבל אם גם ישראל אסור ודאי גם ב\"נ אסור, (ומ\"מ צ\"ע למשנ\"ת גדר האיסור משום שאינו עומד לזה אם גם כלפי הנאה י\"ל כן, וצ\"ע).</span><br/><span style=\"color:#999\">וי\"ל בזה משה\"ק בשו\"ת טוט\"ד הנ\"ל בסתירת דברי תוס' שכ' בחולין דף לג. דבעי כזית בב\"נ, ומצד שני לא תירצו כמוש\"כ בפי' הטור עה\"ת דבעי איסור אבמה\"ח בנוסף לאיסור בשר דאדה\"ר, לאסור אבר שאין עליו כזית בשר, דמשמע מזה דגם כ\"ש בשר אסור משום במה\"ח, ולמש\"כ י\"ל עפימשנ\"ת לעיל בדברי הר\"ן די\"ל דבכלל היתר בשר דאדה\"ר הותר מה שאין הבהמה עומדת לכך, ושוב אסור אבמה\"ח רק מקרא דאך בשר, שהוא איסור אכילה כשאר איסורי אכילה, וא\"כ למעשה האיסור הוא כשאר איסורי אכילה שאינו אלא בכזית וכמוש\"כ תוס' חולין הנ\"ל, אבל אצל אדה\"ר הי' גדר האיסור מצד הבהמה, שכנ\"ל איסור חפצא שאסור גם בכ\"ש, ולגבי זה שפיר הק' תוס' דלמ\"ל איסור אבמה\"ח, וגם באבר שאין עליו כזית בשר אסור מצד במה\"ח בכ\"ש, ואין כאן סתירה בדעת התוס'.</span><br/><b>ומעתה </b>נראה לגבי איסור אבמה\"ח ובמה\"ח, דכיון שנת' שגדר האיסור הוא כאיסור בשר דאדה\"ר, שכ' מדברי רש\"י ותוס' שגדרו הוא שבהמה אינה עומדת לאכילה אא\"כ לאו בהמה אלא בשר הוא, מחיים שלעולם בהמה היא ואינה לאכילה, בזה ל\"ש אבמה\"ח או במה\"ח, שהכל מכלל הבהמה הוא, והומעטו מקרא דאכול תאכל, ואינו ענין לאיסור ישראל שהוא מצד שם אבמה\"ח שהוא דבר אסור, ואינו ענין לבמה\"ח שהוא דבר אחר ואיסור אחר לר\"י, וב\"ה מצאתי שכ' כן בקרי\"ס כאן עיי\"ש, ב\"נ אסור באבמה\"ח או במה\"ח כדילפינן מאכול תאכל מאכל העומד לאכילה, ובהמה בחייה אינה עומדת לאכילה אלא לגדל ולדות ע\"כ, והוא משנ\"ת, וכעי\"ז מבואר באשכול ח\"ג סי' ט\"ו עיי\"ש אכול תאכל ולא דבר שיש בו חיות בין בשר ובין אבר, והוא ג\"כ כנ\"ל, אלא שהרי ברמב\"ם מבואר האיסור מקרא דאך בשר, אכן הרי כבר נת' לעיל דהיינו האיסור למעשה, אבל אך בשר לאיסור דאכול תאכל קמ\"ל, ושוב א\"ש כנ\"ל, וא\"ש מה דנקטו האיסור באבמה\"ח אע\"פ שכתיב בשר, דכנ\"ל האיסור באכול תאכל הוא, וכיון דקיי\"ל כר\"י ושם האיסור הוא אבמה\"ח מש\"ה נקטו לה גם בב\"נ בשם האיסור, וכן א\"ש דברי החינוך שנתקשינו לעיל, דבאיסור במה\"ח לא נקט איסור ב\"נ שהוא גדר אחר מאיסור ישראל, ורק במצוה תנ\"ב דמיירי באיסור אבמה\"ח נקט איסור ב\"נ, שסו\"ס אסור בשם זה דאבמה\"ח, וא\"ש היתר חלב בב\"נ בלא חידוש, וק' חת\"ס בביצים בב\"נ, דכיון שכנ\"ל אינו איסורי אכילה לא אשכחן בזה איסור יוצא, ואין בזה איסור לב\"נ, וכן י\"ל דלמשנ\"ת דיסוד האיסור מצד שאינו עומד לזה, חלב וביצים דל\"ש בהו האי טעמא ל\"ש שיאסרו משום יוצא אחרי שהמוציא עצמו כשעומד לזה מותר, וי\"ל, ויש לדון לפי\"ז בטכע\"ק אם אסור לב\"נ, והאריך בזה בשד\"ח מערכת ט' כלל י\"א עיי\"ש, ועיין שו\"ת בית יצחק יור\"ד סי' מ\"ד מש\"כ בזה, ולמש\"כ לכאורה לא עדיף מיוצא ול\"ש ע\"ז לאו לאכילה עומדת וכנ\"ל לענין איסוה\"נ באבמה\"ח בב\"נ, וי\"ל.<br/><b>והנה </b>במש\"כ הרמב\"ם כאן ומותר הוא בדם מן החי, הוא מח' ת\"ק ורחב\"ג בדף נט. ופסק כת\"ק, ובס' חמד\"י כאן הק' מה ענינו להלכה זו שבא הרמב\"ם לאשמעינן דין שיעורין בב\"נ, ולהלן בהי\"א דמיירי הרמב\"ם על הדברים האסורים הי' לו לבאר זה, עיי\"ש, ולמש\"כ נראה שהרי כנ\"ל הק' בעל השאג\"א למ\"ל איסור אבמה\"ח ותיפו\"ל משום כ\"ש בשר שבאבר, אכן למש\"כ ל\"ק כלל, דרק עי\"ז דב\"נ חייב גם על אבמה\"ח וגם על בשמה\"ח אע\"פ דכתיב אך בשר, ומשום דכנ\"ל גדר האיסור מצד הבהמה הוא דמשו\"ז ל\"ש אבמה\"ח מבמה\"ח, רק עי\"ז הוי בב\"נ אכילה בכ\"ש וכנ\"ל, וא\"כ בע\"כ לפרט איסור תרוויהו דעי\"ז חייב בכ\"ש דאל\"כ לא הי' איסור אבמה\"ח ולא הי' חייב בכ\"ש, ושפיר כ' הרמב\"ם ב' האיסורים ול\"ק ק' הנ\"ל, ובזה ס\"ד דגם דם אע\"פ שהוא כמשקה ובישראל בלא מיעוט מותר, דמה\"ט בהל' מאכ\"א דמיירי באיסור אבמה\"ח בישראל לא כ' הרמב\"ם קמ\"ל להתיר דם מן החי, עיין בס' עמודי אור סי' נ\"א, ובס' חמד\"י ואבי עזרי כאן, ורק בב\"נ ס\"ד מדין חיות הבהמה שעי\"ז אינה עומדת לזה, (ולא מדין יוצא עיי\"ש בעמודי אור) דל\"ש בזה במה\"ח ואבמה\"ח, וס\"ד ה\"ה דם מן החי, וע\"ז קמ\"ל הרמב\"ם כאן שאע\"פ שכן הוא גדר האיסור דמה\"ט ס\"ד איסור דם, דמ\"מ מותר כדעת ת\"ק, דמ\"מ לא נאסר.<span style=\"color:#999\">*)</span><br/><span style=\"color:#999\">*) ובמש\"כ י\"ל במה שמבואר בדברי הגמ' פסחים דף ג:, שב\"נ שאכל בשר פסח נהרג, עיי\"ש בההוא ארמאה דקטלוהו מה\"ט, ובמנ\"ח מצוה י\"ד כ' בשם הסמ\"ג שב\"נ מוזהר ע\"ז דמה\"ט נהרג, (ועיין בזה בצל\"ח פסחים דף עג. ובמש\"כ בזה בפ\"ט הי\"א אות ה' עיי\"ש) והק' המנ\"ח שם דא\"כ מ\"ט לא חשיב לי' במצוות ב\"נ, ונמצא ח' מצוות ולא ז' מצוות, עיי\"ש ובשו\"ת ברית יעקב סי' י\"ט ובכלל צ\"ב איך שייך איסור ב\"נ במצוות שנאמרו בישראל במש\"כ בקרא ובן נכר לא יאכל בו שנאמר לישראל, עיין בזה באריכות בשד\"ח פאת השדה כללים סי' ו' אות ב', וכן צ\"ע איך שייך ע\"ז דברי הגמ' בדף נז. דב\"נ חייב מיתה בכל ז' מצוות דגלי רחמנא בחדא וה\"ה לכולהו, וכנ\"ל מדברי החס\"ד דלא מיירי אלא מאיסורים דקרא דויצו, וכ\"ש איסור זה שלא נאמר אלא בפרשת ישראל.</span><br/><span style=\"color:#999\">ולמש\"כ י\"ל, דכיון דנאסרו ב\"נ מקרא דאכול תאכל ולא דבר שאינו עומד לאכילה, אמנם בלא גילוי נוסף אינו עומד היינו בשר לאדה\"ר ואבמה\"ח ובמה\"ח לב\"נ, אבל לבתר קרא דבן נכר לא יאכל בו קמ\"ל קרא עוד דבר שאינו עומד לאכילת ב\"נ והיינו בשר הפסח, ושוב הוא בכלל איסור דאכול תאכל, ומש\"ה נהרג עליו, ולא חשיב מצוה בפנ\"ע שבכלל האיסור של אי אכילת מה שאינו עומד לאכילה הוא, ועיין בצל\"ח הנ\"ל שכ' דזוהי ג\"כ דעת הרמב\"ם, ומש\"כ הרמב\"ם בפ\"ט מהל' ק\"פ ה\"ז איסור במאכיל לבן נכר, משום לפנ\"ע הוא, עיי\"ש, והק' בשו\"ת ברית יעקב סי' כ', ובשו\"ת בית שערים ח\"א יור\"ד סי' קי\"ג, ממש\"כ הרמב\"ם איסור מושיט בכזית, והרי אין שיעורין בב\"נ ואסור בכ\"ש, ושוב יש לפנ\"ע בכ\"ש עיי\"ש, ולמש\"כ לעיל, בשאר איסורין מודה הרמב\"ם דב\"נ בכזית ושוב ל\"ק מדברי הרמב\"ם, אבל למשנ\"ת גדר האיסור כאיסור אבמה\"ח מצד החפץ גם בזה, אסור בכ\"ש, ומ\"ט כ' הרמב\"ם כזית, ושפיר מוכח מזה שלא כמוש\"כ הצל\"ח.</span><br/><b>ובעיקר </b>מש\"כ מצאתי במהר\"מ שיף לחולין דף לג. שכ' (בסוף פלפולו הארוך שם) דאבמה\"ח בב\"נ במתה תליא דמה\"ט חייב גם בכ\"ש אע\"פ דכתיב בי' אכילה, דאסור לאכול מבהמה בלא מיתה, ומש\"ה ה\"ה בשר ולא כבישראל שאין בשר בכלל אבמה\"ח עיי\"ש, ואולי כוונתו למשנ\"ת."
+        }
+      ],
+      "recognized_chapter_with_postfix_attribution": [
+        {
+          "title": "פסקי הרא\"ש על חולין",
+          "index": 473,
+          "content": "גמ' הכחל קורעו וכו'  א\"ר זירא אמר רב אינו עובר עליו ומותר. פירש\"י  משום דחלב שחוטה דרבנן והאי כיון דמיבלע ולא פירש אפילו איסיר דרבנן ליכא ומתוך פירושו משמע שמפרש כולה שמעתין בכחל לצלי. דאי בקדירה החלב שפירש חוזר ונבלע בתוכו וכן פירש לקמן בהדיא גבי זויקו לה כחלא דפריך והא שבשלו קתני דיעבד ופירש\"י  והא ודאי בצלי הוא מדקתני מותר דאי בקדירה אמאי מותר הא יצא החלב וחוזר ונבלע. וכן פירש בסוף שמעתא דכבד (דף קיא.) והלכות כחל כבר אמרנו למעלה  לצלי בעי קריעה שתי וערב ואם לא קרעו אינו עובר עליו [ומותר] כלישנא קמא דרב דהא תניא כוותיה ולקדירה קורעו שתי וערב וטחו בכותל. והא דאמרינן בפ' גיד הנשה (דף צז:) כחל בששים וכחל מן המנין היכא דלא קרעיה ובשליה בהדי בישרא לא גרסינן ליה דאפילו בשליה בקדירה לחודה אסור. ומיהו גם לפירש\"י אם יש במים  שמתבשל בהם הכחל ששים בלא בשר הכחל מותר לפי שהחלב הנפלט מתבטל במים  אבל כשמתבשל עם בשר אסור משום טעם הבשר הנבלע בחלב שבכחל. ורבינו תם פירש כחל קורעו שתי וערב וטחו בכותל כדמפרש בגמרא  ומותר לבשלו ואפילו בקדירה עם הבשר. דחלב שחוטה דרבנן דילמא אתי למיכל בשר בחלב. וכיון שהוציא את החלב כל מה שיכול להוציא תו ליכא למיגזר. לא קרעו כהלכתו אלא קרעו קצת ובשלו בקדירה עם בשר אין עובר עליו וקאמר רב אין עובר עליו ומותר דכיון דקרעו קצת בדיעבד שרי אף בבשר. ובלא בשר או לצלי מותר לכתחלה במקצת קריעה כיון שאין החלב כנוס עוד בכחל כמו שהיה ואע\"פ שחוזר ונבלע בתוכו לא גזרו בו חכמים כיון שאין בשר עמו  ולא נשתנה טעם הכחל מפני בליעה זו וליכא למיגזר אטו בשר בחלב. ואם לא קרעו כלל ובשלו עם הבשר אסור מדרבנן כדאיתא לעיל בפ' גיד הנשה (דף צז:) ובלא בשר אסור לבשלו בלא קריעה לפי שטעם החלב שבכחל נכנס בכחל  ואסור מדרבנן גזירה משום בשר בחלב גמור:  כיצד קורעו קאי אמתניתין דמשמע דאתא לאשמועינן תקנת היתר בכחל להוציא חלבו ולעשותו כשאר בשר הילכך בעי הש\"ס כיצד יקרענו להוציא כל החלב וקאמר קורעו שתי וערב וטחו בכותל. א\"ר אלעזר לשמעיה קרע לי ואנא איכול פירוש קרע לי קריעה קצת ואיכול בקדירה בלא בשר מאי קמ\"ל מתניתין היא. הא קמ\"ל  דלא בעינן קריעת שתי וערב אלא לקדירה פירוש בהדי בשר דלקדירה משמע בהדי בשר. כדתנן  אם נתנה טעם בקדירה. א\"ר נחמן זויקו לה כחלא פירוש בקריעה קצת ובשלו בלא בשר וישאר מן החלב הרבה בתוכו ויהיו נפוחין ומליאין כמו זיקין מליאין ומלשון הני ארמאי זווקני בפרק שני דמסכת ע\"ז (דף לא:) פירוש נפוחין. והא דתנן קורעו ומפרש שתי וערב וטחו בכותל ההיא בקדירה בהדי בשר אבל לקדירה בלא בשר לא בעי אלא קריעה קצת כמו לצלי. דאין חילוק בין צלי לקדירה בלא בשר. דאמאי אית לן לאקולי בצלי. אי משום דנפלט החלב. לא שייכא פליטה בצלי אלא בדם משום דמשרק שריק והאור שואבו. אבל אם נפל החלב או חלב על צלי  לא אמרינן דנפלט והאור שואבו. אלא מפעפע וחוזר ונבלע בתוכו. והא דקתני שבשלו בחלבו  דמשמע דליכא בשר בהדיה אלא שבשלו לבדו בחלבו וקתני דיעבד אין לכתחלה לא  הוא הדין דאפילו לכתחלה ואיידי דבעי למתני בסיפא קיבה  שבשלה בחלבה  אסורה בדיעבד תנא נמי רישא שבשלו. ואם תאמר מאי סייעתא מייתי ללישנא קמא מברייתא שבשלה בחלבה הא רב איירי בקדירה בהדי בשר ובהא לא שריא בברייתא מידי וי\"ל משום דללישנא קמא דרב אינו עובר עליו ומותר בין עם בשר בין בלא בשר. עם בשר בקריעה קצת. בלא בשר בלא קריעה. וללישנא בתרא אינו עובר עליו  ואסור בין עם בשר בין בלא בשר. דכיון דמחמיר דקריעה קצת לא מהניא בדיעבד עם הבשר מחמיר נמי לאוסרו בלא בשר לכתחלה. והך ברייתא פליגא אלישנא בתרא דשריא מיהא בלא בשר בקריעה מקצת ואפילו לכתחלה כדמפרש רב נחמן והיינו תניא כלישנא קמא דרב. ורב אלפס ז\"ל תפס לו שיטה אחרת ופירש הכחל קורעו שתי וערב וטחו בכותל ומוציא חלבו ומותר לבשלו אף עם בשר  וכל שכן בלא בשר. לא קרעו כלל ובשלו בלא בשר אין עובר עליו. וקאמר רב אין עובר עליו ומותר ותניא נמי הכי כחל שבשלו בחלבו מותר כו' וה\"מ שבשלו לכחל בחלבו בפני עצמו. אבל בשלו עם הבשר אסור דקי\"ל כחל בששים וכחל מן המנין וכחל עצמו אסור: כיצד קורעו. אמר רב יהודה קורעו שתי וערב וטחו בכותל א\"ל ר\"א לשמעיה קרע לי ואנא איכול מאי קמ\"ל מתניתין היא  קמ\"ל דלא בעינן שתי וערב ופליגא דרב יהודה.  א\"נ לקדירה ולא פליגא דרב יהודה אלא הא קמ\"ל דאף לקדירה בהדי בשר שרי דלא תימא דרב יהודה דווקא לצלי או לתבשיל בלא בשר קאמר. קמ\"ל ר\"א דאף לקדירה בהדי בשר שרי בקריעת שתי וערב וטחו בכותל:  והלכתא היכא דקרעיה שתי וערב וטחייה בכותל שרי לבשולי בקדירה  פירוש אף עם בשר.   והיכא דלא עביד הכי שרי לאטוויה לכתחלה  אבל לבשולי לכתחלה לא אף בלא בשר: "
+        },
+        {
+          "title": "תולדות יעקב יוסף",
+          "index": 644,
+          "content": "<b>ולולי</b> קושיא הי' נ\"ל לתרץ ג' קושיות אלו חדא באידך, ע\"י קושיא ג', דכתב <b>בעל הש\"ך על התורה</b> בפ' ויקרא (א, ב) ביאור פסוק אדם כי יקריב מכם קרבן לה' מן הבהמה מן הבקר וגו'. וז\"ל, כי יקריב, ר\"ל כשרוצה להתקרב אל ה' ולחזור בתשובה. מן הבהמה, צריך לעשות עצמו כבהמה, שלא ירגיז ולא ירגיש משום בזיון שיבא לו, ויטה שכמו לסבול עול תורה ומצות כבהמה. ויהי' זה בשני זמנים, או מן הבקר, ר\"ל בבוקר בבחרותו יקום, ולא יאמר הן עוד היום גדול כשאזקין אעשה תשובה שמא וכו', יעו\"ש."
+        },
+        {
+          "title": "דברי חמודות על נדה",
+          "index": 70,
+          "content": "<b>תנן</b> ומטמאין בכל שהוא אפילו כעין החרדל ובפחות מכן. וכתב הטור ר\"ס קפ\"ג דמטמא בין באונס בין ברצון. וטעמו דאפילו בזבה מרבינן אפילו באונס מדכתיב כי יזוב זוב דמה פירש\"י זוב משמע זוב מ\"מ ואפילו באונס ולא ממעטינן בזיבה אלא קישוי לעיל בגמרא פ' בנות כותים (דף ל\"ו ע\"ב) ופירוש מחמת אונס כתב הב\"י כגון שקפצה ממקום למקום או שראתה בהמה או חיה או עוף מתעסקים זה עם זה וחמדה וראתה דם וכן כל כיוצא בזה וכדתנן בסוף נזיר גבי זב ע\"כ:"
+        },
+        {
+          "title": "פרדס רמונים",
+          "index": 2922,
+          "content": "עפר היא מדת המלכות ונקראת עפר כי כן הוא סוד יסוד העפר בד' יסודות עליונים כדפי' בשערים הקודמים וכן היא עושה פירות כמו העפר העושה פירות. וכן בארו בזהר פ' (וישלח דף ק\"ע ע\"ב). ויש מי שפי' עפר ג\"כ בבינה. ובזהר פ' נשא דף קכ\"ה ובפ' בלק (דף ר\"י ע\"ב) פירוש כי עפר הם כחות הדין אשר במלכות בסוד הדין שהיא הבחינה התחתונה אשר לה בסוד התכלת וזה עפר שהוא תחתון. וכן אותם כחות הדין הם למטה בבחינה התחתונה כן נתבאר שם. וא\"כ בסוד בחינה זו תקרא המלכות עפר. ובפרשת בראשית (דף מ\"ט.) פירש כי המלכות נקראת עפר בשעת יניקתה מן הת\"ת בהיותו נקרא עופר. כנראה שדווקא בעת תגבורת צד הגבורה:"
+        },
+        {
+          "title": "הכתב והקבלה",
+          "index": 4314,
+          "content": "<b>קול גדול. </b>אם נפרש מלת גדול על הכמות, לומר שתהיה הקול חזק עד שתתפשט למרחק הרבה או מסוף העולם ועד סופו, לא ידענו התועלת היוצא לנו מזה, לכן נ\"ל שבזה יודיענו יקר ערך דברי התורה בכלל ועשרת הדברים בפרט, כי התורה נכתבה בלשון צח ובשפה ברורה, יבינום כל אחד כפי דרכו, החכם כפי חכמתו, המשכיל כפי שכלו, והנבון כפי תבונתו, הנשים והקטנים כולם יקחו חלקם ומנה לטוב להם, כי היא כמראה מלוטשת ובהירה יראה בה כל אחד צורתו, כי היא ענין אלקי, וכוונת המחוקק העליון ית' היתה להיטיב לכל המון הרב, גדולים וקטנים כי כולם אהובים אליו כי הם מעשי ידיו, והחכם הנבון שקבל דרכי התורה ומפתחותי' הם ממדות שהיא נדרשת בהם יראה בה איך היא כוללת בדברים קצרים כל דברי התורה שבע\"פ, וכן בסתרי הלשון הקודש שנכתבה בה התורה, ובמליצות העמוקות והנשגבות ילמוד דברים קדושים אלקיים, כמו מעשה בראשית סודה ודרכי', ענין הצבאות והמלאכים, הנוראות והנפלאות וגלוי שכינה ומראה דמות כבוד ה' וכיוצא באלה לרבבות דברי מדע ובינה, כולם ירבו לבעלי האור ויסתרו מן ההולכים בחושך, כי החכם בעל העינים יותר שידבק מחשבתו בדברי התורה וירגיל בעצמו לחשוב בהם יותר יוסיפו בינה, ויותר תתעצם נפשו בהם, יותר ישמחו את לבבו ויותר יוסיפו לו הרגש על הרגש חכמה על חכמה בינה על בינה. ולזה נדמה התורה למעין הנובע שהוא סגור ונעלם בבטן הארץ, וכל עוד שישאבו ממנו מימיו מתחדשים כל רגע, ככה דברי התורה למתעסק בהם בכל לב, תמיד נובעים תוך חדרי לבבו ומתקבצים יחד לנהר בינתו לדרוש ולחדש בהם ענינים נפלאי', ומתגברים והולכים בכל עת, כי אין קץ לחכמה, כמ\"ש (איוב י״א:ו׳) ויגד לך תעלומות חכמה כי כפלים לתושי', ארוכה מארץ מדה ורחבה מני ים, וכמו שאמר המשורר לכל תכלה ראיתי קץ רחבה מצותיך מאד, כי בחמדת הגופני יקוץ בהם האדם אחרי שבעו משא\"כ בתאות חכמת התורה, כי יותר שישתדל האדם לעיין בד\"ת ימצא נועם ותענוג נפשי בידיעות הנפלאות העומדות צפונות תחת מלותי' ואותיותי', וכמאמרם (עירובין נ\"ד) דדי' ירווך בכל עת נמשלו ד\"ת כדד מה דד זה כ\"ז שהתינוק ממשמש בו מוצא בו חלב אף ד\"ת כ\"ז שהאדם הוגה בהן מוצא בהם טעם, הנה כל הדברים האלה כלולים במאמר קצר. קול גדול ולא יסף. כי מלת קול הוראתו עצם הדבור (וואָרט, געשפראֶך), כמו שמעת לקול אשתך, וישמע אברהם לקול שרי, אשר הוראתם הדבור הנשמע, וכמו שאמר במקום אחר קול דברים אתם שומעים, ומלת גודל הוראתנו על גודל הרוממת והחשיבות, כענין גדול ה' (ערהאבען), ותרגום קול גדול (איין ערהאבענעס ווארט); והוסיף עוד מחשיבות הדבר ויוקר מעלתו ואמר. ולא יסף. כתרגומו ולא פסק, שחשיבות התורה ומעלת' הנפלאה אינה פוסקת לעולם, כי נוכל להשתעשע בדבורי התורה עד בלי תכלית, ותרגום קול גדול ולא יסף (איין אונענדליך ערהאבענעס וואָרט); והוא מכוון עם מה שאמר לעיל פנים בפנים דבר, ע\"ש במש\"ש. דוגמה לדברי אלה מצאתי במכדרשב\"י ( בראשית ד' נ' ע\"ב) קול גדול ולא יסף האי קול פנימאה איהו דלא אשתמע ונביע תדיר ואיהו דקה פנימאה דלא אשתמע, ושם (פ' ויצא ד' קמ\"ז בס\"ת) פירושא דאורייתא דבכתב ואיהו תורה שבע\"פ וכו' והיינו קול גדול, ובפקודי (רכ\"ו ב') קול גדול איהו רזא דאורייתא וע\"ד כתיב קול גדול ולא יסף. וזהו שאמרו שם (שמות ד' י\"ט) זכה עמרם שיצא ממנו בן שזכה לקול גדול: "
+        }
+      ],
+      "rif_title_inside_brackets": [
+        {
+          "title": "רי\"ף פסחים",
+          "index": 321,
+          "content": "כתוב <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">כ\"ה בנזיר דף ג: ודף ה.</i>בסיפרי דבי רב (במדבר ו) מיין ושכר יזיר לעשות יין מצוה כיין הרשות וכו' (דף קכא.) רבי שמלאי איקלע לבי פדיון <i data-commentator=\"Sefer Mitzvot Gadol\" data-label=\"⚬\"></i><i data-commentator=\"Tur\" data-label=\"⚬\"></i>הבן בעו מיניה על פדיון הבן ודאי אבי הבן מברך <i data-commentator=\"Hagahot MeAlfas Yashan\" data-label=\"א\" data-order=\"1\"></i>שהחיינו מאן מברך כהן מברך דקא מאטי הנאה לידיה או דילמא אבי הבן מברך דקא עביד מצוה לא הוה בידיה אתא שאיל בי מדרשא אמרו ליה אבי הבן מברך שתים והלכתא אבי הבן מברך שתים ומיחייבין <i data-commentator=\"Mishneh Torah, Daily Offerings and Additional Offerings\" data-label=\"⚬\"></i><i data-commentator=\"Sefer Mitzvot Gadol\" data-label=\"⚬\"></i><i data-commentator=\"Tur\" data-label=\"⚬\"></i>למימני <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ג\" data-order=\"3\"></i>יומי דשבעה שבועי מאורתא דחמיסר בניסן נגהי שיתסר דכתיב (ויקרא כג) וספרתם לכם ממחרת השבת (מנחות סה:) ות\"ר <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"ב\" data-order=\"2\"></i>וספרתם לכם כל אחד ואחד מונה לעצמו ממחרת השבת ממחרת יו\"ט ותנ\"ה <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">שם סו.</i>(ויקרא כג) מיום הביאכם תספרו יכול יקצור ויביא ויספור אימתי שירצה ת\"ל (דברים טז) מהחל חרמש בקמה"
+        },
+        {
+          "title": "רי\"ף יומא",
+          "index": 22,
+          "content": "(דף עח:) המלך <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ה\" data-order=\"5\"></i>והכלה <i data-commentator=\"Sefer Mitzvot Gadol\" data-label=\"⚬\"></i><i data-commentator=\"Tur\" data-label=\"⚬\"></i>ירחצו את פניהם מלך מ\"ט אמר ר' אבא בר זבדא אמר רב (ישעיהו ל״ג:י״ז) מלך ביפיו תחזינה עיניך כלה מאי טעמא אמר רב כדי שלא תתגנה על בעלה בעא מיניה רב מרבי חייא עד אימת קרית לה כלה אמר ליה כדתניא אין מונעין תכשיטין לכלה כל שלשים יום ומיבעי ליה לאיניש ליקוריה ליומא דכיפורי בכסות נקיה (שבת קיט:) דא\"ל ריש גלותא לרב המנונא מאי דכתיב (ישעיה נח) ולקדוש ה' מכובד א\"ל זה יוה\"כ שאין בו לא אכילה ולא שתיה אמרה תורה כבדהו <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ו\" data-order=\"6\"></i>בכסות נקיה:"
+        },
+        {
+          "title": "רי\"ף קידושין",
+          "index": 77,
+          "content": "(דף כד:) ת\"ר <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"א\" data-order=\"1\"></i>וכולן עבד יוצא בהן לחירות וצריך גט שחרור דברי ר\"ש ר\"מ אומר אינו צריך ר' אלעזר אומר צריך ר' טרפון אומר א\"צ ר\"ע אומר צריך המכריעין לפני חכמים אומרים נראין דברי ר\"ט בשן ועין שהתורה זכתה לו ודברי ר\"ע בשאר אברים הואיל ומדרש חכמים הוא והלכתא כר\"ע דר\"ט <i data-commentator=\"Hagahot HaBach\" data-label=\"א\" data-order=\"1\"></i>חבירו הוא וקי\"ל (עירובין דף מו:) <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">ועיי' כתובות דף פד: (ג\"א)</i>הלכה כר\"ע מחבירו"
+        },
+        {
+          "title": "רי\"ף כתובות",
+          "index": 235,
+          "content": "ומר רב משה גאון הכי סבירא ליה כדכתבינן ואייתי סייעתא להאי סברא מהא דתנן אלמנה ניזונת מנכסי יתומים ואיבעיא לן בגמרא (דף צה:) ניזונת תנן וכאנשי גליל או הניזונת תנן וכאנשי יהודה ואסיקנא לעולם ניזונת תנן וכאנשי גליל ועוד אייתי סייעתא מהא דאמרינן (דף נד.) קריביה דרבי יוחנן הוה להו איתת אבא דהוה נפישי מזונה אתו לקמיה דרבי יוחנן אמר להו זילו אמרו ליה לחביבי דנייחד לה ארעא למזונה ואי סלקא דעתך ס\"ל לרבי יוחנן כאנשי יהודה למה ליה לייחודי לה ארעא ליתן לה כתובה וליפטרה אלא ש\"מ כאנשי גליל <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ד\" data-order=\"4\"></i>ס\"ל ובסוף יש נוחלין (ב\"ב דף קלט.) נמי אמרינן שלח רבין באיגרתיה מי שמת והניח אלמנה ובת אלמנה ניזונת מנכסיו נישאת הבת אלמנתו ניזונת מנכסיו מתה הבת אמר רב יהודה בן אחותו של רבי יוסי ברבי חנינא על ידי היה מעשה ואמרו אלמנתו"
+        },
+        {
+          "title": "רי\"ף בבא מציעא",
+          "index": 473,
+          "content": "ינוקא בריה דרב חסדא לרב אשי הכי אמרי נהרדעי משמיה דרב נחמן <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"א\" data-order=\"1\"></i>אין אונאה לקרקעות ועוד דגרסינן בפרק האיש מקדש בו ובשלוחו (דף מב:) אמר רבא אר\"נ האחין שחלקו הרי הן כלקוחות פחות משתות נקנה מקח יתר על שתות בטל מקח שתות קנה ומחזיר אונאה אמר רבא האי דקא אמרת פחות משתות נקנה מקח לא אמרן אלא דלא שוי שליח אבל שוי שליח א\"ל לתקוני שדרתיך ולא לעוותי והא דאמרת יתר על שתות בטל מקח לא אמרן אלא במטלטלי אבל במקרקעי אין אונאה לקרקעות <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"ב\" data-order=\"2\"></i>ועוד אמרי' <i data-commentator=\"Hagahot HaBach\" data-label=\"א\" data-order=\"1\"></i>בבבא קמא (ב\"ק דף יד:) שוה כסף מלמד שאין בית דין נזקקין אלא לנכסים שיש להן אחריות ומאי ניהו קרקעות מאי משמע אמר רבא בר עולא דבר השוה כל כסף ומאי היא קרקע דאין להן אונאה"
+        }
+      ]
+    }
+  },
+  "retention_review_note": "Expanded bracket grammar applies only to new Rif inference. Both exact library chapter controls retain all six records; all original-base and all 538 previously sampled anchors are preserved."
+}
