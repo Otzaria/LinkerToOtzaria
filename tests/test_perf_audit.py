@@ -267,6 +267,14 @@ class BenchmarkTest(unittest.TestCase):
         self.assertEqual(result["gates"]["full_production_relink"], "not_run")
         self.assertTrue((self.root / "plan/benchmark_report.json").exists())
 
+    def test_seed_matches_production_and_explicit_experiments_are_fixed(self):
+        from scripts.benchmark_relink import command_environment
+        self.assertEqual(command_environment({}, {}, 1)["PYTHONHASHSEED"], "26")
+        self.assertEqual(command_environment({"env": {"PYTHONHASHSEED": "7"}}, {}, 2)["PYTHONHASHSEED"], "7")
+        for seed in ("random", "-1", "4294967296"):
+            with self.subTest(seed=seed), self.assertRaisesRegex(ValueError, "fixed uint32"):
+                command_environment({"env": {"PYTHONHASHSEED": seed}}, {}, 1)
+
     def test_real_subprocess_pairs_resource_accounting_and_canonical_equality(self):
         result = benchmark(self.root / "manifest.json", self.root / "out", execute=True)
         self.assertEqual(result["status"], "passed", result)

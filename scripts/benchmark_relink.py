@@ -161,7 +161,12 @@ def expand(arguments, values):
 def command_environment(config, values, workers):
     env = dict(os.environ)
     env.update({key: expand([value], values)[0] for key, value in config.get("env", {}).items()})
-    env.update(PYTHONHASHSEED="0", LINKER_BENCH_WORKERS=str(workers))
+    # Match the production deterministic seed; an explicit pinned experiment may
+    # select another seed, but inherited interactive-shell state must not choose it.
+    env["PYTHONHASHSEED"] = config.get("env", {}).get("PYTHONHASHSEED", "26")
+    if not env["PYTHONHASHSEED"].isdecimal() or not 0 <= int(env["PYTHONHASHSEED"]) <= 4294967295:
+        raise ValueError("benchmark PYTHONHASHSEED must be a fixed uint32")
+    env["LINKER_BENCH_WORKERS"] = str(workers)
     return env
 
 
