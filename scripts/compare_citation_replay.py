@@ -63,6 +63,23 @@ def validate_resolver_data():
     return counts
 
 
+def get_citation_linker():
+    """Build the pinned real citation pipeline without the unused person graph.
+
+    Linker.bulk_link(type_filter='citation') never calls its named-entity
+    resolver. Retain the production builders for RefResolver, NER/normalizer
+    and categories; leaving the person resolver unset also fails loudly if an
+    audit accidentally requests named-entity resolution.
+    """
+    from sefaria.model import library
+    from sefaria.model.linker.linker import Linker
+
+    refs = library._build_ref_resolver('he')
+    ner = library._build_named_entity_recognizer('he')
+    categories = library._build_category_resolver('he')
+    return Linker(ner, refs, None, categories)
+
+
 def main():
     # The paired engines share thousands of identical title/chapter patterns.
     # Cache capacity affects audit runtime, not regex matching semantics.
@@ -103,7 +120,7 @@ def main():
     for row in rows:
         books[row['source'], row['title']].append(row)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    linker = library.get_linker('he')
+    linker = get_citation_linker()
     ner = linker.get_ner()
     cache = {}
     for i, ((source, title), source_rows) in enumerate(books.items()):

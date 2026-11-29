@@ -25,7 +25,7 @@ def main():
     django.setup()
     import link_books as engine
     from sefaria.model import Ref, library
-    from compare_citation_replay import validate_resolver_data
+    from compare_citation_replay import get_citation_linker, validate_resolver_data
 
     validate_resolver_data()
 
@@ -33,7 +33,7 @@ def main():
                       else args.fixture.read_bytes())
     assert data['schema_version'] == 1
     engine.quiet_sefaria_linker_logs()
-    linker = library.get_linker('he')
+    linker = get_citation_linker()
     recognizer = linker.get_ner()
     cache = {}
     for row in data['cases']:
@@ -75,6 +75,9 @@ def main():
         for forbidden in row.get('forbidden_links', []):
             assert (forbidden['anchor'], forbidden['target_ref']) not in actual, (
                 row['title'], row['index'], 'unproven work identity', forbidden)
+        if 'expected_link_count' in row:
+            assert len(records) == row['expected_link_count'], (
+                row['title'], row['index'], 'unexpected recovered citation', actual)
         count += len(records)
         print(f"PASS {row['title']}:{row['index']} ({len(records)} links)", flush=True)
     print(f"PASS {len(data['cases'])} recorded source lines, {count} valid links", flush=True)

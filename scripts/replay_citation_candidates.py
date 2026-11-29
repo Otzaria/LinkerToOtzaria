@@ -17,7 +17,7 @@ import sqlite3
 import sys
 import time
 
-from compare_citation_replay import load_engine, validate_resolver_data
+from compare_citation_replay import get_citation_linker, load_engine, validate_resolver_data
 
 
 def main():
@@ -32,10 +32,15 @@ def main():
     p.add_argument('--candidate-code',required=True,type=Path)
     p.add_argument('--output',required=True,type=Path)
     p.add_argument('--snapshot',type=Path,help='Exact input snapshot, including source daf headings')
+    p.add_argument('--no-feature-breakdown',action='store_true',
+                   help='Compare the two supplied revisions without isolated feature variants')
     args=p.parse_args()
     source_manifest=args.recorded_ner.with_suffix('.source.json')
     if args.snapshot is None and source_manifest.exists():
         args.snapshot=Path(json.loads(source_manifest.read_text())['snapshot'])
+    # Counterfactual link_books.py copies can live in an audit directory; both
+    # revisions still use this checkout's unchanged supporting modules.
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
     sys.path.insert(0,str(args.candidate_code.resolve().parent))
     os.environ.setdefault('DJANGO_SETTINGS_MODULE','sefaria.settings')
     import django;django.setup()
@@ -45,7 +50,7 @@ def main():
     before=load_engine('paired_before',args.baseline_code)
     after=load_engine('paired_after',args.candidate_code)
     features={}
-    for name in ('chapters','rif','sages','verse_lists'):
+    for name in (() if args.no_feature_breakdown else ('chapters','rif','sages','verse_lists')):
         variant=load_engine('only_'+name,args.candidate_code)
         if name!='chapters':
             for function in ('explicit_chapter_dapim','_chapter_marker','chapter_quotation_clause'):
@@ -56,7 +61,7 @@ def main():
         if name!='verse_lists':variant.split_shared_chapter_verses=lambda *_a,**_k:()
         features[name]=variant
     feature_counts={name:collections.Counter() for name in features}
-    linker=library.get_linker('he');ner=linker.get_ner()
+    linker=get_citation_linker();ner=linker.get_ner()
     rows=json.loads(gzip.decompress(args.recorded_ner.read_bytes()))
     snapshot=sqlite3.connect(f'file:{args.snapshot.resolve()}?mode=ro',uri=True) if args.snapshot else None
     selected=collections.defaultdict(set)
@@ -82,7 +87,8 @@ def main():
         return positions_cache[key]
     identity=dict(input_sha256=hashlib.sha256(args.recorded_ner.read_bytes()).hexdigest(),
                   baseline_sha256=before._audit_source_sha256,candidate_sha256=after._audit_source_sha256,
-                  mode='independent_source_rows_with_fixed_ner_and_real_resolver',resolver_data=resolver_data)
+                  mode='independent_source_rows_with_fixed_ner_and_real_resolver',resolver_data=resolver_data,
+                  feature_breakdown=not args.no_feature_breakdown)
     identity['source_heading_inputs']=position_inputs
     counts=collections.Counter();patterns=collections.defaultdict(collections.Counter)
     started=time.monotonic();bulk=linker.bulk_link

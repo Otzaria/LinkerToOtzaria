@@ -3101,7 +3101,15 @@ def parenthesized_rif_daf(linker, rr, content, source_ref, ref_factory):
     if (any(relative in ' '.join(words) for relative in ('לעיל', 'לקמן', 'להלן'))
             or citation_local_attribution(content, start, end)
             or commentary_qualifier_after(content, end)
+            or postfix_interpretation_qualifier(content, end)
             or clause_names_elsewhere(linker, words, target, bases[0])):
+        return None
+    # A previous parenthesized address does not end an explicitly named work:
+    # "ובשבת (דף ג.) ... ובהמשך (דף ה.)" may still address Shabbat.
+    # Inspect this paragraph through the current address, so an explicitly
+    # printed return to the base tractate can supersede the foreign work too.
+    printed_works = preceding_printed_tractates(content, end)
+    if printed_works and printed_works != {bases[0]}:
         return None
     # The resolver borrows titles from its earlier ibid history even when this
     # absolute editorial address prints no "שם". Those inferred titles are not
@@ -3134,7 +3142,8 @@ def split_shared_chapter_verses(linker, rr, content, ref_factory):
             or [part.type.name for part in parts] != ['NAMED'] + ['NUMBERED'] * (len(parts) - 1)):
         return ()
     start, end = raw.span.range
-    if citation_local_attribution(content, start, end):
+    if (citation_local_attribution(content, start, end)
+            or postfix_interpretation_qualifier(content, end)):
         return ()
     if (content[start:start + parts[0].span.range[0]].strip(' \t\n([')
             or content[start + parts[-1].span.range[1]:end].strip(' \t\n)]')):
@@ -3835,6 +3844,21 @@ def commentary_qualifier_after(content: str, end: int) -> bool:
     tail = " ".join(_QUOTE_HTML_TAG_RE.sub(" ", tail).replace(
         "״", '"').replace("׳", "'").split()).lstrip(" ([")
     return bool(re.match(r"(?:ב?ד[\"']ה)(?![א-ת])", tail))
+
+
+def postfix_interpretation_qualifier(content: str, end: int) -> bool:
+    """An attached 'בפירוש רש"י'/'בתרגום אונקלוס' owns the preceding location.
+
+    Read visible words immediately after the location's closing brackets.
+    Sentence punctuation remains a boundary; HTML attributes provide no words.
+    This vetoes a new base-text guess without inventing a commentary target.
+    """
+    tail = _NIQQUD_RE.sub('', _plain_quotes(_QUOTE_HTML_TAG_RE.sub(' ', content[end:])))
+    tail = re.sub(r'^\s*[.:]\s*(?=[)\]])', '', tail)
+    tail = tail.lstrip(' \t\r\n)]')
+    return bool(re.match(
+        r'(?:(?:שם|התם)\s+)?ו?[בכלמד]?(?:פירוש|פרוש|ביאור|באור|תרגו[םמ])'
+        r'(?:י|ו|ה|ם|ן|ים|יהם|יהן|א)?(?![א-ת])', tail))
 
 
 def untitled_daf_anchor(anchor_text, source_ref, ref_factory):

@@ -109,6 +109,28 @@ class RifDafTest(unittest.TestCase):
         result=lb.parenthesized_rif_daf(self.linker,rr,text,RifRef('Rif Gittin 3a:1'),RifRef)
         self.assertEqual(result.normal(),'Gittin 5a')
 
+    def test_a_printed_foreign_tractate_survives_parenthesized_addresses(self):
+        with mock.patch.object(lb,'_bavli_chapter_books',return_value=(
+                ('Shabbat',('שבת',),()),('Gittin',('גיטין',),()))):
+            for prefix in ('ובשבת (דף ג.) איתא כך ובהמשך ',
+                           'ובשבת <small>(דף ג:)</small> איתא כך ובהמשך ',
+                           'ובשבת (דף ג.) איתא כך. ובהמשך '):
+                with self.subTest(prefix=prefix):
+                    self.assertIsNone(self.recover(prefix+'(דף ה.) אמרו כן.'))
+
+    def test_an_explicit_return_to_the_base_tractate_is_not_foreign(self):
+        with mock.patch.object(lb,'_bavli_chapter_books',return_value=(
+                ('Shabbat',('שבת',),()),('Gittin',('גיטין',),()))):
+            for text in ('ובשבת (דף ג.) ואילו בגיטין (דף ד.) ובהמשך (דף ה.)',
+                         'ובשבת (דף ג.) ואילו בגיטין (דף ה.)'):
+                with self.subTest(text=text):
+                    self.assertEqual(self.recover(text),'Gittin 5a')
+
+    def test_a_postfixed_interpretation_does_not_become_the_base_gemara(self):
+        for suffix in (' בפירוש רש"י.', ' <b>בביאור</b> רבנו חננאל.'):
+            with self.subTest(suffix=suffix):
+                self.assertIsNone(self.recover('(דף ה.)'+suffix))
+
 
 class SharedVerseListTest(unittest.TestCase):
     def setUp(self):
@@ -124,8 +146,8 @@ class SharedVerseListTest(unittest.TestCase):
         self.linker=NS(_ref_resolver=NS(get_ref_part_title_trie=lambda:NS(
             get_continuations=lambda *_a,**_k:(None,None)),resolve_raw_ref=resolve))
 
-    def recover(self, anchor, *, prefix=''):
-        text=prefix+'('+anchor+')'
+    def recover(self, anchor, *, prefix='', suffix=''):
+        text=prefix+'('+anchor+')'+suffix
         tokens=anchor.split()
         rr=citation(text,anchor,[('NAMED',tokens[0])]+[('NUMBERED',t) for t in tokens[1:]],failed=True)
         return text,rr,lb.split_shared_chapter_verses(self.linker,rr,text,Verse)
@@ -185,6 +207,19 @@ class SharedVerseListTest(unittest.TestCase):
             return NS(ref=ref,is_ambiguous=False,context_type=None)
         self.linker._ref_resolver.resolve_raw_ref=resolve
         self.assertFalse(self.recover('בראשית כ ד י יב')[2])
+
+    def test_a_postfixed_commentary_or_translation_owns_the_whole_list(self):
+        for suffix in (' בפירוש רש"י.', ' בתרגום אונקלוס.',
+                       ' <b>בביאור</b> הגר"א.', ' שם בפירוש רש"י.',
+                       ' בְּפֵרוּשׁ רש"י.', ' בתרגומו של אונקלוס.'):
+            with self.subTest(suffix=suffix):
+                self.assertFalse(self.recover('בראשית מח ח יב יג',suffix=suffix)[2])
+
+    def test_a_new_sentence_or_an_html_attribute_does_not_own_the_list(self):
+        for suffix in ('. בפירוש רש"י נאמר אחרת.', ' ויש לדון בדבר.',
+                       ' <span title="בתרגום אונקלוס">נאמר כך</span>.'):
+            with self.subTest(suffix=suffix):
+                self.assertEqual(len(self.recover('בראשית מח ח יב יג',suffix=suffix)[2]),3)
 
 
 class NamedChapterTest(unittest.TestCase):

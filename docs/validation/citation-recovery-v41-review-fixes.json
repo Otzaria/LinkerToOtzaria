@@ -1,0 +1,988 @@
+{
+  "schema_version": 1,
+  "reviewed_commit": "8f8a7b1d1e83e7fe63b7839ba2d1649cb30d524a",
+  "engine": {
+    "baseline_sha256": "5b5674acae85a906eb446975363db603a9fa09c8c2e6c9763663c4a3a4d6162e",
+    "candidate_sha256": "5be4ce41f528e6a5f798163faef9f4036c7a8bfc7dcba2d5bdf0f1c00cf83176",
+    "resolver_data": {
+      "index": 6595,
+      "non_unique_terms": 3366,
+      "texts": 11638,
+      "vstate": 6697,
+      "dibur_hamatchils": 1068507,
+      "passage": 14261,
+      "marked_up_text_chunks": 1420191,
+      "topics": 40632,
+      "topic_links": 810391
+    },
+    "output_fingerprint": "dump=44e55916743983b8;engine_src=666de302dcbe1970;gpu-server=d9da16119e9c0de64224d7b187cd999b2ead4bad;he_ref_ner=37ff5191562e8655;he_subref_ner=4480a8acec08bae0;python_runtime=d4dc6ca766526322;sefaria=59291d9f8754de0062711bc1cd49214b0e618fc5;sefaria_patch=9417fd1aba7bf248;policy=drop;bavli=0"
+  },
+  "historical_validation": {
+    "path": "citation-recovery-v41.json",
+    "sha256": "0320dbe06eb63141c40d81e15e4ac660ad51193d4d3967b376bf88a1e03bbff6"
+  },
+  "method": "Same exact source snapshot, fixed pinned NER and production-patched real RefResolver. Citation-only builders skip the unused person graph; all 58,891 independent-row and 2,316 full-book reviewed-revision records must match the historical audit record-for-record before comparing the candidate.",
+  "paired_corpus": {
+    "scope": "24,716 independent candidate paragraphs in 2,427 books; not a full production corpus relink",
+    "counts": {
+      "rows": 24716,
+      "before": 58891,
+      "after": 58889,
+      "unchanged": 58889,
+      "removed": 2,
+      "excluded_rows": 1,
+      "added": 0,
+      "changed": 0
+    },
+    "against_original_base": {
+      "rows": 24716,
+      "before": 57633,
+      "after": 58889,
+      "unchanged": 57633,
+      "added": 1256,
+      "removed": 0,
+      "changed": 0
+    },
+    "selected_books": 2427,
+    "changed_rows": 2,
+    "changed_books": 2
+  },
+  "complete_books": [
+    {
+      "source": "Sefaria",
+      "title": "ר\"ש משאנץ על משנה טהרות",
+      "lines": 396,
+      "source_book_hash": "a6771b916de22057",
+      "matches_published_book": true,
+      "before": 215,
+      "after": 215,
+      "counts": {
+        "unchanged": 215,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "תוספות על יבמות",
+      "lines": 1551,
+      "source_book_hash": "4120fbdec71f00bb",
+      "matches_published_book": true,
+      "before": 1259,
+      "after": 1259,
+      "counts": {
+        "unchanged": 1259,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "ר\"ן על גיטין",
+      "lines": 1495,
+      "source_book_hash": "ff1c87a8b4012808",
+      "matches_published_book": true,
+      "before": 466,
+      "after": 466,
+      "counts": {
+        "unchanged": 466,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "רי\"ף בבא מציעא",
+      "lines": 1023,
+      "source_book_hash": "d5c1e24183bcfd1a",
+      "matches_published_book": true,
+      "before": 376,
+      "after": 376,
+      "counts": {
+        "unchanged": 376,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      }
+    }
+  ],
+  "synthetic_review_cases": [
+    {
+      "case_id": "foreign_sentence",
+      "content": "ובשבת (דף ג.) איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100000,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "ea54ea381f122082"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100000,
+          "line_index_base": 0,
+          "start": 30,
+          "end": 35,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "ea54ea381f122082"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100000,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "ea54ea381f122082"
+        }
+      ]
+    },
+    {
+      "case_id": "foreign_html",
+      "content": "<b>ובשבת</b> <small>(דף ג:)</small> איתא כך, ובהמשך <small>(דף ה.)</small> אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100001,
+          "line_index_base": 0,
+          "start": 3,
+          "end": 26,
+          "target_ref": "Shabbat 3b",
+          "source_hash": "7f18886f48915f42"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100001,
+          "line_index_base": 0,
+          "start": 60,
+          "end": 65,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "7f18886f48915f42"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100001,
+          "line_index_base": 0,
+          "start": 3,
+          "end": 26,
+          "target_ref": "Shabbat 3b",
+          "source_hash": "7f18886f48915f42"
+        }
+      ]
+    },
+    {
+      "case_id": "new_sentence",
+      "content": "ובשבת (דף ג.) איתא כך. ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100002,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "6190dd7a3843dc9e"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100002,
+          "line_index_base": 0,
+          "start": 31,
+          "end": 36,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "6190dd7a3843dc9e"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100002,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "6190dd7a3843dc9e"
+        }
+      ]
+    },
+    {
+      "case_id": "explicit_return",
+      "content": "ובשבת (דף ג.) איתא כך ובבבא מציעא (דף ד.) איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100003,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "653f2a58197ab09f"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100003,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 40,
+          "target_ref": "Bava Metzia 4a",
+          "source_hash": "653f2a58197ab09f"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100003,
+          "line_index_base": 0,
+          "start": 58,
+          "end": 63,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "653f2a58197ab09f"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100003,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "653f2a58197ab09f"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100003,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 40,
+          "target_ref": "Bava Metzia 4a",
+          "source_hash": "653f2a58197ab09f"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא מציעא"
+          },
+          "line_index": 100003,
+          "line_index_base": 0,
+          "start": 58,
+          "end": 63,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "653f2a58197ab09f"
+        }
+      ]
+    },
+    {
+      "case_id": "post_rashi",
+      "content": "עיין (בראשית מח ח יב יג) בפירוש רש\"י.",
+      "context": null,
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100000,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "a1c3c85a5921b72d"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100000,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "a1c3c85a5921b72d"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100000,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "a1c3c85a5921b72d"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "post_onkelos",
+      "content": "עיין (בראשית מח ח יב יג) בתרגום אונקלוס.",
+      "context": null,
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100001,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "ebd527f0ed3a7934"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100001,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "ebd527f0ed3a7934"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100001,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "ebd527f0ed3a7934"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "post_html",
+      "content": "עיין (בראשית מח ח יב יג) <b>בביאור</b> הגר\"א.",
+      "context": null,
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100002,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "813d46b4bec3e0d7"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100002,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "813d46b4bec3e0d7"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100002,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "813d46b4bec3e0d7"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "post_locative",
+      "content": "עיין (בראשית מח ח יב יג) שם בפירוש רש\"י.",
+      "context": null,
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100003,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "0259e9c0d9f3d1a2"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100003,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "0259e9c0d9f3d1a2"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100003,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "0259e9c0d9f3d1a2"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "new_sentence_rashi",
+      "content": "עיין (בראשית מח ח יב יג). בפירוש רש\"י נאמר דבר אחר.",
+      "context": null,
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100004,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "43884ddaf85045cb"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100004,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "43884ddaf85045cb"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100004,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "43884ddaf85045cb"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100004,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "43884ddaf85045cb"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100004,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "43884ddaf85045cb"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100004,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "43884ddaf85045cb"
+        }
+      ]
+    },
+    {
+      "case_id": "plain_prose",
+      "content": "עיין (בראשית מח ח יב יג) ויש לדון בדבר.",
+      "context": null,
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100005,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "fb4c1f64e6663b49"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100005,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "fb4c1f64e6663b49"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100005,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "fb4c1f64e6663b49"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100005,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "fb4c1f64e6663b49"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100005,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "fb4c1f64e6663b49"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100005,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "fb4c1f64e6663b49"
+        }
+      ]
+    },
+    {
+      "case_id": "attribute_only",
+      "content": "עיין (בראשית מח ח יב יג) <span title=\"בתרגום אונקלוס\">נאמר כך</span>.",
+      "context": null,
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100006,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "83c2765cebe98b4e"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100006,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "83c2765cebe98b4e"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100006,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "83c2765cebe98b4e"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100006,
+          "line_index_base": 0,
+          "start": 6,
+          "end": 17,
+          "target_ref": "Genesis 48:8",
+          "source_hash": "83c2765cebe98b4e"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100006,
+          "line_index_base": 0,
+          "start": 18,
+          "end": 20,
+          "target_ref": "Genesis 48:12",
+          "source_hash": "83c2765cebe98b4e"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "בקרת ייחוס רשימות פסוקים"
+          },
+          "line_index": 100006,
+          "line_index_base": 0,
+          "start": 21,
+          "end": 23,
+          "target_ref": "Genesis 48:13",
+          "source_hash": "83c2765cebe98b4e"
+        }
+      ]
+    }
+  ],
+  "corpus_differences": [
+    {
+      "source": "Sefaria",
+      "title": "רי\"ף עבודה זרה",
+      "index": 359,
+      "id": 7003154,
+      "book_id": 2457,
+      "content": "כל עיקר מטבילן והם טהורים דברים שנשתמש בהן על ידי צונן כגון כוסות וצלוחיות וקתוניות מדיחן ומטבילן והם טהורין דברים שנשתמש בהן על ידי חמין כגון היורות והקומקומוסין והמחמי חמין מגעילן ומטבילן והן טהורין דברים שנשתמש בהן על ידי האור כגון השפודים והאסכלאות מלבנן ומטבילן והן טהורין וכולן <i data-commentator=\"Sefer Mitzvot Gadol\" data-label=\"⚬\"></i><i data-commentator=\"Tur\" data-label=\"⚬\"></i>שנשתמש בהן עד שלא יטביל עד שלא יגעיל ועד שלא ילבן מותר דקיימא לן נותן טעם לפגם מותר שלא אסרה תורה אלא קדרה בת יומא (דף עו.) ועד כמה מלבנן אמר ר' מני עד שתשיר קליפתן וכיצד מגעילן אמר רב הונא יורה קטנה לתוך יורה גדולה ויורה גדולה מהדר לה (דף עו:) לישה אפומה וממלייה מיא ומרתיח לה שכבולעו כך פולטו מה בולעו בניצוצות אף פולטו בניצוצות:",
+      "kinds": [
+        "rif_daf"
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף עבודה זרה"
+          },
+          "line_index": 359,
+          "line_index_base": 0,
+          "start": 500,
+          "end": 512,
+          "target_ref": "Yoma 76a",
+          "source_hash": "fa4eb2bb2257f673"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף עבודה זרה"
+          },
+          "line_index": 359,
+          "line_index_base": 0,
+          "start": 627,
+          "end": 633,
+          "target_ref": "Avodah Zarah 76b",
+          "source_hash": "fa4eb2bb2257f673"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף עבודה זרה"
+          },
+          "line_index": 359,
+          "line_index_base": 0,
+          "start": 500,
+          "end": 512,
+          "target_ref": "Yoma 76a",
+          "source_hash": "fa4eb2bb2257f673"
+        }
+      ],
+      "features": {},
+      "differences": [
+        {
+          "kind": "removed",
+          "features": [],
+          "anchor": "דף עו:",
+          "before": {
+            "book_key": {
+              "source_name": "Sefaria",
+              "canonical_he_title": "רי\"ף עבודה זרה"
+            },
+            "line_index": 359,
+            "line_index_base": 0,
+            "start": 627,
+            "end": 633,
+            "target_ref": "Avodah Zarah 76b",
+            "source_hash": "fa4eb2bb2257f673"
+          },
+          "after": null
+        }
+      ]
+    },
+    {
+      "source": "Sefaria",
+      "title": "רי\"ף בבא בתרא",
+      "index": 656,
+      "id": 7005538,
+      "book_id": 2459,
+      "content": " <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">כ\"ה בד\"ס ובד\"ק בלי אותיות גדולות</i>מתני' בבכורות (דף נא:) הבכור נוטל פי שנים בנכסי האב ואינו נוטל פי שנים בנכסי האם ואינו נוטל בשבח ולא בראוי כבמוחזק (דף נב.) ולא האשה בכתובתה ולא הבנות במזונותיהן ולא היבם כולם אינם נוטלין בשבח ולא בראוי כבמוחזק:",
+      "kinds": [
+        "rif_daf"
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא בתרא"
+          },
+          "line_index": 656,
+          "line_index_base": 0,
+          "start": 99,
+          "end": 114,
+          "target_ref": "Bekhorot 51b",
+          "source_hash": "485e37ef90a90f46"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא בתרא"
+          },
+          "line_index": 656,
+          "line_index_base": 0,
+          "start": 209,
+          "end": 215,
+          "target_ref": "Bava Batra 52a",
+          "source_hash": "485e37ef90a90f46"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "רי\"ף בבא בתרא"
+          },
+          "line_index": 656,
+          "line_index_base": 0,
+          "start": 99,
+          "end": 114,
+          "target_ref": "Bekhorot 51b",
+          "source_hash": "485e37ef90a90f46"
+        }
+      ],
+      "features": {},
+      "differences": [
+        {
+          "kind": "removed",
+          "features": [],
+          "anchor": "דף נב.",
+          "before": {
+            "book_key": {
+              "source_name": "Sefaria",
+              "canonical_he_title": "רי\"ף בבא בתרא"
+            },
+            "line_index": 656,
+            "line_index_base": 0,
+            "start": 209,
+            "end": 215,
+            "target_ref": "Bava Batra 52a",
+            "source_hash": "485e37ef90a90f46"
+          },
+          "after": null
+        }
+      ]
+    }
+  ],
+  "complete_book_differences": [],
+  "previous_precision_review": {
+    "original_records": 538,
+    "retained_records": 538,
+    "retained_verdicts": {
+      "accept": 534,
+      "uncertain": 4
+    },
+    "removed_records": []
+  },
+  "acceptance": {
+    "unit_tests": 662,
+    "skipped": 12,
+    "real_resolver": {
+      "v41": {
+        "cases": 13,
+        "valid_links": 29,
+        "fixture_sha256": "8d8bb60d79ca654828a13a8dd4464e6d4094806bf3de82d2933d1864fc905054"
+      },
+      "v36": {
+        "cases": 164,
+        "valid_links": 501,
+        "fixture_sha256": "64506a4f357dd39ee3d52b70bcc4087459209910622e048d8965fe2474702017"
+      },
+      "v41_review": {
+        "cases": 11,
+        "valid_links": 15,
+        "fixture_sha256": "92360bd9a1cbc2039d438839c4643fb924ddfbc3f632e552222c394bda966005"
+      }
+    }
+  },
+  "artifacts": [
+    {
+      "path": "/Users/david/.cache/linker-citation-audit/p2-corpus-0.jsonl.gz",
+      "sha256": "d3074cbb27c33a5a40859095af34d06e3599b12f1444c67cf84bc8840dddfb07",
+      "input_ner_sha256": "5a94595dee7b6ce1496da2d1e31cf9cc85739d23bb0cc67dc3cb0729deb2cc29"
+    },
+    {
+      "path": "/Users/david/.cache/linker-citation-audit/p2-corpus-1.jsonl.gz",
+      "sha256": "178579e843153d08b8fb237cb69ec290509c1c981ac61cb016ab713a03d413b9",
+      "input_ner_sha256": "5198d985fd6d4dd9bb206635397f67ff947565ec509c0018e74d89941604098d"
+    },
+    {
+      "path": "/Users/david/.cache/linker-citation-audit/p2-corpus-2.jsonl.gz",
+      "sha256": "907f0b67526a0718907f6a0d03738df9801a746038eddaef1dbf8eb70d04547a",
+      "input_ner_sha256": "22f0fd712ab451ae83d04e507a1f37c610c51f45674bebb14f7a0639a5f53ee4"
+    }
+  ],
+  "limitations": [
+    "The broad comparison replays the previously selected candidate paragraphs independently; it is not a complete production relink with all books and full ibid history.",
+    "The new review controls are synthetic and are explicitly labeled as such.",
+    "The original four semantically uncertain printed addresses remain as documented in the historical report; no source address is guessed or corrected.",
+    "Both fixes conservatively omit unproven base-text links; they do not infer a commentary or translation target.",
+    "Production requires a full relink and library import.",
+    "One correct Avodah Zarah 76b recovery is conservatively omitted because the earlier phrase בת יומא resembles a printed foreign tractate. This coverage loss and the unrelated legacy wrong Yoma 76a target are explicitly recorded."
+  ],
+  "database_after_review_fixes": {
+    "path": "/Users/david/Downloads/otzaria_latest/otzaria/seforim.db",
+    "size": 4899323904,
+    "sha256": "6ea764191e78c79374fe9a374eb4e30e3e01dcbadba44762452cf440df196b42",
+    "seconds": 4.42
+  },
+  "database": {
+    "path": "/Users/david/Downloads/otzaria_latest/otzaria/seforim.db",
+    "size": 4899323904,
+    "sha256": "6ea764191e78c79374fe9a374eb4e30e3e01dcbadba44762452cf440df196b42"
+  },
+  "snapshot_logical_proof": {
+    "rows": 7934869,
+    "differing_rows": 0,
+    "examples": [],
+    "logical_sha256": "d2b4c55808e6fdfbe08684fa74bbc063089546920abbad1cae52e350f1bf84b9",
+    "seconds": 123.3
+  },
+  "precision_review_followup": "Every corpus/full-book difference is recorded with its full source paragraph. All removed records are conservative abstentions under printed foreign-work/postfix-attribution guards; no new or changed target is emitted by this follow-up.",
+  "corpus_difference_review": [
+    {
+      "source": "Sefaria",
+      "title": "רי\"ף עבודה זרה",
+      "index": 359,
+      "verdict": "conservative_omission_of_correct_recovery",
+      "omitted_target": "Avodah Zarah 76b",
+      "note": "The earlier wording קדרה בת יומא (דף עו.) matches a potential Yoma title. The following boiler/purging quotation does match Avodah Zarah 76b (כבולעו כך פולטו ... בנצוצות). The new conservative guard omits this correct recovery rather than disambiguating an ordinary phrase from a tractate title. The pre-existing Yoma 76a record is preserved unchanged; it is semantically wrong here and was not introduced by this PR."
+    },
+    {
+      "source": "Sefaria",
+      "title": "רי\"ף בבא בתרא",
+      "index": 656,
+      "verdict": "blocked_wrong_tractate",
+      "omitted_target": "Bava Batra 52a",
+      "note": "The paragraph explicitly introduces Bekhorot 51b. The following quotation ולא האשה בכתובתה ולא הבנות במזונותיהן ולא היבם appears in Bekhorot 52a, not Bava Batra 52a. The new rule omits the unproven source-tractate guess without inventing a replacement target."
+    }
+  ]
+}
