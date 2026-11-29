@@ -471,7 +471,7 @@ class _Recognizer:
         return list(texts)
 
 
-def _fake_ner(_url, texts):
+def _fake_ner(_url, texts, _label):
     return [
         {"entities": [{"label": "citation", "range": [0, 2]}]
          if "|" in text or text.startswith("שם") else []}
@@ -493,7 +493,7 @@ def _produce(test, new, partial_layout=None):
     args = argparse.Namespace(ner_url="http://ner", worker_label="w01")
     con = sqlite3.connect(Path(temporary) / "new.db")
     try:
-        with mock.patch.object(precompute_ner, "_post_bulk", side_effect=_fake_ner), \
+        with mock.patch.object(precompute_ner, "_recognize_batch", side_effect=_fake_ner), \
                 mock.patch.object(precompute_ner, "BATCH_LINES", 2):
             if partial_layout is not None:
                 (root / "partial" / cid).mkdir()
@@ -639,7 +639,7 @@ class IncrementalContextProbeTest(unittest.TestCase):
             (bundle / name_).mkdir(parents=True)
         con = sqlite3.connect(snapshot)
         try:
-            with mock.patch.object(precompute_ner, "_post_bulk", side_effect=_fake_ner):
+            with mock.patch.object(precompute_ner, "_recognize_batch", side_effect=_fake_ner):
                 for item in plan["changed"]:
                     book = BookKey(item["source_name"], item["canonical_he_title"])
                     (bundle / "claims" / link_books.claim_id(book)).mkdir()

@@ -48,6 +48,9 @@ class OrderedMicroBatcher:
     def __init__(self, runner: Callable[[list[str], str, bool], dict[str, Any]]):
         self._runner = runner
         self._max_texts = max(1, int(os.environ.get("LINKER_NER_MICROBATCH_TEXTS", "150")))
+        self._max_chars = int(os.environ.get("LINKER_NER_MICROBATCH_CHARS", "0"))
+        if self._max_chars < 0:
+            raise ValueError("LINKER_NER_MICROBATCH_CHARS must be non-negative")
         self._wait_seconds = max(
             0.0,
             float(os.environ.get("LINKER_NER_MICROBATCH_WAIT_MS", "8")) / 1000.0,
@@ -68,6 +71,8 @@ class OrderedMicroBatcher:
         self._failures = 0
         self._timeouts = 0
         self._max_queue_depth = 0
+        self._last_success = None
+        self._active_since = None
         self._thread = threading.Thread(
             target=self._serve,
             name="otzaria-ner-microbatch",
@@ -120,6 +125,7 @@ class OrderedMicroBatcher:
                 "model_seconds": round(self._model_seconds, 6),
                 "queue_seconds": round(self._queue_seconds, 6),
                 "max_texts": self._max_texts,
+                "max_chars": self._max_chars,
                 "wait_ms": round(self._wait_seconds * 1000, 3),
                 "request_timeout_seconds": self._request_timeout_seconds,
                 "failures": self._failures,
@@ -128,6 +134,19 @@ class OrderedMicroBatcher:
                 "average_batch_fill": round(
                     self._texts / (self._batches * self._max_texts), 6
                 ) if self._batches else 0.0,
+            }
+
+    def readiness(self) -> dict[str, Any]:
+        now = time.monotonic()
+        with self._metrics_lock:
+            age = None if self._active_since is None else now - self._active_since
+            return {
+                "ready": self._thread.is_alive() and self._fatal_error is None
+                and (age is None or age < self._request_timeout_seconds),
+                "service_identity": os.environ.get("LINKER_NER_SERVICE_ID", ""),
+                "inference_thread_alive": self._thread.is_alive(),
+                "active_seconds": age,
+                "last_success_age_seconds": None if self._last_success is None else now - self._last_success,
             }
 
     def _take_batch(self) -> tuple[list[_Ticket], list[tuple[_Ticket, int, int]], list[str]]:
@@ -142,13 +161,16 @@ class OrderedMicroBatcher:
                 first = self._pending[0]
                 key = (first.lang, first.with_span_text)
                 compatible_texts = 0
+                compatible_chars = 0
                 for candidate in self._pending:
                     if (candidate.lang, candidate.with_span_text) != key:
                         break
                     compatible_texts += len(candidate.texts) - candidate.offset
-                    if compatible_texts >= self._max_texts:
+                    if self._max_chars:
+                        compatible_chars += sum(map(len, candidate.texts[candidate.offset:]))
+                    if compatible_texts >= self._max_texts or (self._max_chars and compatible_chars >= self._max_chars):
                         break
-                if compatible_texts >= self._max_texts:
+                if compatible_texts >= self._max_texts or (self._max_chars and compatible_chars >= self._max_chars):
                     break
                 remaining_wait = deadline - time.monotonic()
                 if remaining_wait <= 0:
@@ -160,17 +182,26 @@ class OrderedMicroBatcher:
             segments: list[tuple[_Ticket, int, int]] = []
             texts: list[str] = []
             capacity = self._max_texts
+            used_chars = 0
 
             def take(ticket: _Ticket) -> bool:
-                nonlocal capacity
+                nonlocal capacity, used_chars
                 start = ticket.offset
                 count = min(capacity, len(ticket.texts) - start)
                 if count <= 0:
                     raise RuntimeError("micro-batcher queued an exhausted request")
-                end = start + count
-                texts.extend(ticket.texts[start:end])
+                end = start
+                for text in ticket.texts[start:start + count]:
+                    if self._max_chars and texts and used_chars + len(text) > self._max_chars:
+                        break
+                    # An individually large line is sent alone, never truncated.
+                    texts.append(text)
+                    used_chars += len(text)
+                    end += 1
+                if end == start:
+                    return False
                 segments.append((ticket, start, end))
-                capacity -= count
+                capacity -= end - start
                 if end < len(ticket.texts):
                     return False
                 return capacity > 0
@@ -183,6 +214,10 @@ class OrderedMicroBatcher:
                     candidate = self._pending.popleft()
                     tickets.append(candidate)
                     if not take(candidate):
+                        if not any(segment[0] is candidate for segment in segments):
+                            # No room even for its first line: it was not consumed.
+                            tickets.pop()
+                            self._pending.appendleft(candidate)
                         break
             return tickets, segments, texts
 
@@ -202,11 +237,15 @@ class OrderedMicroBatcher:
                 return
             first = tickets[0]
             started = time.monotonic()
+            with self._metrics_lock:
+                self._active_since = started
             try:
                 payload = self._runner(texts, first.lang, first.with_span_text)
                 results = payload.get("results") if isinstance(payload, dict) else None
                 if not isinstance(results, list) or len(results) != len(texts):
                     raise RuntimeError("GPU model returned invalid micro-batch result shape")
+                with self._metrics_lock:
+                    self._last_success = time.monotonic()
                 with self._condition:
                     cursor = 0
                     partial: _Ticket | None = None
@@ -246,3 +285,4 @@ class OrderedMicroBatcher:
                     self._texts += len(texts)
                     self._model_seconds += ended - started
                     self._queue_seconds += request_queue_seconds
+                    self._active_since = None

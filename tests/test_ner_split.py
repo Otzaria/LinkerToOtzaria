@@ -24,10 +24,17 @@ class Response:
 
 
 class NerTransportTest(unittest.TestCase):
+    def setUp(self):
+        for name in ("_HTTP_SESSION", "_HTTP_SESSION_KEY"):
+            replacement = mock.patch.object(precompute_ner, name, None)
+            replacement.start()
+            self.addCleanup(replacement.stop)
+
     @staticmethod
     def requests_module(responses):
+        session = SimpleNamespace(post=mock.Mock(side_effect=responses), close=mock.Mock())
         return SimpleNamespace(
-            post=mock.Mock(side_effect=responses),
+            post=session.post, Session=mock.Mock(return_value=session),
             ConnectionError=type("ConnectionError", (Exception,), {}),
             Timeout=type("Timeout", (Exception,), {}),
         )

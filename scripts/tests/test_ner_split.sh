@@ -391,7 +391,7 @@ write_json_atomic(resume_partial / "partial_manifest.json", {
 worker_hb = resume_root / "worker-heartbeats" / "test"
 worker_hb.touch()
 calls = []
-precompute_ner._post_bulk = lambda _url, texts: (
+precompute_ner._recognize_batch = lambda _url, texts, _label: (
     calls.append(list(texts)) or [{"entities": []} for _ in texts]
 )
 class IdentityNormalizer:

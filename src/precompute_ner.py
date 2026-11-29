@@ -28,6 +28,7 @@ from link_books import (  # noqa: E402
 )
 from ner_handoff import (  # noqa: E402
     SCHEMA_VERSION,
+    canonical_json,
     load_json_strict,
     safe_relative_path,
     sha256_bytes,
@@ -43,6 +44,62 @@ CLAIM_STALE_SEC = 600
 CLAIM_HEARTBEAT_SEC = 30
 NER_MAX_WAIT_SEC = int(os.environ.get("LINKER_NER_MAX_WAIT_SEC", "1800"))
 HEX64 = re.compile(r"[0-9a-f]{64}")
+_HTTP_SESSION = None
+_HTTP_SESSION_KEY = None
+_RAW_CACHE = None
+_RAW_CACHE_KEY = None
+_READY_UNTIL = {}
+
+
+def _http_session():
+    """Reuse connections within a worker; never inherit a parent's live session."""
+    import requests
+    global _HTTP_SESSION, _HTTP_SESSION_KEY
+    key = (os.getpid(), id(requests))
+    if _HTTP_SESSION_KEY != key:
+        if _HTTP_SESSION is not None:
+            _HTTP_SESSION.close()
+        _HTTP_SESSION = requests.Session()
+        _HTTP_SESSION_KEY = key
+    return _HTTP_SESSION
+
+
+def _raw_cache():
+    global _RAW_CACHE, _RAW_CACHE_KEY
+    directory = os.environ.get("LINKER_RAW_NER_CACHE_DIR", "")
+    fingerprint = os.environ.get("LINKER_NER_STAGE_FINGERPRINT", "")
+    if not directory:
+        return None
+    if not directory or not HEX64.fullmatch(fingerprint):
+        raise RuntimeError("raw NER cache requires a directory and a 64-hex stage fingerprint")
+    budget = int(os.environ.get("LINKER_RAW_NER_CACHE_MAX_BYTES", str(20 * 1024 ** 3)))
+    key = (os.getpid(), directory, fingerprint, budget)
+    if _RAW_CACHE_KEY != key:
+        from raw_ner_cache import RawNerCache
+        _RAW_CACHE = RawNerCache(directory, fingerprint, max_bytes=budget)
+        _RAW_CACHE_KEY = key
+    return _RAW_CACHE
+
+
+def _recognize_batch(url, texts, label):
+    """A cache-only producer never probes or loads the model service."""
+    cache = _raw_cache()
+    if cache is not None:
+        cached = cache.get(texts, lang="he")
+        if cached is not None:
+            return cached
+    key = (os.getpid(), url, os.environ.get("LINKER_NER_SERVICE_ID", ""))
+    if time.monotonic() >= _READY_UNTIL.get(key, 0):
+        _wait_for_ner(url, label)
+        _READY_UNTIL[key] = time.monotonic() + 60
+    try:
+        results = _post_bulk(url, texts)
+    except Exception:
+        _READY_UNTIL.pop(key, None)
+        raise
+    if cache is not None:
+        cache.put(texts, results, lang="he")
+    return results
 
 
 def _log(label: str, message: str) -> None:
@@ -55,7 +112,7 @@ def _post_bulk(url: str, texts: list[str]) -> list[dict]:
     response = None
     for attempt in range(3):
         try:
-            response = requests.post(
+            response = _http_session().post(
                 endpoint,
                 json={"texts": texts, "lang": "he"},
                 timeout=600,
@@ -108,24 +165,29 @@ def _unique_object(items):
 
 
 def _wait_for_ner(url: str, label: str) -> None:
-    import requests
-
-    waited = 0
+    deadline = time.monotonic() + NER_MAX_WAIT_SEC
+    expected = os.environ.get("LINKER_NER_SERVICE_ID", "")
     while True:
         try:
-            response = requests.post(
-                url.rstrip("/") + "/recognize-entities",
-                json={"text": "בדיקה", "lang": "he"},
-                timeout=60,
+            response = _http_session().get(
+                url.rstrip("/") + "/otzaria-ready",
+                timeout=min(10, max(0.1, deadline - time.monotonic())),
             )
             response.raise_for_status()
-            return
-        except Exception:
-            if waited >= NER_MAX_WAIT_SEC:
-                raise RuntimeError(f"NER unavailable after {waited}s")
-            _log(label, "NER unavailable; waiting 15s")
-            time.sleep(15)
-            waited += 15
+            value = json.loads(response.text, object_pairs_hook=_unique_object)
+            if not isinstance(value, dict) or value.get("ready") is not True or value.get("inference_thread_alive") is not True:
+                raise RuntimeError("NER readiness did not confirm a live inference thread")
+        except Exception as error:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError(f"NER unavailable after {NER_MAX_WAIT_SEC}s") from error
+            _log(label, "NER unavailable; waiting up to 15s")
+            time.sleep(min(15, remaining))
+            continue
+        # A wrong engine is not a transient availability problem: never wait or adopt.
+        if expected and value.get("service_identity") != expected:
+            raise RuntimeError("NER service identity does not match the requested engine")
+        return
 
 
 def _load_plan(
@@ -312,8 +374,31 @@ def _validate_partial_book(
         "schema_version", "book", "source_book_hash", "line_count",
         "ner_ranges", "batches",
     }
-    if type(value) is not dict or set(value) != required:
+    if type(value) is not dict or set(value) not in (required, required | {"journal_version"}):
         raise RuntimeError(f"partial checkpoint book {book!r} has an invalid manifest")
+    commits = path.parent / "batch-commits"
+    if "journal_version" in value:
+        if type(value["journal_version"]) is not int or value["journal_version"] != 1:
+            raise RuntimeError("unsupported partial checkpoint journal version")
+        if not commits.is_dir():
+            raise RuntimeError("partial checkpoint journal directory is missing")
+        if type(value["batches"]) is not list:
+            raise RuntimeError("partial checkpoint legacy prefix is not an array")
+        appended = []
+        for entry in sorted(commits.iterdir()):
+            if re.fullmatch(r"[0-9]{12}\.json\.tmp-[0-9]+", entry.name):
+                continue  # never committed: an interrupted descriptor write
+            if not re.fullmatch(r"[0-9]{12}\.json", entry.name):
+                raise RuntimeError("unexpected partial checkpoint journal entry")
+            descriptor = load_json_strict(entry)
+            if not isinstance(descriptor, dict) or type(descriptor.get("batch_start")) is not int or entry.name != f"{descriptor['batch_start']:012d}.json":
+                raise RuntimeError("partial checkpoint journal sequence mismatch")
+            appended.append(descriptor)
+        value = {**value, "batches": value["batches"] + appended}
+    elif commits.exists():
+        # A directory can precede the atomic version upgrade on a crashed writer.
+        if any(commits.iterdir()):
+            raise RuntimeError("unversioned partial checkpoint has journal entries")
     if type(value["schema_version"]) is not int or value["schema_version"] != SCHEMA_VERSION:
         raise RuntimeError(f"partial checkpoint book {book!r} has an unsupported schema")
     if validate_book_key(value["book"], "partial_checkpoint.book") != (
@@ -347,6 +432,55 @@ def _validate_partial_book(
             f"partial checkpoint book {book!r} batch starts are not sorted/unique"
         )
     return value
+
+
+def _fsync_directory(path: Path) -> None:
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _ensure_partial_journal(root, book, source_hash, line_count, layout, descriptors):
+    temporary = root / "partial" / claim_id(book)
+    manifest = temporary / "partial_manifest.json"
+    existing = load_json_strict(manifest) if manifest.exists() else None
+    commits = temporary / "batch-commits"
+    commits.mkdir(exist_ok=True)
+    _fsync_directory(temporary)
+    if existing is None or "journal_version" not in existing:
+        # Legacy completed batches remain a read-only prefix. Only new descriptors
+        # are appended, so no migration rewrites shard content or drops progress.
+        write_json_atomic(manifest, {
+            "schema_version": SCHEMA_VERSION, "journal_version": 1,
+            "book": book.to_dict(), "source_book_hash": source_hash,
+            "line_count": line_count, "ner_ranges": [list(item) for item in layout],
+            "batches": descriptors,
+        })
+        _fsync_directory(temporary)
+        _fsync_directory(temporary.parent)
+
+
+def _commit_partial_batch(temporary: Path, descriptor: dict) -> None:
+    """Publish one immutable descriptor only after its data shard is durable."""
+    _fsync_directory(temporary)
+    target = temporary / "batch-commits" / f"{descriptor['batch_start']:012d}.json"
+    staging = target.with_name(target.name + f".tmp-{os.getpid()}")
+    staging.unlink(missing_ok=True)  # uncommitted leftover from this PID's prior attempt
+    try:
+        with staging.open("xb") as stream:
+            stream.write(canonical_json(descriptor))
+            stream.flush()
+            os.fsync(stream.fileno())
+        try:
+            os.link(staging, target)  # atomic no-replace commit, even during stale-owner overlap
+        except FileExistsError:
+            if load_json_strict(target) != descriptor:
+                raise RuntimeError("conflicting immutable NER batch commit")
+        _fsync_directory(target.parent)
+    finally:
+        staging.unlink(missing_ok=True)
 
 
 def _prepare_root(args, books, hashes, ner_ranges, context_ranges=None) -> Path:
@@ -417,6 +551,16 @@ def _prepare_root(args, books, hashes, ner_ranges, context_ranges=None) -> Path:
             )
             shutil.rmtree(root / "partial" / cid, ignore_errors=True)
         else:
+            if (root / "ner-data" / cid / "book_manifest.json").is_file():
+                # The directory rename committed, but the process died before done.
+                _validate_completed_book(
+                    root, book, hashes[(book.source_name, book.canonical_he_title)],
+                    ner_ranges[(book.source_name, book.canonical_he_title)],
+                    context_ranges.get((book.source_name, book.canonical_he_title)),
+                )
+                done.touch()
+                shutil.rmtree(root / "partial" / cid, ignore_errors=True)
+                continue
             partial = root / "partial" / cid
             manifest = partial / "partial_manifest.json"
             if manifest.exists():
@@ -536,6 +680,7 @@ def _produce_layout(
     current_indices = {line_index for line_index, _, _ in lines}
     if not selected_indices <= current_indices:
         raise RuntimeError(f"NER plan selects absent lines for {book!r}")
+    _ensure_partial_journal(root, book, source_hash, len(lines), layout, batch_descriptors)
     for start, batch in transport_batches(lines, selected_indices):
         _heartbeat(root, cid, worker_hb)
         expected_starts.add(start)
@@ -557,7 +702,7 @@ def _produce_layout(
             eligible_count += len(batch)
             continue
         try:
-            results = _post_bulk(args.ner_url, normalized)
+            results = _recognize_batch(args.ner_url, normalized, args.worker_label)
         except Exception as error:
             _log(
                 args.worker_label,
@@ -565,7 +710,7 @@ def _produce_layout(
                 "checking service and retrying the identical batch once",
             )
             _wait_for_ner(args.ner_url, args.worker_label)
-            results = _post_bulk(args.ner_url, normalized)
+            results = _recognize_batch(args.ner_url, normalized, args.worker_label)
         line_records = [
             {
                 "line_index": line_index,
@@ -586,23 +731,15 @@ def _produce_layout(
         descriptor = {
             "batch_start": start, "path": relative, "size": size, "sha256": digest,
         }
+        _commit_partial_batch(temporary, descriptor)
         batch_descriptors.append(descriptor)
-        batch_descriptors.sort(key=lambda item: item["batch_start"])
         by_start[start] = descriptor
-        write_json_atomic(partial_manifest_path, {
-            "schema_version": SCHEMA_VERSION,
-            "book": book.to_dict(),
-            "source_book_hash": source_hash,
-            "line_count": len(lines),
-            "ner_ranges": [list(item) for item in layout],
-            "batches": batch_descriptors,
-        })
         eligible_count += len(batch)
     if set(by_start) != expected_starts:
         raise RuntimeError(
             f"partial checkpoint batch ledger differs from the current book for {book!r}"
         )
-    return batch_descriptors, eligible_count, has_entity
+    return sorted(batch_descriptors, key=lambda item: item["batch_start"]), eligible_count, has_entity
 
 
 def _produce_book(
@@ -663,14 +800,20 @@ def _produce_book(
         "ner_ranges": [list(item) for item in layout],
         "batches": final_descriptors,
     })
-    partial_manifest_path.unlink(missing_ok=True)
+    _fsync_directory(temporary)
     # EAFP, and safe to ignore errors: the very next statement is the atomic rename
     # that PUBLISHES the book, and it fails loudly if anything is still in the way.
     # The producer's claim protocol (_try_claim) is heartbeat-based rather than
     # kernel-locked, so a stale takeover can briefly overlap the old owner here.
     shutil.rmtree(book_root, ignore_errors=True)
     os.replace(temporary, book_root)
+    _fsync_directory(book_root.parent)
+    _fsync_directory(root / "partial")
     (root / "done" / cid).touch()
+    # Keep recovery metadata until the directory itself is committed. A crash before
+    # this cleanup is harmless; final handoff readers use only book_manifest.json.
+    (book_root / "partial_manifest.json").unlink(missing_ok=True)
+    shutil.rmtree(book_root / "batch-commits", ignore_errors=True)
     shutil.rmtree(root / "claims" / cid, ignore_errors=True)
     _log(args.worker_label, f"done {book.source_name}/{book.canonical_he_title!r} lines={len(lines)}")
 
@@ -749,8 +892,6 @@ def worker(args) -> int:
                 )
                 heartbeat_thread.start()
                 try:
-                    if ner_ranges[(book.source_name, book.canonical_he_title)]:
-                        _wait_for_ner(args.ner_url, args.worker_label)
                     _produce_book(
                         args,
                         recognizer,
@@ -778,6 +919,10 @@ def worker(args) -> int:
     finally:
         con.close()
         worker_hb.unlink(missing_ok=True)
+        if _RAW_CACHE is not None:
+            _log(args.worker_label, "raw NER cache: " + json.dumps(_RAW_CACHE.stats, sort_keys=True))
+        if _HTTP_SESSION is not None:
+            _HTTP_SESSION.close()
 
 
 def finalize(args) -> int:
