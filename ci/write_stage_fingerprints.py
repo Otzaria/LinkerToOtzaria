@@ -30,30 +30,40 @@ def function_sha(path, name):
     return hashlib.sha256(ast.dump(definitions[0], include_attributes=False).encode()).hexdigest()
 
 
+def accelerator_identity(require_gpu=False):
+    # These pinned models execute through spaCy/Thinc's CuPy backend. A working
+    # torch.cuda device does not prove that the actual model backend is usable.
+    accelerator = {"backend": "cpu", "machine": platform.machine()}
+    try:
+        import cupy
+        runtime = cupy.cuda.runtime
+        if runtime.getDeviceCount() > 0:
+            props = runtime.getDeviceProperties(runtime.getDevice())
+            def text(value):
+                return value.decode("utf-8", "replace") if isinstance(value, bytes) else value
+            accelerator = {
+                "backend": "rocm" if runtime.is_hip else "cuda", "execution": "cupy",
+                "runtime": runtime.runtimeGetVersion(), "driver": runtime.driverGetVersion(),
+                "device": text(props["name"]), "capability": [props["major"], props["minor"]],
+                "architecture": text(props.get("gcnArchName")), "total_memory": props["totalGlobalMem"],
+            }
+    except Exception as error:
+        if require_gpu:
+            raise RuntimeError("GPU was required but the CuPy model runtime cannot use it") from error
+    if require_gpu and accelerator["backend"] == "cpu":
+        raise RuntimeError("GPU was required but the CuPy model runtime cannot use it")
+    return accelerator
+
+
 def runtime_identity(require_gpu=False):
     # Freeze *all* distributions, including tokenizer/Unicode and native math
     # dependencies. A new unknown dependency is conservative invalidation.
     packages = sorted((dist.metadata["Name"].lower(), dist.version)
                       for dist in importlib.metadata.distributions() if dist.metadata["Name"])
-    accelerator = {"backend": "cpu", "machine": platform.machine()}
-    try:
-        import torch
-    except ImportError:
-        torch = None
-    if torch is not None and torch.cuda.is_available():
-        device = torch.cuda.current_device()
-        props = torch.cuda.get_device_properties(device)
-        accelerator = {
-            "backend": "rocm" if torch.version.hip else "cuda",
-            "runtime": torch.version.hip or torch.version.cuda,
-            "device": props.name, "capability": list(torch.cuda.get_device_capability(device)),
-            "total_memory": props.total_memory,
-        }
-    if require_gpu and accelerator["backend"] == "cpu":
-        raise RuntimeError("GPU was required but the producer runtime cannot use it")
     return {
         "python": platform.python_version(), "system": platform.system(),
-        "machine": platform.machine(), "packages": packages, "accelerator": accelerator,
+        "machine": platform.machine(), "packages": packages,
+        "accelerator": accelerator_identity(require_gpu),
     }
 
 

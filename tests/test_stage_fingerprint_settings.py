@@ -1,6 +1,9 @@
 import importlib.util
 from pathlib import Path
 import unittest
+from unittest import mock
+from types import SimpleNamespace
+import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,6 +13,30 @@ SPEC.loader.exec_module(writer)
 
 
 class StageFingerprintSettingsTest(unittest.TestCase):
+    def test_gpu_identity_uses_the_actual_cupy_backend(self):
+        runtime = SimpleNamespace(
+            getDeviceCount=lambda: 1, getDevice=lambda: 0,
+            getDeviceProperties=lambda _device: dict(name=b"AMD test", major=11, minor=0,
+                                                     gcnArchName=b"gfx1100", totalGlobalMem=24000000000),
+            is_hip=True, runtimeGetVersion=lambda: 60200, driverGetVersion=lambda: 60200,
+        )
+        with mock.patch.dict(sys.modules, {"cupy": SimpleNamespace(cuda=SimpleNamespace(runtime=runtime))}):
+            value = writer.accelerator_identity(require_gpu=True)
+            self.assertEqual(value["backend"], "rocm")
+            self.assertEqual(value["execution"], "cupy")
+            self.assertEqual(value["device"], "AMD test")
+            self.assertEqual(value["architecture"], "gfx1100")
+            runtime.getDeviceCount = lambda: 0
+            with self.assertRaisesRegex(RuntimeError, "CuPy model runtime"):
+                writer.accelerator_identity(require_gpu=True)
+
+    def test_torch_gpu_cannot_disguise_missing_model_backend(self):
+        with mock.patch.dict(sys.modules, {"cupy": None,
+                                          "torch": SimpleNamespace(cuda=SimpleNamespace(is_available=lambda: True))}):
+            self.assertEqual(writer.accelerator_identity()["backend"], "cpu")
+            with self.assertRaisesRegex(RuntimeError, "CuPy model runtime"):
+                writer.accelerator_identity(require_gpu=True)
+
     def test_recovery_coordinates_do_not_invalidate_raw_inference(self):
         base = {
             "NER_WORKERS": "1", "NER_THREADS": "16",
