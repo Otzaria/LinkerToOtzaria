@@ -85,12 +85,12 @@ def inference_settings(environ):
     exact = {
         "NER_WORKERS", "NER_THREADS", "CUDA_VISIBLE_DEVICES",
         "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
-        "NUMEXPR_NUM_THREADS",
+        "NUMEXPR_NUM_THREADS", "BLIS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",
     }
     prefixes = (
         "LINKER_NER_ENTITY_", "LINKER_NER_REF_", "LINKER_NER_MODEL_",
         "LINKER_NER_MICROBATCH_", "CUBLAS_", "CUDNN_", "CUPY_",
-        "HIP_", "ROCR_", "NVIDIA_",
+        "HIP_", "ROCR_", "ROCM_", "HSA_", "CUDA_", "NVIDIA_", "THINC_",
     )
     settings = {key: value for key, value in sorted(environ.items())
                 if key in exact or key.startswith(prefixes)}

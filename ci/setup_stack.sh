@@ -497,17 +497,63 @@ NER_REQUEST_TIMEOUT_SECONDS="${LINKER_NER_REQUEST_TIMEOUT_SECONDS:-540}"
   echo "::error::LINKER_NER_REQUEST_TIMEOUT_SECONDS must be a positive integer"
   exit 1
 }
-# Include the patch and every scheduler setting in the live-service identity.  Merely
-# hashing the copied module allowed an old Gunicorn to survive a patch/window change.
-NER_IMPLEMENTATION_ID=$(
-  {
-    sha256sum "$GPU/app/local_config.py" "$GPU/app/otzaria_microbatch.py" \
-      "$GPU/app/otzaria_inference.py" "$MICROBATCH_PATCH"
-    env | LC_ALL=C sort | grep -E '^(LINKER_REQUIRE_GPU|LINKER_NER_(REF_|ENTITY_|MODEL_|MICROBATCH_|REQUEST_)|PYTHONHASHSEED)=' || true
-    env | LC_ALL=C sort | grep -E '^LINKER_NER_(REF_|ENTITY_|MODEL_|MICROBATCH_|REQUEST_)[A-Z_]+=' || true
-  } | sha256sum | cut -c1-16
-)
-NER_ID="$MODELS_TAG:$MODEL_CONTENT_ID:$GPU_SOURCE_ID:$NER_IMPLEMENTATION_ID:w$GUNICORN_WORKERS:t$NER_THREADS:b$MICROBATCH_TEXTS:q$MICROBATCH_WAIT_MS:r$NER_REQUEST_TIMEOUT_SECONDS"
+# Resolve defaults before fingerprinting so the canonical settings describe the
+# values inherited by the actual model process, including an unset caller env.
+export NER_WORKERS="$GUNICORN_WORKERS" NER_THREADS
+export LINKER_NER_MICROBATCH_TEXTS="$MICROBATCH_TEXTS"
+export LINKER_NER_MICROBATCH_WAIT_MS="$MICROBATCH_WAIT_MS"
+export LINKER_NER_REQUEST_TIMEOUT_SECONDS="$NER_REQUEST_TIMEOUT_SECONDS"
+
+# ── 6. Compute identities before NER service reuse/start ────────────────────
+# Everything that shapes linker OUTPUT: the two upstream checkouts, model wheels,
+# Mongo dump, verified Python environment and maintained engine sources. The NER
+# stage writer also probes the actual CuPy backend once, without loading models.
+{
+  echo "sefaria=$SEFARIA_SOURCE_ID"
+  echo "sefaria_patch=$(sha256sum "$PATCH" | cut -c1-16)"
+  echo "gpu-server=$GPU_SOURCE_ID"
+  echo "python_runtime=$PYTHON_RUNTIME_ID"
+  echo "dump=$DUMP_CONTENT_ID"
+  echo "engine_src=$(cat \
+    "${LINKER_REPO:-$PWD}/src/link_books.py" \
+    "${LINKER_REPO:-$PWD}/src/linker_artifact.py" \
+    "${LINKER_REPO:-$PWD}/src/line_baseline.py" \
+    "${LINKER_REPO:-$PWD}/src/incremental.py" \
+    "${LINKER_REPO:-$PWD}/src/ner_handoff.py" \
+    "${LINKER_REPO:-$PWD}/src/precompute_ner.py" \
+    "${LINKER_REPO:-$PWD}/src/raw_ner_cache.py" \
+    "${LINKER_REPO:-$PWD}/src/stage_identity.py" \
+    "${LINKER_REPO:-$PWD}/src/plan_cache.py" \
+    "${LINKER_REPO:-$PWD}/ci/model_identity.py" \
+    "${LINKER_REPO:-$PWD}/ci/write_stage_fingerprints.py" \
+    "${LINKER_REPO:-$PWD}/ci/gpu_inference.py" \
+    "${LINKER_REPO:-$PWD}/ci/gpu_server_microbatch.py" \
+    "${LINKER_REPO:-$PWD}/ci/gpu_server_microbatch.patch" \
+    | sha256sum | cut -c1-16)"
+  for name in he_ref_ner he_subref_ner; do
+    whl=$(find "$MODELS" -name "${name}-*.whl" | head -1)
+    echo "${name}=$(sha256sum "$whl" | cut -c1-16)"
+  done
+} > "$STACK/engine_fingerprint.txt"
+
+NER_STAGE_ID=resolver-disabled
+if [ "$STACK_ROLE" != resolver ]; then
+  STAGE_ARGS=()
+  [ "${LINKER_REQUIRE_GPU:-0}" != 1 ] || STAGE_ARGS+=(--require-gpu)
+  "$GPU/.venv/bin/python" "${LINKER_REPO:-$PWD}/ci/write_stage_fingerprints.py" \
+    --repo "${LINKER_REPO:-$PWD}" --sefaria-root "$SEF" --gpu-root "$GPU" \
+    --models-root "$MODELS" --engine-components "$STACK/engine_fingerprint.txt" \
+    --output "$STACK/stage_fingerprints.json" "${STAGE_ARGS[@]}"
+  NER_STAGE_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["fingerprints"]["ner"])' \
+    "$STACK/stage_fingerprints.json")
+  [[ "$NER_STAGE_ID" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::invalid NER stage fingerprint"; exit 1; }
+fi
+
+# The very same semantic identity authorizes raw-NER cache entries and live-model
+# reuse. Reusing a process from an older runtime could otherwise label its output
+# with the freshly installed runtime's cache key. Transport timeouts and the GPU
+# requirement remain explicit service settings; no second backend-setting list.
+NER_ID="$MODELS_TAG:$MODEL_CONTENT_ID:$GPU_SOURCE_ID:ner$NER_STAGE_ID:w$GUNICORN_WORKERS:t$NER_THREADS:b$MICROBATCH_TEXTS:q$MICROBATCH_WAIT_MS:r$NER_REQUEST_TIMEOUT_SECONDS:g${LINKER_REQUIRE_GPU:-0}"
 export LINKER_NER_SERVICE_ID="$NER_ID"
 printf '%s\n' "$NER_ID" > "$STACK/ner_service_identity.txt"
 NER_MARKER="$CACHE/.ner-identity"
@@ -578,47 +624,6 @@ elif [ "$STACK_ROLE" != resolver ] && [ "$STACK_ROLE" != prepare ]; then
 fi
 if [ "$STACK_ROLE" != resolver ] && [ "$STACK_ROLE" != prepare ]; then
   printf '%s' "$NER_ID" > "$NER_MARKER"
-fi
-
-# ── 6. Engine fingerprint (consumed by relink.yml → incremental --engine-fingerprint) ─
-# Everything that shapes linker OUTPUT: the two upstream checkouts, the model wheels,
-# the Mongo dump identity (Refs are resolved against it), and the engine source itself
-# (link_books.py + the artifact contract). relink.yml appends the policy flags.
-{
-  echo "sefaria=$SEFARIA_SOURCE_ID"
-  echo "sefaria_patch=$(sha256sum "$PATCH" | cut -c1-16)"
-  echo "gpu-server=$GPU_SOURCE_ID"
-  echo "python_runtime=$PYTHON_RUNTIME_ID"
-  echo "dump=$DUMP_CONTENT_ID"
-  echo "engine_src=$(cat \
-    "${LINKER_REPO:-$PWD}/src/link_books.py" \
-    "${LINKER_REPO:-$PWD}/src/linker_artifact.py" \
-    "${LINKER_REPO:-$PWD}/src/line_baseline.py" \
-    "${LINKER_REPO:-$PWD}/src/incremental.py" \
-    "${LINKER_REPO:-$PWD}/src/ner_handoff.py" \
-    "${LINKER_REPO:-$PWD}/src/precompute_ner.py" \
-    "${LINKER_REPO:-$PWD}/src/raw_ner_cache.py" \
-    "${LINKER_REPO:-$PWD}/src/stage_identity.py" \
-    "${LINKER_REPO:-$PWD}/src/plan_cache.py" \
-    "${LINKER_REPO:-$PWD}/ci/model_identity.py" \
-    "${LINKER_REPO:-$PWD}/ci/write_stage_fingerprints.py" \
-    "${LINKER_REPO:-$PWD}/ci/gpu_inference.py" \
-    "${LINKER_REPO:-$PWD}/ci/gpu_server_microbatch.py" \
-    "${LINKER_REPO:-$PWD}/ci/gpu_server_microbatch.patch" \
-    | sha256sum | cut -c1-16)"
-  for name in he_ref_ner he_subref_ner; do
-    whl=$(find "$MODELS" -name "${name}-*.whl" | head -1)
-    echo "${name}=$(sha256sum "$whl" | cut -c1-16)"
-  done
-} > "$STACK/engine_fingerprint.txt"
-
-if [ "$STACK_ROLE" != resolver ]; then
-  STAGE_ARGS=()
-  [ "${LINKER_REQUIRE_GPU:-0}" != 1 ] || STAGE_ARGS+=(--require-gpu)
-  "$GPU/.venv/bin/python" "${LINKER_REPO:-$PWD}/ci/write_stage_fingerprints.py" \
-    --repo "${LINKER_REPO:-$PWD}" --sefaria-root "$SEF" --gpu-root "$GPU" \
-    --models-root "$MODELS" --engine-components "$STACK/engine_fingerprint.txt" \
-    --output "$STACK/stage_fingerprints.json" "${STAGE_ARGS[@]}"
 fi
 
 echo "stack up: role=$STACK_ROLE Sefaria venv=$SEF/.venv NER=$([ "$STACK_ROLE" = resolver ] && echo disabled || echo "$NER_URL")"
