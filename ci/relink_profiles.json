@@ -1,6 +1,15 @@
 {
   "schema_version": 1,
   "profiles": {
+    "development": {
+      "description": "Single-process integration replay on a development host; never a production qualification",
+      "workers": 1,
+      "pool": false,
+      "benchmark_workers": [1, 2],
+      "min_memory_bytes": 8000000000,
+      "native_threads": 1,
+      "production_qualified": false
+    },
     "local": {
       "description": "Production WSL/ROCm CPU phase after unloading the GPU",
       "workers": 12,

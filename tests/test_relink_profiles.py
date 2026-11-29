@@ -17,6 +17,9 @@ class RelinkProfileTests(unittest.TestCase):
         overlap = load_profile("local_overlap_experiment", experimental=True)
         self.assertLess(overlap["workers"], local["workers"])
         self.assertGreater(overlap["hard_floor_bytes"], local["hard_floor_bytes"])
+        with self.assertRaisesRegex(ValueError, "experimental"):
+            load_profile("development")
+        self.assertFalse(load_profile("development", experimental=True)["production_qualified"])
 
     def test_invalid_budget_cannot_silently_remove_memory_protection(self):
         profile = load_profile("local")

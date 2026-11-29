@@ -32,7 +32,7 @@ def load_profile(name, *, experimental=False, path=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("profile", choices=("local", "oracle", "server", "local_overlap_experiment"))
+    parser.add_argument("profile", choices=("local", "oracle", "server", "development", "local_overlap_experiment"))
     parser.add_argument("--experimental", action="store_true")
     parser.add_argument("--check-host", action="store_true")
     args = parser.parse_args()

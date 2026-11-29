@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import platform
 from pathlib import Path
 import re
 import resource
@@ -26,8 +27,8 @@ from ci.perf_contract import canonical_json, finite_number, read_json, relative_
 from scripts.compare_linker_outputs import KINDS, compare_paths, load_corpus
 
 PROFILES = ("cpu-fixed-ner", "gpu-raw", "end-to-end")
-DEFAULT_WORKERS = {"local": [12], "oracle": [2], "server": [3]}
-WORKER_CURVES = {"local": [1, 4, 8, 12], "oracle": [1, 2], "server": [1, 2, 3]}
+DEFAULT_WORKERS = {"local": [12], "oracle": [2], "server": [3], "development": [1]}
+WORKER_CURVES = {"local": [1, 4, 8, 12], "oracle": [1, 2], "server": [1, 2, 3], "development": [1, 2]}
 DIGEST_FIELDS = ("snapshot_sha256", "model_sha256", "tokenizer_sha256",
                  "normalizer_sha256", "resolver_dump_sha256")
 
@@ -60,7 +61,7 @@ def validate_manifest(value, root):
     if value["cache_mode"] not in {"process-cold", "warm", "explicit-reset"}:
         raise ValueError("cache_mode must describe an explicit reproducible protocol")
     if value["hardware_profile"] not in DEFAULT_WORKERS:
-        raise ValueError("hardware_profile must be local, oracle or server")
+        raise ValueError("hardware_profile must be local, oracle, server or development")
     require_keys(value["identities"], set(DIGEST_FIELDS) | {"baseline_revision", "candidate_revision"}, where="identities")
     for name in DIGEST_FIELDS:
         digest = value["identities"][name]
@@ -245,6 +246,8 @@ def benchmark(manifest_path, output_dir, *, execute=False, allow_production=Fals
               "dataset_class": manifest["dataset_class"], "manifest_sha256": sha256_file(manifest_path),
               "identities": manifest["identities"], "cache_mode": manifest["cache_mode"],
               "hardware_profile": manifest["hardware_profile"], "workers": workers,
+              "observed_host": {"platform": platform.platform(), "machine": platform.machine(),
+                                "python": platform.python_version(), "logical_cpu_count": os.cpu_count()},
               "resource_profile": profile,
               "corpus_sha256": corpus["sha256"], "corpus_lines": len(corpus["texts"]),
               "repetitions": manifest.get("repetitions", 3), "runs": [], "comparisons": [], "curves": [],

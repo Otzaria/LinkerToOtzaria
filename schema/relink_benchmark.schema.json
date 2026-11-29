@@ -9,7 +9,7 @@
     "profile": {"enum": ["cpu-fixed-ner", "gpu-raw", "end-to-end"]},
     "dataset_class": {"enum": ["fixture", "production"]},
     "cache_mode": {"enum": ["process-cold", "warm", "explicit-reset"]},
-    "hardware_profile": {"enum": ["local", "oracle", "server"]},
+    "hardware_profile": {"enum": ["local", "oracle", "server", "development"]},
     "identities": {"type": "object", "additionalProperties": false,
       "required": ["snapshot_sha256", "model_sha256", "tokenizer_sha256", "normalizer_sha256", "resolver_dump_sha256", "baseline_revision", "candidate_revision"],
       "properties": {"snapshot_sha256": {"$ref": "#/$defs/sha256"}, "model_sha256": {"$ref": "#/$defs/sha256"},
