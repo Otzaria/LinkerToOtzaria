@@ -196,6 +196,7 @@ def build_line_baseline(
     engine_fingerprint: str | None,
     artifacts_root: str,
     book_state=None,
+    reusable_hashes: dict[tuple[str, str], str] | None = None,
 ) -> int:
     """Rebuild the release-only line baseline from an accepted snapshot.
 
@@ -203,9 +204,9 @@ def build_line_baseline(
     unknown) and the ibid seams the book's artifact was linked under; without it
     both are unknown.
 
-    Rebuilding all books is deliberately simple and fail-closed.  It is linear in
-    the snapshot (about the same work as the existing book-hash pass) and happens
-    only after every requested line was successfully linked or reused.
+    An unchanged book may retain its verified immutable metadata when its source
+    hash, engine eligibility and artifact digest all agree. Drift falls back to
+    rebuilding that book. Artifact bytes are still read for exact digest/counts.
 
     Returns the number of link records in the WHOLE published artifact store — the
     number the release provenance reports (``relink_work.json``).  It is free here
@@ -230,7 +231,6 @@ def build_line_baseline(
     try:
         for source_name, canonical_he_title in sorted(current_hashes):
             book = BookKey(source_name, canonical_he_title)
-            rows = _read_book_rows(connection, book)
             book_hash = current_hashes[(source_name, canonical_he_title)]
             if not _HEX16.fullmatch(book_hash):
                 raise RuntimeError(f"invalid current book hash for {book!r}")
@@ -243,6 +243,22 @@ def build_line_baseline(
                         digest.update(chunk)
                         link_records += chunk.count(b"\n")
                 artifact_sha256 = digest.hexdigest()
+            if (reusable_hashes or {}).get((source_name, canonical_he_title)) == book_hash:
+                try:
+                    prior = _load_book_baseline(str(root_path), book, book_hash)
+                    # Schema 2 has unknown context/flags: rebuilding upgrades it.
+                    if prior.book_context is not None and prior.artifact_sha256 == artifact_sha256:
+                        previous = _book_path(root_path, book)
+                        target = _book_path(temporary, book)
+                        try:
+                            os.link(previous, target)
+                        except OSError:
+                            shutil.copy2(previous, target)
+                        written += 1
+                        continue
+                except RuntimeError:
+                    pass  # A damaged optional reuse baseline must not suppress work.
+            rows = _read_book_rows(connection, book)
             flags, seams = ([None] * len(rows), None) if book_state is None else book_state(book, rows)
             flags = list(flags)
             if len(flags) != len(rows) or any(

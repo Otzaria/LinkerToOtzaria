@@ -24,8 +24,8 @@ PROCESS_SCOPE="$(dirname "$0")/process_scope.py"
 RUNTIME_LOCK_MANIFEST="$RUNTIME_LOCK_DIR/runtime-manifest.json"
 RUNTIME_LOCK_SEFARIA="$RUNTIME_LOCK_DIR/sefaria.txt"
 case "$STACK_ROLE" in
-  full|ner|resolver) ;;
-  *) echo "::error::LINKER_STACK_ROLE must be full, ner, or resolver"; exit 2 ;;
+  full|ner|resolver|prepare) ;;
+  *) echo "::error::LINKER_STACK_ROLE must be full, ner, resolver, or prepare"; exit 2 ;;
 esac
 mkdir -p "$STACK" "$CACHE"
 if [ "$STACK" != "$WORKSPACE_STACK" ]; then
@@ -448,10 +448,11 @@ MICROBATCH_PATCH="${LINKER_REPO:-$PWD}/ci/gpu_server_microbatch.patch"
   exit 1
 }
 install -m 0644 "$MICROBATCH_SOURCE" "$GPU/app/otzaria_microbatch.py"
+install -m 0644 "${LINKER_REPO:-$PWD}/ci/gpu_inference.py" "$GPU/app/otzaria_inference.py"
 # Reset exactly the generated overlay target to the pinned checkout, then apply the
 # current maintained patch.  Reverse-check idempotence alone breaks as soon as the
 # maintained patch itself changes and an older overlay is still present in the cache.
-git -C "$GPU" checkout -- app/app.py
+git -C "$GPU" checkout -- app/app.py app/named_entity_recognizer.py
 git -C "$GPU" apply --check --directory=app "$MICROBATCH_PATCH" || {
   echo "::error::GPU micro-batcher patch no longer applies to the pinned gpu-server"
   exit 1
@@ -488,15 +489,22 @@ NER_REQUEST_TIMEOUT_SECONDS="${LINKER_NER_REQUEST_TIMEOUT_SECONDS:-540}"
 }
 # Include the patch and every scheduler setting in the live-service identity.  Merely
 # hashing the copied module allowed an old Gunicorn to survive a patch/window change.
-NER_IMPLEMENTATION_ID=$(sha256sum \
-  "$GPU/app/local_config.py" "$GPU/app/otzaria_microbatch.py" "$MICROBATCH_PATCH" \
-  | sha256sum | cut -c1-12)
+NER_IMPLEMENTATION_ID=$(
+  {
+    sha256sum "$GPU/app/local_config.py" "$GPU/app/otzaria_microbatch.py" \
+      "$GPU/app/otzaria_inference.py" "$MICROBATCH_PATCH"
+    env | LC_ALL=C sort | grep -E '^(LINKER_REQUIRE_GPU|LINKER_NER_(REF_|ENTITY_|MODEL_|MICROBATCH_|REQUEST_)|PYTHONHASHSEED)=' || true
+    env | LC_ALL=C sort | grep -E '^LINKER_NER_(REF_|ENTITY_|MODEL_|MICROBATCH_|REQUEST_)[A-Z_]+=' || true
+  } | sha256sum | cut -c1-16
+)
 NER_ID="$MODELS_TAG:$GPU_SOURCE_ID:$NER_IMPLEMENTATION_ID:w$GUNICORN_WORKERS:t$NER_THREADS:b$MICROBATCH_TEXTS:q$MICROBATCH_WAIT_MS:r$NER_REQUEST_TIMEOUT_SECONDS"
+export LINKER_NER_SERVICE_ID="$NER_ID"
+printf '%s\n' "$NER_ID" > "$STACK/ner_service_identity.txt"
 NER_MARKER="$CACHE/.ner-identity"
 NER_PIDFILE="$CACHE/gunicorn.pid"
 NER_SCOPE="${LINKER_NER_SCOPE:-$CACHE/gunicorn.scope.json}"
 NER_SCOPE_MODE="${LINKER_NER_SCOPE_MODE:-0600}"
-if [ "$STACK_ROLE" = resolver ]; then
+if [ "$STACK_ROLE" = resolver ] || [ "$STACK_ROLE" = prepare ]; then
   # The CPU resolver deliberately has no model server in memory.  This runs under
   # the shared host lease, so stopping the exact owned group cannot race another job.
   if [ -f "$NER_SCOPE" ]; then
@@ -519,7 +527,7 @@ elif [ "$(cat "$NER_MARKER" 2>/dev/null)" != "$NER_ID" ]; then
     exit 1
   fi
 fi
-if [ "$STACK_ROLE" != resolver ] && ! curl -fsS -m 5 -X POST "$NER_URL" -H 'Content-Type: application/json' \
+if [ "$STACK_ROLE" != resolver ] && [ "$STACK_ROLE" != prepare ] && ! curl -fsS -m 5 -X POST "$NER_URL" -H 'Content-Type: application/json' \
       -d '{"text":"בדיקה","lang":"he"}' >/dev/null 2>&1; then
   # A same-fingerprint master may have become unhealthy while descendants still
   # exist. Reap its verified group before starting a replacement; never overlap
@@ -552,13 +560,13 @@ if [ "$STACK_ROLE" != resolver ] && ! curl -fsS -m 5 -X POST "$NER_URL" -H 'Cont
   done
   curl -fsS -m 5 -X POST "$NER_URL" -H 'Content-Type: application/json' \
     -d '{"text":"בדיקה","lang":"he"}' >/dev/null || { echo "::error::NER did not come up"; tail -50 "$CACHE/gunicorn.log"; exit 1; }
-elif [ "$STACK_ROLE" != resolver ]; then
+elif [ "$STACK_ROLE" != resolver ] && [ "$STACK_ROLE" != prepare ]; then
   python3 "$PROCESS_SCOPE" check --state "$NER_SCOPE" --expect 'app:create_app()' || {
     echo "::error::healthy :5051 service lacks valid process ownership state; refusing to adopt it"
     exit 1
   }
 fi
-if [ "$STACK_ROLE" != resolver ]; then
+if [ "$STACK_ROLE" != resolver ] && [ "$STACK_ROLE" != prepare ]; then
   printf '%s' "$NER_ID" > "$NER_MARKER"
 fi
 
@@ -579,6 +587,11 @@ fi
     "${LINKER_REPO:-$PWD}/src/incremental.py" \
     "${LINKER_REPO:-$PWD}/src/ner_handoff.py" \
     "${LINKER_REPO:-$PWD}/src/precompute_ner.py" \
+    "${LINKER_REPO:-$PWD}/src/raw_ner_cache.py" \
+    "${LINKER_REPO:-$PWD}/src/stage_identity.py" \
+    "${LINKER_REPO:-$PWD}/src/plan_cache.py" \
+    "${LINKER_REPO:-$PWD}/ci/write_stage_fingerprints.py" \
+    "${LINKER_REPO:-$PWD}/ci/gpu_inference.py" \
     "${LINKER_REPO:-$PWD}/ci/gpu_server_microbatch.py" \
     "${LINKER_REPO:-$PWD}/ci/gpu_server_microbatch.patch" \
     | sha256sum | cut -c1-16)"
@@ -587,6 +600,15 @@ fi
     echo "${name}=$(sha256sum "$whl" | cut -c1-16)"
   done
 } > "$STACK/engine_fingerprint.txt"
+
+if [ "$STACK_ROLE" != resolver ]; then
+  STAGE_ARGS=()
+  [ "${LINKER_REQUIRE_GPU:-0}" != 1 ] || STAGE_ARGS+=(--require-gpu)
+  "$GPU/.venv/bin/python" "${LINKER_REPO:-$PWD}/ci/write_stage_fingerprints.py" \
+    --repo "${LINKER_REPO:-$PWD}" --sefaria-root "$SEF" --gpu-root "$GPU" \
+    --models-root "$MODELS" --engine-components "$STACK/engine_fingerprint.txt" \
+    --output "$STACK/stage_fingerprints.json" "${STAGE_ARGS[@]}"
+fi
 
 echo "stack up: role=$STACK_ROLE Sefaria venv=$SEF/.venv NER=$([ "$STACK_ROLE" = resolver ] && echo disabled || echo "$NER_URL")"
 echo "engine fingerprint:"; cat "$STACK/engine_fingerprint.txt"

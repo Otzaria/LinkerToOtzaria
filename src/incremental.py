@@ -60,6 +60,20 @@ from line_baseline import (  # noqa: E402
 from ner_handoff import SCHEMA_VERSION  # noqa: E402
 
 
+def _perf_phase(args, phase, event):
+    """Best-effort phase timing; diagnostics cannot change a valid link result."""
+    try:
+        import subprocess
+        script = os.path.join(os.path.dirname(sys_path), "ci", "perf_event.py")
+        subprocess.run(
+            [sys.executable, script, "--output", os.path.join(args.run_dir, "perf", "phases.jsonl"),
+             "--phase", phase, "--event", event, "--status", "success"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 # ── target_ref rewrite for en-renames (no linking) ──────────────────────────
 
 def rewrite_target_ref(ref: str, old_en: str, new_en: str) -> str:
@@ -838,6 +852,10 @@ def write_incremental_plan(args, output: str, relink_request_id: str) -> int:
         stream.flush()
         os.fsync(stream.fileno())
     os.replace(tmp, output)
+    # The CPU side may reuse this plan only while snapshot, changelog, engine,
+    # baseline, per-book reuse metadata and planning flags still match exactly.
+    from plan_cache import save_plan
+    save_plan(output, args, plan)
     _log(f"wrote immutable split plan: {len(plan['changed'])} changed book(s) -> {output}")
     return len(plan["changed"])
 
@@ -974,7 +992,14 @@ def run_incremental(args, summary: dict | None = None) -> int:
         os.remove(os.path.join(args.run_dir, "relink_work.json"))
     except OSError:
         pass
-    plan = compute_incremental_plan(args)
+    plan = None
+    if getattr(args, "verified_plan", None):
+        from plan_cache import load_plan
+        plan = load_plan(args.verified_plan, args)
+        _log("reused verified immutable plan" if plan is not None
+             else "planning input drift or missing plan cache; recomputing safely")
+    if plan is None:
+        plan = compute_incremental_plan(args)
     current = plan["current"]
     changed = plan["changed"]
     removed = plan["removed"]
@@ -1180,6 +1205,7 @@ def run_incremental(args, summary: dict | None = None) -> int:
     from link_books import is_ner_eligible_line, transport_seams
     # Build the next exact reuse baseline before advancing the committed book clock.
     # A failure here leaves both clocks on the previous accepted release.
+    _perf_phase(args, "baseline", "start")
     links_total = build_line_baseline(
         args.snapshot,
         os.path.join(repo, LINE_BASELINE_DIRECTORY),
@@ -1187,6 +1213,7 @@ def run_incremental(args, summary: dict | None = None) -> int:
         snapshot_sha256=snapshot_sha256,
         engine_fingerprint=fingerprint,
         artifacts_root=artifacts_dir,
+        reusable_hashes=plan["baseline"] if plan["line_identity_valid"] else {},
         book_state=next_book_state(
             baseline_root=os.path.join(repo, LINE_BASELINE_DIRECTORY),
             baseline_hashes=plan["baseline"] if plan["line_identity_valid"] else {},
@@ -1207,12 +1234,10 @@ def run_incremental(args, summary: dict | None = None) -> int:
         engine_fingerprint=fingerprint,
     )
     _log("book baseline + exact line baseline + meta.json updated")
-    if getattr(args, "ner_bundle_dir", None):
-        # Cooperative resolver shards are recovery state, not release state. Keep
-        # them through every fail-closed gate above; remove only after both baselines
-        # and metadata have advanced successfully.
-        import shutil
-        shutil.rmtree(os.path.join(args.run_dir, "checkpoints"), ignore_errors=True)
+    _perf_phase(args, "baseline", "end")
+    # Keep immutable CPU checkpoints until the payload has actually shipped. The
+    # workflow owns that final cleanup; successful computation alone is not a
+    # publish acknowledgement, and pack/upload can still fail after this point.
     # 6. Record what this run actually DID, as data, next to what it produced. Written
     #    last and only here: every fail-closed gate above is behind us, so the file
     #    exists exactly when a payload was published, and describes that payload.
@@ -1914,6 +1939,8 @@ def main():
                     help="verified raw-NER bundle directory; resolve without a live GPU service")
     ap.add_argument("--plan-only", default=None, metavar="PATH",
                     help="write the immutable changed-book plan and exit without mutation")
+    ap.add_argument("--verified-plan", default=None, metavar="PATH",
+                    help="reuse a plan only after exact input/baseline identity verification")
     ap.add_argument("--relink-request-id", default=None,
                     help="64-hex correlation key embedded in --plan-only output")
     args = ap.parse_args()

@@ -141,6 +141,44 @@ class LocalCheckpointCacheTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "unsafe/unexpected checkpoint member"):
             cache.restore(self.args)
 
+    def test_standalone_roundtrip_is_explicit_and_has_no_fictitious_parent(self):
+        self.args.topology = "standalone"
+        self.args.parent_run_id = self.args.parent_run_attempt = 0
+        cache.save(self.args)
+        cache.restore(self.args)
+        manifest = json.loads((cache.cache_path(self.args) / "checkpoint_manifest.json").read_text())
+        self.assertEqual(manifest["topology"], "standalone")
+        self.assertEqual(manifest["parent_run_id"], 0)
+        self.args.topology = "serial"
+        with self.assertRaisesRegex(RuntimeError, "topology mismatch"):
+            cache.restore(self.args)
+
+    def test_standalone_rejects_parent_coordinates(self):
+        self.args.topology = "standalone"
+        with self.assertRaisesRegex(RuntimeError, "must not carry a parent"):
+            cache.save(self.args)
+
+    def test_periodic_save_reuses_old_cache_inode_but_not_live_shard(self):
+        cache.save(self.args)
+        relative = Path("checkpoints") / self.claim / "000000000000.jsonl"
+        old_inode = (cache.cache_path(self.args) / relative).stat().st_ino
+        cache.save(self.args)
+        cached = cache.cache_path(self.args) / relative
+        self.assertEqual(cached.stat().st_ino, old_inode)
+        self.assertNotEqual(cached.stat().st_ino, (self.run / relative).stat().st_ino)
+        # An accidental in-place write in the live tree cannot mutate recovery data.
+        (self.run / relative).write_text("new data")
+        self.assertEqual(cached.read_text(), '{"record":"exact"}\n')
+
+    def test_new_committed_shards_are_added_on_the_next_save(self):
+        cache.save(self.args)
+        newer = self.run / "checkpoints" / self.claim / "000000000100.jsonl"
+        newer.write_text('{"record":"next"}\n')
+        cache.save(self.args)
+        newer.unlink()
+        cache.restore(self.args)
+        self.assertEqual(newer.read_text(), '{"record":"next"}\n')
+
 
 if __name__ == "__main__":
     unittest.main()

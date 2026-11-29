@@ -66,8 +66,15 @@ def expected_identity(args: argparse.Namespace) -> dict:
         raise RuntimeError("snapshot sha256 must be 64 lowercase hexadecimal characters")
     if not HEX64.fullmatch(args.sefaria_metadata_sha256):
         raise RuntimeError("Sefaria metadata sha256 must be 64 lowercase hexadecimal characters")
-    if args.parent_run_id <= 0 or args.parent_run_attempt <= 0:
-        raise RuntimeError("parent run id/attempt must be positive")
+    topology = getattr(args, "topology", "serial")
+    if topology == "serial":
+        if args.parent_run_id <= 0 or args.parent_run_attempt <= 0:
+            raise RuntimeError("parent run id/attempt must be positive")
+    elif topology == "standalone":
+        if args.parent_run_id != 0 or args.parent_run_attempt != 0:
+            raise RuntimeError("standalone checkpoint must not carry a parent")
+    else:
+        raise RuntimeError("unknown checkpoint topology")
     return {
         "request_id": args.request_id,
         "parent_run_id": args.parent_run_id,
@@ -76,6 +83,36 @@ def expected_identity(args: argparse.Namespace) -> dict:
         "sefaria_tag": args.sefaria_tag,
         "sefaria_metadata_sha256": args.sefaria_metadata_sha256,
     }
+
+
+def _copy_immutable(source: Path, destination: Path, previous: Path | None = None):
+    """Reuse a verified older cache inode; never hardlink the live mutable tree."""
+    if source.is_symlink():
+        raise RuntimeError(f"checkpoint source must not be a symlink: {source}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if previous is not None and previous.is_file() and not previous.is_symlink():
+        if source.stat().st_size == previous.stat().st_size and sha256_file(source) == sha256_file(previous):
+            try:
+                os.link(previous, destination)
+                return
+            except OSError:
+                pass
+    shutil.copy2(source, destination)
+
+
+def _fsync_tree(root: Path):
+    # Persist bytes and directory renames before acknowledging durable progress.
+    for path in root.rglob("*"):
+        if path.is_file():
+            with path.open("rb") as stream:
+                os.fsync(stream.fileno())
+    directories = [item for item in root.rglob("*") if item.is_dir()] + [root]
+    for path in directories:
+        fd = os.open(path, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
 
 
 def listed_files(root: Path) -> list[dict]:
@@ -196,13 +233,16 @@ def save(args: argparse.Namespace) -> None:
         # Advisory batch-lock files describe only live kernel ownership. They are
         # neither progress nor portable recovery state, and copying them would make
         # the strict member allow-list reject an otherwise valid checkpoint.
-        shutil.copytree(
-            checkpoints,
-            temporary / "checkpoints",
-            # A periodic save from a LIVE run also sees writers' in-flight
-            # ``<shard>.<pid>.tmp`` files; they are not checkpoint members.
-            ignore=shutil.ignore_patterns(".batch-locks", "*.tmp"),
-        )
+        (temporary / "checkpoints").mkdir()
+        for path in checkpoints.rglob("*"):
+            if path.is_symlink():
+                raise RuntimeError(f"checkpoint source must not be a symlink: {path}")
+            if not path.is_file():
+                continue
+            relative = path.relative_to(source)
+            if ".batch-locks" in relative.parts or path.name.endswith(".tmp"):
+                continue
+            _copy_immutable(path, temporary / relative, destination / relative)
         completed = _snapshot_completed(source, repo, temporary)
         (temporary / "completed_books.json").write_text(
             json.dumps(completed, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
@@ -210,7 +250,8 @@ def save(args: argparse.Namespace) -> None:
             encoding="utf-8",
         )
         manifest = {
-            "schema_version": 2,
+            "schema_version": 3,
+            "topology": getattr(args, "topology", "serial"),
             "source_run_id": args.source_run_id,
             "source_run_attempt": args.source_run_attempt,
             **expected_identity(args),
@@ -221,6 +262,7 @@ def save(args: argparse.Namespace) -> None:
             json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n",
             encoding="utf-8",
         )
+        _fsync_tree(temporary)
         replacement = destination.with_name(destination.name + ".replacement")
         shutil.rmtree(replacement, ignore_errors=True)
         os.replace(temporary, replacement)
@@ -229,6 +271,11 @@ def save(args: argparse.Namespace) -> None:
         if destination.exists():
             os.replace(destination, previous)
         os.replace(replacement, destination)
+        fd = os.open(destination.parent, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
     shard_count = sum(SHARD_PATH.fullmatch(item["path"]) is not None for item in manifest["files"])
     print(
         f"saved local checkpoint: {destination} "
@@ -244,8 +291,10 @@ def restore(args: argparse.Namespace) -> None:
     except (OSError, json.JSONDecodeError) as error:
         raise RuntimeError(f"invalid local checkpoint manifest: {error}") from error
     schema_version = manifest.get("schema_version")
-    if schema_version not in (1, 2):
+    if schema_version not in (1, 2, 3):
         raise RuntimeError("unsupported local checkpoint manifest schema")
+    if manifest.get("topology", "serial") != getattr(args, "topology", "serial"):
+        raise RuntimeError("local checkpoint topology mismatch")
     if manifest.get("source_run_id") != args.source_run_id:
         raise RuntimeError("local checkpoint source run id mismatch")
     if manifest.get("source_run_attempt") != args.source_run_attempt:
@@ -271,7 +320,7 @@ def restore(args: argparse.Namespace) -> None:
     os.replace(temporary_plan, destination / "changed_books.json")
     shutil.rmtree(destination / "completed_artifacts", ignore_errors=True)
     completed_source = source / "completed_books.json"
-    if schema_version == 2:
+    if schema_version >= 2:
         if not completed_source.is_file():
             raise RuntimeError("schema-2 checkpoint lacks completed_books.json")
         shutil.copy2(completed_source, destination / "completed_books.json")
@@ -288,7 +337,7 @@ def restore(args: argparse.Namespace) -> None:
     (destination / "checkpoint_source.txt").write_text(source.name + "\n", encoding="utf-8")
     shard_count = sum(SHARD_PATH.fullmatch(item["path"]) is not None for item in actual_files)
     completed_count = 0
-    if schema_version == 2:
+    if schema_version >= 2:
         completed_count = len(json.loads(completed_source.read_text(encoding="utf-8")))
     print(
         f"restored exact local checkpoint: {source} "
@@ -305,6 +354,7 @@ def main() -> None:
     parser.add_argument("--source-run-id", required=True, type=int)
     parser.add_argument("--source-run-attempt", required=True, type=int)
     parser.add_argument("--request-id", required=True)
+    parser.add_argument("--topology", choices=("serial", "standalone"), default="serial")
     parser.add_argument("--parent-run-id", required=True, type=int)
     parser.add_argument("--parent-run-attempt", required=True, type=int)
     parser.add_argument("--snapshot-sha256", required=True)
