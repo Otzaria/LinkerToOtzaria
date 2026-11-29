@@ -76,7 +76,7 @@
     "diagnostics": {"type": "object", "additionalProperties": false, "required": ["missing_inputs", "issue_count", "issues"],
       "properties": {"missing_inputs": {"type": "array", "items": {"type": "string"}}, "issue_count": {"type": "integer", "minimum": 0},
         "issues": {"type": "array", "maxItems": 100, "items": {"type": "object", "additionalProperties": false,
-          "required": ["path", "line", "reason"], "properties": {"path": {"type": "string"}, "line": {"type": ["integer", "null"]}, "reason": {"type": "string"}}}}}
+          "required": ["path", "line", "reason"], "properties": {"path": {"type": "string"}, "line": {"type": ["integer", "null"]}, "reason": {"type": "string"}}}}}}
   },
   "$defs": {
     "nonnegative_nullable": {"type": ["number", "null"], "minimum": 0},
@@ -87,12 +87,13 @@
         "p95": {"$ref": "#/$defs/nonnegative_nullable"}, "p99": {"$ref": "#/$defs/nonnegative_nullable"},
         "quantiles": {"enum": ["exact", "deterministic_reservoir"]}, "quantile_sample_count": {"type": "integer", "minimum": 0}}},
     "phase": {"type": "object", "additionalProperties": false,
-      "required": ["phase", "instance", "host", "run_id", "run_attempt", "start_unix", "end_unix", "wall_seconds", "clock", "status", "attempted_lines_per_second"],
+      "required": ["phase", "instance", "host", "run_id", "run_attempt", "start_unix", "end_unix", "wall_seconds", "clock", "status", "attempted_lines_per_second", "host_sample_window"],
       "properties": {"phase": {"type": "string", "minLength": 1}, "instance": {"type": ["string", "null"]}, "host": {"type": ["string", "null"]},
         "run_id": {"type": ["string", "integer", "null"]}, "run_attempt": {"type": ["string", "integer", "null"]},
         "start_unix": {"$ref": "#/$defs/nonnegative_nullable"}, "end_unix": {"$ref": "#/$defs/nonnegative_nullable"},
         "wall_seconds": {"$ref": "#/$defs/nonnegative_nullable"}, "clock": {"enum": ["same_host_monotonic", "wall_clock_fallback", null]},
-        "status": {"type": ["string", "null"]}, "attempted_lines_per_second": {"$ref": "#/$defs/nonnegative_nullable"}}},
+        "status": {"type": ["string", "null"]}, "attempted_lines_per_second": {"$ref": "#/$defs/nonnegative_nullable"},
+        "host_sample_window": {"anyOf": [{"type": "null"}, {"$ref": "#/properties/host"}]}}},
     "book": {"type": "object", "additionalProperties": false,
       "required": ["source_name", "canonical_he_title", "line_count", "batch_count", "worker_wall_seconds", "entity_count", "complete", "source_book_hash", "engine_fingerprint", "resolution_fingerprint"],
       "properties": {"source_name": {"type": "string", "minLength": 1}, "canonical_he_title": {"type": "string", "minLength": 1},

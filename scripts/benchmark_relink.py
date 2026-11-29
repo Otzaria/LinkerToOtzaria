@@ -32,6 +32,23 @@ DIGEST_FIELDS = ("snapshot_sha256", "model_sha256", "tokenizer_sha256",
                  "normalizer_sha256", "resolver_dump_sha256")
 
 
+def resource_profile(name, path=None):
+    path = Path(path) if path else ROOT / "ci/relink_profiles.json"
+    if path.exists():
+        value = read_json(path)
+        if value.get("schema_version") != 1 or not isinstance(value.get("profiles"), dict) or name not in value["profiles"]:
+            raise ValueError("invalid resource profile catalog")
+        profile = value["profiles"][name]
+        workers = profile.get("workers")
+        curve = profile.get("benchmark_workers")
+        if type(workers) is not int or workers < 1 or type(curve) is not list or not curve or any(type(n) is not int or n < 1 for n in curve):
+            raise ValueError("invalid resource profile worker counts")
+        return {"path": str(path), "sha256": sha256_file(path), "config": profile}
+    return {"path": None, "sha256": None,
+            "config": {"workers": DEFAULT_WORKERS[name][0], "benchmark_workers": WORKER_CURVES[name],
+                       "qualification": "catalog unavailable; benchmark defaults only"}}
+
+
 def validate_manifest(value, root):
     require_keys(value, {"schema_version", "profile", "dataset_class", "cache_mode", "hardware_profile",
                         "identities", "files", "corpus", "output", "baseline", "candidate"},
@@ -212,16 +229,18 @@ def run_command(argv, *, cwd, env, output_dir, timeout, kill_after=None, address
 
 
 def benchmark(manifest_path, output_dir, *, execute=False, allow_production=False,
-              worker_curve=False, run_faults=False, soak_seconds=0):
+              worker_curve=False, run_faults=False, soak_seconds=0, profiles_path=None):
     manifest_path = Path(manifest_path).resolve()
     root = manifest_path.parent
     manifest = validate_manifest(read_json(manifest_path), root)
     corpus = load_corpus(root / manifest["corpus"])
-    workers = WORKER_CURVES[manifest["hardware_profile"]] if worker_curve else manifest.get("workers", DEFAULT_WORKERS[manifest["hardware_profile"]])
+    profile = resource_profile(manifest["hardware_profile"], profiles_path)
+    workers = profile["config"]["benchmark_workers"] if worker_curve else manifest.get("workers", [profile["config"]["workers"]])
     report = {"schema_version": 1, "status": "not_run", "profile": manifest["profile"],
               "dataset_class": manifest["dataset_class"], "manifest_sha256": sha256_file(manifest_path),
               "identities": manifest["identities"], "cache_mode": manifest["cache_mode"],
               "hardware_profile": manifest["hardware_profile"], "workers": workers,
+              "resource_profile": profile,
               "corpus_sha256": corpus["sha256"], "corpus_lines": len(corpus["texts"]),
               "repetitions": manifest.get("repetitions", 3), "runs": [], "comparisons": [], "curves": [],
               "faults": [], "gates": {"executed": False, "all_commands_succeeded": None,
@@ -341,6 +360,7 @@ def main():
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--allow-production", action="store_true")
     parser.add_argument("--worker-curve", action="store_true")
+    parser.add_argument("--resource-profiles", type=Path, help="defaults to ci/relink_profiles.json; read-only")
     parser.add_argument("--run-faults", action="store_true")
     parser.add_argument("--soak-seconds", type=float, default=0)
     args = parser.parse_args()
@@ -348,7 +368,8 @@ def main():
         parser.error("--soak-seconds must be finite and non-negative")
     try:
         report = benchmark(args.manifest, args.output_dir, execute=args.execute, allow_production=args.allow_production,
-                           worker_curve=args.worker_curve, run_faults=args.run_faults, soak_seconds=args.soak_seconds)
+                           worker_curve=args.worker_curve, run_faults=args.run_faults, soak_seconds=args.soak_seconds,
+                           profiles_path=args.resource_profiles)
     except (OSError, ValueError, RuntimeError) as exc:
         parser.exit(2, f"benchmark refused: {exc}\n")
     print(f"benchmark: {report['status']} ({report['dataset_class']}); {args.output_dir / 'benchmark_report.json'}")

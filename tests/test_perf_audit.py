@@ -30,6 +30,16 @@ def jsonl(path, rows):
 
 
 class SummaryTest(unittest.TestCase):
+    def test_declared_json_schemas_and_summary_envelope_are_valid(self):
+        schema = read_json(ROOT / "schema/perf_summary.schema.json")
+        benchmark_schema = read_json(ROOT / "schema/relink_benchmark.schema.json")
+        with tempfile.TemporaryDirectory() as temporary:
+            summary = summarize(temporary)
+        self.assertEqual(set(schema["required"]), summary.keys())
+        self.assertEqual(set(schema["properties"]), summary.keys())
+        self.assertIs(schema["additionalProperties"], False)
+        self.assertIs(benchmark_schema["additionalProperties"], False)
+
     def test_concurrent_spans_nested_timers_and_real_cpu_are_separate(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -83,7 +93,7 @@ class SummaryTest(unittest.TestCase):
             self.assertEqual(result["cpu"]["identity_unverified_batches"], 1)
             self.assertEqual(result["cpu"]["unidentified_batches"], 1)
             self.assertIsNone(result["host"]["weighted_host_cpu_percent"])
-            self.assertEqual(result["diagnostics"]["issue_count"], 1)
+            self.assertEqual(result["diagnostics"]["issue_count"], 2)
             self.assertGreaterEqual(len(result["diagnostics"]["missing_inputs"]), 3)
 
     def test_other_boot_or_attempt_never_subtracts_monotonic_clocks(self):

@@ -115,7 +115,7 @@ def summarize_phases(rows, reader):
     result = []
     for row in rows:
         try:
-            if (row.get("schema_version") != 1 or row.get("type") != "phase"
+            if (type(row.get("schema_version")) is not int or row.get("schema_version") != 1 or row.get("type") != "phase"
                     or row.get("event") not in {"start", "end"}
                     or not isinstance(row.get("phase"), str) or not row["phase"]
                     or not finite_number(row.get("unix"))):
@@ -164,6 +164,7 @@ def summarize_cpu(paths, reader, identity):
     workers = {}
     books = {}
     completed = {}
+    incomplete_books = set()
     unidentified = unverified = 0
     first = last = None
     for path in paths:
@@ -198,6 +199,9 @@ def summarize_cpu(paths, reader, identity):
                     counters[name] += row[name]
                     counters[name + "_measured_batches"] += 1
             total = sum(row.get(name, 0) for name in OUTER_SPANS)
+            complete_spans = all(name in row for name in OUTER_SPANS)
+            if not complete_spans:
+                reader.problem(path, "partial outer batch timers; this batch cannot certify complete book cost")
             batches.add(total)
             for name in OUTER_SPANS:
                 if name in row:
@@ -210,7 +214,10 @@ def summarize_cpu(paths, reader, identity):
                     else:
                         reader.problem(path, f"invalid nested resolve span {name}")
             if "process_cpu_seconds" in row:
-                cpu_time.add(row["process_cpu_seconds"])
+                if finite_number(row["process_cpu_seconds"]) and row["process_cpu_seconds"] >= 0:
+                    cpu_time.add(row["process_cpu_seconds"])
+                else:
+                    reader.problem(path, "invalid process_cpu_seconds")
             unix = row.get("unix")
             valid_time = finite_number(unix)
             if valid_time:
@@ -236,6 +243,8 @@ def summarize_cpu(paths, reader, identity):
                 unidentified += 1
                 continue
             key = (source, title)
+            if not complete_spans:
+                incomplete_books.add(key)
             book = books.setdefault(key, {"source_name": source, "canonical_he_title": title,
                 "line_count": 0, "batch_count": 0, "worker_wall_seconds": 0.0,
                 "entity_count": None, "complete": False, "source_book_hash": row.get("source_book_hash"),
@@ -253,7 +262,7 @@ def summarize_cpu(paths, reader, identity):
         value["memory_kinds"] = sorted(value["memory_kinds"])
     for key, value in books.items():
         done = completed.get(key)
-        value["complete"] = bool(done and value["source_book_hash"] and value["engine_fingerprint"]
+        value["complete"] = bool(done and key not in incomplete_books and value["source_book_hash"] and value["engine_fingerprint"]
             and value["source_book_hash"] == done.get("source_book_hash")
             and value["engine_fingerprint"] == done.get("engine_fingerprint")
             and type(done.get("eligible_line_count")) is int
@@ -270,7 +279,7 @@ def summarize_cpu(paths, reader, identity):
             "workers": sorted(workers.values(), key=lambda value: (value["worker"], value["generation"]))}, list(books.values())
 
 
-def summarize_host(rows):
+def summarize_host(rows, *, bounds=None):
     count = 0
     first = last = previous = None
     weighted_cpu = covered = process_cpu = 0.0
@@ -282,13 +291,24 @@ def summarize_host(rows):
     for row in rows:
         if row.get("type") != "sample" or not finite_number(row.get("unix")):
             continue
-        count += 1
         now = row["unix"]
-        first = min(first, now) if first is not None else now
-        last = max(last, now) if last is not None else now
         interval = row.get("interval_seconds", now - previous if previous is not None else None)
         previous = now
         interval = interval if finite_number(interval) and interval > 0 else None
+        interval_fraction = 1.0
+        if bounds:
+            if interval is None:
+                if not bounds[0] <= now <= bounds[1]:
+                    continue
+            else:
+                overlap = max(0, min(now, bounds[1]) - max(now - interval, bounds[0]))
+                if not overlap:
+                    continue
+                interval_fraction = overlap / interval
+                interval = overlap
+        count += 1
+        first = min(first, now) if first is not None else now
+        last = max(last, now) if last is not None else now
         if interval is not None and finite_number(row.get("host_cpu_percent")):
             weighted_cpu += interval * row["host_cpu_percent"]
             covered += interval
@@ -304,7 +324,7 @@ def summarize_host(rows):
                     continue
                 delta = process.get("cpu_seconds_delta")
                 if finite_number(delta) and delta >= 0:
-                    process_cpu += delta
+                    process_cpu += delta * interval_fraction
                     process_delta_count += 1
             for field, metric in (("rss_kib", "rss"), ("pss_kib", "pss"), ("private_kib", "private")):
                 # Partial samples cannot pretend to be a complete process-tree sum.
@@ -415,8 +435,11 @@ def summarize(run_dir, *, identity=None, baseline=None, plan=None, workers=1):
     for phase in phases:
         # Rates share the exact phase denominator; CPU lines are attempted batch lines,
         # not the full plan and not a count of distinct published lines.
-        lines = cpu["counts"].get("lines") if phase["phase"] == "cpu" else None
+        cpu_intervals = sum(item["phase"] == "cpu" for item in phases)
+        lines = cpu["counts"].get("lines") if phase["phase"] == "cpu" and cpu_intervals == 1 else None
         phase["attempted_lines_per_second"] = lines / phase["wall_seconds"] if lines is not None and phase["wall_seconds"] else None
+        phase["host_sample_window"] = summarize_host(reader.rows(root / "perf/host.jsonl", optional=True),
+            bounds=(phase["start_unix"], phase["end_unix"])) if phase["start_unix"] is not None and phase["end_unix"] is not None else None
     result = {"schema_version": SCHEMA_VERSION, "generated_at": datetime.now(timezone.utc).isoformat(),
               "status": "partial" if reader.missing or reader.issue_count or not phases
               or cpu["status"] == "not_measured" or host["status"] == "not_measured"
@@ -430,6 +453,7 @@ def summarize(run_dir, *, identity=None, baseline=None, plan=None, workers=1):
                   "tracked_process_cpu_seconds_lower_bound": "sum of /proc own-CPU deltas; excludes unsampled process lifetimes and first observations",
                   "book_costs": "observed attempted batches; repeated/retried work is included, missing book hashes are null",
                   "memory": "sampled peaks, not guaranteed lifetime maxima; RSS includes shared pages",
+                  "phase_host_samples": "wall-timestamp interval overlap; boundary samples are proportionally weighted, not exact per-phase process CPU",
                   "gpu": "hardware telemetry and cumulative model-service timers are independent; missing sensor is not zero utilisation"},
               "phases": phases, "cpu": cpu, "host": host, "gpu": gpu, "work": work,
               "book_costs": sorted(books, key=lambda b: (b["source_name"], b["canonical_he_title"])),
