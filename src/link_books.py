@@ -3108,7 +3108,7 @@ def parenthesized_rif_daf(linker, rr, content, source_ref, ref_factory):
     # "ובשבת (דף ג.) ... ובהמשך (דף ה.)" may still address Shabbat.
     # Inspect this paragraph through the current address, so an explicitly
     # printed return to the base tractate can supersede the foreign work too.
-    printed_works = preceding_printed_tractates(content, end)
+    printed_works = preceding_printed_tractates(content, end, include_bracketed_titles=True)
     if printed_works and printed_works != {bases[0]}:
         return None
     # The resolver borrows titles from its earlier ibid history even when this
@@ -3849,13 +3849,13 @@ def commentary_qualifier_after(content: str, end: int) -> bool:
 def postfix_interpretation_qualifier(content: str, end: int) -> bool:
     """An attached 'בפירוש רש"י'/'בתרגום אונקלוס' owns the preceding location.
 
-    Read visible words immediately after the location's closing brackets.
-    Sentence punctuation remains a boundary; HTML attributes provide no words.
+    Read visible words after the location's closing brackets and commas.
+    A sentence-ending period remains a boundary; HTML attributes provide no words.
     This vetoes a new base-text guess without inventing a commentary target.
     """
     tail = _NIQQUD_RE.sub('', _plain_quotes(_QUOTE_HTML_TAG_RE.sub(' ', content[end:])))
     tail = re.sub(r'^\s*[.:]\s*(?=[)\]])', '', tail)
-    tail = tail.lstrip(' \t\r\n)]')
+    tail = tail.lstrip(' \t\r\n)],')
     return bool(re.match(
         r'(?:(?:שם|התם)\s+)?ו?[בכלמד]?(?:פירוש|פרוש|ביאור|באור|תרגו[םמ])'
         r'(?:י|ו|ה|ם|ן|ים|יהם|יהן|א)?(?![א-ת])', tail))
@@ -5749,24 +5749,48 @@ def _chapter_marker(text):
         r'ו?[במ]?(?:[רס]?פ["״][א-ת]+|ריש|סוף|שי?להי)(?![א-ת])', text))
 
 
-def preceding_printed_tractates(content, start):
+def preceding_printed_tractates(content, start, *, include_bracketed_titles=False):
     """Closest explicitly cited Bavli work, including earlier printed locations.
 
     A book-like word alone is insufficient: its alias must lead into a printed
     daf, optionally through a chapter. Parentheses do not reset this discussion.
     This constrains only a new unnamed-chapter/source-tractate assumption.
+    Rif's new base-tractate inference also checks titles inside the brackets;
+    the established unnamed-chapter recovery retains its original grammar.
     """
     prefix = _NIQQUD_RE.sub('', _plain_quotes(_QUOTE_HTML_TAG_RE.sub(' ', content[:start])))
+    enclosed = []
+    if include_bracketed_titles:
+        stack = []
+        for char in prefix:
+            enclosed.append(bool(stack))
+            if char in '([':
+                stack.append(char)
+            elif char in ')]':
+                if stack and stack[-1] == {')': '(', ']': '['}[char]:
+                    stack.pop()
+                else:
+                    stack.clear()
     last, titles = -1, set()
     for title, aliases, _ in _bavli_chapter_books():
         names = '|'.join(re.escape(_plain_quotes(alias)) for alias in sorted(aliases, key=len, reverse=True))
         for match in re.finditer(rf'(?<![א-ת])ו?[בדלמכ]?(?:מסכת\s+)?(?:{names})(?![א-ת])', prefix):
             tail = prefix[match.end():].lstrip()
-            opening = tail.find('(')
-            if opening < 0 or (opening and (
-                    not _chapter_marker(tail) or any(c in tail[:opening] for c in '.:;[]'))):
-                continue
-            address = re.match(_DAF_ADDRESS, tail[opening + 1:].lstrip())
+            if include_bracketed_titles:
+                tail = tail.lstrip(',').lstrip()
+            # Both "שבת (דף ג.)" and "(שבת דף ג.)" print a work.
+            # Inside brackets, an adverb or a nested note may precede the title;
+            # the title must still lead directly into a printed daf address.
+            address = (re.match(_DAF_ADDRESS, tail)
+                       if include_bracketed_titles and enclosed[match.start()] else None)
+            if address is None:
+                opening = re.search(r'[(\[]' if include_bracketed_titles else r'\(', tail)
+                if opening is None or (opening.start() and (
+                        not _chapter_marker(tail)
+                        or any(c in tail[:opening.start()] for c in (
+                            '.:;)]' if include_bracketed_titles else '.:;[]')))):
+                    continue
+                address = re.match(_DAF_ADDRESS, tail[opening.end():].lstrip())
             if address is None or not _is_canonical_numeral(re.sub(r'[^א-ת]', '', address['daf'])):
                 continue
             if match.start() > last:
@@ -5788,6 +5812,8 @@ def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
         return ()
     raw = rr.raw_entity
     start, end = raw.span.range
+    if postfix_interpretation_qualifier(content, end):
+        return ()  # only veto rebuilding; the existing resolver result survives
     anchor = content[start:end]
     if anchor.count('(') != 1:
         return ()

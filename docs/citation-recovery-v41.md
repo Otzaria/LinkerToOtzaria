@@ -1,6 +1,6 @@
 # שחזור ותיקון ציטוטים ב־v41
 
-> נתוני דוח זה מתעדים את הקומיט `8f8a7b1`. לתיקוני סקירת ה־PR ולמדידות הקוד העדכני ראו [דוח ההמשך](citation-recovery-v41-review-fixes.md).
+> נתוני דוח זה מתעדים את הקומיט `8f8a7b1`. לתיקוני סקירת ה־PR ראו [דוח ההמשך הראשון](citation-recovery-v41-review-fixes.md), ולמדידות העדכניות [דוח הסבב השני](citation-recovery-v41-review2.md).
 
 הבדיקה משתמשת ב־`/Users/david/Downloads/otzaria_latest/otzaria/seforim.db`,
 בסיס קוד `03cf86d`, ובפלט הבנייה של v41. הקוד תוקן בענף

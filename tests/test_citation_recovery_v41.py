@@ -126,6 +126,29 @@ class RifDafTest(unittest.TestCase):
                 with self.subTest(text=text):
                     self.assertEqual(self.recover(text),'Gittin 5a')
 
+    def test_a_tractate_inside_either_bracket_style_is_still_printed_evidence(self):
+        with mock.patch.object(lb,'_bavli_chapter_books',return_value=(
+                ('Shabbat',('שבת',),()),('Gittin',('גיטין',),()))):
+            for printed in ('(שבת דף ג.)', '[שבת דף ג.]', 'ובשבת [דף ג.]',
+                            '(<b>שבת</b> דף ג.)', '(במסכת שבת דף ג.)',
+                            '(שבת (דף ג.))', '[שבת [דף ג.]]',
+                            '(עיין בשבת דף ג.)', '[ראה שבת דף ג.]',
+                            '(ראה (כדלעיל) שבת דף ג.)', '(שבת, דף ג.)',
+                            'ובשבת, (דף ג.)'):
+                with self.subTest(printed=printed):
+                    prefix='וכדאיתא '+printed+' איתא כך ובהמשך '
+                    self.assertIsNone(self.recover(prefix+'(דף ה.) אמרו כן.'))
+                    for returned in ('(גיטין דף ד.)', '[גיטין דף ד.]'):
+                        self.assertEqual(self.recover(prefix+returned+' (דף ה.)'),'Gittin 5a')
+
+    def test_a_title_without_an_attached_daf_does_not_supply_printed_evidence(self):
+        with mock.patch.object(lb,'_bavli_chapter_books',return_value=(('Shabbat',('שבת',),()),)):
+            for text in ('(שבת דבר אחר) (דף ה.)', '[שבת] ובהמשך (דף ה.)',
+                         '(<span title="שבת דף ג.">אמרו</span>) (דף ה.)'):
+                with self.subTest(text=text):
+                    self.assertFalse(lb.preceding_printed_tractates(
+                        text,len(text),include_bracketed_titles=True))
+
     def test_a_postfixed_interpretation_does_not_become_the_base_gemara(self):
         for suffix in (' בפירוש רש"י.', ' <b>בביאור</b> רבנו חננאל.'):
             with self.subTest(suffix=suffix):
@@ -215,8 +238,15 @@ class SharedVerseListTest(unittest.TestCase):
             with self.subTest(suffix=suffix):
                 self.assertFalse(self.recover('בראשית מח ח יב יג',suffix=suffix)[2])
 
+    def test_a_comma_keeps_postfixed_attribution_in_the_same_sentence(self):
+        for suffix in (', בפירוש רש״י.', ', בתרגום אונקלוס.',
+                       ', <b>בביאור</b> הגר״א.', ', בְּפֵרוּשׁ רש״י.'):
+            with self.subTest(suffix=suffix):
+                self.assertFalse(self.recover('בראשית מח ח יב יג',suffix=suffix)[2])
+
     def test_a_new_sentence_or_an_html_attribute_does_not_own_the_list(self):
-        for suffix in ('. בפירוש רש"י נאמר אחרת.', ' ויש לדון בדבר.',
+        for suffix in ('. בפירוש רש"י נאמר אחרת.', ',. בפירוש רש"י נאמר אחרת.',
+                       ', ויש לדון בדבר.', ' ויש לדון בדבר.',
                        ' <span title="בתרגום אונקלוס">נאמר כך</span>.'):
             with self.subTest(suffix=suffix):
                 self.assertEqual(len(self.recover('בראשית מח ח יב יג',suffix=suffix)[2]),3)
@@ -263,6 +293,21 @@ class NamedChapterTest(unittest.TestCase):
         anchor='בשילהי שבועת העדות (ל'
         rows=self.records(anchor+')גבי',anchor,[('NAMED','בשילהי שבועת העדות'),('NUMBERED','ל')])
         self.assertEqual(rows,[])
+
+    def test_a_postfixed_interpretation_blocks_only_new_chapter_recovery(self):
+        anchor='בשילהי שבועת העדות (דף לג.'
+        parts=[('NAMED','בשילהי שבועת העדות'),('NUMBERED','דף לג.')]
+        for suffix in (' בפירוש רש״י.', ', בפירוש רש״י.',
+                       ' בתרגום אונקלוס.', ' <b>בביאור</b> רבנו חננאל.'):
+            with self.subTest(suffix=suffix):
+                text=anchor+')'+suffix
+                self.assertEqual(self.records(text,anchor,parts),[])
+                self.assertEqual([r.target_ref for r in self.records(
+                    text,anchor,parts,refs=['Shevuot 33a'])],['Shevuot 33a'])
+        for suffix in ('. בפירוש רש״י נאמר אחרת.', ', ויש לדון בדבר.'):
+            with self.subTest(suffix=suffix):
+                self.assertEqual([r.target_ref for r in self.records(
+                    anchor+')'+suffix,anchor,parts)],['Shevuot 33a'])
 
 
 if __name__=='__main__':unittest.main()
