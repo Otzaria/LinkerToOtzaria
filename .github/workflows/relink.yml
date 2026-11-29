@@ -452,6 +452,8 @@ jobs:
               stream.extractall(path=".", members=artifact_members, filter="data")
           PY
           echo "restored $(find artifacts -name '*.jsonl' | wc -l) artifact files"
+          python3 ci/restore_perf_history.py --release "$selected" \
+            --output "$RUN_DIR/previous_perf_summary.json" || true
           if [ -f line-baseline/manifest.json ]; then
             echo "restored exact per-line reuse baseline"
           else
@@ -1128,6 +1130,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
+          rm -f perf_summary.json "$RUN_DIR/perf_summary.json"
           IDENTITY_ARGS=()
           [ ! -f "$RUN_DIR/perf/identity.json" ] || IDENTITY_ARGS+=(--identity "$RUN_DIR/perf/identity.json")
           python3 ci/summarize_perf.py --run-dir "$RUN_DIR" --output "$RUN_DIR/perf_summary.json" "${IDENTITY_ARGS[@]}"
@@ -1576,7 +1579,7 @@ jobs:
           LINKER_BATCH_LINES: 25
           LINKER_BATCH_CHARS: 60000
           LINKER_STACK_ROLE: resolver
-          LINKER_COST_HISTORY: ${{ github.workspace }}/run/previous_perf_summary.json
+          LINKER_COST_HISTORY: ${{ github.workspace }}/run-resolver/previous_perf_summary.json
           LINKER_PERF_ENVIRONMENT: oracle
           OMP_NUM_THREADS: '1'
           OPENBLAS_NUM_THREADS: '1'
@@ -1596,6 +1599,22 @@ jobs:
           }
           echo "host lease acquired for CPU resolution"
           python3 ci/relink_profile.py oracle --check-host
+          finish_resolver() {
+            rc=$?
+            trap - EXIT
+            if [ -n "${TELEMETRY_PID:-}" ]; then
+              kill "$TELEMETRY_PID" 2>/dev/null || true
+              wait "$TELEMETRY_PID" 2>/dev/null || true
+            fi
+            python3 ci/write_perf_identity.py --run-dir "$RUN_DIR" \
+              --plan "$NER_BUNDLE_DIR/ner_manifest.json" --output "$RUN_DIR/perf/identity.json" || true
+            bash ci/stop_mongod.sh || true
+            exit "$rc"
+          }
+          trap finish_resolver EXIT
+          python3 ci/collect_perf_telemetry.py \
+            --output "$RUN_DIR/perf/host.jsonl" --interval 10 &
+          TELEMETRY_PID=$!
           python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase setup --event start || true
           bash ci/setup_stack.sh 9>&-
           python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase setup --event end || true
@@ -1633,7 +1652,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
-          python3 ci/write_perf_identity.py --run-dir "$RUN_DIR" --output "$RUN_DIR/perf/identity.json" || true
+          rm -f perf_summary.json "$RUN_DIR/perf_summary.json"
           IDENTITY_ARGS=()
           [ ! -f "$RUN_DIR/perf/identity.json" ] || IDENTITY_ARGS+=(--identity "$RUN_DIR/perf/identity.json")
           python3 ci/summarize_perf.py --run-dir "$RUN_DIR" --output "$RUN_DIR/perf_summary.json" "${IDENTITY_ARGS[@]}"

@@ -15,6 +15,7 @@ def main():
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cache-metrics", type=Path)
+    parser.add_argument("--plan", type=Path)
     args = parser.parse_args()
     stage_path = args.stack / "stage_fingerprints.json"
     stages = load_json_strict(stage_path) if stage_path.is_file() else None
@@ -22,7 +23,7 @@ def main():
     engine = None
     if component_path.is_file():
         engine = ";".join(sorted(component_path.read_text().splitlines())) + ";policy=drop;bavli=0"
-    plan_path = args.run_dir / "ner-plan.json"
+    plan_path = args.plan or args.run_dir / "ner-plan.json"
     plan = load_json_strict(plan_path) if plan_path.is_file() else {}
     cache_rows = []
     if args.cache_metrics and args.cache_metrics.is_dir():
