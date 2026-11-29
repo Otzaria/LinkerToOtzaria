@@ -237,7 +237,11 @@ self-consistent truncation is rejected. Existing `cases`/row-list fixtures requi
 is valuable regression coverage, not evidence of complete-book state continuity.
 
 `replay_report.json` separates handoff preparation, per-book resolve/map wall time
-and process CPU. It records engine/dependency hashes and checks inputs stayed fixed.
+and process CPU. Worker initialization is also measured separately, including
+process CPU, construction time and maximum reported RSS. Baseline code uses its
+full `library.get_linker("he")` startup; code with `build_citation_linker` uses that
+actual production constructor, so the replay does not pre-apply the startup
+optimization to the baseline. It records engine/dependency hashes and checks inputs stayed fixed.
 It does not certify production fork-pool memory behavior, recycling, recovery or
 full-run tail scheduling. Those need the real workflow on the qualified environment.
 

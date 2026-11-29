@@ -19,6 +19,7 @@ import multiprocessing
 import os
 from pathlib import Path
 import re
+import resource
 import sqlite3
 import sys
 import time
@@ -126,19 +127,29 @@ def _load_engine(path):
 def initialize_worker(engine_path, output_dir, corpus_identity):
     # spawn starts a fresh interpreter; no baseline modules or Mongo connection
     # pools can be inherited from the candidate (or from another worker).
+    initialized_at = time.perf_counter()
+    initialized_cpu = time.process_time()
     path = Path(engine_path)
     sys.path.insert(0, str(path.parent))
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "sefaria.settings")
     import django
     django.setup()
     from sefaria.model import Ref, library
-    from sefaria.model.linker.linker import Linker
     from scripts.compare_citation_replay import validate_resolver_data
     import ner_handoff
     engine = _load_engine(path)
     data_counts = validate_resolver_data()
-    linker = Linker(library._build_named_entity_recognizer("he"), library._build_ref_resolver("he"),
-                    None, library._build_category_resolver("he"))
+    prepared_at = time.perf_counter()
+    # Match the selected checkout's real startup path, including the old full
+    # named-entity graph. Building the citation-only pipeline for BOTH sides
+    # would hide C7's startup/memory benefit and could hide a missing dependency.
+    if callable(getattr(engine, "build_citation_linker", None)):
+        linker = engine.build_citation_linker(library)
+        constructor = "engine.build_citation_linker"
+    else:
+        linker = library.get_linker("he")
+        constructor = "library.get_linker"
+    ready_at = time.perf_counter()
     # Fail loudly if any path accidentally falls back to a live NER service.
     def forbidden_transport(_texts):
         raise RuntimeError("fixed-NER replay attempted a live inference request")
@@ -147,6 +158,16 @@ def initialize_worker(engine_path, output_dir, corpus_identity):
                   output_dir=Path(output_dir), corpus_identity=corpus_identity, resolver_data=data_counts,
                   dependency_sha256={name: sha256_file(path.parent / name)
                                      for name in ("ner_handoff.py", "linker_artifact.py")})
+    usage = resource.getrusage(resource.RUSAGE_SELF)
+    write_json_atomic(Path(output_dir) / "workers" / f"{os.getpid()}.json", {
+        "pid": os.getpid(), "constructor": constructor, "engine_sha256": engine._audit_source_sha256,
+        "dependency_sha256": _STATE["dependency_sha256"], "resolver_data": data_counts,
+        "initialization_wall_seconds": ready_at - initialized_at,
+        "django_engine_data_validation_wall_seconds": prepared_at - initialized_at,
+        "linker_construction_wall_seconds": ready_at - prepared_at,
+        "initialization_process_cpu_seconds": time.process_time() - initialized_cpu,
+        "initialization_max_reported_rss_bytes": int(usage.ru_maxrss * (1 if sys.platform == "darwin" else 1024)),
+    })
 
 
 def _ranges(indices):
@@ -263,7 +284,7 @@ def main():
     engine_path = args.engine.resolve()
     corpus = load_replay_corpus(args.corpus, allow_sparse=args.allow_sparse_regression, snapshot_db=args.snapshot_db)
     output_dir = args.output_dir.resolve()
-    for name in ("artifacts", "ner-input", "books", "replay_report.json"):
+    for name in ("artifacts", "ner-input", "books", "workers", "replay_report.json"):
         if (output_dir / name).exists():
             parser.error(f"refusing stale replay output: {output_dir / name}")
     (output_dir / "artifacts").mkdir(parents=True)
@@ -284,6 +305,7 @@ def main():
                 report["books"].append(result)
                 write_json_atomic(report_path, report)
         report.update(status="passed", wall_seconds=time.perf_counter() - started,
+                      worker_initialization=[strict_json(path.read_bytes()) for path in sorted((output_dir / "workers").glob("*.json"))],
                       records=sum(book["records"] for book in report["books"]),
                       eligible_lines=sum(book["eligible_line_count"] for book in report["books"]),
                       engine_unchanged=sha256_file(engine_path) == report["engine_sha256"],
