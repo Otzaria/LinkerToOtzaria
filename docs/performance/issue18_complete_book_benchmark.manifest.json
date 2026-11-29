@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "profile": "cpu-fixed-ner",
+  "dataset_class": "fixture",
+  "cache_mode": "process-cold",
+  "hardware_profile": "development",
+  "workers": [
+    1
+  ],
+  "repetitions": 3,
+  "timeout_seconds": 1200,
+  "max_wall_ratio": 1.1,
+  "max_rss_bytes": 4000000000,
+  "corpus": "inputs/complete-books-v41.json.gz",
+  "files": [
+    {
+      "path": "inputs/complete-books-v41.json.gz",
+      "sha256": "4bff763a9bca9a575b8c7258c9921573a4a9ae4da7090d66e70245cecd0cd7de",
+      "role": "recorded-ner"
+    },
+    {
+      "path": "inputs/lines_snapshot.db",
+      "sha256": "7b8a8ff975097595d54963280e10e89cee8f020bf161f5bd93cdbea75a3311f4",
+      "role": "snapshot"
+    },
+    {
+      "path": "baseline/src/incremental.py",
+      "sha256": "1a70888ec7482163a23b67d992b1e6a2bf860ad18a711e791869f7823aa3a874",
+      "role": "baseline-code"
+    },
+    {
+      "path": "baseline/src/line_baseline.py",
+      "sha256": "46312d25ba3399e1cafd417065181d6abe280433af19b34520c13f4171fa5f22",
+      "role": "baseline-code"
+    },
+    {
+      "path": "baseline/src/link_books.py",
+      "sha256": "2f4b9befe4d2de251ae8f6338b7595569217de20d762005a46390b94e031af62",
+      "role": "baseline-code"
+    },
+    {
+      "path": "baseline/src/link_daemon.py",
+      "sha256": "8969f23904c656fa60cdc3ad93720c795360ccee030efa9ef9b26d9b8fc2d228",
+      "role": "baseline-code"
+    },
+    {
+      "path": "baseline/src/linker_artifact.py",
+      "sha256": "ad709d865e4740ab7a26465627731e5e015c433d1981a713206bbdfc7c765ffd",
+      "role": "baseline-code"
+    },
+    {
+      "path": "baseline/src/mac_coord.py",
+      "sha256": "f6f0bc59d474e82bcf3ce768aa86b0d41f217b298abea461413d8b565c3e9f09",
+      "role": "baseline-code"
+    },
+    {
+      "path": "baseline/src/mac_worker.py",
+      "sha256": "dfc1eae88ec61c763aea3612fb159d1d018431dbf59fce602b478bfc22831aa6",
+      "role": "baseline-code"
+    },
+    {
+      "path": "baseline/src/ner_handoff.py",
+      "sha256": "d2726708f163802b04021631338f837fb6013ddd71bf3b38454b9591fc1a5fea",
+      "role": "baseline-code"
+    },
+    {
+      "path": "baseline/src/precompute_ner.py",
+      "sha256": "9974560c3132ebb3e232bf1edb28838f7fe9f0cb1e3845f7c2a65dd46007525b",
+      "role": "baseline-code"
+    },
+    {
+      "path": "baseline/src/server_orchestrator.py",
+      "sha256": "6a34936168f306033a608317ac8df9ffabc57a5b62ecb90d5e5671683ec803aa",
+      "role": "baseline-code"
+    },
+    {
+      "path": "baseline/ci/sefaria_resolver.patch",
+      "sha256": "9417fd1aba7bf2480d539239472f3821b44ae4dcfdb5a531c6ffc526a4c08aaf",
+      "role": "baseline-runtime"
+    },
+    {
+      "path": "baseline/ci/runtime-lock/sefaria.txt",
+      "sha256": "5a1b5aee9cbe3b41260470fe4f57743d160858ab365fd230bffa0b1ea9405ab4",
+      "role": "baseline-runtime"
+    },
+    {
+      "path": "candidate/src/incremental.py",
+      "sha256": "3fb38e4b1dbb3f09129d02e8f191d59b4f161cb9cf74ebb2117534a962535205",
+      "role": "candidate-code"
+    },
+    {
+      "path": "candidate/src/line_baseline.py",
+      "sha256": "5edc04d6fdfd7d2dfbd178b6db16a6ac436dba025059fb4f3975a4e6000e538d",
+      "role": "candidate-code"
+    },
+    {
+      "path": "candidate/src/link_books.py",
+      "sha256": "d2d8547f7685832418baee273a4c31000d61ce417512140ea3274a5b214c01b5",
+      "role": "candidate-code"
+    },
+    {
+      "path": "candidate/src/link_daemon.py",
+      "sha256": "8969f23904c656fa60cdc3ad93720c795360ccee030efa9ef9b26d9b8fc2d228",
+      "role": "candidate-code"
+    },
+    {
+      "path": "candidate/src/linker_artifact.py",
+      "sha256": "ad709d865e4740ab7a26465627731e5e015c433d1981a713206bbdfc7c765ffd",
+      "role": "candidate-code"
+    },
+    {
+      "path": "candidate/src/mac_coord.py",
+      "sha256": "f6f0bc59d474e82bcf3ce768aa86b0d41f217b298abea461413d8b565c3e9f09",
+      "role": "candidate-code"
+    },
+    {
+      "path": "candidate/src/mac_worker.py",
+      "sha256": "dfc1eae88ec61c763aea3612fb159d1d018431dbf59fce602b478bfc22831aa6",
+      "role": "candidate-code"
+    },
+    {
+      "path": "candidate/src/ner_handoff.py",
+      "sha256": "4afed5b0782dd079dcc9f4400989fbdf9ae9fc0fc1f5b837546bbe958c2e8034",
+      "role": "candidate-code"
+    },
+    {
+      "path": "candidate/src/plan_cache.py",
+      "sha256": "28f9d5395e6138f002dfb4ab0d30d8b421eb294baee661034f484a2f571b563b",
+      "role": "candidate-code"
+    },
+    {
+      "path": "candidate/src/precompute_ner.py",
+      "sha256": "4b24e3c9f5f086947e535b49567982a867327e16fe59432366649949b780f24c",
+      "role": "candidate-code"
+    },
+    {
+      "path": "candidate/src/raw_ner_cache.py",
+      "sha256": "9c44fbc714a7d04c213afbb2d8ceee9800a8938ff5ff904a18f8f946853ccf18",
+      "role": "candidate-code"
+    },
+    {
+      "path": "candidate/src/server_orchestrator.py",
+      "sha256": "6a34936168f306033a608317ac8df9ffabc57a5b62ecb90d5e5671683ec803aa",
+      "role": "candidate-code"
+    },
+    {
+      "path": "candidate/src/stage_identity.py",
+      "sha256": "8d4eecb6474b72a1e72cc1ce33a06c1d1e05c769bd4d826f9efe1fe2c55adabc",
+      "role": "candidate-code"
+    },
+    {
+      "path": "candidate/ci/sefaria_resolver.patch",
+      "sha256": "5eeed603b3102c66b861e8a7e6bf18b1dbfebf39fbec9b21bae0fbf2a9317006",
+      "role": "candidate-runtime"
+    },
+    {
+      "path": "candidate/ci/runtime-lock/sefaria.txt",
+      "sha256": "5a1b5aee9cbe3b41260470fe4f57743d160858ab365fd230bffa0b1ea9405ab4",
+      "role": "candidate-runtime"
+    },
+    {
+      "path": "candidate/scripts/replay_fixed_ner.py",
+      "sha256": "7eb2b60e512ed5997da98b4c4206f5472486db422f6bdf7148cd55e66307cbb0",
+      "role": "harness"
+    },
+    {
+      "path": "candidate/scripts/compare_citation_replay.py",
+      "sha256": "8edd08d685210333987d21534d5122900e7961adcb386088a94095c80033cdae",
+      "role": "harness"
+    },
+    {
+      "path": "candidate/scripts/benchmark_relink.py",
+      "sha256": "30e97c3025f4f86cf120d04c6c70bd6060ae2065dff205a8550193ad890d6deb",
+      "role": "harness"
+    },
+    {
+      "path": "candidate/scripts/compare_linker_outputs.py",
+      "sha256": "0ba450753388fd56bc9141a1f8a88d1cd4ba87a1ae4510c326afe5b81236d1e1",
+      "role": "harness"
+    },
+    {
+      "path": "candidate/ci/perf_contract.py",
+      "sha256": "3992a45fafbe63b6f56c2c8bd6a2ac0c3781251504ec42ea8889d13acc06c10d",
+      "role": "harness"
+    }
+  ],
+  "output": {
+    "kind": "artifacts",
+    "path": "artifacts"
+  },
+  "identities": {
+    "snapshot_sha256": "7b8a8ff975097595d54963280e10e89cee8f020bf161f5bd93cdbea75a3311f4",
+    "model_sha256": "0acbee3e91c76bee92bb5afbbf6d1e377d91c9177ec0847cafac5eccb41524b5",
+    "tokenizer_sha256": "acd9abf1a9cbd0d35fd4cffee756bf7a1c5923ccde8b139b508381bd39d78a20",
+    "normalizer_sha256": "d4527fa043685995a69c467c464a22042fb32597523309cd99cfc5fc658350af",
+    "resolver_dump_sha256": "5b2e63e17d4284754184f938cdbd7f10798e11e20cb46c286c3fe2e821a7081d",
+    "baseline_revision": "d32a1adba00867e5233f1666bb742e20a9a5fed9",
+    "candidate_revision": "f2056bb8c660482a7d8de044399df5f0665c4bdc"
+  },
+  "baseline": {
+    "argv": [
+      "${VALIDATION_ROOT}/runtime-venv/bin/python",
+      "{manifest_dir}/candidate/scripts/replay_fixed_ner.py",
+      "--engine",
+      "{manifest_dir}/baseline/src/link_books.py",
+      "--corpus",
+      "{corpus}",
+      "--snapshot-db",
+      "{manifest_dir}/inputs/lines_snapshot.db",
+      "--output-dir",
+      "{output_dir}",
+      "--workers",
+      "{workers}"
+    ],
+    "cwd": "${VALIDATION_ROOT}/Sefaria-runtime",
+    "env": {
+      "PYTHONPATH": ".",
+      "DJANGO_SETTINGS_MODULE": "sefaria.settings",
+      "PYTHONHASHSEED": "26",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    }
+  },
+  "candidate": {
+    "argv": [
+      "${VALIDATION_ROOT}/runtime-venv/bin/python",
+      "{manifest_dir}/candidate/scripts/replay_fixed_ner.py",
+      "--engine",
+      "{manifest_dir}/candidate/src/link_books.py",
+      "--corpus",
+      "{corpus}",
+      "--snapshot-db",
+      "{manifest_dir}/inputs/lines_snapshot.db",
+      "--output-dir",
+      "{output_dir}",
+      "--workers",
+      "{workers}"
+    ],
+    "cwd": "${VALIDATION_ROOT}/Sefaria-candidate",
+    "env": {
+      "PYTHONPATH": ".",
+      "DJANGO_SETTINGS_MODULE": "sefaria.settings",
+      "PYTHONHASHSEED": "26",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    }
+  }
+}

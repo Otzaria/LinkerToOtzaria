@@ -146,14 +146,46 @@ after the documented path-prefix substitution the committed JSON SHA-256 is
 
 ## Reproduction
 
-Use the pinned validation inputs and archived manifest; the large snapshot, dump
-and recorded corpus are external inputs, not embedded in this report. Under
-`${VALIDATION_ROOT}/paired-benchmark`, retain `baseline/` and `candidate/` source
-archives at the revisions above, `inputs/complete-books-v41.json.gz`,
-`inputs/lines_snapshot.db`, and `manifest.json`. The manifest pins the executed
-code, inputs, harness and runtime-lock bytes and checks them again after execution.
-Relocating its absolute paths changes its own digest and must be recorded as a
-new run manifest.
+Use the pinned validation inputs and the committed
+[executable manifest template](issue18_complete_book_benchmark.manifest.json).
+The large snapshot, dump and recorded corpus are external inputs, not embedded
+in this report. Under `${VALIDATION_ROOT}/paired-benchmark`, retain `baseline/`
+and `candidate/` source archives at the revisions above,
+`inputs/complete-books-v41.json.gz`, and `inputs/lines_snapshot.db`. The manifest
+pins the executed code, inputs, harness and runtime-lock bytes and checks them
+again after execution.
+
+The template preserves the original manifest bytes except for the same absolute
+validation-prefix substitution used in the report. Its SHA-256 is
+`d763a170993b05910988fd59443ea343c72542134ef2cee38215d05e745f308f`.
+From the repository root, expand that marker into a **new** local manifest:
+
+```bash
+export VALIDATION_ROOT="/absolute/path/to/validation"
+python3 - <<'PY'
+import hashlib
+import json
+import os
+from pathlib import Path
+
+root = Path(os.environ["VALIDATION_ROOT"]).resolve(strict=True)
+template = Path("docs/performance/issue18_complete_book_benchmark.manifest.json")
+# JSON-escape the replacement so quoted or non-ASCII directory names stay valid.
+prefix = json.dumps(str(root), ensure_ascii=False)[1:-1].encode("utf-8")
+content = template.read_bytes().replace(b"${VALIDATION_ROOT}", prefix)
+json.loads(content)
+destination = root / "paired-benchmark/manifest.reproduction.json"
+with destination.open("xb") as stream:  # Refuse to overwrite an existing file.
+    stream.write(content)
+print(destination)
+print("manifest SHA-256:", hashlib.sha256(content).hexdigest())
+PY
+```
+
+Changing the validation root changes the expanded manifest's digest; record that
+new digest with the new run. The original manifest/report hashes above continue
+to identify the original evidence. The expansion command refuses an existing
+destination, and does not modify the committed template or original manifest.
 
 Use Python 3.12.13 with the pinned resolver dependencies, and two separate Sefaria
 checkouts at the upstream revision above: `${VALIDATION_ROOT}/Sefaria-runtime`
@@ -169,7 +201,7 @@ From that prepared workspace, choose a new output directory and run:
 BENCH_ROOT="${VALIDATION_ROOT}/paired-benchmark"
 "${VALIDATION_ROOT}/runtime-venv/bin/python" \
   "${BENCH_ROOT}/candidate/scripts/benchmark_relink.py" \
-  --manifest "${BENCH_ROOT}/manifest.json" \
+  --manifest "${BENCH_ROOT}/manifest.reproduction.json" \
   --resource-profiles "${BENCH_ROOT}/candidate/ci/relink_profiles.json" \
   --output-dir "${BENCH_ROOT}/results-reproduction" \
   --execute
