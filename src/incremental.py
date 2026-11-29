@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import sqlite3
@@ -342,39 +343,56 @@ def format_progress(
     books_adopted: int = 0,
     lines_done: int = 0,
     lines_total: int = 0,
+    lines_kind: str = "lines",
     elapsed: float,
-    workers_alive: int,
+    workers_alive: int | None,
     workers_replaced: int,
     workers_recycled_for_heavy: int = 0,
+    eta: dict | None = None,
+    activity: dict | None = None,
 ) -> str:
     """One progress line: N of M books, how long it has run, how long is left.
 
-    ETA is a flat rate since the stage started — deliberately naive, because the only
-    question it answers is "hours or minutes?".  The first interval has completed no
-    book yet, so it reports `eta n/a` instead of dividing by zero or inventing a number.
+    ETA uses source/engine/count-matched historical work costs when supplied. Book
+    counts alone cannot predict the giant-book tail; absent evidence stays unknown.
 
     ``books_adopted`` are books the ledger already held when the stage STARTED (a
     --resume-checkpoints recovery adopts them, and a resumed NER attempt keeps its
     prior done markers).  They are real completed work, so they stay inside N/M and
     are named in the line rather than hidden — but this run did not compute them, and
-    letting them into the rate makes the ETA nonsense: 4,000 books "done" in the first
-    minute would predict the remaining 1,127 in seconds and keep under-predicting for
-    hours.  The rate therefore divides by the books computed SINCE the stage started.
+    letting them into a throughput rate would invent work this invocation never did.
+    Heartbeats and observed batch advancement are distinct: a long running batch may
+    be healthy without completing inside the reporting interval.
     """
     percent = (100.0 * books_done / books_total) if books_total else 0.0
+    if books_done < books_total:
+        percent = min(percent, 99.9)
     head = f"books {books_done}/{books_total} ({percent:.1f}%"
     head += f", {books_adopted} adopted)" if books_adopted else ")"
     parts = [head]
     if lines_total:
-        parts.append(f"lines {_compact(lines_done)}/{_compact(lines_total)}")
+        parts.append(f"{lines_kind} {_compact(lines_done)}/{_compact(lines_total)}")
     parts.append(f"elapsed {_hms(elapsed)}")
-    computed = books_done - books_adopted
-    if computed > 0 and elapsed > 0:
-        remaining = (books_total - books_done) * (elapsed / computed)
-        parts.append(f"eta ~{_hm(remaining)}")
+    if books_done >= books_total:
+        parts.append("eta complete (ledger)")
+    elif eta and eta.get("seconds") is not None:
+        # Never round positive remaining work down to the misleading old ~0:00.
+        duration = _hm(max(60, math.ceil(eta["seconds"] / 60) * 60))
+        coverage = f"cost coverage {eta['known_books']}/{eta['remaining_books']}"
+        if eta["status"] == "estimate":
+            parts.append(f"eta ~{duration} (cost-weighted, optimistic; {coverage})")
+        else:
+            parts.append(f"eta unknown ({coverage}; known work ~{duration}, {eta['unknown_books']} unknown)")
     else:
-        parts.append("eta n/a")
-    workers = f"workers {workers_alive} alive, {workers_replaced} replaced"
+        parts.append(f"eta unknown ({(eta or {}).get('reason', 'no verified cost history')})")
+    workers = (f"workers {workers_alive} alive, {workers_replaced} replaced" if workers_alive is not None
+               else f"worker liveness unknown, {workers_replaced} replaced")
+    if activity is not None:
+        workers += (f"; {activity['advancing']} with batch progress/{activity['interval_seconds']:.0f}s"
+                    f", {activity['unknown']} activity unknown (waiting/startup/long batch)")
+        claimed = activity.get("claimed_books")
+        workers += (f"; books {claimed} claimed, {activity['recovering_books']} recovering"
+                    if claimed is not None else "; book claims unknown")
     # Only when it happened: on a run with no deferred book the clause would be a
     # constant `0` on every line for hours.  When it is there it explains forks an
     # operator would otherwise read as instability (see link_books.HEAVY_FRESH_WORKER).
@@ -382,6 +400,276 @@ def format_progress(
         workers += f", {workers_recycled_for_heavy} recycled-for-heavy"
     parts.append(workers)
     return "progress: " + " · ".join(parts)
+
+
+def _live_json(raw):
+    from ner_handoff import _unique_object
+    def reject(value):
+        raise ValueError(f"non-finite diagnostic value: {value}")
+    return json.loads(raw, object_pairs_hook=_unique_object, parse_constant=reject)
+
+
+def live_cost_metadata(requested, bundle_dir, history_path, engine_fingerprint, request_id):
+    """Read bounded metadata once; never hash raw NER shards for a progress line.
+
+    Costs match the current plan's source hash, engine and exact eligible count.
+    Book manifests are digest-verified and their ranges/counts checked. This is
+    diagnostic metadata, not a substitute for the resolver's full payload gate.
+    """
+    empty = ({}, {}, {}, "no verified cost history")
+    if not history_path or not os.path.isfile(history_path) or not bundle_dir or not engine_fingerprint:
+        return empty
+    from pathlib import Path
+    from link_books import BATCH_CHARS, BATCH_LINES, claim_id, verified_book_costs
+    from ner_handoff import NerBundle, safe_relative_path, validate_book_key, _validate_ner_ranges
+    try:
+        with open(history_path, "rb") as stream:
+            history_raw = stream.read(8 * 1024 * 1024 + 1)
+        if len(history_raw) > 8 * 1024 * 1024:
+            raise ValueError("cost history exceeds live-progress metadata budget")
+        history = _live_json(history_raw)
+        rows = history.get("book_costs") if isinstance(history, dict) else None
+        if not isinstance(rows, list) or not any(isinstance(row, dict) and row.get("complete") is True
+                and row.get("engine_fingerprint") == engine_fingerprint for row in rows):
+            return {}, {}, {}, "no matching complete historical costs"
+        root = Path(bundle_dir).resolve()
+        with (root / "ner_manifest.json").open("rb") as stream:
+            raw = stream.read(8 * 1024 * 1024 + 1)
+        if len(raw) > 8 * 1024 * 1024:
+            raise ValueError("NER manifest exceeds live-progress metadata budget")
+        manifest = _live_json(raw)
+        if (type(manifest) is not dict or set(manifest) != {
+                "schema_version", "relink_request_id", "snapshot_sha256", "engine_fingerprint",
+                "batch_lines", "batch_chars", "books"}
+                or type(manifest["schema_version"]) is not int or manifest["schema_version"] != SCHEMA_VERSION
+                or manifest["relink_request_id"] != request_id
+                or not isinstance(request_id, str) or not re.fullmatch(r"[0-9a-f]{64}", request_id)
+                or manifest["engine_fingerprint"] != engine_fingerprint
+                or not isinstance(manifest["snapshot_sha256"], str)
+                or not re.fullmatch(r"[0-9a-f]{64}", manifest["snapshot_sha256"])
+                or type(manifest["batch_lines"]) is not int or manifest["batch_lines"] != BATCH_LINES
+                or type(manifest["batch_chars"]) is not int or manifest["batch_chars"] != BATCH_CHARS
+                or type(manifest["books"]) is not list or len(manifest["books"]) != len(requested)):
+            raise ValueError("NER metadata identity/shape differs from the current invocation")
+        counts, hashes, starts, ids = {}, {}, {}, {}
+        total_bytes = 0
+        for item, descriptor in zip(requested, manifest["books"]):
+            key = (item["source_name"], item["canonical_he_title"])
+            cid = claim_id(BookKey(*key))
+            if (key in ids or type(descriptor) is not dict
+                    or set(descriptor) != {"book", "manifest_path", "size", "sha256"}
+                    or validate_book_key(descriptor["book"], "live descriptor") != key
+                    or type(descriptor["size"]) is not int or not 0 < descriptor["size"] <= 2 * 1024 * 1024):
+                raise ValueError("invalid live-progress book descriptor")
+            total_bytes += descriptor["size"]
+            if total_bytes > 64 * 1024 * 1024:
+                raise ValueError("book manifests exceed live-progress metadata budget")
+            path = root / safe_relative_path(descriptor["manifest_path"], "live manifest path")
+            if not path.resolve().is_relative_to(root) or path.is_symlink():
+                raise ValueError("live manifest escapes bundle root")
+            book = NerBundle._read_verified_json(path, descriptor, "live book metadata")
+            if (type(book) is not dict or set(book) != {"schema_version", "book", "source_book_hash",
+                    "line_count", "eligible_line_count", "ner_ranges", "batches"}
+                    or type(book["schema_version"]) is not int or book["schema_version"] != SCHEMA_VERSION
+                    or validate_book_key(book["book"], "live book") != key
+                    or not isinstance(item.get("hash"), str) or not re.fullmatch(r"[0-9a-f]{16}", item["hash"])
+                    or book["source_book_hash"] != item["hash"]):
+                raise ValueError("live book metadata differs from current source identity")
+            ranges = _validate_ner_ranges(book["ner_ranges"], "live book ranges")
+            allowed = [_validate_ner_ranges(item["ner_ranges"], "live planned ranges")]
+            if "context_ranges" in item:
+                allowed.append(_validate_ner_ranges(item["context_ranges"], "live context ranges"))
+            if (ranges not in allowed or type(book["line_count"]) is not int or book["line_count"] < 0
+                    or type(book["eligible_line_count"]) is not int
+                    or not 0 <= book["eligible_line_count"] <= min(book["line_count"], sum(b - a for a, b in ranges))
+                    or type(book["batches"]) is not list):
+                raise ValueError("live book eligible count/ranges are invalid")
+            batch_starts = []
+            for batch in book["batches"]:
+                if (type(batch) is not dict or set(batch) != {"batch_start", "path", "size", "sha256"}
+                        or type(batch["batch_start"]) is not int or batch["batch_start"] < 0
+                        or type(batch["size"]) is not int or batch["size"] <= 0
+                        or not isinstance(batch["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", batch["sha256"])):
+                    raise ValueError("invalid live batch descriptor")
+                safe_relative_path(batch["path"], "live batch path")
+                batch_starts.append(batch["batch_start"])
+            if (batch_starts != sorted(set(batch_starts))
+                    or not len(batch_starts) <= book["eligible_line_count"] <= len(batch_starts) * BATCH_LINES):
+                raise ValueError("duplicate/unordered live batch starts")
+            ids[key], counts[key], hashes[key] = cid, book["eligible_line_count"], item["hash"]
+            starts[cid] = set(batch_starts)
+        costs = verified_book_costs(history_path, counts, hashes, engine_fingerprint)
+        return ({ids[key]: value for key, value in costs.items()},
+                {ids[key]: value for key, value in counts.items()}, starts,
+                "exact source/engine/eligible-count historical costs" if costs else "no matching complete historical costs")
+    except (OSError, ValueError, TypeError, KeyError, RuntimeError, OverflowError) as error:
+        return {}, {}, {}, f"cost metadata unavailable: {str(error)[:160]}"
+
+
+class LiveBatchProgress:
+    """Bounded append-only metrics reader, with offsets captured before workers start.
+
+    At most 256 KiB per worker per poll; no reread of restored logs, NER payloads,
+    checkpoint trees or full snapshot. Duplicate batch work never advances ETA twice.
+    """
+    MAX_BYTES = 256 * 1024
+    MAX_LINE = 16 * 1024
+    MAX_BATCHES = 200_000
+
+    def __init__(self, run_dir, labels, requested, started_at, engine_fingerprint,
+                 eligible_counts=None, batch_starts=None):
+        from link_books import claim_id
+        self.run_dir, self.labels, self.started_at = run_dir, set(labels), started_at
+        self.engine_fingerprint = engine_fingerprint
+        self.expected = {(item["source_name"], item["canonical_he_title"]):
+                         (claim_id(BookKey(item["source_name"], item["canonical_he_title"])), item.get("hash"))
+                         for item in requested}
+        self.identity = {key: os.environ.get(env) for key, env in
+                         (("run_id", "GITHUB_RUN_ID"), ("run_attempt", "GITHUB_RUN_ATTEMPT"), ("linker_commit", "GITHUB_SHA"))}
+        self.eligible_counts, self.batch_starts = eligible_counts or {}, batch_starts or {}
+        self.positions, self.completed_batches, self.invalid_books = {}, {}, set()
+        self.last_poll = started_at
+        for label in self.labels:
+            try:
+                stat = os.stat(self._path(label))
+                self.positions[label] = ((stat.st_dev, stat.st_ino), stat.st_size, b"")
+            except OSError:
+                pass
+
+    def _path(self, label):
+        return os.path.join(self.run_dir, "logs", f"perf-{label}.jsonl")
+
+    def poll(self, now, done):
+        advanced, lagging = set(), False
+        self.completed_batches = {cid: values for cid, values in self.completed_batches.items() if cid not in done}
+        retained = sum(len(values) for values in self.completed_batches.values())
+        for label in sorted(self.labels):
+            try:
+                with open(self._path(label), "rb") as stream:
+                    stat = os.fstat(stream.fileno())
+                    inode = (stat.st_dev, stat.st_ino)
+                    old_inode, offset, pending = self.positions.get(label, (inode, 0, b""))
+                    if inode != old_inode or stat.st_size < offset:
+                        offset, pending = 0, b""
+                    stream.seek(offset)
+                    raw = stream.read(self.MAX_BYTES)
+                    offset += len(raw)
+                    lagging |= os.fstat(stream.fileno()).st_size > offset
+                lines = (pending + raw).split(b"\n")
+                tail = lines.pop()
+                self.positions[label] = (inode, offset, tail if len(tail) <= self.MAX_LINE else b"")
+            except OSError:
+                continue
+            for raw_line in lines:
+                if not raw_line or len(raw_line) > self.MAX_LINE:
+                    continue
+                try:
+                    row = _live_json(raw_line)
+                    if (type(row) is not dict or row.get("event") != "batch" or row.get("worker") != label
+                            or type(row.get("pid")) is not int or row["pid"] <= 0
+                            or not isinstance(row.get("worker_generation"), str) or not row["worker_generation"]
+                            or type(row.get("lines")) is not int or row["lines"] <= 0
+                            or type(row.get("batch_start")) is not int or row["batch_start"] < 0
+                            or type(row.get("unix")) not in (int, float) or not math.isfinite(row["unix"])
+                            or not self.started_at <= row["unix"] <= now + 1
+                            or any(value is not None and str(row.get(key)) != value for key, value in self.identity.items())):
+                        continue
+                    key = (row.get("source_name"), row.get("canonical_he_title"))
+                    if key not in self.expected:
+                        continue
+                    cid, source_hash = self.expected[key]
+                    if row["unix"] >= self.last_poll:
+                        advanced.add(label)
+                    if (cid in done or cid not in self.eligible_counts
+                            or row.get("source_book_hash") != source_hash
+                            or row.get("engine_fingerprint") != self.engine_fingerprint
+                            or type(row.get("batch_start")) is not int
+                            or row["batch_start"] not in self.batch_starts.get(cid, ())
+                            or type(row.get("lines")) is not int or row["lines"] <= 0):
+                        continue
+                    values = self.completed_batches.setdefault(cid, {})
+                    if row["batch_start"] in values:
+                        if values[row["batch_start"]] != row["lines"]:
+                            self.invalid_books.add(cid)
+                        continue
+                    if retained >= self.MAX_BATCHES:
+                        self.invalid_books.add(cid)
+                        continue
+                    values[row["batch_start"]] = row["lines"]
+                    retained += 1
+                except (ValueError, TypeError, KeyError):
+                    continue
+        interval = max(0, now - self.last_poll)
+        self.last_poll = now
+        return advanced, interval, lagging
+
+    def eta(self, expected, done, costs, workers, reason):
+        pending = expected - done
+        amounts, unknown = [], 0
+        for cid in pending:
+            count, cost = self.eligible_counts.get(cid), costs.get(cid)
+            completed = sum(self.completed_batches.get(cid, {}).values())
+            if not cost or not count or cid in self.invalid_books or completed >= count:
+                # Complete batch metrics are not the final per-book publication
+                # barrier. Its unmeasured finalization/recovery time stays unknown.
+                unknown += 1
+                continue
+            amounts.append(cost * ((count - completed) / count))
+        seconds = max(sum(amount / workers for amount in amounts), max(amounts)) if amounts and workers > 0 else None
+        if seconds is not None and not math.isfinite(seconds):
+            seconds = None
+            reason = "historical cost exceeds diagnostic numeric limits"
+        if workers <= 0 and pending:
+            reason = "no fresh resolver heartbeat"
+        elif pending & self.invalid_books:
+            reason = "conflicting batch progress; remaining work unknown"
+        elif any(self.eligible_counts.get(cid, 0) > 0 and
+                 sum(self.completed_batches.get(cid, {}).values()) >= self.eligible_counts[cid] for cid in pending):
+            reason = "awaiting book completion/finalization; its remaining time is unmeasured"
+        return {"status": "estimate" if seconds is not None and not unknown and workers > 0 else "unknown",
+                "seconds": seconds, "known_books": len(amounts), "unknown_books": unknown,
+                "remaining_books": len(pending), "reason": reason}
+
+
+def live_claim_activity(run_dir, expected, done, started_at):
+    """Count kernel-owned pending books, without claiming a worker owns a given book.
+
+    The existing current-book files have no PID/generation binding; they cannot
+    safely distinguish a waiting worker from one whose book was taken over.
+    """
+    import fcntl
+    claimed = recovering = 0
+    try:
+        with os.scandir(os.path.join(run_dir, "claim")) as entries:
+            for entry in entries:
+                if entry.name not in expected or entry.name in done or not entry.is_dir(follow_symlinks=False):
+                    continue
+                try:
+                    if os.path.getmtime(os.path.join(entry.path, "hb")) < started_at:
+                        continue
+                    # The same shared nonblocking observation as BookClaim.is_claimed,
+                    # but unexpected filesystem errors mean unknown, not owned.
+                    lock_path = os.path.join(run_dir, "claim", f".{entry.name}.lock")
+                    fd = os.open(lock_path, os.O_RDONLY)
+                    try:
+                        try:
+                            fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                        except BlockingIOError:
+                            pass  # an exclusive owner exists; its label is unknown
+                        else:
+                            fcntl.flock(fd, fcntl.LOCK_UN)
+                            continue
+                    finally:
+                        os.close(fd)
+                    claimed += 1
+                    recovery = os.path.join(run_dir, "claim-events", f"recovered-{entry.name}")
+                    if os.path.isfile(recovery) and os.path.getmtime(recovery) >= started_at:
+                        recovering += 1
+                except FileNotFoundError:
+                    continue
+        return claimed, recovering
+    except OSError:
+        return None, None
 
 
 def format_claim_summary(*, claimed: int, recovered: int, duplicates: int) -> str:
@@ -1314,17 +1602,24 @@ def _alive_worker_count(heartbeat_dir: str, exclude: set, stall: float, now: flo
     resolver count in both modes.  A worker between heartbeats is not "dead" until the
     supervisor would say so, hence the same stall window.
     """
+    return len(_alive_worker_labels(heartbeat_dir, exclude, stall, now, labels))
+
+
+def _alive_worker_labels(heartbeat_dir, exclude, stall, now, labels=None, not_before=None):
+    """Fresh current-invocation heartbeats, never proof of current CPU execution."""
     try:
         names = os.listdir(heartbeat_dir)
     except OSError:
-        return 0
-    alive = 0
+        return set()
+    alive = set()
     for name in names:
         if name in exclude or (labels is not None and name not in labels):
             continue
         try:
-            if now - os.path.getmtime(os.path.join(heartbeat_dir, name)) <= stall:
-                alive += 1
+            modified = os.path.getmtime(os.path.join(heartbeat_dir, name))
+            if (modified >= (not_before or {}).get(name, 0)
+                    and -1 <= now - modified <= stall):
+                alive.add(name)
         except OSError:
             continue
     return alive
@@ -1619,6 +1914,7 @@ def _run_engine(args, only_books_path, progress_seconds=60.0, stats=None):
     # direct unit-test callers with synthetic paths compatible; production always
     # receives the JSON file written immediately above in run_incremental().
     expected_done = None
+    requested = []
     # Planned NER lines per claim id: the second axis of the progress line, so a run
     # whose remaining books are the giant ones does not look stalled at 95% of books.
     planned_lines = {}
@@ -1636,6 +1932,7 @@ def _run_engine(args, only_books_path, progress_seconds=60.0, stats=None):
     except (OSError, ValueError, KeyError, TypeError):
         expected_done = None
         planned_lines = {}
+        requested = []
 
     def ledger_complete():
         done_dir = os.path.join(os.path.abspath(args.run_dir), "done")
@@ -1715,21 +2012,56 @@ def _run_engine(args, only_books_path, progress_seconds=60.0, stats=None):
     # (see format_progress) and named in the line so "5126/5127" cannot read as work
     # this run performed.
     adopted_at_start = len(ledger_done())
+    invocation_started = time.time()
+    costs, eligible_counts, batch_starts, cost_reason = live_cost_metadata(
+        requested, ner_bundle_dir, os.environ.get("LINKER_COST_HISTORY"),
+        getattr(args, "engine_fingerprint", None), getattr(args, "relink_request_id", None),
+    )
+    live_batches = LiveBatchProgress(
+        os.path.abspath(args.run_dir), heartbeat_labels, requested, invocation_started,
+        getattr(args, "engine_fingerprint", None), eligible_counts, batch_starts,
+    )
+    if expected_done is not None:
+        _log(f"live ETA: {cost_reason}; {len(costs)}/{len(expected_done)} planned books have matched costs")
 
     def report_progress(now, started_at):
         if expected_done is None:
             return  # synthetic/unit-test invocation: no plan to measure against
         done = ledger_done()
+        activity, alive_count, exact_lines = None, None, False
+        lines_done = sum(planned_lines.get(cid, 0) for cid in done)
+        try:
+            advanced, interval, lagging = live_batches.poll(now, done)
+            labels = heartbeat_labels if pool and active else (set(active) if not pool else set())
+            floors = ({label: max(spawned_at[proc.pid] for proc in active.values()) for label in labels}
+                      if pool and active else {label: spawned_at[proc.pid] for label, proc in active.items()})
+            alive = _alive_worker_labels(heartbeat_dir, master_labels, stall, now, labels, floors)
+            claimed, recovering = live_claim_activity(os.path.abspath(args.run_dir), expected_done, done, invocation_started)
+            alive_count = len(alive)
+            eta = live_batches.eta(expected_done, done, costs, alive_count, cost_reason)
+            if lagging:
+                eta.update(seconds=None, status="unknown", reason="bounded metrics reader catching up")
+            exact_lines = set(eligible_counts) == expected_done
+            if exact_lines:
+                lines_done = sum(eligible_counts[cid] for cid in done) + sum(
+                    min(eligible_counts[cid], sum(values.values())) for cid, values in live_batches.completed_batches.items()
+                    if cid not in done and cid not in live_batches.invalid_books)
+            activity = {"advancing": len(advanced & alive), "unknown": len(alive - advanced),
+                        "interval_seconds": interval, "claimed_books": claimed, "recovering_books": recovering}
+        except Exception as error:
+            # Live diagnostics are never a new engine failure or replacement gate.
+            eta = {"seconds": None, "reason": f"live diagnostics unavailable ({type(error).__name__})"}
         _log(format_progress(
             books_done=len(done),
             books_total=len(expected_done),
             books_adopted=adopted_at_start,
-            lines_done=sum(planned_lines.get(cid, 0) for cid in done),
-            lines_total=sum(planned_lines.values()),
+            lines_done=lines_done,
+            lines_total=sum(eligible_counts.values()) if exact_lines else sum(planned_lines.values()),
+            lines_kind="eligible lines" if exact_lines else "planned lines (completed books)",
             elapsed=now - started_at,
-            workers_alive=_alive_worker_count(
-                heartbeat_dir, master_labels, stall, now, heartbeat_labels
-            ),
+            workers_alive=alive_count,
+            eta=eta,
+            activity=activity,
             # Pool-child recycles are the master's business and it logs each one
             # (`pool: wNN recycled`); this counts only the replacements THIS driver made.
             workers_replaced=sum(restart_counts.values()),

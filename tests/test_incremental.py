@@ -102,7 +102,7 @@ class SnapshotHashTest(unittest.TestCase):
 class ProgressFormatTest(unittest.TestCase):
     """The resolve stage's only liveness signal, so it must be readable and honest."""
 
-    def test_reports_books_lines_elapsed_and_eta(self):
+    def test_reports_books_lines_elapsed_without_inventing_a_book_rate_eta(self):
         line = inc.format_progress(
             books_done=1234, books_total=5127,
             lines_done=380_000, lines_total=1_558_785,
@@ -110,9 +110,8 @@ class ProgressFormatTest(unittest.TestCase):
         )
         self.assertEqual(
             line,
-            # 1234 books in 1:23:45 → 3893 left at that rate → 4h24m, stated as h:mm.
             "progress: books 1234/5127 (24.1%) · lines 380k/1.56M · elapsed 1:23:45 "
-            "· eta ~4:24 · workers 12 alive, 3 replaced",
+            "· eta unknown (no verified cost history) · workers 12 alive, 3 replaced",
         )
 
     def test_first_interval_says_eta_not_a_number(self):
@@ -122,7 +121,7 @@ class ProgressFormatTest(unittest.TestCase):
             workers_alive=2, workers_replaced=0,
         )
         self.assertIn("books 0/10 (0.0%)", line)
-        self.assertIn("eta n/a", line)
+        self.assertIn("eta unknown", line)
         self.assertNotIn("lines", line)  # no line plan → the axis is omitted, not "0/0"
 
     def test_completion_is_exactly_one_hundred_percent(self):
@@ -132,7 +131,7 @@ class ProgressFormatTest(unittest.TestCase):
         )
         self.assertIn("books 7/7 (100.0%)", line)
         self.assertIn("lines 42/42", line)
-        self.assertIn("eta ~0:00", line)
+        self.assertIn("eta complete (ledger)", line)
 
     def test_empty_plan_does_not_divide_by_zero(self):
         self.assertIn(
@@ -141,16 +140,15 @@ class ProgressFormatTest(unittest.TestCase):
                                 workers_alive=0, workers_replaced=0),
         )
 
-    def test_adopted_books_are_named_and_kept_out_of_the_eta_rate(self):
-        # A recovery adopts 3900 books before the engine starts.  100 more were computed
-        # in the first 10 minutes, so the remaining 1127 need ~1:52 — NOT the ~0:01 that
-        # dividing by all 4000 "done" books would predict.
+    def test_adopted_books_are_named_without_inventing_historical_work(self):
+        # Neither adopted nor newly completed book counts predict the weight of
+        # unfinished books. Without matched history, ETA remains unknown.
         line = inc.format_progress(
             books_done=4000, books_total=5127, books_adopted=3900,
             elapsed=600.0, workers_alive=12, workers_replaced=0,
         )
         self.assertIn("books 4000/5127 (78.0%, 3900 adopted)", line)
-        self.assertIn("eta ~1:52", line)
+        self.assertIn("eta unknown", line)
 
     def test_adopting_everything_reports_no_rate_instead_of_a_fake_one(self):
         # Nothing has been computed yet: the only completed books came from the
@@ -159,8 +157,8 @@ class ProgressFormatTest(unittest.TestCase):
             books_done=5126, books_total=5127, books_adopted=5126,
             elapsed=60.0, workers_alive=12, workers_replaced=0,
         )
-        self.assertIn("books 5126/5127 (100.0%, 5126 adopted)", line)
-        self.assertIn("eta n/a", line)
+        self.assertIn("books 5126/5127 (99.9%, 5126 adopted)", line)
+        self.assertIn("eta unknown", line)
 
 
     def test_recycles_for_heavy_books_are_named_only_when_they_happened(self):

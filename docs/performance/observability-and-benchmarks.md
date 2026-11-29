@@ -119,6 +119,50 @@ the largest unsplittable book; this is not a deadline. It does not alter product
 concurrency, and different text/citation mix or unmeasured overhead can invalidate
 historical rates.
 
+### Live progress during CPU resolution
+
+The incremental driver prints the work estimate in its existing minute-by-minute
+progress line. It no longer divides elapsed time by the number of completed books.
+One expensive remaining book can therefore keep a substantial estimate even after
+thousands of short books finish. An incomplete book fraction never rounds the book
+percentage to 100.0%, or a positive historical estimate to `eta ~0:00`.
+
+Live historical costs require exact engine identity, current source-book hash,
+complete historical work and the **eligible** line count from a digest-checked book
+manifest. Planned row ranges cannot substitute for that count: headings, skipped
+rows and context escalation make them different. Metadata is loaded once, with an
+8 MiB history/root-manifest cap, a 2 MiB per-book cap and a 64 MiB combined book
+manifest cap. Missing history or a history without matching completed engine
+entries avoids the manifest scan entirely.
+This diagnostic reader checks metadata; the resolver independently retains its
+full raw-payload and snapshot validation gate.
+
+The driver snapshots existing metric-file offsets before starting workers, then
+reads at most 256 KiB per worker per report. It ignores foreign attempts and old
+timestamps, retains partial JSONL writes safely, and deduplicates batches across
+worker replacements. A 200,000-batch cap bounds its tracking memory; finished books
+are removed from that state. It never rescans full historical logs, raw NER payloads
+or checkpoint trees on each progress tick. A backlog explicitly makes ETA unknown
+until the bounded reader catches up.
+
+For covered pending books, completed eligible batches reduce their historical work
+cost proportionally. The optimistic wall estimate is the larger of remaining
+worker cost divided by fresh-heartbeat workers and the largest remaining whole-book
+cost. This is a historical estimate, not a deadline: citation mix within a book,
+startup, memory limits and final assembly can change it. Partial coverage reports
+the covered work separately and keeps the total ETA unknown. A completed batch
+count without the final book ledger marker also leaves finalization time unknown.
+Checkpoint-adopted books do not inflate current throughput.
+
+Worker state is reported with separate evidence: fresh current-invocation
+heartbeats, workers with newly observed batch progress in the last interval, and
+kernel-owned pending books (including books with a recorded recovery). A heartbeat
+alone is not proof of CPU work. The existing active-book file lacks PID/generation
+ownership, so the driver never assigns its claim to a specific worker. Workers
+without observed batch advancement stay `activity unknown (waiting/startup/long
+batch)`; they are not declared idle or stalled. A legitimate single batch may run
+for longer than the reporting interval.
+
 ## Canonical output equality (O2)
 
 ```sh
