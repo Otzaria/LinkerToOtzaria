@@ -25,6 +25,9 @@ def main():
     django.setup()
     import link_books as engine
     from sefaria.model import Ref, library
+    from compare_citation_replay import validate_resolver_data
+
+    validate_resolver_data()
 
     data = json.loads(gzip.decompress(args.fixture.read_bytes()) if args.fixture.suffix == '.gz'
                       else args.fixture.read_bytes())

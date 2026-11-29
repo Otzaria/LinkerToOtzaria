@@ -2173,6 +2173,15 @@ def process_batch(
                     previous[2], previous[3])
                 antecedent = None if previous is None else previous[4]
                 previous = (line_index, end, failed, [] if failed else candidate_refs(rr), None)
+                # "... בפרק ... (ו)גבי" can be an attached editorial note,
+                # not daf 6. Guard every recovery path, including the ordinary
+                # chapter-led resolver, rather than only explicit chapter splits.
+                if ((original_ref is None or text_rebuilt)
+                        and re.search(r'\([א-ת]$', content[start:end])
+                        and re.match(r'\)[א-ת]', content[end:])
+                        and any(_chapter_marker(word) for word in
+                                _plain_quotes(_HTML_TAG_RE.sub(' ', content[start:end])).split())):
+                    continue
                 spelled = None
                 regrouped = None
                 chapters = ()
@@ -2209,6 +2218,11 @@ def process_batch(
                         # the scopes audited for that guard. Other commentaries'
                         # established base targets retain their legacy validation.
                         continue
+                if ref is None:
+                    own_daf = parenthesized_rif_daf(
+                        linker, rr, content, relative_source, context_ref_factory)
+                    if own_daf is not None:
+                        ref, relative = own_daf, False
                 if ref is None and not failed:
                     own_daf = own_tractate_daf_ref(
                         rr, content, start, end, context_object, context_ref_factory,
@@ -3049,8 +3063,152 @@ def recoverable_citations(linker, citations, content, source_ref=None, ref_facto
             chapter_dapim[0].resets_emitted_history = not getattr(rr, "resolution_failed", False)
             yield from chapter_dapim
             continue
-        rebuilt = split_explicit_verses(linker, rr, content) if getattr(rr, "resolution_failed", False) else ()
+        rebuilt = (split_explicit_verses(linker, rr, content)
+                   or split_shared_chapter_verses(linker, rr, content, ref_factory)
+                   if getattr(rr, "resolution_failed", False) else ())
         yield from rebuilt or (rr,)
+
+
+def parenthesized_rif_daf(linker, rr, content, source_ref, ref_factory):
+    """Rif's editorial '(דף ה.)' addresses the declared base tractate.
+
+    This does not give Rif Bavli pagination: relative addresses, citations of
+    Rif itself, other writers/tractates, and unparenthesized numbers stay out.
+    """
+    index = getattr(source_ref, 'index', None)
+    if (ref_factory is None or getattr(index, 'collective_title', None) != 'Rif'
+            or not getattr(index, 'dependence', None)):
+        return None
+    parts = rr.raw_entity.raw_ref_parts
+    if len(parts) != 1 or parts[0].type.name != 'NUMBERED':
+        return None
+    start, end = rr.raw_entity.span.range
+    anchor = _NIQQUD_RE.sub('', _plain_quotes(content[start:end]))
+    match = re.fullmatch(_DAF_ADDRESS, anchor)
+    if match is None or match['prefix'] != 'דף ' or not match['mark']:
+        return None
+    if not (re.search(r'\(\s*$', _QUOTE_HTML_TAG_RE.sub(' ', content[:start]))
+            and re.match(r'\s*\)', _QUOTE_HTML_TAG_RE.sub(' ', content[end:]))):
+        return None
+    bases = [title for title in getattr(index, 'base_text_titles', ())
+             if _is_bavli_tractate_title(title, ref_factory)]
+    if len(bases) != 1:
+        return None
+    target = _address_ref(match, bases[0], ref_factory)
+    if target is None or not target_has_text(target):
+        return None
+    words = clause_before(content, start)
+    if (any(relative in ' '.join(words) for relative in ('לעיל', 'לקמן', 'להלן'))
+            or citation_local_attribution(content, start, end)
+            or commentary_qualifier_after(content, end)
+            or clause_names_elsewhere(linker, words, target, bases[0])):
+        return None
+    # The resolver borrows titles from its earlier ibid history even when this
+    # absolute editorial address prints no "שם". Those inferred titles are not
+    # textual evidence against Rif's declared base. Keep rejecting contradictory
+    # candidates supported independently of that history.
+    candidates = rr.resolved_raw_refs if rr.is_ambiguous else (rr,)
+    if any(candidate.ref.index.title not in (index.title, bases[0])
+           or list(candidate.ref.sections) != list(target.sections)
+           or list(candidate.ref.toSections) != list(target.toSections)
+           for candidate in candidates if candidate.ref is not None
+           and getattr(getattr(candidate, 'context_type', None), 'name', None) != 'IBID'):
+        return None
+    if (not getattr(rr, 'resolution_failed', False) and not rr.is_ambiguous
+            and rr.ref.normal() == target.normal()):
+        return None  # an already correct citation keeps its established history
+    return target
+
+
+def split_shared_chapter_verses(linker, rr, content, ref_factory):
+    """A Bible title, one chapter and an ascending list of separately printed verses.
+
+    Resolve the title and first complete address without book/ibid context. Every
+    remaining token must be a canonical numeral in the same chapter with text.
+    Keep separate raw spans; never interpret a range, prose or a second title as
+    an omitted chapter. A malformed member rejects the whole proposed list.
+    """
+    raw = rr.raw_entity
+    parts = list(raw.raw_ref_parts)
+    if (ref_factory is None or not 5 <= len(parts) <= 14
+            or [part.type.name for part in parts] != ['NAMED'] + ['NUMBERED'] * (len(parts) - 1)):
+        return ()
+    start, end = raw.span.range
+    if citation_local_attribution(content, start, end):
+        return ()
+    if (content[start:start + parts[0].span.range[0]].strip(' \t\n([')
+            or content[start + parts[-1].span.range[1]:end].strip(' \t\n)]')):
+        return ()
+    for left, right in zip(parts, parts[1:]):
+        gap = content[start + left.span.range[1]:start + right.span.range[0]]
+        if not re.fullmatch(r'\s+', _HTML_TAG_RE.sub('', gap)):
+            return ()
+    tokens = [_NIQQUD_RE.sub('', _plain_quotes(part.text)) for part in parts[1:]]
+    if not all(re.fullmatch(_GERESH_NUMERAL, token) for token in tokens):
+        return ()
+    letters = [re.sub(r'[^א-ת]', '', token) for token in tokens]
+    if not all(_is_canonical_numeral(token) for token in letters):
+        return ()
+    chapter, *verses = [_numeral(token) for token in letters]
+    if any(left >= right for left, right in zip(verses, verses[1:])):
+        return ()
+    from sefaria.model.linker.ref_part import RawRef
+
+    span = raw.subspan(slice(0, 3))
+    first = RawRef(span, raw.lang, [part.realign_to_new_raw_ref(raw.span, span) for part in parts[:3]])
+    resolved = linker._ref_resolver.resolve_raw_ref(None, first)
+    if (resolved is None or resolved.is_ambiguous or resolved.ref is None
+            or getattr(resolved, 'context_type', None) is not None):
+        return ()
+    ref = resolved.ref
+    if (_top_category(ref.index) != 'Tanakh' or getattr(ref.index, 'dependence', None)
+            or list(ref.sections) != [chapter, verses[0]] or ref.toSections != ref.sections):
+        return ()
+    # Short aliases and two-number lists can encode a volume/chapter instead:
+    # "שמו' ב' ח' י\"ד" means II Samuel 8:14, not Exodus 2:8,14.
+    # Require a complete Hebrew index title, not the linker's shorter terms.
+    nodes = getattr(ref.index, 'nodes', None)
+    title = _NIQQUD_RE.sub('', _plain_quotes(_HTML_TAG_RE.sub('', parts[0].text)))
+    titles = getattr(nodes, 'all_node_titles', lambda _lang: ())('he')
+    if (re.search(r'''["']''', title) or not any(
+            title == prefix + _NIQQUD_RE.sub('', _plain_quotes(alias))
+            for alias in titles for prefix in _LEAD_PREFIXES)):
+        return ()
+    # In a one-chapter book these can instead be verse numbers with no printed
+    # chapter. Likewise "פרקים" explicitly introduces chapters, not verses.
+    # An unidentified translation cannot be rebuilt as the base Bible.
+    lengths = getattr(nodes, 'lengths', ()) or ()
+    combined = letters[0] + letters[1]
+    if (_is_canonical_numeral(combined)
+            and (not lengths or _numeral(combined) <= lengths[0])):
+        return ()  # "דברים כ ד י יב" can instead mean chapter כד, verses י יב
+    words = [_NIQQUD_RE.sub('', word) for word in clause_before(content, start)]
+    if (lengths and lengths[0] == 1
+            or any(re.fullmatch(r'ו?[בכלמד]?פרקים', word) for word in words)
+            or any(re.fullmatch(r'ו?[בכלמדשה]{0,2}תרג(?:ום|ם|מ[והםן]?|ומ[והםן]?|ומא)', word)
+                   for word in words[-4:])
+            or any(re.fullmatch(r'ו?[בכלמד]?(?:באור|ביאור|פירוש)[יי]?', word)
+                   for word in words)
+            or clause_names_elsewhere(linker, words, ref, ref.index.title)):
+        return ()
+    result = []
+    for i, verse in enumerate(verses):
+        try:
+            target = ref_factory(f'{ref.index.title} {chapter}:{verse}')
+        except Exception as error:
+            if isinstance(error, (ValueError, IndexError)) or any(
+                    cls.__name__ == 'InputError' and cls.__module__ == 'sefaria.system.exceptions'
+                    for cls in type(error).__mro__):
+                return ()
+            raise
+        if (list(target.sections) != [chapter, verse] or target.toSections != target.sections
+                or not target_has_text(target)):
+            return ()
+        indices = slice(0, 3) if i == 0 else slice(i + 2, i + 3)
+        span = raw.subspan(indices)
+        aligned = [part.realign_to_new_raw_ref(raw.span, span) for part in parts[indices]]
+        result.append(_TextRebuiltCitation(RawRef(span, raw.lang, aligned), target))
+    return tuple(result)
 
 
 def split_explicit_verses(linker, rr, content):
@@ -3290,7 +3448,9 @@ def chapter_led_splits(raw_entity) -> list[tuple[str, int, int]]:
 
 
 # Words that place a citation within its chapter: "בריש", "סוף", "שלהי".
-_CHAPTER_EDGE_RE = re.compile(r"^ו?[במ]?(?:ריש|סוף|שלהי) ")
+# Strip the new spelling's attaching ד before expanding ordinary prefixes too;
+# otherwise "דשילהי כלל גדול" is recognized as a marker but loses its proof.
+_CHAPTER_EDGE_RE = re.compile(r"^ו?[במ]?(?:ריש|סוף|שי?להי) |^ו?ד[במ]?שילהי ")
 _LEAD_PREFIXES = ("", "ו", "ב", "מ", "ד", "ל", "וב", "ומ", "דב", "דמ")
 
 
@@ -4394,6 +4554,17 @@ def chapter_quotation_clause(linker, words, target):
     'רש"י אמר' cannot lose their owner merely because a predicate follows it.
     Unprefixed predicates require a coordinating quotation marker.
     """
+    # "קשה לר\"ת דעד כאן לא פליגי ר\"מ ור' יהודה בפרק ..." quotes
+    # a new dispute between explicitly named sages. The questioner's writer
+    # is not the subject of that dispute. Require the complete two-subject
+    # clause, and use this only after the caller proved chapter membership.
+    sage = r'''(?:ר"[משיע]|ר' (?:מאיר|שמעון|יהודה|יוסי|עקיבא|ישמעאל|אליעזר|אלעזר))'''
+    dispute = rf'ד(?:עד כאן לא |לא )?פליגי {sage} ו{sage}'
+    for i in range(len(words)):
+        question = (i == 2 and re.fullmatch(r'ו?(?:קשה|קשיא|תימה)', words[0])
+                    and re.fullmatch(r'ל(?:ר"ת|רש"י|רמב"ם|רמב"ן|רשב"א)', words[1]))
+        if question and re.fullmatch(dispute, ' '.join(words[i:])):
+            return words[i:]
     for i in range(len(words) - 1, 0, -1):
         word = _NIQQUD_RE.sub('', _plain_quotes(words[i])).strip('(),;:.')
         predicate = _NATIVE_CITATION_VERB_RE.fullmatch(word)
@@ -4410,6 +4581,13 @@ def chapter_quotation_clause(linker, words, target):
             continue
         return words[i:]
     return words
+
+
+def _sage_argument_abbreviation(word, previous_word):
+    """A comparison to a sage, or an explicitly governed Beit Shammai/Hillel argument."""
+    return bool(re.fullmatch(r'ו?[בלמשה]?כדר"[משיע]', word)
+                or re.fullmatch(r'ו?ד?ב"[שה]', word)
+                and previous_word in ('טעמא', 'אליבא', 'סברי', 'דברי'))
 
 
 def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target):
@@ -4498,7 +4676,9 @@ def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target
             r'ו?(?:עיין|ראה|כתב|פירש|ספר|הרב|הגאון|רבנו|רבינו)', words[i - 1])
         variants = {word[n:] for n in range(3)
                     if n == 0 or re.fullmatch(r'[ובכלמדשה]{1,2}', word[:n])}
-        common = bool(variants & _RELATIVE_DISCOURSE_ABBREVIATIONS) and not governed
+        sage_argument = (tosafot and not governed
+                         and _sage_argument_abbreviation(word, words[i - 1] if i else None))
+        common = (bool(variants & _RELATIVE_DISCOURSE_ABBREVIATIONS) or sage_argument) and not governed
         rt = bool(re.fullmatch(r'ו?[בכלמד]?ר"ת', word))
         rashi = bool(re.fullmatch(r'ו?[בכלמד]?רש"י', word))
         kuntres = bool(re.fullmatch(r'ו?[בכלמה]?(?:קונטרס|קונט\')', word))
@@ -5542,7 +5722,7 @@ def _chapter_content_bounds(normal: str) -> str | None:
 
 def _chapter_marker(text):
     return (_CHAPTER_LEAD_RE.match(text) or re.match(
-        r'ו?[במ]?(?:[רס]?פ["״][א-ת]+|ריש|סוף|שלהי)(?![א-ת])', text))
+        r'ו?[במ]?(?:[רס]?פ["״][א-ת]+|ריש|סוף|שי?להי)(?![א-ת])', text))
 
 
 def preceding_printed_tractates(content, start):
@@ -5592,6 +5772,17 @@ def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
     # The NER may absorb the citation adverb into its first NAMED part.
     # It locates no work and does not change the raw anchor's offsets.
     lead = re.sub(r'^בהדיא\s+', '', lead)
+    # A writer absorbed into the entity still owns the citation. Consume only
+    # a complete direct-commentary qualifier, then prove chapter and daf in the
+    # named tractate before selecting that commentary below.
+    named_family = None
+    writer = re.match(r'^(ו?[בכלמד]?(?:רש"י|קונטרס|קונט\'|תוספות|תוס\'))\s+', lead)
+    if writer:
+        named_family = 'Rashi' if re.search(r'רש"י|קונטרס|קונט', writer[1]) else 'Tosafot'
+        lead = lead[writer.end():]
+    # "פ' שני" is a spelled chapter ordinal, like "פרק שני". Normalize
+    # only this explicit chapter+printed-daf grammar, never the stored text.
+    lead = re.sub(r"^(ו?[במ]?)פ'\s+", r'\1פרק ', lead)
     if not any(_chapter_marker(word) for word in lead.split()):
         return ()
     # Parse the original string so every rebuilt anchor retains exact raw offsets.
@@ -5673,9 +5864,24 @@ def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
     words = clause_before(content, start)
     # Reuse the complete work-ownership check. An unfinished ordinary-word
     # title prefix ('תורה' in 'דבר תורה') alone is not a named foreign work.
-    if attribution in ('other', 'ambiguous'):
+    if named_family:
+        if attribution == 'self':
+            return ()
+        qualified = []
+        for target in targets:
+            if target.sections != target.toSections:
+                return ()  # a whole printed daf cannot select just commentary amud a
+            amud = target.sections[0]
+            commentary = _amud_ref(named_family + ' on ' + title, (amud + 1) // 2,
+                                   'א' if amud % 2 else 'ב', ref_factory)
+            if (commentary is None or _commented_tractates(commentary, ref_factory) != [title]
+                    or not target_has_text(commentary)):
+                return ()
+            qualified.append(commentary)
+        targets = qualified
+    elif attribution in ('other', 'ambiguous'):
         return ()
-    if attribution == 'self':
+    elif attribution == 'self':
         own_targets = [own_commentary_self_ref(rr, target, content, start, end,
                                               source_ref, ref_factory, printed_ref=target) for target in targets]
         if any(target is None for target in own_targets):

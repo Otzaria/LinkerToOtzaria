@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "base_commit": "03cf86d024b95cc5c9e0b46136d116bc28ca997b",
+  "database": {
+    "path": "/Users/david/Downloads/otzaria_latest/otzaria/seforim.db",
+    "size": 4899323904,
+    "sha256": "6ea764191e78c79374fe9a374eb4e30e3e01dcbadba44762452cf440df196b42"
+  },
+  "database_after_audit": {
+    "path": "/Users/david/Downloads/otzaria_latest/otzaria/seforim.db",
+    "size": 4899323904,
+    "sha256": "6ea764191e78c79374fe9a374eb4e30e3e01dcbadba44762452cf440df196b42",
+    "matches_initial": true,
+    "seconds": 3.44
+  },
+  "snapshot_logical_proof": {
+    "rows": 7934869,
+    "differing_rows": 0,
+    "examples": [],
+    "logical_sha256": "d2b4c55808e6fdfbe08684fa74bbc063089546920abbad1cae52e350f1bf84b9",
+    "seconds": 123.3
+  },
+  "engine": {
+    "baseline_sha256": "f5291e3c0b9c0a0e8833b06e11cbc3eef52f1aad702dedb834f79ddfcdd763ae",
+    "candidate_sha256": "5b5674acae85a906eb446975363db603a9fa09c8c2e6c9763663c4a3a4d6162e",
+    "output_fingerprint": "dump=44e55916743983b8;engine_src=02669614b429dfd9;gpu-server=d9da16119e9c0de64224d7b187cd999b2ead4bad;he_ref_ner=37ff5191562e8655;he_subref_ner=4480a8acec08bae0;python_runtime=d4dc6ca766526322;sefaria=59291d9f8754de0062711bc1cd49214b0e618fc5;sefaria_patch=9417fd1aba7bf248;policy=drop;bavli=0",
+    "resolver_data": {
+      "index": 6595,
+      "non_unique_terms": 3366,
+      "texts": 11638,
+      "vstate": 6697,
+      "dibur_hamatchils": 1068507,
+      "passage": 14261,
+      "marked_up_text_chunks": 1420191,
+      "topics": 40632,
+      "topic_links": 810391
+    },
+    "runtime_requirements_sha256": "51f2f4c267de7e295e91c736d18b6bf65ee461ae7fef13afec6493407facf846"
+  },
+  "census": {
+    "database": "/Users/david/Downloads/otzaria_latest/otzaria/seforim.db",
+    "input_view": "/Users/david/.cache/linker-citation-audit/lines_snapshot.db",
+    "db_version": {
+      "db_version": "41",
+      "db_schema_version": "7"
+    },
+    "total_lines": 7934869,
+    "candidate_lines": 24717,
+    "patterns": {
+      "chapter": 19357,
+      "verse_list": 1790,
+      "targum": 218,
+      "reported": 5,
+      "relative_sage": 208,
+      "rif_daf": 3214
+    },
+    "aliases_sha256": "e845d19f8b4a18621a0dc767f2957dd9d817c86c73152baec79a75b7356d2a47",
+    "output_sha256": "e0002de42075f6f70b628045700fa8cbab6bc1caf022f90268c2702244a4f02d",
+    "seconds": 412.58
+  },
+  "paired_corpus": {
+    "scope": "independent source rows, exact source context and headings, fixed NER, same real resolver; not complete-book ibid history and not a final production relink count",
+    "counts": {
+      "rows": 24716,
+      "before": 57633,
+      "after": 58891,
+      "unchanged": 57633,
+      "added": 1258,
+      "excluded_rows": 1,
+      "removed": 0,
+      "changed": 0
+    },
+    "features": {
+      "chapters": {
+        "rows": 24716,
+        "before": 57633,
+        "after": 57999,
+        "unchanged": 57633,
+        "added": 366,
+        "removed": 0,
+        "changed": 0
+      },
+      "rif": {
+        "rows": 24716,
+        "before": 57633,
+        "after": 58424,
+        "unchanged": 57633,
+        "added": 791,
+        "removed": 0,
+        "changed": 0
+      },
+      "sages": {
+        "rows": 24716,
+        "before": 57633,
+        "after": 57634,
+        "unchanged": 57633,
+        "added": 1,
+        "removed": 0,
+        "changed": 0
+      },
+      "verse_lists": {
+        "rows": 24716,
+        "before": 57633,
+        "after": 57733,
+        "unchanged": 57633,
+        "added": 100,
+        "removed": 0,
+        "changed": 0
+      }
+    },
+    "patterns": {
+      "verse_list": {
+        "added": 100
+      },
+      "chapter": {
+        "added": 367
+      },
+      "relative_sage": {
+        "added": 2
+      },
+      "rif_daf": {
+        "added": 792
+      },
+      "reported": {
+        "added": 4
+      }
+    },
+    "selected_books": 2427,
+    "changed_rows": 1156,
+    "changed_books": 200,
+    "seconds_by_shard": [
+      846.73,
+      846.72,
+      847.21
+    ]
+  },
+  "complete_books": [
+    {
+      "source": "Sefaria",
+      "title": "ר\"ש משאנץ על משנה טהרות",
+      "lines": 396,
+      "source_book_hash": "a6771b916de22057",
+      "matches_published_book": true,
+      "before": 211,
+      "after": 215,
+      "counts": {
+        "unchanged": 211,
+        "added": 4,
+        "removed": 0,
+        "changed": 0
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "תוספות על יבמות",
+      "lines": 1551,
+      "source_book_hash": "4120fbdec71f00bb",
+      "matches_published_book": true,
+      "before": 1256,
+      "after": 1259,
+      "counts": {
+        "unchanged": 1256,
+        "added": 3,
+        "removed": 0,
+        "changed": 0
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "ר\"ן על גיטין",
+      "lines": 1495,
+      "source_book_hash": "ff1c87a8b4012808",
+      "matches_published_book": true,
+      "before": 466,
+      "after": 466,
+      "counts": {
+        "unchanged": 466,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "רי\"ף בבא מציעא",
+      "lines": 1023,
+      "source_book_hash": "d5c1e24183bcfd1a",
+      "matches_published_book": true,
+      "before": 267,
+      "after": 376,
+      "counts": {
+        "unchanged": 267,
+        "added": 109,
+        "removed": 0,
+        "changed": 0
+      }
+    }
+  ],
+  "acceptance": {
+    "unit_tests": 657,
+    "skipped": 12,
+    "real_resolver": {
+      "v41": {
+        "cases": 13,
+        "valid_links": 29,
+        "fixture_sha256": "8d8bb60d79ca654828a13a8dd4464e6d4094806bf3de82d2933d1864fc905054"
+      },
+      "v36": {
+        "cases": 164,
+        "valid_links": 501,
+        "fixture_sha256": "64506a4f357dd39ee3d52b70bcc4087459209910622e048d8965fe2474702017"
+      }
+    }
+  },
+  "editorial_note_guard_coverage": {
+    "census": {
+      "total_rows": 7934869,
+      "extra_rows": 7419,
+      "published_records_checked": 25266,
+      "matched_records": 6,
+      "cases": 6,
+      "candidate_sha256": "5b5674acae85a906eb446975363db603a9fa09c8c2e6c9763663c4a3a4d6162e",
+      "selected_candidates_sha256": "e0002de42075f6f70b628045700fa8cbab6bc1caf022f90268c2702244a4f02d",
+      "seconds": 21.8
+    },
+    "legacy_replay": {
+      "identity": {
+        "input_sha256": "e0756893894dba11ffc8e2559e519ef1738b22246f285c604bc4cc8eb44c9ecc",
+        "baseline_sha256": "f5291e3c0b9c0a0e8833b06e11cbc3eef52f1aad702dedb834f79ddfcdd763ae",
+        "candidate_sha256": "5b5674acae85a906eb446975363db603a9fa09c8c2e6c9763663c4a3a4d6162e",
+        "mode": "independent_source_rows_with_fixed_ner_and_real_resolver",
+        "resolver_data": {
+          "index": 6595,
+          "non_unique_terms": 3366,
+          "texts": 11638,
+          "vstate": 6697,
+          "dibur_hamatchils": 1068507,
+          "passage": 14261,
+          "marked_up_text_chunks": 1420191,
+          "topics": 40632,
+          "topic_links": 810391
+        },
+        "source_heading_inputs": {}
+      },
+      "counts": {
+        "rows": 6,
+        "before": 8,
+        "after": 8,
+        "unchanged": 8
+      },
+      "features": {
+        "chapters": {
+          "rows": 6,
+          "before": 8,
+          "after": 8,
+          "unchanged": 8
+        },
+        "rif": {
+          "rows": 6,
+          "before": 8,
+          "after": 8,
+          "unchanged": 8
+        },
+        "sages": {
+          "rows": 6,
+          "before": 8,
+          "after": 8,
+          "unchanged": 8
+        },
+        "verse_lists": {
+          "rows": 6,
+          "before": 8,
+          "after": 8,
+          "unchanged": 8
+        }
+      },
+      "patterns": {},
+      "seconds": 0.15
+    }
+  },
+  "precision_review": {
+    "records": 538,
+    "verdicts": {
+      "accept": 534,
+      "uncertain": 4
+    },
+    "books": 147,
+    "unique_source_hashes": 449,
+    "selection": "full four-book additions, prior reviewed records retained only with identical source hash, deterministic hash-ordered samples with book diversity independently reviewed by three agents, and all 100 retained verse-list additions",
+    "rejected_sample_targets_retained": 0,
+    "blocked_rejected_sample_targets": 8,
+    "sample_file": "citation-recovery-v41-sample.json",
+    "sample_sha256": "5e4abc1f84228264c7a388e48122ffec7e88dfc3fe48a4fd4fd52efa48f981ca"
+  },
+  "artifacts": [
+    {
+      "path": "/Users/david/.cache/linker-citation-audit/checked-replay-0.jsonl.gz",
+      "sha256": "19a5485f221c1523ac92b75b756835d730b83bb69ae8a031e3de4767cf729cf4",
+      "input_ner_sha256": "5a94595dee7b6ce1496da2d1e31cf9cc85739d23bb0cc67dc3cb0729deb2cc29"
+    },
+    {
+      "path": "/Users/david/.cache/linker-citation-audit/checked-replay-1.jsonl.gz",
+      "sha256": "13f604e5ea45c9d0b1cff241e298f0dff356a25fc7c5d590b08a9901bf8c8ebf",
+      "input_ner_sha256": "5198d985fd6d4dd9bb206635397f67ff947565ec509c0018e74d89941604098d"
+    },
+    {
+      "path": "/Users/david/.cache/linker-citation-audit/checked-replay-2.jsonl.gz",
+      "sha256": "c4cbbda25e3a97a8e1bd64c17c6e9994c18aa07fe6efa298bbfff205b860bc9c",
+      "input_ner_sha256": "22f0fd712ab451ae83d04e507a1f37c610c51f45674bebb14f7a0639a5f53ee4"
+    }
+  ],
+  "limitations": [
+    "The corpus counts replay all selected candidate rows independently, not all books with complete ibid history. Do not add the delta to the published production total.",
+    "Four explicit printed source addresses remain semantically uncertain: two chapter/daf references and two verses with different Decalogue numbering. They are listed in the sample; no alternative address was invented.",
+    "Two-verse lists, abbreviated book aliases, potentially split chapter numerals and translation/commentary context are conservatively omitted.",
+    "Issue4484 remains unchanged; OTHER/CSV identifies the verse but does not identify the translator by a general text rule.",
+    "The original seforim.db was not modified; production requires full relink and import."
+  ]
+}
