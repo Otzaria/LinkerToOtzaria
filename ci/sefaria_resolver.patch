@@ -1,105 +1,3 @@
-diff --git a/sefaria/model/linker/ref_resolver.py b/sefaria/model/linker/ref_resolver.py
-index 882da4b..5f888d6 100644
---- a/sefaria/model/linker/ref_resolver.py
-+++ b/sefaria/model/linker/ref_resolver.py
-@@ -590,7 +590,7 @@ class RefResolver:
-             if len(context_full_matches) > 0:
-                 # assumption is we don't want refs that used context at book level, then didn't get refined more when considering context free
-                 # BUT did get refined more when considering context
--                context_free_matches = list(filter(lambda x: not (x.num_resolved(include={ContextPart}) > 0 and x.ref.normal() in refs_matched), context_free_matches))
-+                context_free_matches = list(filter(lambda x: not (x.num_resolved(include={ContextPart}) > 0 and x.ref is not None and x.ref.normal() in refs_matched), context_free_matches))
-             temp_matches += context_free_matches + context_full_matches
-         return ResolvedRefPruner.prune_refined_ref_part_matches(self._thoroughness, temp_matches)
- 
-@@ -943,6 +943,11 @@ class ResolvedRefPruner:
-         """
-         Applies some heuristics to remove false positives
-         """
-+        # A match whose Ref is detached from any live Index is unusable — every
-+        # downstream consumer (order_id, __hash__, normal, merge) crashes on it,
-+        # taking the whole line down. Drop such matches up-front.
-+        resolved_refs = [r for r in resolved_refs
-+                         if r.ref is None or r.ref.index is not None]
-         resolved_refs = ResolvedRefPruner.remove_incorrect_matches(resolved_refs)
-         if len(resolved_refs) == 0:
-             return resolved_refs
-diff --git a/sefaria/model/text.py b/sefaria/model/text.py
-index 74985d0..9b7ed96 100644
---- a/sefaria/model/text.py
-+++ b/sefaria/model/text.py
-@@ -3857,6 +3857,11 @@ class Ref(object, metaclass=RefCacheType):
-         r = self
-         while not r.is_segment_level():
-             sublen = ja.sub_array_length([s-1 for s in r.toSections],until_last_nonempty=True)
-+            if sublen is None:
-+                # Empty section in the state JA: there IS no last segment to pad to.
-+                # InputError is the linker's designed no-match path (see
-+                # ResolvedRefRefiner.refine) — a TypeError here crashed whole lines.
-+                raise InputError("Cannot pad to last segment of empty section: {}".format(r.normal()))
-             r = r.subref([sublen])
- 
-         return r
-diff --git a/sefaria/model/linker/referenceable_book_node.py b/sefaria/model/linker/referenceable_book_node.py
-index c6c3687..b252028 100644
---- a/sefaria/model/linker/referenceable_book_node.py
-+++ b/sefaria/model/linker/referenceable_book_node.py
-@@ -2,6 +2,8 @@ import dataclasses
- import copy
- import re
-+import atexit
- from collections import defaultdict
-+from functools import lru_cache
- from typing import Union, Optional
- from threading import Lock
- from sefaria.model import abstract as abst
-@@ -174,8 +175,7 @@ class NamedReferenceableBookNode(IndexNodeReferenceableBookNode):
-         # the schema node for this referenceable node has a dibur hamatchil child
-         if isinstance(thingy, schema.NumberedTitledTreeNode) and thingy.is_segment_level_dibur_hamatchil():
-             tref = self.ref().normal()
--            logger.info(f"Querying DH for {tref}")
--            return [DiburHamatchilNodeSet({"container_refs": tref})]
-+            return [_cached_dibur_hamatchil_nodes(tref)]
-         # the schema node for this referenceable is a JAN. JANs act as both named and numbered nodes
-         if isinstance(thingy, schema.JaggedArrayNode) and len(thingy.children) == 0:
-             return [NumberedReferenceableBookNode(thingy)]
-@@ -313,7 +313,7 @@ class NumberedReferenceableBookNode(IndexNodeReferenceableBookNode):
-             return []
-         children = []
-         if self._ja_node.is_segment_level_dibur_hamatchil():
--            children += [DiburHamatchilNodeSet({"container_refs": context_ref.normal()})]
-+            children += [_cached_dibur_hamatchil_nodes(context_ref.normal())]
-             if serial['depth'] == 1:
-                 return children
-         if context_ref is not None:
-@@ -516,2 +517,28 @@ PASSAGE_MATCHER = PassageMatcher()
-+@lru_cache(maxsize=1024)
-+def _cached_dibur_hamatchil_nodes(tref: str):
-+    """Materialize one immutable process-local Mongo result per container ref."""
-+    # DEBUG: one line per miss was 402k lines / 111 MB of a 123 MB relink log.
-+    logger.debug(f"Querying DH for {tref} (cache miss)")
-+    nodes = DiburHamatchilNodeSet({"container_refs": tref})
-+    # AbstractMongoSet otherwise keeps a live cursor until first iteration. Force
-+    # materialization before caching; subsequent iterations reuse its stable records.
-+    nodes.array()
-+    return nodes
-+
-+
-+def _log_dibur_hamatchil_cache_info():
-+    info = _cached_dibur_hamatchil_nodes.cache_info()
-+    logger.info(
-+        "DH cache summary",
-+        hits=info.hits,
-+        misses=info.misses,
-+        maxsize=info.maxsize,
-+        currsize=info.currsize,
-+    )
-+
-+
-+atexit.register(_log_dibur_hamatchil_cache_info)
-+
-+
- class DiburHamatchilNodeSet(abst.AbstractMongoSet, ReferenceableBookNode):
-     recordClass = DiburHamatchilNode
 diff --git a/sefaria/model/linker/match_template.py b/sefaria/model/linker/match_template.py
 index 799af90..4c0ca38 100644
 --- a/sefaria/model/linker/match_template.py
@@ -137,3 +35,333 @@ index 799af90..4c0ca38 100644
  
      @staticmethod
      def _merge_n_tries(*tries):
+diff --git a/sefaria/model/linker/ref_resolver.py b/sefaria/model/linker/ref_resolver.py
+index 882da4b..da5146b 100644
+--- a/sefaria/model/linker/ref_resolver.py
++++ b/sefaria/model/linker/ref_resolver.py
+@@ -306,6 +306,10 @@ class TermMatcher:
+     def __init__(self, lang: str, nonunique_terms: schema.NonUniqueTermSet) -> None:
+         self.lang = lang
+         self._str2term_map = defaultdict(list)
++        # Only context-free title lookup is cached. Never cache RawRef or a
++        # resolved answer: those depend on current-book/ibid mutable state.
++        self._term_match_cache = {}
++        self._term_match_hits = self._term_match_misses = 0
+         for term in nonunique_terms:
+             for title in term.get_titles(lang):
+                 self._str2term_map[title] += [term]
+@@ -314,7 +318,24 @@ class TermMatcher:
+         from sefaria.utils.hebrew import get_matches_with_prefixes
+ 
+         if ref_part.type != RefPartType.NAMED: return []
+-        return get_matches_with_prefixes(ref_part.text, lang=self.lang, matches_map=self._str2term_map)
++        key = (self.lang, ref_part.text)
++        if key in self._term_match_cache:
++            self._term_match_hits += 1
++            # Callers may change the list; cached containers are never exposed.
++            return list(self._term_match_cache[key])
++        self._term_match_misses += 1
++        matches = get_matches_with_prefixes(ref_part.text, lang=self.lang, matches_map=self._str2term_map)
++        # Bound keys and fanout as well as entry count. Large inputs are still
++        # resolved completely; they simply bypass this optional metadata cache.
++        if len(ref_part.text) <= 256 and len(matches) <= 1024:
++            if len(self._term_match_cache) >= 4096:
++                self._term_match_cache.pop(next(iter(self._term_match_cache)))
++            self._term_match_cache[key] = tuple(matches)
++        return matches
++
++    def term_match_cache_info(self):
++        return dict(hits=self._term_match_hits, misses=self._term_match_misses,
++                    size=len(self._term_match_cache), limit=4096)
+ 
+     def match_terms(self, ref_parts: List[RawRefPart]) -> List[schema.NonUniqueTerm]:
+         matches = []
+@@ -590,7 +611,7 @@ class RefResolver:
+             if len(context_full_matches) > 0:
+                 # assumption is we don't want refs that used context at book level, then didn't get refined more when considering context free
+                 # BUT did get refined more when considering context
+-                context_free_matches = list(filter(lambda x: not (x.num_resolved(include={ContextPart}) > 0 and x.ref.normal() in refs_matched), context_free_matches))
++                context_free_matches = list(filter(lambda x: not (x.num_resolved(include={ContextPart}) > 0 and x.ref is not None and x.ref.normal() in refs_matched), context_free_matches))
+             temp_matches += context_free_matches + context_full_matches
+         return ResolvedRefPruner.prune_refined_ref_part_matches(self._thoroughness, temp_matches)
+ 
+@@ -943,6 +964,11 @@ class ResolvedRefPruner:
+         """
+         Applies some heuristics to remove false positives
+         """
++        # A match whose Ref is detached from any live Index is unusable — every
++        # downstream consumer (order_id, __hash__, normal, merge) crashes on it,
++        # taking the whole line down. Drop such matches up-front.
++        resolved_refs = [r for r in resolved_refs
++                         if r.ref is None or r.ref.index is not None]
+         resolved_refs = ResolvedRefPruner.remove_incorrect_matches(resolved_refs)
+         if len(resolved_refs) == 0:
+             return resolved_refs
+diff --git a/sefaria/model/linker/referenceable_book_node.py b/sefaria/model/linker/referenceable_book_node.py
+index c6c3687..c8fc305 100644
+--- a/sefaria/model/linker/referenceable_book_node.py
++++ b/sefaria/model/linker/referenceable_book_node.py
+@@ -1,7 +1,9 @@
+ import dataclasses
+ import copy
+ import re
++import atexit
+ from collections import defaultdict
++from functools import lru_cache
+ from typing import Union, Optional
+ from threading import Lock
+ from sefaria.model import abstract as abst
+@@ -9,7 +11,7 @@ from sefaria.model import text
+ from sefaria.model import schema
+ from sefaria.model.passage import PassageSet, Passage
+ from sefaria.system.exceptions import InputError
+-from bisect import bisect_right
++from bisect import bisect_left, bisect_right
+ import structlog
+ 
+ from sefaria.utils.hebrew import hebrew_term
+@@ -174,8 +176,7 @@ class NamedReferenceableBookNode(IndexNodeReferenceableBookNode):
+         # the schema node for this referenceable node has a dibur hamatchil child
+         if isinstance(thingy, schema.NumberedTitledTreeNode) and thingy.is_segment_level_dibur_hamatchil():
+             tref = self.ref().normal()
+-            logger.info(f"Querying DH for {tref}")
+-            return [DiburHamatchilNodeSet({"container_refs": tref})]
++            return [_cached_dibur_hamatchil_nodes(tref)]
+         # the schema node for this referenceable is a JAN. JANs act as both named and numbered nodes
+         if isinstance(thingy, schema.JaggedArrayNode) and len(thingy.children) == 0:
+             return [NumberedReferenceableBookNode(thingy)]
+@@ -313,7 +314,7 @@ class NumberedReferenceableBookNode(IndexNodeReferenceableBookNode):
+             return []
+         children = []
+         if self._ja_node.is_segment_level_dibur_hamatchil():
+-            children += [DiburHamatchilNodeSet({"container_refs": context_ref.normal()})]
++            children += [_cached_dibur_hamatchil_nodes(context_ref.normal())]
+             if serial['depth'] == 1:
+                 return children
+         if context_ref is not None:
+@@ -500,10 +501,57 @@ class PassageMatcher:
+         for passage in passages:
+             for seg_tref in passage.ref_list:
+                 self._by_segment[seg_tref].append(passage)
+-                
++        # Canonical Ref.regex() at this pin starts with ^<escaped book>(...).
++        # A sorted literal-prefix index gives a superset; the unchanged regex is
++        # still the authority. Original ordinals preserve order and duplicates.
++        self._segment_candidates = tuple(sorted(
++            (key, ordinal) for ordinal, key in enumerate(self._by_segment)
++        ))
++
++    @staticmethod
++    def _has_book_prefix(pattern, prefix):
++        if not isinstance(prefix, str) or not prefix:
++            return False
++        opening = '^' + re.escape(prefix) + '('
++        if not pattern.startswith(opening):
++            return False
++        # Prove that this group covers the entire expression, rather than merely
++        # recognizing its first alternative. Exotic regex syntax falls back to
++        # the original scan; the pinned Ref.regex() uses this simple group form.
++        depth, escaped = 1, False
++        for offset in range(len(opening), len(pattern)):
++            char = pattern[offset]
++            if escaped:
++                escaped = False
++            elif char == '\\':
++                escaped = True
++            elif char == '[' or pattern.startswith('(?', offset):
++                return False
++            elif char == '(':
++                depth += 1
++            elif char == ')':
++                depth -= 1
++                if depth == 0:
++                    return offset == len(pattern) - 1
++        return False
++
+     def get_passages(self, ref: text.Ref) -> list[Passage]:
+-        reg = re.compile(ref.regex())
+-        matched_keys = [key for key in self._by_segment if re.search(reg, key)]
++        pattern = ref.regex()
++        reg = re.compile(pattern)
++        prefix = getattr(ref, 'book', '')
++        if self._has_book_prefix(pattern, prefix):
++            start = bisect_left(self._segment_candidates, (prefix, -1))
++            matches = []
++            for position in range(start, len(self._segment_candidates)):
++                key, ordinal = self._segment_candidates[position]
++                if not key.startswith(prefix):
++                    break
++                if reg.search(key):
++                    matches.append((ordinal, key))
++            matched_keys = [key for _ordinal, key in sorted(matches)]
++        else:
++            # Alternate/unsupported patterns keep the complete original scan.
++            matched_keys = [key for key in self._by_segment if reg.search(key)]
+         passages = []
+         for key in matched_keys:
+             passages.extend(self._by_segment[key])
+@@ -513,6 +561,32 @@ class PassageMatcher:
+ PASSAGE_MATCHER = PassageMatcher()
+ 
+ 
++@lru_cache(maxsize=1024)
++def _cached_dibur_hamatchil_nodes(tref: str):
++    """Materialize one immutable process-local Mongo result per container ref."""
++    # DEBUG: one line per miss was 402k lines / 111 MB of a 123 MB relink log.
++    logger.debug(f"Querying DH for {tref} (cache miss)")
++    nodes = DiburHamatchilNodeSet({"container_refs": tref})
++    # AbstractMongoSet otherwise keeps a live cursor until first iteration. Force
++    # materialization before caching; subsequent iterations reuse its stable records.
++    nodes.array()
++    return nodes
++
++
++def _log_dibur_hamatchil_cache_info():
++    info = _cached_dibur_hamatchil_nodes.cache_info()
++    logger.info(
++        "DH cache summary",
++        hits=info.hits,
++        misses=info.misses,
++        maxsize=info.maxsize,
++        currsize=info.currsize,
++    )
++
++
++atexit.register(_log_dibur_hamatchil_cache_info)
++
++
+ class DiburHamatchilNodeSet(abst.AbstractMongoSet, ReferenceableBookNode):
+     recordClass = DiburHamatchilNode
+ 
+diff --git a/sefaria/model/text.py b/sefaria/model/text.py
+index 74985d0..f64557e 100644
+--- a/sefaria/model/text.py
++++ b/sefaria/model/text.py
+@@ -2625,6 +2625,7 @@ class RefCacheType(type):
+         super(RefCacheType, cls).__init__(name, parents, dct)
+         cls.__tref_oref_map = OrderedDict()
+         cls.__index_tref_map = {}
++        cls.__cache_key_index = {}
+         cls._tref_oref_cache_limit = remoteConfigCache.get(REF_CACHE_LIMIT_KEY, 60000)
+ 
+     def _touch_cache_key(cls, key):
+@@ -2634,19 +2635,39 @@ class RefCacheType(type):
+             pass
+ 
+     def _set_cache_key(cls, key, value):
++        # Reverse membership must have the same lifetime as the bounded primary
++        # entry. The old append-only lists retained duplicate keys after eviction.
++        cls._drop_cache_key_metadata(key)
+         cls.__tref_oref_map[key] = value
++        title = value.index.title
++        cls.__cache_key_index[key] = title
++        cls.__index_tref_map.setdefault(title, set()).add(key)
+         cls._enforce_cache_limit()
+ 
++    def _drop_cache_key_metadata(cls, key):
++        title = cls.__cache_key_index.pop(key, None)
++        if title is None:
++            return
++        keys = cls.__index_tref_map.get(title)
++        if keys is not None:
++            keys.discard(key)
++            if not keys:
++                del cls.__index_tref_map[title]
++
+     def _enforce_cache_limit(cls):
+         limit = getattr(cls, "_tref_oref_cache_limit", None)
+         if not limit:
+             return
+         while len(cls.__tref_oref_map) > limit:
+-            cls.__tref_oref_map.popitem(last=False)
++            key, _value = cls.__tref_oref_map.popitem(last=False)
++            cls._drop_cache_key_metadata(key)
+ 
+     def cache_size(cls):
+         return len(cls.__tref_oref_map)
+ 
++    def cache_secondary_size(cls):
++        return len(cls.__cache_key_index)
++
+     def cache_size_bytes(cls):
+         from sefaria.utils.util import get_size
+         return get_size(cls.__tref_oref_map)
+@@ -2660,6 +2681,7 @@ class RefCacheType(type):
+     def clear_cache(cls):
+         cls.__tref_oref_map = OrderedDict()
+         cls.__index_tref_map = {}
++        cls.__cache_key_index = {}
+ 
+     def remove_index_from_cache(cls, index_title):
+         """
+@@ -2668,14 +2690,9 @@ class RefCacheType(type):
+         :param index_title:
+         :return:
+         """
+-        try:
+-            for tref in cls.__index_tref_map[index_title]:
+-                try:
+-                    del cls.__tref_oref_map[tref]
+-                except KeyError:
+-                    continue
+-        except KeyError:
+-            pass
++        for tref in tuple(cls.__index_tref_map.get(index_title, ())):
++            cls.__tref_oref_map.pop(tref, None)
++            cls._drop_cache_key_metadata(tref)
+ 
+     def __call__(cls, *args, **kwargs):
+         if len(args) == 1:
+@@ -2699,18 +2716,9 @@ class RefCacheType(type):
+                     cached = cls.__tref_oref_map[uid]
+                     cls._touch_cache_key(uid)
+                     cls._set_cache_key(tref, cached)
+-                    try:
+-                        cls.__index_tref_map[title] += [tref]
+-                    except KeyError:
+-                        cls.__index_tref_map[title] = [tref]
+                     return cached
+                 cls._set_cache_key(uid, result)
+                 cls._set_cache_key(tref, result)
+-                try:
+-                    cls.__index_tref_map[title] += [tref]
+-                except KeyError:
+-                    cls.__index_tref_map[title] = [tref]
+-                cls.__index_tref_map[title] += [uid]
+ 
+                 return result
+         elif obj_arg:
+@@ -2723,10 +2731,6 @@ class RefCacheType(type):
+                 cls._touch_cache_key(uid)
+                 return cached
+             cls._set_cache_key(uid, result)
+-            try:
+-                cls.__index_tref_map[title] += [uid]
+-            except KeyError:
+-                cls.__index_tref_map[title] = [uid]
+             return result
+         else:  # Default.  Shouldn't be used.
+             return super(RefCacheType, cls).__call__(*args, **kwargs)
+@@ -3792,7 +3796,9 @@ class Ref(object, metaclass=RefCacheType):
+             state_ja = self.get_state_ja(vstate=vstate)
+             return state_ja.subarray_with_ref(self).is_empty()
+ 
+-        return db.texts.count_documents(self.condition_query(lang)) == 0
++        # The predicate needs existence, not the total number of matching versions.
++        # Keep the exact condition query (and the vstate branch above) unchanged.
++        return db.texts.find_one(self.condition_query(lang), {"_id": 1}) is None
+ 
+     def word_count(self, lang="he"):
+         try:
+@@ -3857,6 +3863,11 @@ class Ref(object, metaclass=RefCacheType):
+         r = self
+         while not r.is_segment_level():
+             sublen = ja.sub_array_length([s-1 for s in r.toSections],until_last_nonempty=True)
++            if sublen is None:
++                # Empty section in the state JA: there IS no last segment to pad to.
++                # InputError is the linker's designed no-match path (see
++                # ResolvedRefRefiner.refine) — a TypeError here crashed whole lines.
++                raise InputError("Cannot pad to last segment of empty section: {}".format(r.normal()))
+             r = r.subref([sublen])
+ 
+         return r

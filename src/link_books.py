@@ -1845,17 +1845,72 @@ def book_lines(con, bk: BookKey) -> list[tuple[int, str, str]]:
     ).fetchall()
 
 
-def largest_books_first(books, eligible_line_counts):
+def verified_book_costs(path, eligible_line_counts, source_book_hashes, engine_fingerprint):
+    """Read optional scheduling hints; stale or incomplete samples cannot influence order.
+
+    This file is never an output/reuse authority. Missing, corrupt, duplicate or
+    oversized history simply falls back to the deterministic line-count order.
+    Exact engine, source and completed-line coverage exclude partial/retried work.
+    """
+    import json
+    import math
+
+    if not path or not engine_fingerprint:
+        return {}
+    try:
+        with open(path, "rb") as stream:
+            raw = stream.read(8 * 1024 * 1024 + 1)
+        if len(raw) > 8 * 1024 * 1024:
+            return {}
+        document = json.loads(raw)
+        rows = document.get("book_costs") if isinstance(document, dict) else None
+        if not isinstance(rows, list):
+            return {}
+        costs, seen, duplicates = {}, set(), set()
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            key = (row.get("source_name"), row.get("canonical_he_title"))
+            if not all(isinstance(part, str) for part in key):
+                continue
+            if key in seen:
+                duplicates.add(key)
+            seen.add(key)
+            seconds = row.get("worker_wall_seconds")
+            line_count = row.get("line_count")
+            if (key not in eligible_line_counts or row.get("complete") is not True
+                    or row.get("source_book_hash") != source_book_hashes.get(key)
+                    or not source_book_hashes.get(key)
+                    or row.get("engine_fingerprint") != engine_fingerprint
+                    or type(line_count) is not int or line_count != eligible_line_counts[key]
+                    or type(seconds) not in (int, float) or not math.isfinite(seconds)
+                    or seconds <= 0):
+                continue
+            costs[key] = float(seconds)
+        return {key: value for key, value in costs.items() if key not in duplicates}
+    except (OSError, ValueError, TypeError, OverflowError):
+        return {}
+
+
+def largest_books_first(books, eligible_line_counts, book_costs=None):
     """Deterministically start expensive CPU books early without rescanning SQLite."""
     wanted = {(book.source_name, book.canonical_he_title) for book in books}
     if set(eligible_line_counts) != wanted or any(
         type(value) is not int or value < 0 for value in eligible_line_counts.values()
     ):
         raise RuntimeError("could not size every requested resolver book")
+    # Unknown books use the observed median seconds per line. This preserves the
+    # old order when no valid measurements exist and keeps mixed predictions in
+    # the same unit. Never split a book or change its citation/ibid boundaries.
+    costs = book_costs or {}
+    rates = sorted(cost / eligible_line_counts[key] for key, cost in costs.items()
+                   if key in eligible_line_counts and eligible_line_counts[key] > 0)
+    rate = rates[len(rates) // 2] if rates else 1.0
     return sorted(
         books,
         key=lambda book: (
-            -eligible_line_counts[(book.source_name, book.canonical_he_title)],
+            -costs.get((book.source_name, book.canonical_he_title),
+                       eligible_line_counts[(book.source_name, book.canonical_he_title)] * rate),
             book.source_name,
             book.canonical_he_title,
         ),
@@ -2073,6 +2128,7 @@ def process_batch(
     context Sefaria cannot parse, for relative-citation recovery only.
     """
     started = time.perf_counter()
+    cpu_started = time.process_time()
     words = sum(len(content.split()) for _, content, _ in batch)
     context_objects = []
     for _line_index, _content, context_ref in batch:
@@ -2094,6 +2150,7 @@ def process_batch(
         if precomputed is not None:
             docs = resolve(lambda: precomputed.resolve_batch(
                 linker, bk, batch, batch_start, book_context_refs=context_objects,
+                metrics=metrics,
             ))
         else:
             docs = resolve(lambda: linker.bulk_link(
@@ -2480,15 +2537,30 @@ def process_batch(
     if metrics is not None:
         finished = time.perf_counter()
         metrics.update({
+            "source_name": bk.source_name,
+            "canonical_he_title": bk.canonical_he_title,
+            "event": "batch",
             "batch_start": batch_start,
+            "batch_end_line": batch[-1][0] if batch else None,
             "lines": len(batch),
             "chars": sum(len(content) for _, content, _ in batch),
             "words": words,
             "context_seconds": context_done - started,
             "resolve_seconds": resolve_done - context_done,
             "mapping_seconds": finished - resolve_done,
+            "process_cpu_seconds": time.process_time() - cpu_started,
             "links": len(records),
         })
+        for name in ("cache_size", "cache_secondary_size"):
+            getter = getattr(context_ref_factory, name, None)
+            if callable(getter):
+                metrics["ref_" + name] = getter()
+        resolver = getattr(linker, "_ref_resolver", None)
+        matcher_getter = getattr(resolver, "get_term_matcher", None)
+        matcher = matcher_getter() if callable(matcher_getter) else None
+        cache_info = getattr(matcher, "term_match_cache_info", None)
+        if callable(cache_info):
+            metrics["term_match_cache"] = cache_info()
     return records, words
 
 
@@ -3007,6 +3079,40 @@ def _tanakh_quote_books() -> tuple:
         return ()
     books = tuple((title, _hebrew_book_quote_text(title)) for title in titles)
     return books if all(corpus.strip() for _title, corpus in books) else ()
+
+
+_QUOTE_OCCURRENCE_CORPUS = None
+_QUOTE_OCCURRENCE_CACHE = collections.OrderedDict()
+
+
+def _tanakh_quote_occurrences(quote):
+    """Exact bounded memoization of the old complete-corpus uniqueness scan.
+
+    Duplicate occurrences within one book deliberately appear twice. Corpus
+    identity is checked on each call, including after reloads and test fixtures;
+    no final resolution or citation-history-dependent decision is cached.
+    """
+    global _QUOTE_OCCURRENCE_CORPUS
+    books = _tanakh_quote_books()
+    if books is not _QUOTE_OCCURRENCE_CORPUS:
+        _QUOTE_OCCURRENCE_CACHE.clear()
+        _QUOTE_OCCURRENCE_CORPUS = books
+    if quote in _QUOTE_OCCURRENCE_CACHE:
+        _QUOTE_OCCURRENCE_CACHE.move_to_end(quote)
+        return _QUOTE_OCCURRENCE_CACHE[quote]
+    found = []
+    for title, corpus in books:
+        at = corpus.find(quote)
+        if at >= 0:
+            found.append(title)
+            if corpus.find(quote, at + 1) >= 0:
+                found.append(title)
+    result = tuple(found)
+    if len(quote) <= 2048:
+        _QUOTE_OCCURRENCE_CACHE[quote] = result
+        if len(_QUOTE_OCCURRENCE_CACHE) > 4096:
+            _QUOTE_OCCURRENCE_CACHE.popitem(last=False)
+    return result
 
 
 def adjoining_quote_words(content, start, end):
@@ -5183,13 +5289,7 @@ def quoted_biblical_ibid_ref(linker, rr, content, start, end, ref_factory):
         return None
     distinctive = {}
     for quote in quotes:
-        found = []
-        for title, corpus in _tanakh_quote_books():
-            at = corpus.find(quote)
-            if at >= 0:
-                found.append(title)
-                if corpus.find(quote, at + 1) >= 0:
-                    found.append(title)
+        found = _tanakh_quote_occurrences(quote)
         if len(found) == 1:
             distinctive.setdefault(found[0], set()).add(quote)
     if len(distinctive) != 1:
@@ -5874,12 +5974,31 @@ def _printed_owner_before(prefix, start):
     return False
 
 
+@functools.lru_cache(maxsize=128)
+def _tractate_scope_pattern(aliases):
+    names = '|'.join(re.escape(_plain_quotes(alias)) for alias in sorted(aliases, key=len, reverse=True))
+    return re.compile(rf'(?<![א-ת])ו?[בדלמכ]?(?:מסכת\s+)?(?:{names})(?![א-ת])')
+
+
+@functools.lru_cache(maxsize=2048)
+def _chapter_lead_patterns(alias):
+    escaped = re.escape(_plain_quotes(alias))
+    return (re.compile(rf'(.+?)\s+ד?(?:מסכת\s+)?{escaped}'),
+            re.compile(rf'ו?[במדל]?(?:מסכת\s+)?{escaped}\s+(.+)'))
+
+
+@functools.lru_cache(maxsize=2048)
+def _chapter_proof_patterns(alias):
+    escaped = re.escape(_NIQQUD_RE.sub('', _plain_quotes(_QUOTE_HTML_TAG_RE.sub(' ', alias))))
+    return (re.compile(rf'(?<![א-ת])(?:ו?[במדל])?{escaped}(?![א-ת])'),
+            re.compile(rf'(?:ד|במסכת\s+){escaped}(?![א-ת])'))
+
+
 def _printed_tractates_in_scope(scope, include_direct_addresses, *, all_works=False):
     prefix = _NIQQUD_RE.sub('', _plain_quotes(_QUOTE_HTML_TAG_RE.sub(' ', scope)))
     last, titles = -1, set()
     for title, aliases, _ in _bavli_chapter_books():
-        names = '|'.join(re.escape(_plain_quotes(alias)) for alias in sorted(aliases, key=len, reverse=True))
-        for match in re.finditer(rf'(?<![א-ת])ו?[בדלמכ]?(?:מסכת\s+)?(?:{names})(?![א-ת])', prefix):
+        for match in _tractate_scope_pattern(tuple(aliases)).finditer(prefix):
             tail = prefix[match.end():].lstrip()
             if include_direct_addresses:
                 tail = tail.lstrip(',').lstrip()
@@ -5984,9 +6103,9 @@ def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
     explicit_leads = collections.defaultdict(set)
     for title, aliases, _ in books:
         for alias in aliases:
-            escaped = re.escape(_plain_quotes(alias))
-            after = re.fullmatch(rf'(.+?)\s+ד?(?:מסכת\s+)?{escaped}', lead)
-            before = re.fullmatch(rf'ו?[במדל]?(?:מסכת\s+)?{escaped}\s+(.+)', lead)
+            after_pattern, before_pattern = _chapter_lead_patterns(alias)
+            after = after_pattern.fullmatch(lead)
+            before = before_pattern.fullmatch(lead)
             for match in (after, before):
                 if match and _chapter_marker(match[1]):
                     explicit_leads[title].update(chapter_lead_names(match[1]))
@@ -6140,9 +6259,8 @@ def chapter_book_is_proven(ref, anchor, tail, source_ref=None) -> bool:
     explicit = set()
     for title, aliases, _ in books:
         for alias in aliases:
-            escaped = re.escape(plain(alias))
-            if (re.search(rf'(?<![א-ת])(?:ו?[במדל])?{escaped}(?![א-ת])', text)
-                    or re.match(rf'(?:ד|במסכת\s+){escaped}(?![א-ת])', after)):
+            inside_pattern, following_pattern = _chapter_proof_patterns(alias)
+            if (inside_pattern.search(text) or following_pattern.match(after)):
                 explicit.add(title)
     if explicit:
         return explicit == target
@@ -6325,6 +6443,28 @@ def book_line_plan(bk, lines, item, precomputed):
     return ner_indices, reuse, stateful_ibid
 
 
+class _CitationOnlyEntityResolver:
+    def bulk_resolve(self, *_args, **_kwargs):
+        raise RuntimeError("citation-only linker cannot resolve named entities")
+
+
+def build_citation_linker(library=None):
+    """Build the pinned citation pipeline without loading unused person/topic data.
+
+    Keep the original recognizer, reference resolver and category resolver. The
+    explicit sentinel makes an accidental future non-citation request fail
+    loudly instead of returning an incomplete result.
+    """
+    if library is None:
+        from sefaria.model import library
+    from sefaria.model.linker.linker import Linker
+
+    return Linker(library._build_named_entity_recognizer("he"),
+                  library._build_ref_resolver("he"),
+                  _CitationOnlyEntityResolver(),
+                  library._build_category_resolver("he"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--snapshot", required=True, help="lines_snapshot.db from dumpLines")
@@ -6378,11 +6518,18 @@ def main():
         with open(os.path.join(run, "logs", "skipped_lines.log"), "a", encoding="utf-8") as f:
             f.write(line + "\n")
 
+    worker_generation = None
+
     def metric_log(value):
         import json as _json
         payload = {
             "unix": time.time(),
             "worker": args.label,
+            "pid": os.getpid(),
+            "worker_generation": worker_generation,
+            "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+            "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+            "linker_commit": os.environ.get("GITHUB_SHA", ""),
             **value,
         }
         with open(
@@ -6399,7 +6546,7 @@ def main():
     django.setup()
     quiet_sefaria_linker_logs()
     from sefaria.model import Ref, library
-    linker = library.get_linker("he")
+    linker = build_citation_linker(library)
 
     con = sqlite3.connect(f"file:{args.snapshot}?mode=ro", uri=True)
     validate_snapshot_contract(con)
@@ -6479,18 +6626,22 @@ def main():
             expected_batch_lines=BATCH_LINES,
             expected_batch_chars=BATCH_CHARS,
         )
-        books = largest_books_first(
-            books,
-            {
-                key: manifest["eligible_line_count"]
-                for key, manifest in precomputed.books.items()
-            },
+        eligible_line_counts = {
+            key: manifest["eligible_line_count"] for key, manifest in precomputed.books.items()
+        }
+        book_costs = verified_book_costs(
+            os.environ.get("LINKER_COST_HISTORY"), eligible_line_counts,
+            expected_hashes, args.expected_engine_fingerprint,
         )
+        books = largest_books_first(books, eligible_line_counts, book_costs)
+        log(f"resolver scheduling: {len(book_costs)} verified historical book cost(s)")
         log(f"verified raw-NER handoff for {len(books)} changed book(s); live GPU disabled")
     log(f"worker up: {len(books)} books in snapshot, bavli_convention={_BAVLI_CONVENTION}")
 
     def _worker_loop():
         """One worker life: claim, link and mark books until none remain."""
+        nonlocal worker_generation
+        worker_generation = uuid.uuid4().hex
         heavy_phase = False
         # Idle-recycle decisions are relative to this life's baseline: an absolute
         # threshold below a fresh image's own footprint would recycle forever.
@@ -6815,11 +6966,26 @@ def main():
                     # two 2026-09-06 relinks (see linker_artifact.remove_artifact).
                     if record_count == 0:
                         remove_artifact(out_path)
-                    if not mark_done(run, cid):
+                    newly_done = mark_done(run, cid)
+                    if not newly_done:
                         log(
                             f"WARNING: {bk.source_name}/{bk.canonical_he_title!r} was already "
                             "marked done — the exclusive book claim did not hold"
                         )
+                    elif precomputed is not None:
+                        manifest = precomputed.books[(bk.source_name, bk.canonical_he_title)]
+                        metric_log({
+                            "event": "book_done",
+                            "source_name": bk.source_name,
+                            "canonical_he_title": bk.canonical_he_title,
+                            "source_book_hash": manifest["source_book_hash"],
+                            "engine_fingerprint": precomputed.engine_fingerprint,
+                            "total_book_lines": len(lines),
+                            "eligible_line_count": manifest["eligible_line_count"],
+                            # A diagnostic elapsed span, not added to batch sums.
+                            "book_elapsed_s": time.time() - t0,
+                            "links": record_count,
+                        })
                     import shutil
                     # Shards stay for the run in the raw-NER path: they are the local
                     # checkpoint's resumable state, and the next invocation resets them.
