@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Otzaria/LinkerToOtzaria/schema/relink_benchmark.schema.json",
+  "title": "Pinned paired relink benchmark manifest v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "profile", "dataset_class", "cache_mode", "hardware_profile", "identities", "files", "corpus", "output", "baseline", "candidate"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "profile": {"enum": ["cpu-fixed-ner", "gpu-raw", "end-to-end"]},
+    "dataset_class": {"enum": ["fixture", "production"]},
+    "cache_mode": {"enum": ["process-cold", "warm", "explicit-reset"]},
+    "hardware_profile": {"enum": ["local", "oracle", "server"]},
+    "identities": {"type": "object", "additionalProperties": false,
+      "required": ["snapshot_sha256", "model_sha256", "tokenizer_sha256", "normalizer_sha256", "resolver_dump_sha256", "baseline_revision", "candidate_revision"],
+      "properties": {"snapshot_sha256": {"$ref": "#/$defs/sha256"}, "model_sha256": {"$ref": "#/$defs/sha256"},
+        "tokenizer_sha256": {"$ref": "#/$defs/sha256"}, "normalizer_sha256": {"$ref": "#/$defs/sha256"},
+        "resolver_dump_sha256": {"$ref": "#/$defs/sha256"}, "baseline_revision": {"type": "string", "pattern": "^[0-9a-f]{40,64}$"},
+        "candidate_revision": {"type": "string", "pattern": "^[0-9a-f]{40,64}$"}}},
+    "files": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false,
+      "required": ["path", "sha256", "role"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha256"}, "role": {"type": "string", "minLength": 1}}}},
+    "corpus": {"type": "string", "minLength": 1},
+    "output": {"type": "object", "additionalProperties": false, "required": ["kind", "path"],
+      "properties": {"kind": {"enum": ["artifacts", "raw-ner", "ner-batches"]}, "path": {"type": "string", "minLength": 1}, "allow_empty": {"type": "boolean"}}},
+    "baseline": {"$ref": "#/$defs/command"}, "candidate": {"$ref": "#/$defs/command"},
+    "workers": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 1, "maximum": 256}},
+    "repetitions": {"type": "integer", "minimum": 1, "maximum": 100, "default": 3},
+    "timeout_seconds": {"type": "number", "exclusiveMinimum": 0, "default": 3600},
+    "max_wall_ratio": {"type": "number", "exclusiveMinimum": 0, "default": 1.1},
+    "max_rss_bytes": {"type": "integer", "minimum": 1},
+    "faults": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+      "required": ["name", "kind", "resume_argv"], "properties": {"name": {"type": "string", "pattern": "^[a-z0-9_-]+$"},
+        "kind": {"enum": ["kill-process-group", "address-space-limit"]}, "resume_argv": {"$ref": "#/$defs/argv"},
+        "after_seconds": {"type": "number", "exclusiveMinimum": 0}, "address_space_bytes": {"type": "integer", "minimum": 1}}}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "argv": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "command": {"type": "object", "additionalProperties": false, "required": ["argv"],
+      "properties": {"argv": {"$ref": "#/$defs/argv"}, "cwd": {"type": "string"}, "env": {"type": "object", "additionalProperties": {"type": "string"}}}}
+  }
+}

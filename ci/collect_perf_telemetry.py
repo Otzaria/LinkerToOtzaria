@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import signal
 import subprocess
@@ -60,6 +61,56 @@ def _process_io(pid):
         return {}
 
 
+def _process_resources(pid, proc_root=Path("/proc"), clock_ticks=None):
+    """Own CPU counters (not children), bound to PID birth to avoid PID reuse.
+
+    smaps_rollup is optional/permission dependent; missing is never reported as zero.
+    The CPU delta between samples is a lower bound: short-lived unsampled children
+    are deliberately not invented. Batch process_time counters complement it.
+    """
+    values = {}
+    try:
+        fields = (proc_root / str(pid) / "stat").read_text().rsplit(")", 1)[1].split()
+        ticks = clock_ticks or os.sysconf("SC_CLK_TCK")
+        values.update(process_start_ticks=int(fields[19]),
+                      process_cpu_seconds=(int(fields[11]) + int(fields[12])) / ticks)
+    except (OSError, ValueError, IndexError):
+        pass
+    try:
+        fields = {}
+        for line in (proc_root / str(pid) / "smaps_rollup").read_text().splitlines():
+            key, _, value = line.partition(":")
+            if key in {"Pss", "Private_Clean", "Private_Dirty", "Private_Hugetlb"}:
+                fields[key] = int(value.split()[0])
+        if "Pss" in fields:
+            values["pss_kib"] = fields["Pss"]
+        if "Private_Clean" in fields and "Private_Dirty" in fields:
+            values["private_kib"] = sum(v for k, v in fields.items() if k.startswith("Private_"))
+    except (OSError, ValueError, IndexError):
+        pass
+    return values
+
+
+class ProcessDeltas:
+    def __init__(self):
+        self.previous = {}
+
+    def sample(self, rows, monotonic):
+        current = {}
+        for row in rows:
+            if not {"pid", "process_start_ticks", "process_cpu_seconds"} <= row.keys():
+                continue
+            key = (row["pid"], row["process_start_ticks"])
+            current[key] = (monotonic, row["process_cpu_seconds"])
+            old = self.previous.get(key)
+            if old and monotonic > old[0] and row["process_cpu_seconds"] >= old[1]:
+                delta = row["process_cpu_seconds"] - old[1]
+                row["cpu_seconds_delta"] = delta
+                row["cpu_interval_percent"] = 100 * delta / (monotonic - old[0])
+        self.previous = current
+        return rows
+
+
 def _linker_processes():
     output = subprocess.check_output(
         ["ps", "-eo", "pid=,ppid=,pcpu=,rss=,comm=,args="],
@@ -78,10 +129,12 @@ def _linker_processes():
             "pid": int(parts[0]),
             "ppid": int(parts[1]),
             "cpu_percent": float(parts[2]),
+            "cpu_percent_basis": "ps_lifetime_average_not_interval",
             "rss_kib": int(parts[3]),
             "command": parts[4],
             "args": parts[5][:300],
             **_process_io(int(parts[0])),
+            **_process_resources(int(parts[0])),
         })
     return rows
 
@@ -120,12 +173,13 @@ def _as_number(value):
     if isinstance(value, bool) or value is None:
         return None
     if isinstance(value, (int, float)):
-        return float(value)
+        return float(value) if math.isfinite(value) else None
     if isinstance(value, str):
         text = value.strip().rstrip("%").strip()
         text = text.split()[0] if text.split() else ""
         try:
-            return float(text)
+            number = float(text)
+            return number if math.isfinite(number) else None
         except ValueError:
             return None
     return None
@@ -340,7 +394,51 @@ def parse_nvidia_smi(stdout):
     return best
 
 
-def gpu_sources(run=_run_tool, sysfs_root=SYSFS_DRM_ROOT):
+def parse_windows_gpu(stdout):
+    """WSL host PDH counters, labelled as busiest physical engine, not kernel time.
+
+    Sum processes on each physical engine, then choose the busiest engine on the
+    selected adapter. Taking max process utilization understates shared engines;
+    summing *different* engines overstates utilization. Memory belongs to the same
+    adapter. Windows-wide activity can include other applications, explicitly.
+    """
+    import re
+    try:
+        payload = json.loads(stdout.lstrip("\ufeff"))
+    except (TypeError, ValueError):
+        return None
+    rows = payload if isinstance(payload, list) else [payload]
+    engines, memory = {}, {}
+    selected = os.environ.get("LINKER_WSL_GPU_DEVICE", "")
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        instance = str(row.get("InstanceName", "")).lower()
+        match = re.search(r"(luid_[^_]+_[^_]+_phys_\d+)", instance)
+        value = _as_number(row.get("CookedValue"))
+        if not match or value is None or value < 0:
+            continue
+        device = match.group(1)
+        if selected and device != selected.lower():
+            continue
+        engine = re.search(r"_eng_(\d+)_", instance)
+        if engine and str(row.get("Kind", "")) == "engine":
+            key = (device, engine.group(1))
+            engines[key] = engines.get(key, 0.0) + value
+        elif row.get("Kind") == "memory":
+            memory[device] = value
+    if not engines:
+        return None
+    (device, engine), util = max(engines.items(), key=lambda pair: pair[1])
+    result = {"source": "windows-pdh", "device": device, "engine": engine,
+              "util_pct": _number(min(util, 100.0)),
+              "utilization_basis": "busiest_engine_sum_all_windows_processes"}
+    if device in memory:
+        result["mem_used_mb"] = _number(memory[device] / (1024 * 1024))
+    return result
+
+
+def gpu_sources(run=_run_tool, sysfs_root=SYSFS_DRM_ROOT, wsl=None):
     """The probe order: the AMD tools this host is built around, then the driver's own
     sysfs counter, then nvidia-smi for a GPU runner that is not AMD at all."""
     def command_source(name, argv, parse):
@@ -364,7 +462,7 @@ def gpu_sources(run=_run_tool, sysfs_root=SYSFS_DRM_ROOT):
             return reading, None
         return None, f"sysfs: no {sysfs_root}/card*/device/gpu_busy_percent"
 
-    return [
+    sources = [
         command_source(
             "rocm-smi",
             ["rocm-smi", "--showuse", "--showmeminfo", "vram", "--json"],
@@ -382,6 +480,22 @@ def gpu_sources(run=_run_tool, sysfs_root=SYSFS_DRM_ROOT):
             parse_nvidia_smi,
         ),
     ]
+    if wsl is None:
+        wsl = Path("/dev/dxg").exists()
+    if wsl:
+        # Built-in Windows counters work when ROCm-for-WSL has no DRM/sysfs driver.
+        # The command is fixed; no shell or input interpolation is involved.
+        script = (
+            "$ErrorActionPreference='Stop'; $r=@(); "
+            "foreach($s in (Get-Counter '\\GPU Engine(*)\\Utilization Percentage').CounterSamples) "
+            "{$r += @{Kind='engine';InstanceName=$s.InstanceName;CookedValue=$s.CookedValue}}; "
+            "try {foreach($s in (Get-Counter '\\GPU Adapter Memory(*)\\Dedicated Usage').CounterSamples) "
+            "{$r += @{Kind='memory';InstanceName=$s.InstanceName;CookedValue=$s.CookedValue}}} catch {}; "
+            "ConvertTo-Json -InputObject $r -Compress"
+        )
+        sources.append(command_source("windows-pdh", ["powershell.exe", "-NoProfile",
+                               "-NonInteractive", "-Command", script], parse_windows_gpu))
+    return sources
 
 
 class GpuTelemetry:
@@ -459,6 +573,7 @@ def main():
     previous_sample = time.monotonic()
     samples = 0
     cpu_sum = 0.0
+    process_deltas = ProcessDeltas()
     with output.open("a", encoding="utf-8") as stream:
         while not STOP:
             started = time.monotonic()
@@ -478,12 +593,17 @@ def main():
             previous_disk = current_disk
             previous_sample = now
             try:
-                processes = _linker_processes()
+                processes = process_deltas.sample(_linker_processes(), now)
             except (OSError, ValueError, subprocess.SubprocessError) as error:
                 processes = [{"error": f"{type(error).__name__}: {error}"}]
             record = {
                 "type": "sample",
                 "unix": time.time(),
+                "interval_seconds": elapsed,
+                "logical_cpu_count": os.cpu_count(),
+                "run_id": os.environ.get("GITHUB_RUN_ID"),
+                "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+                "linker_commit": os.environ.get("GITHUB_SHA"),
                 "loadavg": os.getloadavg(),
                 "host_cpu_percent": cpu_percent,
                 "disk_read_bytes_per_second": disk_read_bps,
