@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "local": {
+      "description": "Production WSL/ROCm CPU phase after unloading the GPU",
+      "workers": 12,
+      "pool": true,
+      "benchmark_workers": [1, 4, 8, 12],
+      "min_memory_bytes": 40000000000,
+      "native_threads": 1,
+      "private_cap_bytes": 1200000000,
+      "heavy_growth_bytes": 800000000,
+      "heavy_slots": 2,
+      "heavy_private_cap_bytes": 5000000000,
+      "address_space_bytes": 14000000000,
+      "heavy_address_space_bytes": 26000000000,
+      "soft_floor_bytes": 10000000000,
+      "hard_floor_bytes": 6000000000,
+      "production_qualified": true
+    },
+    "oracle": {
+      "description": "Existing bounded Oracle resolver profile; pool requires separate qualification",
+      "workers": 2,
+      "pool": false,
+      "benchmark_workers": [1, 2],
+      "min_memory_bytes": 16000000000,
+      "native_threads": 1,
+      "production_qualified": true
+    },
+    "server": {
+      "description": "Existing standalone legacy combined server profile (serial uses oracle workers)",
+      "workers": 3,
+      "pool": false,
+      "benchmark_workers": [1, 2, 3],
+      "min_memory_bytes": 20000000000,
+      "native_threads": 1,
+      "production_qualified": true
+    },
+    "local_overlap_experiment": {
+      "description": "Bounded overlap experiment; not selected by production workflows",
+      "workers": 4,
+      "pool": true,
+      "benchmark_workers": [1, 2, 4],
+      "min_memory_bytes": 40000000000,
+      "native_threads": 1,
+      "private_cap_bytes": 1200000000,
+      "heavy_growth_bytes": 800000000,
+      "heavy_slots": 1,
+      "heavy_private_cap_bytes": 5000000000,
+      "address_space_bytes": 14000000000,
+      "heavy_address_space_bytes": 26000000000,
+      "soft_floor_bytes": 14000000000,
+      "hard_floor_bytes": 10000000000,
+      "production_qualified": false
+    }
+  }
+}

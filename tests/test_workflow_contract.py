@@ -424,7 +424,9 @@ class RelinkWorkflowContractTest(unittest.TestCase):
         # hand it the exact coordinates — above all THIS Linker commit.
         self.assertIn('python3 ci/validate_local_checkpoint_source.py "$source_json"', workflow)
         self.assertIn('--request-id "$RELINK_REQUEST_ID"', workflow)
-        self.assertIn('--parent-run-attempt "$PARENT_RUN_ATTEMPT"', workflow)
+        self.assertIn('--parent-run-attempt "${PARENT_RUN_ATTEMPT:-0}"', workflow)
+        self.assertIn('--topology "$([ -n "$LIBRARY_RUN_ID" ] && echo serial || echo standalone)"', workflow)
+        self.assertIn("standalone recovery requires exact local checkpoint coordinates and pinned snapshot/Sefaria digests", workflow)
         self.assertIn('--head-sha "$GITHUB_SHA"', workflow)
         guard = (
             Path(__file__).parents[1] / "ci/validate_local_checkpoint_source.py"
