@@ -57,6 +57,24 @@ def runtime_identity(require_gpu=False):
     }
 
 
+def inference_settings(environ):
+    """Bind numerical/model grouping settings, never run IDs or cache locations."""
+    exact = {
+        "NER_WORKERS", "NER_THREADS", "CUDA_VISIBLE_DEVICES",
+        "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+        "NUMEXPR_NUM_THREADS",
+    }
+    prefixes = (
+        "LINKER_NER_ENTITY_", "LINKER_NER_REF_", "LINKER_NER_MODEL_",
+        "LINKER_NER_MICROBATCH_", "CUBLAS_", "CUDNN_", "CUPY_",
+        "HIP_", "ROCR_", "NVIDIA_",
+    )
+    settings = {key: value for key, value in sorted(environ.items())
+                if key in exact or key.startswith(prefixes)}
+    settings["hash_seed"] = environ.get("PYTHONHASHSEED", "unset")
+    return settings
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", required=True, type=Path)
@@ -83,26 +101,22 @@ def main():
     ner_sources = [
         "ci/gpu_server_microbatch.py", "ci/gpu_server_microbatch.patch",
         "ci/gpu_inference.py", "src/raw_ner_cache.py", "src/stage_identity.py",
+        "ci/write_stage_fingerprints.py",
     ]
     resolution_sources = [
         "src/link_books.py", "src/ner_handoff.py", "src/line_baseline.py",
-        "src/incremental.py", "ci/sefaria_resolver.patch",
+        "src/incremental.py", "src/plan_cache.py", "ci/sefaria_resolver.patch",
     ]
     # Include any maintained resolver helper even when the overlay is split later.
     resolution_sources.extend(str(path.relative_to(args.repo))
                               for path in sorted((args.repo / "src").glob("cpu_*.py")))
-    settings = {key: value for key, value in sorted(os.environ.items())
-                if key.startswith(("LINKER_NER_", "NER_", "CUBLAS_", "CUDNN_", "HIP_", "ROCR_"))
-                and key not in {
-                    "LINKER_NER_STAGE_FINGERPRINT", "LINKER_NER_SERVICE_ID",
-                    "LINKER_NER_SCOPE", "LINKER_NER_SCOPE_MODE",
-                }}
-    settings["hash_seed"] = os.environ.get("PYTHONHASHSEED", "unset")
+    settings = inference_settings(os.environ)
     document = build_stage_identities(
         normalization={
             "upstream": components["sefaria"],
             "source_sha256": sha(args.sefaria_root / "sefaria/helper/normalization.py"),
             "producer_normalizer": function_sha(args.repo / "src/precompute_ner.py", "build_producer_normalizer"),
+            "producer_runtime": components["python_runtime"],
             "steps": list(NORMALIZER_STEPS), "runtime": runtime,
         },
         ner={
