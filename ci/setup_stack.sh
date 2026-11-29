@@ -360,10 +360,20 @@ if [ ! -f "$MODELS/.ready" ]; then
   rm -f "$MODELS/linker_models.tar.gz"
   touch "$MODELS/.ready"
 fi
-model_path() { find "$MODELS/$1_pkg/$1" -maxdepth 1 -mindepth 1 -type d -name "$1-*" | head -1; }
-REF_MODEL=$(model_path he_ref_ner)
-SUBREF_MODEL=$(model_path he_subref_ner)
-[ -n "$REF_MODEL" ] && [ -n "$SUBREF_MODEL" ] || { echo "::error::model dirs not found after unzip"; exit 1; }
+# A .ready marker does not prove the extracted tokenizer/config/weight bytes.
+# Verify the immutable wheels and the actual loaded trees before starting models.
+(cd "$MODELS" && sha256sum -c EXPECTED_SHA256.txt)
+python3 "${LINKER_REPO:-$PWD}/ci/model_identity.py" --models-root "$MODELS" \
+  --output "$STACK/model_identity.json" >/dev/null
+REF_MODEL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["he_ref_ner"]["path"])' "$STACK/model_identity.json")
+SUBREF_MODEL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["he_subref_ner"]["path"])' "$STACK/model_identity.json")
+MODEL_CONTENT_ID=$(python3 - "$STACK/model_identity.json" <<'PY'
+import hashlib, json, sys
+value = json.load(open(sys.argv[1]))
+content = {name: {key: row[key] for key in ("wheel_sha256", "tree_sha256")} for name, row in value.items()}
+print(hashlib.sha256(json.dumps(content, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16])
+PY
+)
 
 # ── 5. gpu-server venv + generated config + gunicorn on :5051 ────────────────
 # app/local_config.py is generated here (it is machine-specific, never committed).
@@ -497,7 +507,7 @@ NER_IMPLEMENTATION_ID=$(
     env | LC_ALL=C sort | grep -E '^LINKER_NER_(REF_|ENTITY_|MODEL_|MICROBATCH_|REQUEST_)[A-Z_]+=' || true
   } | sha256sum | cut -c1-16
 )
-NER_ID="$MODELS_TAG:$GPU_SOURCE_ID:$NER_IMPLEMENTATION_ID:w$GUNICORN_WORKERS:t$NER_THREADS:b$MICROBATCH_TEXTS:q$MICROBATCH_WAIT_MS:r$NER_REQUEST_TIMEOUT_SECONDS"
+NER_ID="$MODELS_TAG:$MODEL_CONTENT_ID:$GPU_SOURCE_ID:$NER_IMPLEMENTATION_ID:w$GUNICORN_WORKERS:t$NER_THREADS:b$MICROBATCH_TEXTS:q$MICROBATCH_WAIT_MS:r$NER_REQUEST_TIMEOUT_SECONDS"
 export LINKER_NER_SERVICE_ID="$NER_ID"
 printf '%s\n' "$NER_ID" > "$STACK/ner_service_identity.txt"
 NER_MARKER="$CACHE/.ner-identity"
@@ -590,6 +600,7 @@ fi
     "${LINKER_REPO:-$PWD}/src/raw_ner_cache.py" \
     "${LINKER_REPO:-$PWD}/src/stage_identity.py" \
     "${LINKER_REPO:-$PWD}/src/plan_cache.py" \
+    "${LINKER_REPO:-$PWD}/ci/model_identity.py" \
     "${LINKER_REPO:-$PWD}/ci/write_stage_fingerprints.py" \
     "${LINKER_REPO:-$PWD}/ci/gpu_inference.py" \
     "${LINKER_REPO:-$PWD}/ci/gpu_server_microbatch.py" \

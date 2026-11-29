@@ -22,6 +22,7 @@ ENGINE_SRC_FILES = (
     "src/raw_ner_cache.py",
     "src/stage_identity.py",
     "src/plan_cache.py",
+    "ci/model_identity.py",
     "ci/write_stage_fingerprints.py",
     "ci/gpu_inference.py",
     "ci/gpu_server_microbatch.py",

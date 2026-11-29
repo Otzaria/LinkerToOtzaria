@@ -13,8 +13,10 @@ import platform
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stage_identity import NORMALIZER_STEPS, build_stage_identities
 from ner_handoff import write_json_atomic
+from model_identity import verify_models
 
 
 def sha(path):
@@ -112,17 +114,14 @@ def main():
         if not separator or not value or key in components:
             raise RuntimeError("invalid or duplicate engine component")
         components[key] = value
-    weights = {}
-    for name in ("he_ref_ner", "he_subref_ner"):
-        paths = sorted(args.models_root.rglob(f"{name}-*.whl"))
-        if len(paths) != 1:
-            raise RuntimeError(f"expected exactly one immutable {name} wheel")
-        weights[name] = sha(paths[0])
+    verified_models = verify_models(args.models_root)
+    weights = {name: {key: value[key] for key in ("wheel_sha256", "tree_sha256")}
+               for name, value in verified_models.items()}
     runtime = runtime_identity(args.require_gpu)
     ner_sources = [
         "ci/gpu_server_microbatch.py", "ci/gpu_server_microbatch.patch",
         "ci/gpu_inference.py", "src/raw_ner_cache.py", "src/stage_identity.py",
-        "ci/write_stage_fingerprints.py",
+        "ci/write_stage_fingerprints.py", "ci/model_identity.py",
     ]
     resolution_sources = [
         "src/link_books.py", "src/ner_handoff.py", "src/line_baseline.py",
