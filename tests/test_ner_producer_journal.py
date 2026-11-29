@@ -120,6 +120,39 @@ class ProducerJournalTest(unittest.TestCase):
 
 
 class ProducerTransportLifecycleTest(unittest.TestCase):
+    def test_cache_pruned_at_driver_boundaries_only(self):
+        cache = Mock()
+        child = Mock(returncode=0)
+        child.poll.return_value = 0
+        with tempfile.TemporaryDirectory() as temporary:
+            args = SimpleNamespace(output=temporary, snapshot="snapshot", plan="plan", workers=1,
+                deadline_seconds=None, relink_request_id="a" * 64, engine_fingerprint="engine", ner_url="gpu")
+            with patch.object(producer, "_load_plan", return_value=({"changed": []}, [], {}, {})), \
+                    patch.object(producer, "_prepare_root", return_value=Path(temporary)), \
+                    patch.object(producer, "_raw_cache", return_value=cache), \
+                    patch.object(producer.subprocess, "Popen", return_value=child), \
+                    patch.object(producer, "finalize", return_value=0):
+                self.assertEqual(producer.driver(args), 0)
+            self.assertEqual(cache.prune.call_count, 2)
+
+    def test_worker_persists_cache_metrics_and_closes_transport(self):
+        cache = SimpleNamespace(stats={"hits": 4, "misses": 2})
+        session, con = Mock(), Mock()
+        with tempfile.TemporaryDirectory() as temporary:
+            args = SimpleNamespace(output=temporary, snapshot="unused", worker_label="w01")
+            with patch.object(producer, "_load_plan", return_value=({"changed": []}, [], {}, {})), \
+                    patch.object(producer, "build_producer_normalizer"), \
+                    patch.object(producer.sqlite3, "connect", return_value=con), \
+                    patch.object(producer, "validate_snapshot_contract"), \
+                    patch.object(producer, "_largest_books_first", return_value=[]), \
+                    patch.object(producer, "_RAW_CACHE", cache), \
+                    patch.object(producer, "_HTTP_SESSION", session):
+                self.assertEqual(producer.worker(args), 0)
+            metrics = load_json_strict(Path(temporary) / "cache-metrics/w01.json")
+            self.assertEqual((metrics["hits"], metrics["misses"]), (4, 2))
+            session.close.assert_called_once()
+            con.close.assert_called_once()
+
     def test_session_reused_and_replaced_after_fork(self):
         sessions = [Mock(), Mock()]
         requests = SimpleNamespace(Session=Mock(side_effect=sessions))

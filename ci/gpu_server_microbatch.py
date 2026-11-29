@@ -237,6 +237,7 @@ class OrderedMicroBatcher:
                 return
             first = tickets[0]
             started = time.monotonic()
+            finished = []
             with self._metrics_lock:
                 self._active_since = started
             try:
@@ -255,7 +256,7 @@ class OrderedMicroBatcher:
                             ticket.offset = end
                             ticket.remaining -= end - start
                             if ticket.remaining == 0:
-                                ticket.complete.set()
+                                finished.append(ticket)
                             else:
                                 partial = ticket
                         cursor += end - start
@@ -270,7 +271,7 @@ class OrderedMicroBatcher:
                     for ticket in {id(ticket): ticket for ticket in tickets}.values():
                         if not ticket.cancelled:
                             ticket.error = error
-                            ticket.complete.set()
+                            finished.append(ticket)
                 with self._metrics_lock:
                     self._failures += 1
             finally:
@@ -286,3 +287,7 @@ class OrderedMicroBatcher:
                     self._model_seconds += ended - started
                     self._queue_seconds += request_queue_seconds
                     self._active_since = None
+                # Publish metrics before waking HTTP callers. A probe immediately
+                # after the last response must observe that completed batch.
+                for ticket in finished:
+                    ticket.complete.set()

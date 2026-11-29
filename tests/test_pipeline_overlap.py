@@ -1,0 +1,173 @@
+import importlib.util
+import os
+from pathlib import Path
+import signal
+import sqlite3
+import sys
+import tempfile
+import threading
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+
+ROOT = Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+spec = importlib.util.spec_from_file_location("overlap", ROOT / "scripts/benchmark_pipeline_overlap.py")
+overlap = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(overlap)
+import precompute_ner as producer
+from linker_artifact import BookKey
+from ner_handoff import SCHEMA_VERSION, load_json_strict, sha256_file, write_json_atomic
+
+
+class OverlapSchedulerTest(unittest.TestCase):
+    def test_count_and_bytes_backpressure_and_cancellation(self):
+        cancel = threading.Event()
+        queue = overlap.ReadyQueue(2, 10, cancel)
+        queue.put("first", 7)
+        entered, done = threading.Event(), threading.Event()
+        def put():
+            entered.set()
+            queue.put("second", 4)
+            done.set()
+        thread = threading.Thread(target=put)
+        thread.start()
+        self.assertTrue(entered.wait(1))
+        self.assertFalse(done.wait(.02))
+        self.assertEqual(queue.get(), "first")
+        self.assertTrue(done.wait(1))
+        thread.join()
+        self.assertLessEqual(queue.high_bytes, 10)
+        self.assertLessEqual(queue.high_count, 2)
+        with self.assertRaisesRegex(RuntimeError, "byte budget"):
+            queue.put("oversize", 11)
+        cancel.set()
+        with self.assertRaisesRegex(RuntimeError, "cancelled"):
+            queue.put("cancelled", 1)
+
+    def test_sequential_and_overlap_preserve_fixed_group_order(self):
+        outputs = []
+        for mode in ("sequential", "overlap"):
+            seen = []
+            def produce(group, cancel):
+                seen.append(("produce", group))
+                return group, 2
+            def consume(group, cancel):
+                seen.append(("consume", group))
+                return f"book-{group}"
+            result = overlap.schedule(list(range(12)), produce, consume, mode=mode,
+                max_ready_groups=1, max_ready_bytes=2, cancel=threading.Event())
+            outputs.append(result["completed_groups"])
+            if mode == "sequential":
+                self.assertEqual(seen[:12], [("produce", i) for i in range(12)])
+            else:
+                self.assertLessEqual(result["ready_queue_high_groups"], 1)
+                self.assertLessEqual(result["ready_queue_high_bytes"], 2)
+        self.assertEqual(outputs[0], outputs[1])
+
+    def test_producer_kill_or_consumer_failure_prevents_final_barrier(self):
+        for failed_stage in ("producer", "consumer"):
+            cancel = threading.Event()
+            def produce(group, stopped):
+                if failed_stage == "producer" and group == 1:
+                    raise RuntimeError("killed producer")
+                return group, 1
+            def consume(group, stopped):
+                if failed_stage == "consumer":
+                    raise RuntimeError("failed consumer")
+                return group
+            with self.assertRaisesRegex(RuntimeError, "producer|consumer"):
+                overlap.schedule(list(range(5)), produce, consume, mode="overlap",
+                    max_ready_groups=1, max_ready_bytes=1, cancel=cancel)
+            self.assertTrue(cancel.is_set())
+
+    def test_inherited_real_lease_and_killed_child(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "host.lock"
+            with path.open("a") as lease, overlap.inherited_lease(path, lease.fileno()):
+                with self.assertRaisesRegex(RuntimeError, "exited"):
+                    overlap.run_command([sys.executable, "-c", "import os,signal; os.kill(os.getpid(), signal.SIGKILL)"],
+                        Path(temporary) / "child.log", threading.Event(), lease.fileno(), dict(os.environ))
+                # A child failure never releases the parent's exclusive lease.
+                with path.open("a") as other:
+                    with self.assertRaises(BlockingIOError):
+                        overlap.fcntl.flock(other, overlap.fcntl.LOCK_EX | overlap.fcntl.LOCK_NB)
+            wrong = Path(temporary) / "wrong.lock"
+            wrong.touch()
+            with path.open("a") as lease:
+                with self.assertRaisesRegex(RuntimeError, "different file"):
+                    with overlap.inherited_lease(wrong, lease.fileno()):
+                        pass
+
+    def test_combined_budget_rejects_overcommit(self):
+        value = dict(cpu_slots=5, model_cpu_slots=1, memory_bytes=100,
+            host_reserve_bytes=10, model_bytes=10, mongo_bytes=10,
+            producer_worker_bytes=5, resolver_worker_bytes=20, resolver_master_bytes=10)
+        self.assertEqual(overlap.validate_budget(value, 2, 2)["reserved_memory_bytes"], 90)
+        for changed in ({**value, "cpu_slots": 4}, {**value, "memory_bytes": 89}):
+            with self.assertRaisesRegex(RuntimeError, "exceed"):
+                overlap.validate_budget(changed, 2, 2)
+
+
+class FrozenHandoffTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.snapshot = self.root / "snapshot.db"
+        self.book = BookKey("Source", "ספר")
+        with sqlite3.connect(self.snapshot) as con:
+            con.execute("CREATE TABLE lines_snapshot_meta(key TEXT, value TEXT)")
+            con.executemany("INSERT INTO lines_snapshot_meta VALUES (?,?)", [("schema_version", "2"), ("context_policy", "explicit-relative-v1")])
+            con.execute("CREATE TABLE lines_snapshot(source_name TEXT, canonical_he_title TEXT, line_index INTEGER, content TEXT, context_ref TEXT)")
+            con.executemany("INSERT INTO lines_snapshot VALUES (?,?,?,?,?)", [("Source", "ספר", 0, "אב גד", None), ("Source", "ספר", 1, "דה וז", "ספר א")])
+        self.plan = dict(schema_version=SCHEMA_VERSION, relink_request_id="a" * 64,
+            snapshot_sha256=sha256_file(self.snapshot), changelog_sha256=None, engine_fingerprint="engine",
+            changed=[{**self.book.to_dict(), "ner_ranges": [[0, 2]]}], removed=[],
+            current_books=[{**self.book.to_dict(), "hash": "b" * 16}])
+        write_json_atomic(self.root / "plan.json", self.plan)
+        self.args = SimpleNamespace(snapshot=str(self.snapshot), plan=str(self.root / "plan.json"),
+            output=str(self.root / "produced"), relink_request_id="a" * 64, engine_fingerprint="engine",
+            checkpoint_engine_fingerprint=None, ner_url="unused", worker_label="test")
+        self.normalizer = SimpleNamespace(_normalize_input=lambda texts: texts)
+        produced = producer._prepare_root(self.args, [self.book], {("Source", "ספר"): "b" * 16}, {("Source", "ספר"): ((0, 2),)})
+        hb = produced / "worker-heartbeats/test"
+        hb.touch()
+        (produced / "claims" / producer.claim_id(self.book)).mkdir()
+        with sqlite3.connect(self.snapshot) as con, patch.object(producer, "_recognize_batch", return_value=[{"entities": []}, {"entities": []}]):
+            producer._produce_book(self.args, self.normalizer, con, self.book, "b" * 16, ((0, 2),), produced, hb)
+        producer.finalize(self.args)
+
+    def freeze(self):
+        return overlap.freeze_group(self.root / "produced", self.root / "frozen", self.plan,
+            self.snapshot, self.normalizer, 100000)
+
+    def test_frozen_copy_survives_later_source_mutation(self):
+        size = self.freeze()
+        self.assertGreater(size, 0)
+        relative = load_json_strict(self.root / "produced/ner_manifest.json")["books"][0]["manifest_path"]
+        frozen = (self.root / "frozen" / relative).read_bytes()
+        (self.root / "produced" / relative).write_bytes(b"corrupt")
+        self.assertEqual((self.root / "frozen" / relative).read_bytes(), frozen)
+
+    def test_corruption_and_digest_consistent_missing_coverage_fail(self):
+        manifest = load_json_strict(self.root / "produced/ner_manifest.json")
+        descriptor = manifest["books"][0]
+        path = self.root / "produced" / descriptor["manifest_path"]
+        book = load_json_strict(path)
+        shard = self.root / "produced" / book["batches"][0]["path"]
+        old = shard.read_bytes()
+        shard.write_bytes(b"corrupt")
+        with self.assertRaisesRegex(RuntimeError, "mismatch"):
+            self.freeze()
+        shard.write_bytes(old)
+        book["batches"] = []
+        descriptor["size"], descriptor["sha256"] = write_json_atomic(path, book)
+        write_json_atomic(self.root / "produced/ner_manifest.json", manifest)
+        with self.assertRaisesRegex(RuntimeError, "missing a snapshot batch"):
+            self.freeze()
+        self.assertFalse((self.root / "frozen").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

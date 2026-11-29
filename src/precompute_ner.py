@@ -921,6 +921,11 @@ def worker(args) -> int:
         worker_hb.unlink(missing_ok=True)
         if _RAW_CACHE is not None:
             _log(args.worker_label, "raw NER cache: " + json.dumps(_RAW_CACHE.stats, sort_keys=True))
+            write_json_atomic(root / "cache-metrics" / f"{args.worker_label}.json", {
+                "schema_version": 1, "worker": args.worker_label,
+                "stage_fingerprint": os.environ.get("LINKER_NER_STAGE_FINGERPRINT", ""),
+                **_RAW_CACHE.stats,
+            })
         if _HTTP_SESSION is not None:
             _HTTP_SESSION.close()
 
@@ -959,6 +964,9 @@ def finalize(args) -> int:
 def driver(args, progress_seconds: float = 60.0) -> int:
     validated, books, hashes, ner_ranges = _load_plan(args)
     root = _prepare_root(args, books, hashes, ner_ranges, _plan_context_ranges(validated))
+    cache = _raw_cache()
+    if cache is not None:
+        cache.prune()
     processes = []
     deadline = (
         time.monotonic() + args.deadline_seconds
@@ -1038,6 +1046,8 @@ def driver(args, progress_seconds: float = 60.0) -> int:
                 except ProcessLookupError:
                     pass
             process.wait()
+        if cache is not None:
+            cache.prune()
     if all(code != 0 for code in codes):
         raise RuntimeError(f"all NER workers failed: {codes}")
     return finalize(args)

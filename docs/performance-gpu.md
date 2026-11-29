@@ -32,6 +32,10 @@ service identity without issuing a redundant model call. Setup's initial real pr
 and the producer's first actual bulk request still exercise inference. A worker reuses
 one HTTP Session, creates another after a fork and checks readiness on cache misses
 at most once per minute (and again after an error). Exact raw-cache hits need no server.
+The raw-NER disk cache is pruned at producer-driver start/end, never once per batch.
+Each worker persists its cache counters under `<handoff>/cache-metrics/<worker>.json`.
+Microbatch completion counters are published before HTTP waiters wake, so an
+immediate metrics snapshot cannot miss the just-completed request's model batch.
 
 ## Durable producer journal
 
@@ -77,3 +81,48 @@ Unit tests cover ordered mixed-length concurrent tickets, immutable dedup/cache
 expansion, bounded memory, corrupt/missing/conflicting journal records, crashes before
 and after batch commit, legacy resume, live-engine identity, fork-aware sessions and
 probe ordering. They use deterministic models and make no GPU speedup claim.
+
+## Recorded real-model validation
+
+`scripts/replay_gpu_models.py` additionally runs the original pinned upstream
+helper and the candidate helper with the official Hebrew models in a single
+process. `docs/performance/issue18_gpu_cpu_parity.json` records the actual result:
+60 normalized texts, including 40 captured source cases, repeats, empty strings
+and a non-BMP Unicode case; 34,510 characters and a longest text of 5,039 characters.
+All five profiles matched every serialized entity/part exactly: original batch
+sizes, exact citation deduplication, a cold/warm 1 MiB cache, and independent 32/64
+model batch sizes with a 16,000-character model-call bound. The corpus had 167
+citation occurrences and 74 unique citation strings; dedup reduced second-model
+inputs to 74 and the warm cache inferred none of those parts again.
+
+The same process exercised the actual patched Flask endpoints with real models,
+dedup/cache enabled and a 12,000-character microbatch cap: 36 requests over four
+windows at concurrency 1/2/4/8 matched the upstream golden output, with zero failed
+batches/timeouts. The report also confirms that `LINKER_REQUIRE_GPU=1` rejects the
+observed NumPy CPU backend. Model, tokenizer, corpus and helper digests are saved
+with the evidence; a reproducible invocation is:
+
+```sh
+python scripts/replay_gpu_models.py \
+  --gpu-server /path/to/pinned-gpu-server --models-dir /path/to/extracted-models \
+  --corpus tests/fixtures/citation_cases_v41.json.gz \
+  --corpus tests/fixtures/citation_cases_v41_review2.json.gz \
+  --limit 64 --http-probe --output replay.json
+```
+
+These runs used macOS ARM64, Python 3.12.13, spaCy 3.8.16 and ne-span 0.7.0 on CPU.
+The original models declare training with spaCy 3.4.1; their compatibility warning
+was retained. Other validation tasks were active on the host, so recorded durations
+are observations, not a controlled speedup benchmark. CPU parity is useful evidence
+for routing and cache correctness; the ROCm/CUDA numerical parity, memory and
+sustained-soak gates remain required before enabling the tuning switches by default.
+
+`scripts/record_complete_ner.py` records whole pinned snapshot books with the
+**original upstream helper** for independent CPU resolver comparisons. It retains
+all rows, heading/context fields, skipped-row empty NER, normalized input and raw
+results, and binds every model file, normalizer, source-book hash and snapshot hash.
+The `complete-books` corpus is accepted by the strict replay harness; a sparse
+selection of convenient citation rows is not equivalent to this whole-book test.
+
+See `docs/performance-overlap.md` for the separate, disabled-by-default whole-book
+GPU/CPU overlap experiment and its combined resource/identity gates.
