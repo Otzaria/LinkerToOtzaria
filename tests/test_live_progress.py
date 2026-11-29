@@ -87,6 +87,39 @@ class LiveProgressTest(unittest.TestCase):
         reader.poll(180, {self.cid})
         self.assertFalse(reader.completed_batches)
 
+    def test_oversized_partial_line_suffix_is_never_a_new_record(self):
+        reader = self.reader()
+        reader.MAX_BYTES, reader.MAX_LINE = 512, 500
+        path = self.root / "logs/perf-w1.jsonl"
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"x" * 512 + json.dumps(self.row()).encode() + b"\n"
+                         + json.dumps(self.row(batch_start=100)).encode() + b"\n")
+        for _ in range(10):
+            if not reader.poll(120, set())[2]:
+                break
+        self.assertEqual(reader.completed_batches, {self.cid: {100: 100}})
+
+    def test_discard_state_resets_on_truncation_and_old_partial_line_is_skipped(self):
+        path = self.root / "logs/perf-w1.jsonl"
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"old unfinished prefix")
+        reader = self.reader()
+        self.append(self.row(), self.row(batch_start=100))
+        reader.poll(120, set())
+        self.assertEqual(reader.completed_batches, {self.cid: {100: 100}})
+        path.write_bytes(b"x" * 512)
+        reader.MAX_BYTES, reader.MAX_LINE = 512, 500
+        reader.poll(120, set())
+        path.write_text(json.dumps(self.row(batch_start=200)) + "\n")
+        reader.poll(120, set())
+        self.assertEqual(reader.completed_batches, {self.cid: {100: 100, 200: 100}})
+
+    def test_wrong_source_or_engine_cannot_report_observed_activity(self):
+        reader = self.reader()
+        self.append(self.row(source_book_hash="f" * 16), self.row(engine_fingerprint="other"))
+        self.assertEqual(reader.poll(120, set())[0], set())
+        self.assertFalse(reader.completed_batches)
+
     def test_conflicting_batch_extent_disqualifies_cost_fraction(self):
         reader = self.reader()
         self.append(self.row(), self.row(lines=50))

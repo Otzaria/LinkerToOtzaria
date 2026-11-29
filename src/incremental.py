@@ -531,8 +531,13 @@ class LiveBatchProgress:
         self.last_poll = started_at
         for label in self.labels:
             try:
-                stat = os.stat(self._path(label))
-                self.positions[label] = ((stat.st_dev, stat.st_ino), stat.st_size, b"")
+                with open(self._path(label), "rb") as stream:
+                    stat = os.fstat(stream.fileno())
+                    discard = False
+                    if stat.st_size:
+                        stream.seek(-1, os.SEEK_END)
+                        discard = stream.read(1) != b"\n"
+                self.positions[label] = ((stat.st_dev, stat.st_ino), stat.st_size, b"", discard)
             except OSError:
                 pass
 
@@ -548,16 +553,23 @@ class LiveBatchProgress:
                 with open(self._path(label), "rb") as stream:
                     stat = os.fstat(stream.fileno())
                     inode = (stat.st_dev, stat.st_ino)
-                    old_inode, offset, pending = self.positions.get(label, (inode, 0, b""))
+                    old_inode, offset, pending, discard = self.positions.get(label, (inode, 0, b"", False))
                     if inode != old_inode or stat.st_size < offset:
-                        offset, pending = 0, b""
+                        offset, pending, discard = 0, b"", False
                     stream.seek(offset)
                     raw = stream.read(self.MAX_BYTES)
                     offset += len(raw)
                     lagging |= os.fstat(stream.fileno()).st_size > offset
+                if discard:
+                    boundary = raw.find(b"\n")
+                    if boundary < 0:
+                        self.positions[label] = (inode, offset, b"", True)
+                        continue
+                    raw = raw[boundary + 1:]
                 lines = (pending + raw).split(b"\n")
                 tail = lines.pop()
-                self.positions[label] = (inode, offset, tail if len(tail) <= self.MAX_LINE else b"")
+                discard = len(tail) > self.MAX_LINE
+                self.positions[label] = (inode, offset, b"" if discard else tail, discard)
             except OSError:
                 continue
             for raw_line in lines:
@@ -578,11 +590,12 @@ class LiveBatchProgress:
                     if key not in self.expected:
                         continue
                     cid, source_hash = self.expected[key]
+                    if (row.get("source_book_hash") != source_hash
+                            or row.get("engine_fingerprint") != self.engine_fingerprint):
+                        continue
                     if row["unix"] >= self.last_poll:
                         advanced.add(label)
                     if (cid in done or cid not in self.eligible_counts
-                            or row.get("source_book_hash") != source_hash
-                            or row.get("engine_fingerprint") != self.engine_fingerprint
                             or type(row.get("batch_start")) is not int
                             or row["batch_start"] not in self.batch_starts.get(cid, ())
                             or type(row.get("lines")) is not int or row["lines"] <= 0):
