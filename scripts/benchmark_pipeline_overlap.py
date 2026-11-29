@@ -149,7 +149,38 @@ def inherited_lease(path, fd):
     yield fd  # caller retains ownership; do not unlock the parent's descriptor
 
 
-def run_command(command, log_path, cancel, lease_fd, env):
+def _group_exists(pgid):
+    try:
+        os.killpg(pgid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+
+
+def _stop_owned_group(process, grace_seconds):
+    """Reap the leader and stop its group even when the leader died first.
+
+    A surviving worker may retain the inherited lease after an OOM/SIGKILL of its
+    master. Leader exit must never disable escalation for that same owned group.
+    """
+    if _group_exists(process.pid):
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        deadline = time.monotonic() + grace_seconds
+        while _group_exists(process.pid) and time.monotonic() < deadline:
+            process.poll()
+            time.sleep(.05)
+        if _group_exists(process.pid):
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+    process.wait(timeout=5)
+
+
+def run_command(command, log_path, cancel, lease_fd, env, *, terminate_grace_seconds=25):
     """Only terminate the exact child/session started by this invocation."""
     started = time.monotonic()
     with open(log_path, "wb") as log:
@@ -162,20 +193,9 @@ def run_command(command, log_path, cancel, lease_fd, env):
             if process.returncode:
                 raise RuntimeError(f"pipeline child exited {process.returncode}; see {log_path}")
         finally:
-            if process.poll() is None:
-                os.killpg(process.pid, signal.SIGTERM)
-                try:
-                    process.wait(timeout=25)  # producer driver cleans up its own worker sessions
-                except subprocess.TimeoutExpired:
-                    os.killpg(process.pid, signal.SIGKILL)
-                    process.wait()
-            elif process.returncode:
-                # A failed resolver pool master can leave same-session children.
-                # These groups were created here, never discovered by name/PID file.
-                try:
-                    os.killpg(process.pid, signal.SIGTERM)
-                except ProcessLookupError:
-                    pass
+            # Also handles a successful leader that forgot an owned descendant.
+            # Never discover processes by name or a reusable metadata PID file.
+            _stop_owned_group(process, terminate_grace_seconds)
     return time.monotonic() - started
 
 
@@ -249,7 +269,56 @@ def validate_budget(value, producer_workers, cpu_workers):
     return {"reserved_cpu_slots": slots, "reserved_memory_bytes": memory, **value}
 
 
+def artifact_inventory(output, books):
+    """Validate all result files, including the absence of unplanned artifacts."""
+    planned = {book_key_to_relpath(BookKey(item["source_name"], item["canonical_he_title"])):
+               BookKey(item["source_name"], item["canonical_he_title"]) for item in books}
+    for path in output.rglob("*"):
+        if path.is_symlink():
+            raise RuntimeError("result inventory cannot contain symlinks")
+        if not path.is_dir() and (not path.is_file() or path.relative_to(output).as_posix() not in planned):
+            raise RuntimeError("result inventory contains an unplanned artifact")
+    result = {}
+    for relative, book in planned.items():
+        path = output / relative
+        if path.exists():
+            for record in read_artifact(str(path)):
+                if record.book_key != book:
+                    raise RuntimeError("artifact book identity mismatch")
+        result[relative] = sha256_file(path) if path.exists() else None
+    return result
+
+
+def verify_input_hashes(paths, identities):
+    for key, path in paths.items():
+        if sha256_file(path) != identities[key]:
+            raise RuntimeError(f"experiment input changed before its final barrier: {key}")
+
+
+def finish_report(report, path, cancel, handlers, cache, lease_verified):
+    """Always restore signals/write the report, preserving a primary exception."""
+    cancel.set()
+    cleanup_error = None
+    try:
+        if lease_verified and cache is not None:
+            try:
+                cache.prune()
+            except BaseException as error:
+                cleanup_error = error
+                report["cache_cleanup_error"] = f"{type(error).__name__}: {error}"
+                report["complete"] = False
+                report.setdefault("error", report["cache_cleanup_error"])
+    finally:
+        try:
+            for sig, handler in handlers.items():
+                signal.signal(sig, handler)
+        finally:
+            write_json_atomic(path, report)
+    return cleanup_error
+
+
 def main(argv=None):
+    experiment_started = time.monotonic()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", type=Path, required=True)
     parser.add_argument("--plan", type=Path, required=True)
@@ -271,8 +340,11 @@ def main(argv=None):
     if min(args.group_books, args.producer_workers, args.cpu_workers, args.max_ready_groups, args.max_ready_bytes) < 1 or args.producer_workers > 8:
         parser.error("invalid group/worker/queue bounds")
     args.snapshot, args.output = args.snapshot.resolve(), args.output.resolve()
+    input_paths = {"plan_sha256": args.plan, "snapshot_sha256": args.snapshot,
+                   "runtime_manifest_sha256": args.runtime_manifest}
+    input_identities = {key: sha256_file(path) for key, path in input_paths.items()}
     raw = load_json_strict(args.plan)
-    plan = validate_plan(raw, request_id=raw["relink_request_id"], snapshot_sha256=sha256_file(args.snapshot), engine_fingerprint=raw["engine_fingerprint"])
+    plan = validate_plan(raw, request_id=raw["relink_request_id"], snapshot_sha256=input_identities["snapshot_sha256"], engine_fingerprint=raw["engine_fingerprint"])
     if not plan["changed"] or plan["removed"] or any("context_ranges" in book for book in plan["changed"]):
         raise RuntimeError("qualification requires a nonempty full-book plan without removals/context probes")
     if plan["changed"] != sorted(plan["changed"], key=lambda book: (book["source_name"], book["canonical_he_title"])):
@@ -282,7 +354,7 @@ def main(argv=None):
     cancel = threading.Event()
     normalizer = build_producer_normalizer()
     env = dict(os.environ)
-    for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
         env[name] = "1"
     env["LINKER_HEAVY_BOOK_SLOTS"] = "1"
     env["LINKER_POOL_MEMORY_GOVERNOR"] = "1"
@@ -358,53 +430,50 @@ def main(argv=None):
         raise KeyboardInterrupt(f"pipeline interrupted by signal {signum}")
     for sig in (signal.SIGINT, signal.SIGTERM):
         old_handlers[sig] = signal.signal(sig, terminate)
-    report = {"schema_version": 1, "mode": args.mode, "plan_sha256": sha256_file(args.plan),
-        "snapshot_sha256": plan["snapshot_sha256"], "budget": budget, "group_books": args.group_books,
-        "runtime_manifest_sha256": sha256_file(args.runtime_manifest),
+    report = {"schema_version": 1, "mode": args.mode, **input_identities,
+        "budget": budget, "group_books": args.group_books,
+        "producer_workers": args.producer_workers, "cpu_workers": args.cpu_workers,
+        "bavli_convention": args.bavli_convention,
+        "runtime_identity_verification": "external-attestation",
+        "cache_protocol": "external-attestation", "raw_cache_enabled": False,
         "timings": timings, "complete": False, "artifact_equal": None}
-    cache = _raw_cache()
+    cache = None
+    lease_verified, primary_failed = False, False
     try:
         with inherited_lease(args.lease_path, args.lease_fd):
+            lease_verified = True
+            cache = _raw_cache()
+            report["raw_cache_enabled"] = cache is not None
             if cache is not None:
                 cache.prune()
             report.update(schedule(groups, produce, consume, mode=args.mode, max_ready_groups=args.max_ready_groups,
                 max_ready_bytes=args.max_ready_bytes, cancel=cancel))
-        artifacts = {}
-        for item in plan["changed"]:
-            book = BookKey(item["source_name"], item["canonical_he_title"])
-            relative = book_key_to_relpath(book)
-            path = args.output / "result" / relative
-            if path.exists():
-                for record in read_artifact(str(path)):
-                    if record.book_key != book:
-                        raise RuntimeError("artifact book identity mismatch")
-            artifacts[relative] = sha256_file(path) if path.exists() else None
+        artifacts = artifact_inventory(args.output / "result", plan["changed"])
         report["artifacts"] = artifacts
         if args.baseline_output:
             baseline = load_json_strict(args.baseline_output / "report.json")
             if (baseline.get("complete") is not True or baseline.get("mode") != "sequential"
-                    or any(baseline.get(key) != report[key] for key in ("plan_sha256", "group_books", "budget", "runtime_manifest_sha256"))):
+                    or any(baseline.get(key) != report[key] for key in (
+                        "plan_sha256", "group_books", "budget", "runtime_manifest_sha256",
+                        "producer_workers", "cpu_workers", "bavli_convention",
+                        "cache_protocol", "raw_cache_enabled"))):
                 raise RuntimeError("baseline is not a completed replay of the exact plan/grouping")
-            for relative, digest in baseline.get("artifacts", {}).items():
-                if relative not in artifacts:
-                    raise RuntimeError("baseline contains an unplanned artifact")
-                previous = args.baseline_output / "result" / relative
-                if (sha256_file(previous) if previous.exists() else None) != digest:
-                    raise RuntimeError("baseline artifact bytes changed after its final barrier")
+            if artifact_inventory(args.baseline_output / "result", plan["changed"]) != baseline.get("artifacts"):
+                raise RuntimeError("baseline artifact bytes changed after its final barrier")
             report["artifact_equal"] = artifacts == baseline.get("artifacts")
             if not report["artifact_equal"]:
                 raise RuntimeError("overlap output differs from the sequential baseline")
+        verify_input_hashes(input_paths, report)
         report["complete"] = True
     except BaseException as error:
+        primary_failed = True
         report["error"] = f"{type(error).__name__}: {error}"
         raise
     finally:
-        cancel.set()
-        if cache is not None:
-            cache.prune()
-        for sig, handler in old_handlers.items():
-            signal.signal(sig, handler)
-        write_json_atomic(args.output / "report.json", report)
+        report["experiment_elapsed_seconds"] = time.monotonic() - experiment_started
+        cleanup_error = finish_report(report, args.output / "report.json", cancel, old_handlers, cache, lease_verified)
+        if cleanup_error is not None and not primary_failed:
+            raise RuntimeError("experiment cache cleanup failed; see report") from cleanup_error
 
 
 if __name__ == "__main__":

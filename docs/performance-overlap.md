@@ -39,7 +39,12 @@ The coordinator requires the inherited file descriptor of the real exclusive
 host lease and passes it to every owned process. It owns every producer worker
 directly, so a killed intermediate producer driver cannot leave untracked worker
 sessions. A producer/consumer failure cancels the other stage, writes a failed
-report, and cannot complete the final barrier. The experiment is run in a fresh
+report, and cannot complete the final barrier. Cleanup checks the entire owned
+process group after the leader exits and escalates to SIGKILL after a bounded
+grace period; an orphan that ignores TERM cannot retain the inherited lease.
+Cache maintenance runs only after lease verification, and its failures are
+recorded without hiding the original child failure or suppressing the report.
+The experiment is run in a fresh
 output directory; reusing a partially completed directory is rejected. Production
 checkpoint recovery remains the responsibility of the normal workflow.
 
@@ -75,6 +80,19 @@ These numbers illustrate the format; choose reservations from the target host's
 actual telemetry. The model service must already be ready under the same lease.
 Use an isolated service/cache and identical cache state for both timed variants.
 
+The runtime-manifest content is an **external attestation**: this harness binds
+its bytes, but does not independently reconstruct the loaded service's model,
+runtime, or Mongo identities from that manifest. The invoking qualification
+workflow must verify them before execution. Reports state this limitation as
+`runtime_identity_verification: external-attestation`; they are not an automatic
+production qualification certificate. The plan, snapshot and manifest hashes are
+checked again before the final completion barrier.
+
+Reports also label cache-state preparation as `cache_protocol: external-attestation`
+and record whether the raw-NER cache was enabled. Cache-state equality remains the
+invoker's responsibility. Baseline comparison requires the same producer/CPU worker
+counts, Bavli convention, grouping, reservations, identities and raw-cache setting.
+
 ```bash
 exec 9>>"$HOST_LEASE_PATH"
 flock -n 9
@@ -98,14 +116,19 @@ Reports include per-group producer, freeze and resolver times, total elapsed tim
 queue high-water counts/bytes, backpressure time, runtime/plan identities and
 artifact digests. The comparison verifies that sequential artifacts still match
 their recorded digests and that all candidate artifacts match exactly, including
-absence for books with no links. No release, baseline update or push is performed.
+absence for books with no links. Unexpected files anywhere in either result
+inventory cause failure. `elapsed_seconds` measures the scheduled pipeline;
+`experiment_elapsed_seconds` also includes preparation and final validation.
+No release, baseline update or push is performed.
 
 ## Qualification status
 
-Seven deterministic tests cover queue backpressure, cancellation, a real killed
-child process while retaining the exclusive lease, producer/consumer failure,
-combined-budget rejection, ordered sequential/overlap parity, immutable copying,
-corruption and digest-consistent missing batch coverage. They exercise actual
+Deterministic tests cover queue backpressure, cancellation, real killed leaders
+and TERM-ignoring orphan children, exclusive-lease retention/release,
+producer/consumer failure, combined-budget rejection, ordered
+sequential/overlap parity, immutable copying, corruption, digest-consistent
+missing batch coverage, unexpected artifacts, mutated pinned inputs, and cache
+cleanup failure without losing the report. They exercise actual
 handoff production/validation with a tiny SQLite snapshot and injected NER results.
 
 They do not establish a production speedup or safe combined RAM/VRAM limits. A

@@ -7,6 +7,7 @@ import sqlite3
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -100,6 +101,60 @@ class OverlapSchedulerTest(unittest.TestCase):
                     with overlap.inherited_lease(wrong, lease.fileno()):
                         pass
 
+    def test_orphan_ignoring_term_cannot_keep_lease_after_dead_or_cancelled_master(self):
+        for killed in (True, False):
+            with self.subTest(killed_master=killed), tempfile.TemporaryDirectory() as temporary:
+                path, ready = Path(temporary) / "host.lock", Path(temporary) / "worker.pid"
+                cancel = threading.Event()
+                code = f"""
+import os, signal, time
+from pathlib import Path
+ready = Path({str(ready)!r})
+worker = os.fork()
+if worker == 0:
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    ready.write_text(str(os.getpid()))
+    time.sleep(60)
+    os._exit(0)
+while not ready.exists():
+    time.sleep(.01)
+if {killed!r}:
+    os.kill(os.getpid(), signal.SIGKILL)
+time.sleep(60)
+"""
+                def stop_after_worker_ready():
+                    deadline = time.monotonic() + 5
+                    while not ready.exists() and time.monotonic() < deadline:
+                        time.sleep(.01)
+                    if not killed:
+                        cancel.set()
+                monitor = threading.Thread(target=stop_after_worker_ready)
+                monitor.start()
+                try:
+                    with path.open("a") as lease, overlap.inherited_lease(path, lease.fileno()):
+                        with self.assertRaisesRegex(RuntimeError, "exited|cancelled"):
+                            overlap.run_command([sys.executable, "-c", code], Path(temporary) / "child.log",
+                                cancel, lease.fileno(), dict(os.environ), terminate_grace_seconds=.15)
+                    # Once the coordinator releases its descriptor, no orphan may
+                    # continue holding that same open description of the lease.
+                    with path.open("a") as probe:
+                        deadline = time.monotonic() + 2
+                        while True:
+                            try:
+                                overlap.fcntl.flock(probe, overlap.fcntl.LOCK_EX | overlap.fcntl.LOCK_NB)
+                                break
+                            except BlockingIOError:
+                                if time.monotonic() >= deadline:
+                                    self.fail("orphan retained the host lease after bounded group cleanup")
+                                time.sleep(.01)
+                finally:
+                    monitor.join(timeout=6)
+                    if ready.exists():
+                        try:
+                            os.kill(int(ready.read_text()), signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+
     def test_combined_budget_rejects_overcommit(self):
         value = dict(cpu_slots=5, model_cpu_slots=1, memory_bytes=100,
             host_reserve_bytes=10, model_bytes=10, mongo_bytes=10,
@@ -168,6 +223,45 @@ class FrozenHandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "missing a snapshot batch"):
             self.freeze()
         self.assertFalse((self.root / "frozen").exists())
+
+
+class FinalBarrierTest(unittest.TestCase):
+    def test_cache_pruning_requires_verified_lease_and_cannot_hide_primary_failure(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "report.json"
+            cache = SimpleNamespace(prune=lambda: (_ for _ in ()).throw(RuntimeError("cleanup exploded")))
+            for verified in (False, True):
+                report = {"complete": False, "error": "primary child failure"}
+                with patch.object(overlap.signal, "signal") as restore:
+                    error = overlap.finish_report(report, path, threading.Event(), {signal.SIGTERM: signal.SIG_DFL}, cache, verified)
+                    restore.assert_called_once_with(signal.SIGTERM, signal.SIG_DFL)
+                recorded = load_json_strict(path)
+                self.assertEqual(recorded["error"], "primary child failure")
+                self.assertEqual("cache_cleanup_error" in recorded, verified)
+                self.assertEqual(error is not None, verified)
+            report = {"complete": True}
+            self.assertIsNotNone(overlap.finish_report(report, path, threading.Event(), {}, cache, True))
+            self.assertFalse(load_json_strict(path)["complete"])
+
+    def test_unplanned_result_and_changed_input_prevent_final_barrier(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            books = [{"source_name": "Source", "canonical_he_title": "ספר"}]
+            inventory = overlap.artifact_inventory(root, books)
+            self.assertEqual(list(inventory.values()), [None])
+            (root / "unplanned.jsonl").write_text("unexpected")
+            with self.assertRaisesRegex(RuntimeError, "unplanned"):
+                overlap.artifact_inventory(root, books)
+            paths = {key: root / key for key in ("plan", "snapshot", "runtime")}
+            for path in paths.values():
+                path.write_bytes(b"pinned")
+            identities = {key: sha256_file(path) for key, path in paths.items()}
+            overlap.verify_input_hashes(paths, identities)
+            for path in paths.values():
+                path.write_bytes(b"changed")
+                with self.assertRaisesRegex(RuntimeError, "input changed"):
+                    overlap.verify_input_hashes(paths, identities)
+                path.write_bytes(b"pinned")
 
 
 if __name__ == "__main__":
