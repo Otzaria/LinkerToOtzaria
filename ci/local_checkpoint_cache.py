@@ -11,6 +11,7 @@ back into an all-book replay.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -83,6 +84,34 @@ def expected_identity(args: argparse.Namespace) -> dict:
         "sefaria_tag": args.sefaria_tag,
         "sefaria_metadata_sha256": args.sefaria_metadata_sha256,
     }
+
+
+@contextmanager
+def _generation_lock(args):
+    """Serialize generation rotation, hardlink reuse and restore's verify/copy.
+
+    The workflow's periodic-save lock is a separate outer lock. This shared
+    internal lock also protects direct CLI callers and recovery, so a verified
+    source generation cannot rotate between validation and copying.
+    """
+    import fcntl
+    cache_path(args)  # Validate the request before using it in a lock filename.
+    root = Path(args.cache_root)
+    root.mkdir(parents=True, exist_ok=True)
+    fd = os.open(root / f".generation-{args.request_id}.lock", os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
+
+
+def _fsync_directory(path):
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
 
 
 def _copy_immutable(source: Path, destination: Path, previous: Path | None = None):
@@ -220,6 +249,26 @@ def _snapshot_completed(source: Path, repo: Path, destination: Path, previous: P
 
 
 def save(args: argparse.Namespace) -> None:
+    with _generation_lock(args):
+        _save(args)
+
+
+def _publish_replacement(destination):
+    """There is always a named, complete generation across every rename boundary."""
+    replacement = destination.with_name(destination.name + ".replacement")
+    previous = destination.with_name(destination.name + ".previous")
+    # replacement was fully fsynced before receiving this recognized name. It is
+    # a valid recovery candidate even if this is the first save of the request.
+    shutil.rmtree(previous, ignore_errors=True)
+    if destination.exists():
+        os.replace(destination, previous)
+        _fsync_directory(destination.parent)
+    os.replace(replacement, destination)
+    _fsync_directory(destination.parent)
+
+
+def _save(args: argparse.Namespace) -> None:
+    expected_identity(args)  # Refuse invalid arguments before rotating any generation.
     source = Path(args.run_dir)
     repo = Path(args.repo)
     changed_books = source / "changed_books.json"
@@ -228,6 +277,31 @@ def save(args: argparse.Namespace) -> None:
         raise RuntimeError("run directory lacks a resumable plan/checkpoints directory")
     destination = cache_path(args)
     destination.parent.mkdir(parents=True, exist_ok=True)
+    replacement = destination.with_name(destination.name + ".replacement")
+    previous = destination.with_name(destination.name + ".previous")
+    if replacement.exists():
+        # A prior killed save may have left the ONLY complete generation here.
+        # Settle it before replacing its name with this save's newer snapshot.
+        try:
+            selected, _manifest, _files = _select_generation(args)
+        except RuntimeError:
+            selected = None  # No valid generation can be lost by removing it.
+        if selected == replacement:
+            _publish_replacement(destination)
+        elif selected == previous:
+            shutil.rmtree(destination, ignore_errors=True)
+            os.replace(previous, destination)
+            _fsync_directory(destination.parent)
+        shutil.rmtree(replacement, ignore_errors=True)
+    generation = 1
+    for candidate in (destination, previous):
+        try:
+            value = json.loads((candidate / "checkpoint_manifest.json").read_text())
+            old_generation = value.get("generation", 0)
+            if type(old_generation) is int and old_generation >= 0:
+                generation = max(generation, old_generation + 1)
+        except (OSError, ValueError, AttributeError):
+            pass
     with tempfile.TemporaryDirectory(
         prefix=f".{destination.name}.", dir=destination.parent
     ) as temporary_name:
@@ -258,7 +332,9 @@ def save(args: argparse.Namespace) -> None:
             "source_run_id": args.source_run_id,
             "source_run_attempt": args.source_run_attempt,
             **expected_identity(args),
+            "generation": generation,
             "created_unix": int(time.time()),
+            "created_unix_ns": time.time_ns(),
             "files": listed_files(temporary),
         }
         (temporary / "checkpoint_manifest.json").write_text(
@@ -266,19 +342,9 @@ def save(args: argparse.Namespace) -> None:
             encoding="utf-8",
         )
         _fsync_tree(temporary)
-        replacement = destination.with_name(destination.name + ".replacement")
-        shutil.rmtree(replacement, ignore_errors=True)
         os.replace(temporary, replacement)
-        previous = destination.with_name(destination.name + ".previous")
-        shutil.rmtree(previous, ignore_errors=True)
-        if destination.exists():
-            os.replace(destination, previous)
-        os.replace(replacement, destination)
-        fd = os.open(destination.parent, os.O_RDONLY)
-        try:
-            os.fsync(fd)
-        finally:
-            os.close(fd)
+        _fsync_directory(destination.parent)
+        _publish_replacement(destination)
     shard_count = sum(SHARD_PATH.fullmatch(item["path"]) is not None for item in manifest["files"])
     print(
         f"saved local checkpoint: {destination} "
@@ -286,20 +352,14 @@ def save(args: argparse.Namespace) -> None:
     )
 
 
-def restore(args: argparse.Namespace) -> None:
-    source = cache_path(args)
-    canonical_source_name = source.name
-    if not source.exists() and source.with_name(source.name + ".previous").is_dir():
-        # A kill between the two directory renames still leaves the last fully
-        # fsynced generation. It goes through all the same digest/identity gates.
-        source = source.with_name(source.name + ".previous")
+def _verified_generation(source, args):
     manifest_path = source / "checkpoint_manifest.json"
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise RuntimeError(f"invalid local checkpoint manifest: {error}") from error
     schema_version = manifest.get("schema_version")
-    if schema_version not in (1, 2, 3):
+    if type(schema_version) is not int or schema_version not in (1, 2, 3):
         raise RuntimeError("unsupported local checkpoint manifest schema")
     if manifest.get("topology", "serial") != getattr(args, "topology", "serial"):
         raise RuntimeError("local checkpoint topology mismatch")
@@ -314,6 +374,57 @@ def restore(args: argparse.Namespace) -> None:
     actual_files = listed_files(source)
     if manifest.get("files") != actual_files:
         raise RuntimeError("local checkpoint file set/size/digest mismatch")
+    if not (source / "checkpoints").is_dir():
+        raise RuntimeError("local checkpoint lacks its checkpoints directory")
+    if schema_version >= 2 and not (source / "completed_books.json").is_file():
+        raise RuntimeError("schema-2 checkpoint lacks completed_books.json")
+    return manifest, actual_files
+
+
+def _select_generation(args):
+    """Select the latest fully validated published generation, never a live temp."""
+    canonical = cache_path(args)
+    ranked, errors = [], []
+    # On legacy timestamps tied within one second, replacement is the newer
+    # interrupted publication; canonical precedes its previous backup.
+    for suffix, priority in ((".previous", 0), ("", 1), (".replacement", 2)):
+        candidate = canonical.with_name(canonical.name + suffix)
+        if not candidate.exists():
+            continue
+        try:
+            value = json.loads((candidate / "checkpoint_manifest.json").read_text())
+            generation = value.get("generation", 0)
+            created = value.get("created_unix_ns")
+            if created is None:
+                seconds = value.get("created_unix", 0)
+                if type(seconds) is not int or seconds < 0:
+                    raise ValueError("invalid generation creation time")
+                created = seconds * 10**9
+            if (type(generation) is not int or generation < 0
+                    or type(created) is not int or created < 0):
+                raise ValueError("invalid generation ordering metadata")
+            ranked.append(((generation, created, priority), candidate))
+        except (OSError, ValueError, TypeError, AttributeError) as error:
+            errors.append(f"{candidate.name}: invalid local checkpoint manifest: {error}")
+    for _rank, candidate in sorted(ranked, reverse=True):
+        try:
+            manifest, files = _verified_generation(candidate, args)
+            return candidate, manifest, files
+        except (OSError, RuntimeError, ValueError, TypeError, AttributeError) as error:
+            errors.append(f"{candidate.name}: {error}")
+    detail = "; ".join(errors) if errors else "no published generation exists"
+    raise RuntimeError(f"no valid local checkpoint generation: {detail}")
+
+
+def restore(args: argparse.Namespace) -> None:
+    with _generation_lock(args):
+        _restore(args)
+
+
+def _restore(args: argparse.Namespace) -> None:
+    canonical_source_name = cache_path(args).name
+    source, manifest, actual_files = _select_generation(args)
+    schema_version = manifest["schema_version"]
 
     destination = Path(args.run_dir)
     destination.mkdir(parents=True, exist_ok=True)
