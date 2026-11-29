@@ -10,7 +10,7 @@ import threading
 import time
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -18,6 +18,7 @@ spec = importlib.util.spec_from_file_location("overlap", ROOT / "scripts/benchma
 overlap = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(overlap)
 import precompute_ner as producer
+import incremental
 from linker_artifact import BookKey
 from ner_handoff import SCHEMA_VERSION, load_json_strict, sha256_file, write_json_atomic
 
@@ -101,6 +102,8 @@ class OverlapSchedulerTest(unittest.TestCase):
                     with overlap.inherited_lease(wrong, lease.fileno()):
                         pass
 
+    @unittest.skipUnless(sys.platform.startswith("linux") and hasattr(os, "waitid"),
+                         "real orphan identity/cleanup uses Linux WNOWAIT and /proc")
     def test_orphan_ignoring_term_cannot_keep_lease_after_dead_or_cancelled_master(self):
         for killed in (True, False):
             with self.subTest(killed_master=killed), tempfile.TemporaryDirectory() as temporary:
@@ -155,6 +158,43 @@ time.sleep(60)
                         except ProcessLookupError:
                             pass
 
+    def test_leader_is_not_reaped_before_authenticated_group_cleanup(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            events = []
+            process = SimpleNamespace(pid=12345, returncode=None,
+                poll=Mock(side_effect=AssertionError("ordinary poll would release PID ownership")),
+                wait=Mock(side_effect=lambda **kwargs: events.append("reap")))
+            def cleanup(group, grace, log):
+                self.assertIsNone(process.returncode)
+                self.assertIs(group["proc"], process)
+                self.assertEqual(group["pgid"], process.pid)
+                self.assertEqual(group["token"], popen.call_args.kwargs["env"]["LINKER_ENGINE_SESSION_TOKEN"])
+                events.append("verified cleanup")
+                return True
+            environment = {"EXISTING": "preserved"}
+            with patch.object(overlap.subprocess, "Popen", return_value=process) as popen, \
+                    patch.object(overlap, "_poll_engine_without_reaping", return_value=0), \
+                    patch.object(overlap, "_terminate_owned_group", side_effect=cleanup):
+                overlap.run_command(["unused"], Path(temporary) / "child.log",
+                    threading.Event(), 9, environment)
+            self.assertEqual(events, ["verified cleanup", "reap"])
+            self.assertEqual(environment, {"EXISTING": "preserved"})
+            self.assertEqual(popen.call_args.kwargs["env"]["EXISTING"], "preserved")
+            process.poll.assert_not_called()
+
+    def test_unverified_reused_group_is_never_signalled(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            process = SimpleNamespace(pid=12345, returncode=0, wait=Mock())
+            with patch.object(overlap.subprocess, "Popen", return_value=process), \
+                    patch.object(overlap, "_poll_engine_without_reaping", return_value=0), \
+                    patch.object(incremental, "_process_group_members", return_value=([], [12346])), \
+                    patch.object(os, "killpg") as signal_group:
+                with self.assertRaisesRegex(RuntimeError, "refusing to signal.*unverified"):
+                    overlap.run_command(["unused"], Path(temporary) / "child.log",
+                        threading.Event(), 9, {})
+            signal_group.assert_not_called()
+            process.wait.assert_not_called()
+
     def test_combined_budget_rejects_overcommit(self):
         value = dict(cpu_slots=5, model_cpu_slots=1, memory_bytes=100,
             host_reserve_bytes=10, model_bytes=10, mongo_bytes=10,
@@ -205,6 +245,29 @@ class FrozenHandoffTest(unittest.TestCase):
         frozen = (self.root / "frozen" / relative).read_bytes()
         (self.root / "produced" / relative).write_bytes(b"corrupt")
         self.assertEqual((self.root / "frozen" / relative).read_bytes(), frozen)
+
+    def test_snapshot_connection_is_closed_after_success_or_validation_failure(self):
+        connect = sqlite3.connect
+        for failed in (False, True):
+            with self.subTest(validation_failure=failed):
+                frozen = self.root / "frozen"
+                if frozen.exists():
+                    overlap.shutil.rmtree(frozen)
+                opened = []
+                def tracked_connect(*args, **kwargs):
+                    con = connect(*args, **kwargs)
+                    opened.append(con)
+                    return con
+                with patch.object(overlap.sqlite3, "connect", side_effect=tracked_connect), \
+                        patch.object(overlap, "validate_snapshot_contract", side_effect=RuntimeError("validation failed") if failed else None):
+                    if failed:
+                        with self.assertRaisesRegex(RuntimeError, "validation failed"):
+                            self.freeze()
+                    else:
+                        self.freeze()
+                self.assertEqual(len(opened), 1)
+                with self.assertRaisesRegex(sqlite3.ProgrammingError, "closed"):
+                    opened[0].execute("SELECT 1")
 
     def test_corruption_and_digest_consistent_missing_coverage_fail(self):
         manifest = load_json_strict(self.root / "produced/ner_manifest.json")

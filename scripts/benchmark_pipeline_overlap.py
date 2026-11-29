@@ -11,12 +11,13 @@ from __future__ import annotations
 import argparse
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import fcntl
 import os
 from pathlib import Path
 import shutil
 import signal
+import secrets
 import sqlite3
 import subprocess
 import sys
@@ -27,6 +28,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from linker_artifact import BookKey, book_key_to_relpath, read_artifact
+from incremental import _poll_engine_without_reaping, _terminate_owned_group
 from link_books import BATCH_CHARS, BATCH_LINES, book_lines, claim_id, transport_batches, validate_snapshot_contract
 from ner_handoff import NerBundle, canonical_json, load_json_strict, sha256_file, validate_batch, validate_plan, write_json_atomic
 from precompute_ner import build_producer_normalizer, _prepare_root, _raw_cache, finalize
@@ -149,53 +151,31 @@ def inherited_lease(path, fd):
     yield fd  # caller retains ownership; do not unlock the parent's descriptor
 
 
-def _group_exists(pgid):
-    try:
-        os.killpg(pgid, 0)
-        return True
-    except ProcessLookupError:
-        return False
-
-
-def _stop_owned_group(process, grace_seconds):
-    """Reap the leader and stop its group even when the leader died first.
-
-    A surviving worker may retain the inherited lease after an OOM/SIGKILL of its
-    master. Leader exit must never disable escalation for that same owned group.
-    """
-    if _group_exists(process.pid):
-        try:
-            os.killpg(process.pid, signal.SIGTERM)
-        except ProcessLookupError:
-            pass
-        deadline = time.monotonic() + grace_seconds
-        while _group_exists(process.pid) and time.monotonic() < deadline:
-            process.poll()
-            time.sleep(.05)
-        if _group_exists(process.pid):
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-    process.wait(timeout=5)
-
-
 def run_command(command, log_path, cancel, lease_fd, env, *, terminate_grace_seconds=25):
     """Only terminate the exact child/session started by this invocation."""
     started = time.monotonic()
+    token = secrets.token_hex(32)
+    child_env = {**env, "LINKER_ENGINE_SESSION_TOKEN": token}
     with open(log_path, "wb") as log:
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
-            start_new_session=True, pass_fds=(lease_fd,), env=env)
+            start_new_session=True, pass_fds=(lease_fd,), env=child_env)
+        group = {"pgid": process.pid, "token": token, "proc": process}
         try:
-            while process.poll() is None:
+            code = _poll_engine_without_reaping(process)
+            while code is None:
                 if cancel.wait(.1):
                     raise RuntimeError("pipeline cancelled while a child was active")
-            if process.returncode:
-                raise RuntimeError(f"pipeline child exited {process.returncode}; see {log_path}")
+                code = _poll_engine_without_reaping(process)
+            if code:
+                raise RuntimeError(f"pipeline child exited {code}; see {log_path}")
         finally:
-            # Also handles a successful leader that forgot an owned descendant.
-            # Never discover processes by name or a reusable metadata PID file.
-            _stop_owned_group(process, terminate_grace_seconds)
+            # Linux WNOWAIT keeps the leader's PID reserved until all owned
+            # descendants are drained. The shared helper also authenticates the
+            # inherited token and refuses an unverified/reused numeric group.
+            if not _terminate_owned_group(group, terminate_grace_seconds,
+                    lambda message: log.write((message + "\n").encode("utf-8"))):
+                raise RuntimeError("owned pipeline process group survived cleanup")
+            process.wait(timeout=5)
     return time.monotonic() - started
 
 
@@ -226,7 +206,7 @@ def freeze_group(produced, frozen, plan, snapshot, normalizer, max_bytes):
             shutil.copyfile(source, target)
             target.chmod(0o444)
         frozen_bundle = NerBundle(temporary, **kwargs)
-        with sqlite3.connect(f"file:{snapshot}?mode=ro", uri=True) as con:
+        with closing(sqlite3.connect(f"file:{snapshot}?mode=ro", uri=True)) as con:
             validate_snapshot_contract(con)
             for key, book_manifest in frozen_bundle.books.items():
                 book = BookKey(*key)

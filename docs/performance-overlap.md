@@ -41,7 +41,12 @@ directly, so a killed intermediate producer driver cannot leave untracked worker
 sessions. A producer/consumer failure cancels the other stage, writes a failed
 report, and cannot complete the final barrier. Cleanup checks the entire owned
 process group after the leader exits and escalates to SIGKILL after a bounded
-grace period; an orphan that ignores TERM cannot retain the inherited lease.
+grace period. On Linux it observes the leader with `waitid(WNOWAIT)` and reaps it
+only after verified group cleanup, retaining kernel ownership of the numeric
+PID/PGID throughout. The shared production cleanup helper authenticates inherited
+session tokens and refuses unverified/reused groups. Full orphan-cleanup
+qualification requires Linux with `/proc`; other platforms fail closed when a
+reaped leader leaves an unverifiable group.
 Cache maintenance runs only after lease verification, and its failures are
 recorded without hiding the original child failure or suppressing the report.
 The experiment is run in a fresh
