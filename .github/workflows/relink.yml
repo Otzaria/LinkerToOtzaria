@@ -810,6 +810,8 @@ jobs:
           LINKER_BATCH_LINES: ${{ inputs.target == 'kaggle' && '25' || '100' }}
           LINKER_BATCH_CHARS: ${{ inputs.target == 'kaggle' && '60000' || '120000' }}
           LINKER_GC_EVERY_BATCHES: '20'
+          LINKER_COST_HISTORY: ${{ github.workspace }}/run/previous_perf_summary.json
+          LINKER_PERF_ENVIRONMENT: ${{ inputs.target }}
           # A local worker recycle releases its book claim immediately. Polling the
           # exact ledger every 10s keeps a giant checkpointed book moving without the
           # old one-minute handoff gaps; other hosts retain the conservative default.
@@ -913,6 +915,10 @@ jobs:
             fi
             bash ci/stop_ner.sh || true
             bash ci/stop_mongod.sh || true
+            IDENTITY_ARGS=()
+            [ -z "${NER_BUNDLE_DIR:-}" ] || IDENTITY_ARGS+=(--cache-metrics "$NER_BUNDLE_DIR/cache-metrics")
+            python3 ci/write_perf_identity.py --run-dir "$RUN_DIR" \
+              --output "$RUN_DIR/perf/identity.json" "${IDENTITY_ARGS[@]}" || true
             exit "$rc"
           }
           trap finish_compute EXIT
@@ -921,6 +927,7 @@ jobs:
               --phase "$1" --event "$2" --status "${3:-success}" || true
           }
           if [ "$TARGET" = local ]; then
+            python3 ci/relink_profile.py local --check-host
             mkdir -p "$RUN_DIR/perf"
             python3 ci/collect_perf_telemetry.py \
               --output "$RUN_DIR/perf/host.jsonl" --interval 10 &
@@ -1121,7 +1128,9 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
-          python3 ci/summarize_perf.py --run-dir "$RUN_DIR" --output "$RUN_DIR/perf_summary.json"
+          IDENTITY_ARGS=()
+          [ ! -f "$RUN_DIR/perf/identity.json" ] || IDENTITY_ARGS+=(--identity "$RUN_DIR/perf/identity.json")
+          python3 ci/summarize_perf.py --run-dir "$RUN_DIR" --output "$RUN_DIR/perf_summary.json" "${IDENTITY_ARGS[@]}"
           cp "$RUN_DIR/perf_summary.json" perf_summary.json
 
       - name: Upload local performance diagnostics
@@ -1567,6 +1576,12 @@ jobs:
           LINKER_BATCH_LINES: 25
           LINKER_BATCH_CHARS: 60000
           LINKER_STACK_ROLE: resolver
+          LINKER_COST_HISTORY: ${{ github.workspace }}/run/previous_perf_summary.json
+          LINKER_PERF_ENVIRONMENT: oracle
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+          NUMEXPR_NUM_THREADS: '1'
           LINKER_NER_SCOPE: /run/lock/otzaria/linker-ner.scope.json
           LINKER_NER_SCOPE_MODE: 0644
         run: |
@@ -1580,7 +1595,10 @@ jobs:
             echo "::error::host lease remained busy for 60 minutes after the paid GPU phase"; exit 1;
           }
           echo "host lease acquired for CPU resolution"
+          python3 ci/relink_profile.py oracle --check-host
+          python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase setup --event start || true
           bash ci/setup_stack.sh 9>&-
+          python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase setup --event end || true
           FINGERPRINT="$(sort stack/engine_fingerprint.txt | tr '\n' ';')policy=drop;bavli=0"
           if [ -z "$ADOPT_FINGERPRINT" ]; then
             ADOPT_FINGERPRINT="$(python3 ci/resolve_output_neutral_fingerprint_migration.py \
@@ -1603,7 +1621,9 @@ jobs:
           )
           [ -z "$LIBRARY_RUN_ID" ] || ARGS+=(--forbid-full-relink)
           [ -z "$ADOPT_FINGERPRINT" ] || ARGS+=(--adopt-fingerprint "$ADOPT_FINGERPRINT")
+          python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase cpu --event start || true
           "$SEF_PROJECT/.venv/bin/python" src/incremental.py "${ARGS[@]}"
+          python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase cpu --event end || true
 
       - name: Pack final content-addressed linker payload
         if: ${{ !inputs.dry_run }}
@@ -1613,7 +1633,10 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
-          python3 ci/summarize_perf.py --run-dir "$RUN_DIR" --output "$RUN_DIR/perf_summary.json"
+          python3 ci/write_perf_identity.py --run-dir "$RUN_DIR" --output "$RUN_DIR/perf/identity.json" || true
+          IDENTITY_ARGS=()
+          [ ! -f "$RUN_DIR/perf/identity.json" ] || IDENTITY_ARGS+=(--identity "$RUN_DIR/perf/identity.json")
+          python3 ci/summarize_perf.py --run-dir "$RUN_DIR" --output "$RUN_DIR/perf_summary.json" "${IDENTITY_ARGS[@]}"
           cp "$RUN_DIR/perf_summary.json" perf_summary.json
 
       - name: Emit final relink manifest

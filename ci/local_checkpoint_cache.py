@@ -183,7 +183,7 @@ def _artifact_relpath(source_name: str, canonical_he_title: str) -> Path:
     return Path(book_key_to_relpath(BookKey(source_name, canonical_he_title)))
 
 
-def _snapshot_completed(source: Path, repo: Path, destination: Path) -> list[dict]:
+def _snapshot_completed(source: Path, repo: Path, destination: Path, previous: Path | None = None) -> list[dict]:
     _plan, by_claim = _load_plan(source / "changed_books.json")
     done_root = source / "done"
     failed_root = source / "failed"
@@ -205,7 +205,10 @@ def _snapshot_completed(source: Path, repo: Path, destination: Path) -> list[dic
         if public_artifact.is_file():
             cached_name = f"{cid}.jsonl"
             artifacts_root.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(public_artifact, artifacts_root / cached_name)
+            _copy_immutable(
+                public_artifact, artifacts_root / cached_name,
+                previous / "completed_artifacts" / cached_name if previous else None,
+            )
         entries.append({
             "claim_id": cid,
             "source_name": item["source_name"],
@@ -243,7 +246,7 @@ def save(args: argparse.Namespace) -> None:
             if ".batch-locks" in relative.parts or path.name.endswith(".tmp"):
                 continue
             _copy_immutable(path, temporary / relative, destination / relative)
-        completed = _snapshot_completed(source, repo, temporary)
+        completed = _snapshot_completed(source, repo, temporary, destination)
         (temporary / "completed_books.json").write_text(
             json.dumps(completed, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
             + "\n",
@@ -285,6 +288,11 @@ def save(args: argparse.Namespace) -> None:
 
 def restore(args: argparse.Namespace) -> None:
     source = cache_path(args)
+    canonical_source_name = source.name
+    if not source.exists() and source.with_name(source.name + ".previous").is_dir():
+        # A kill between the two directory renames still leaves the last fully
+        # fsynced generation. It goes through all the same digest/identity gates.
+        source = source.with_name(source.name + ".previous")
     manifest_path = source / "checkpoint_manifest.json"
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -334,7 +342,7 @@ def restore(args: argparse.Namespace) -> None:
     # Name the source in the run dir so incremental.py's `done:` line can say what it
     # ADOPTED rather than claiming it linked those books.  Diagnostics only: nothing
     # gates on this file, and `save` copies an explicit member list, never this.
-    (destination / "checkpoint_source.txt").write_text(source.name + "\n", encoding="utf-8")
+    (destination / "checkpoint_source.txt").write_text(canonical_source_name + "\n", encoding="utf-8")
     shard_count = sum(SHARD_PATH.fullmatch(item["path"]) is not None for item in actual_files)
     completed_count = 0
     if schema_version >= 2:

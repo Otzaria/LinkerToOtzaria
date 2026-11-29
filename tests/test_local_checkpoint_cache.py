@@ -179,6 +179,13 @@ class LocalCheckpointCacheTest(unittest.TestCase):
         cache.restore(self.args)
         self.assertEqual(newer.read_text(), '{"record":"next"}\n')
 
+    def test_interrupted_generation_swap_can_restore_the_last_durable_generation(self):
+        cache.save(self.args)
+        destination = cache.cache_path(self.args)
+        destination.rename(destination.with_name(destination.name + ".previous"))
+        cache.restore(self.args)
+        self.assertEqual((self.run / "checkpoint_source.txt").read_text(), "source-123-1\n")
+
 
 if __name__ == "__main__":
     unittest.main()
