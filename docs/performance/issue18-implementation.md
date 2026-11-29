@@ -24,6 +24,11 @@ numerical grouping settings. CPU-only implementation changes do not invalidate
 that raw stage. This is batch-level reuse; insertion that changes transport
 grouping can miss the cache and safely recompute.
 
+Setup verifies extracted model files against their exact wheels and computes the
+stage identity with the actual interpreter/backend before reusing or launching
+the model service. The same NER fingerprint is part of its live service identity;
+an old process cannot be reused under a newly installed runtime's cache key.
+
 Local planning writes a verified optional companion so the CPU driver can reuse
 the exact plan. An unchanged book's per-line baseline is reused only after source,
 engine, schema and artifact checks. Standalone local runs receive the same durable
@@ -36,7 +41,7 @@ succeeds.
 
 | Task | Implementation | Qualification / rollout |
 |---|---|---|
-| O1 | Structured CPU/subphase timers, actual process CPU, host/process memory and I/O sampling, model/service metrics, stage identities, explicit missing data, durable summaries and verified cost history. | Diagnostic failure is nonfatal; unavailable GPU sensors are never reported as zero. See [measurement contract](observability-and-benchmarks.md). |
+| O1 | Structured CPU/subphase timers, actual process CPU, host/process memory and I/O sampling, model/service metrics, stage identities, explicit missing data, durable summaries and verified cost history. Live progress separates fresh heartbeats, observed batch advancement and aggregate book claims, with coverage-qualified cost-based ETA. | Diagnostic failure is nonfatal; unavailable sensors and unknown waiting/startup/finalization remain explicit. No book-count ETA or inference that every live worker is computing. See [measurement contract](observability-and-benchmarks.md). |
 | O2 | Strict canonical/raw-NER comparator, pinned paired benchmark and fault runner, and real fixed-NER replay through the selected production reader and initializer. | Sparse regressions, complete-book replay, real-model parity and synthetic crash tests have distinct scope. Full target-host and full-corpus gates remain explicit. |
 | C1 | Sorted passage candidate index with a proven literal book prefix; original regex and original candidate ordinals remain authoritative. | Unsupported regex forms fall back to the complete original scan. Differential upstream AST and real resolver regressions. |
 | C2 | Primary LRU, canonical/alias membership and reverse-index membership now share a bounded lifetime. | Churn, overwrite, alias, clear and index-invalidation cases; no larger cache or RAM cap. |
