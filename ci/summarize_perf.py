@@ -28,6 +28,26 @@ COUNT_FIELDS = ("lines", "chars", "words", "links", "ner_entities", "ner_empty_l
 IDENTITY_FIELDS = ("run_id", "run_attempt", "linker_commit", "engine_fingerprint",
                    "resolution_fingerprint", "snapshot_sha256", "model_identity",
                    "normalizer_identity", "environment", "cache_mode", "stage_identities", "cache")
+RUN_IDENTITY_FIELDS = ("run_id", "run_attempt", "linker_commit")
+
+
+def _foreign_identity(row, identity):
+    return any(row.get(key) is not None and identity.get(key) is not None
+               and str(row[key]) != str(identity[key]) for key in RUN_IDENTITY_FIELDS)
+
+
+def _complete_identity(row, identity):
+    """Unidentified historical records may inform diagnostics, not current-run cost."""
+    return all(identity.get(key) is None or row.get(key) is not None
+               and str(row[key]) == str(identity[key]) for key in RUN_IDENTITY_FIELDS)
+
+
+def _current_rows(rows, reader, path, identity):
+    for row in rows:
+        if _foreign_identity(row, identity):
+            reader.problem(path, "skipped record from a different run/attempt/commit")
+            continue
+        yield row
 
 
 class Distribution:
@@ -168,21 +188,19 @@ def summarize_cpu(paths, reader, identity):
     unidentified = unverified = 0
     first = last = None
     for path in paths:
-        for row in reader.rows(path):
+        for row in _current_rows(reader.rows(path), reader, path, identity):
             if row.get("event") == "book_done":
                 source, title = row.get("source_name"), row.get("canonical_he_title")
                 if isinstance(source, str) and isinstance(title, str):
+                    if (source, title) in completed:
+                        incomplete_books.add((source, title))
+                        reader.problem(path, "duplicate book completion cannot certify a clean cost")
                     completed[(source, title)] = row
                 continue
             if "batch_start" not in row or "lines" not in row:
                 continue
             # A restored run directory can contain stale logs. Never charge them to
             # this attempt when their recorded identity proves they are another run.
-            foreign = any(row.get(k) is not None and identity.get(k) is not None
-                          and str(row[k]) != str(identity[k]) for k in ("run_id", "run_attempt", "linker_commit"))
-            if foreign:
-                reader.problem(path, "skipped batch from a different run/attempt/commit")
-                continue
             if any(row.get(k) is None for k in ("run_id", "run_attempt", "linker_commit")):
                 unverified += 1
             if any(type(row.get(k)) is not int or row[k] < 0 for k in ("batch_start", "lines")):
@@ -243,7 +261,7 @@ def summarize_cpu(paths, reader, identity):
                 unidentified += 1
                 continue
             key = (source, title)
-            if not complete_spans:
+            if not complete_spans or not _complete_identity(row, identity):
                 incomplete_books.add(key)
             book = books.setdefault(key, {"source_name": source, "canonical_he_title": title,
                 "line_count": 0, "batch_count": 0, "worker_wall_seconds": 0.0,
@@ -253,11 +271,15 @@ def summarize_cpu(paths, reader, identity):
             book["line_count"] += row["lines"]
             book["batch_count"] += 1
             book["worker_wall_seconds"] += total
-            if type(row.get("ner_entities")) is int:
+            if type(row.get("ner_entities")) is int and row["ner_entities"] >= 0:
                 book["entity_count"] = (book["entity_count"] or 0) + row["ner_entities"]
             if row.get("source_book_hash") != book["source_book_hash"]:
                 book["source_book_hash"] = None
                 reader.problem(path, f"mixed source hashes for {key}")
+            if row.get("engine_fingerprint", identity.get("engine_fingerprint")) != book["engine_fingerprint"]:
+                book["engine_fingerprint"] = None
+                incomplete_books.add(key)
+                reader.problem(path, f"mixed engine identities for {key}")
     for value in workers.values():
         value["memory_kinds"] = sorted(value["memory_kinds"])
     for key, value in books.items():
@@ -267,8 +289,7 @@ def summarize_cpu(paths, reader, identity):
             and value["engine_fingerprint"] == done.get("engine_fingerprint")
             and type(done.get("eligible_line_count")) is int
             and value["line_count"] == done["eligible_line_count"]
-            and all(done.get(k) is None or identity.get(k) is None or str(done[k]) == str(identity[k])
-                    for k in ("run_id", "run_attempt", "linker_commit")))
+            and _complete_identity(done, identity))
     return {"status": "measured" if counters["batches"] else "not_measured",
             "counts": dict(counters), "unidentified_batches": unidentified,
             "identity_unverified_batches": unverified,
@@ -420,12 +441,13 @@ def summarize(run_dir, *, identity=None, baseline=None, plan=None, workers=1):
     identities = {key: supplied.get(key) for key in IDENTITY_FIELDS}
     for key, env in (("run_id", "GITHUB_RUN_ID"), ("run_attempt", "GITHUB_RUN_ATTEMPT"), ("linker_commit", "GITHUB_SHA")):
         identities[key] = identities[key] or os.environ.get(env)
-    phases = summarize_phases(reader.rows(root / "perf/phases.jsonl"), reader)
+    phase_path, host_path = root / "perf/phases.jsonl", root / "perf/host.jsonl"
+    phases = summarize_phases(_current_rows(reader.rows(phase_path), reader, phase_path, identities), reader)
     paths = sorted((root / "logs").glob("perf-*.jsonl"))
     if not paths:
         reader.missing.append(str(root / "logs/perf-*.jsonl"))
     cpu, books = summarize_cpu(paths, reader, identities)
-    host = summarize_host(reader.rows(root / "perf/host.jsonl"))
+    host = summarize_host(_current_rows(reader.rows(host_path), reader, host_path, identities))
     # Final service snapshot only. Cumulative snapshots must never be added together.
     gpu_metrics = reader.object(root / "perf/gpu_metrics.json")
     work = reader.object(root / "relink_work.json", optional=True)
@@ -438,7 +460,11 @@ def summarize(run_dir, *, identity=None, baseline=None, plan=None, workers=1):
         cpu_intervals = sum(item["phase"] == "cpu" for item in phases)
         lines = cpu["counts"].get("lines") if phase["phase"] == "cpu" and cpu_intervals == 1 else None
         phase["attempted_lines_per_second"] = lines / phase["wall_seconds"] if lines is not None and phase["wall_seconds"] else None
-        phase["host_sample_window"] = summarize_host(reader.rows(root / "perf/host.jsonl", optional=True),
+        # The full host scan above already reports malformed/foreign rows. Re-reading
+        # for clipped windows must not multiply their diagnostic count per phase.
+        window_reader = Reader()
+        phase["host_sample_window"] = summarize_host(
+            _current_rows(window_reader.rows(host_path, optional=True), window_reader, host_path, identities),
             bounds=(phase["start_unix"], phase["end_unix"])) if phase["start_unix"] is not None and phase["end_unix"] is not None else None
     result = {"schema_version": SCHEMA_VERSION, "generated_at": datetime.now(timezone.utc).isoformat(),
               "status": "partial" if reader.missing or reader.issue_count or not phases
