@@ -21,6 +21,8 @@ from unittest import mock
 
 SOURCE = os.environ.get("SEFARIA_CPU_SOURCE")
 BASELINE = os.environ.get("SEFARIA_CPU_BASELINE")
+if os.environ.get("REQUIRE_CPU_UPSTREAM_TESTS") == "1" and not (SOURCE and BASELINE):
+    raise RuntimeError("CPU upstream differential tests require both prepared source trees")
 TEXT = "sefaria/model/text.py"
 NODES = "sefaria/model/linker/referenceable_book_node.py"
 RESOLVER = "sefaria/model/linker/ref_resolver.py"

@@ -2617,6 +2617,34 @@ def read_ibid_state(shard_path: str) -> dict:
         return _json.load(fh)
 
 
+def merged_book_records(shard_paths, reused_records):
+    """Merge exact ordered batches with reused lines, retaining at most one shard.
+
+    Transport batches partition increasing line indices. Sort within each batch
+    with the historical artifact key and verify that partitions do not overlap;
+    then merge the independently sorted reused records. Duplicates and their
+    stable order are preserved. The atomic writer still commits only at EOF.
+    """
+    import heapq
+    from linker_artifact import read_artifact
+
+    key = lambda record: (record.line_index, record.start, record.end, record.target_ref)
+
+    def ordered_shards():
+        last_line = None
+        for path in shard_paths:
+            records = sorted(read_artifact(path), key=key)
+            if records and last_line is not None and records[0].line_index <= last_line:
+                raise RuntimeError("checkpoint shards are not disjoint increasing line partitions")
+            if records:
+                last_line = records[-1].line_index
+            yield from records
+            del records
+
+    reused_records.sort(key=key)
+    return heapq.merge(reused_records, ordered_shards(), key=key)
+
+
 def process_book_checkpointed(
     linker, bk, lines, skipped_log, heartbeat, checkpoint_dir, out_path, on_recycle,
     precomputed=None, ner_indices=None, reuse=(), context_ref_factory=None,
@@ -2633,7 +2661,6 @@ def process_book_checkpointed(
     present, so a crash can expose neither a partial new artifact nor a false done
     marker.
     """
-    from itertools import chain
     from linker_artifact import read_artifact
 
     if ner_indices is None:
@@ -2673,6 +2700,7 @@ def process_book_checkpointed(
     ):
         raise RuntimeError(f"line plan does not exactly partition {bk!r}")
     reused_records = []
+    reused_line_hashes = {}
     prior_artifact = out_path
     if cooperative and reuse_by_old:
         if not prior_lock_path:
@@ -2690,7 +2718,9 @@ def process_book_checkpointed(
             if new_index is None:
                 continue
             current_content, current_context = current_by_index[new_index]
-            expected_source_hash = content_hash(current_content)
+            if new_index not in reused_line_hashes:
+                reused_line_hashes[new_index] = content_hash(current_content)
+            expected_source_hash = reused_line_hashes[new_index]
             if record.source_hash != expected_source_hash:
                 raise RuntimeError(
                     f"reused artifact source hash mismatch for "
@@ -2713,6 +2743,7 @@ def process_book_checkpointed(
                 context_ref=record.context_ref,
                 relative_direction=record.relative_direction,
             ))
+    del reused_line_hashes
     os.makedirs(checkpoint_dir, exist_ok=True)
     shard_paths = []
     total_words = 0
@@ -2750,6 +2781,7 @@ def process_book_checkpointed(
                 line_index: (content, context_ref)
                 for line_index, content, context_ref in batch
             }
+            validation_by_index = {}
             for record in read_artifact(shard):
                 if record.book_key != bk:
                     raise RuntimeError(f"checkpoint shard contains a different book for {bk!r}")
@@ -2759,7 +2791,12 @@ def process_book_checkpointed(
                         f"checkpoint shard line {record.line_index} is outside its exact batch for {bk!r}"
                     )
                 current_content, current_context = current
-                if record.source_hash != content_hash(current_content):
+                if record.line_index not in validation_by_index:
+                    validation_by_index[record.line_index] = (
+                        content_hash(current_content), len(current_content.encode("utf-16-le")) // 2
+                    )
+                expected_hash, utf16_length = validation_by_index[record.line_index]
+                if record.source_hash != expected_hash:
                     raise RuntimeError(
                         f"checkpoint shard source hash mismatch for "
                         f"{bk.source_name}/{bk.canonical_he_title}/{record.line_index}"
@@ -2769,7 +2806,6 @@ def process_book_checkpointed(
                         f"checkpoint shard context mismatch for "
                         f"{bk.source_name}/{bk.canonical_he_title}/{record.line_index}"
                     )
-                utf16_length = len(current_content.encode("utf-16-le")) // 2
                 if record.end > utf16_length:
                     raise RuntimeError(
                         f"checkpoint shard offset exceeds source line for "
@@ -2870,10 +2906,7 @@ def process_book_checkpointed(
     close_memory_window()
     if cooperative and any(not os.path.isfile(path) for path in shard_paths):
         raise BookWorkInProgress
-    records = list(reused_records)
-    records.extend(chain.from_iterable(read_artifact(path) for path in shard_paths))
-    records.sort(key=lambda record: (record.line_index, record.start, record.end, record.target_ref))
-    count = write_artifact(out_path, records)
+    count = write_artifact(out_path, merged_book_records(shard_paths, reused_records))
     return count, total_words
 
 

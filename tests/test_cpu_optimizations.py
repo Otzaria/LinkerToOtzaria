@@ -10,6 +10,7 @@ from unittest import mock
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import link_books as lb
+from linker_artifact import LinkRecord, read_artifact, write_artifact
 
 
 class MappingMetadataCacheTest(unittest.TestCase):
@@ -109,6 +110,59 @@ class HistoricalScheduleTest(unittest.TestCase):
             path.unlink()
             self.assertEqual(lb.verified_book_costs(path, self.counts, self.hashes, 'e'), {})
         self.assertEqual(lb.verified_book_costs(None, self.counts, self.hashes, 'e'), {})
+
+
+class StreamingArtifactMergeTest(unittest.TestCase):
+    def test_final_bytes_equal_full_global_stable_sort_including_duplicates_and_reuse(self):
+        book = lb.BookKey('s', 'b')
+        key = lambda record: (record.line_index, record.start, record.end, record.target_ref)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            paths, original = [], []
+            for index in range(0, 40, 2):
+                records = [LinkRecord(book, index, start, start + 1, title)
+                           for start, title in ((5, 'B 1'), (1, 'C 1'), (1, 'A 1'), (1, 'A 1'))]
+                path = str(root / f'{index}.jsonl')
+                write_artifact(path, records)
+                paths.append(path)
+                original.extend(records)
+            empty = str(root / 'empty.jsonl')
+            write_artifact(empty, [])
+            paths.insert(4, empty)
+            reused = [LinkRecord(book, index, 0, 1, 'D 1') for index in range(39, 0, -2)]
+            old, new = str(root / 'old.jsonl'), str(root / 'new.jsonl')
+            write_artifact(old, sorted(reused + original, key=key))
+            write_artifact(new, lb.merged_book_records(paths, reused))
+            self.assertEqual(Path(old).read_bytes(), Path(new).read_bytes())
+
+    def test_merge_loads_only_the_current_shard(self):
+        book = lb.BookKey('s', 'b')
+        reads = []
+
+        def read(path):
+            reads.append(path)
+            yield LinkRecord(book, path, 0, 1, 'A 1')
+
+        with mock.patch('linker_artifact.read_artifact', read):
+            records = lb.merged_book_records(range(1000), [])
+            self.assertEqual(next(records).line_index, 0)
+            self.assertEqual(reads, [0])
+            self.assertEqual(next(records).line_index, 1)
+            self.assertEqual(reads, [0, 1])
+
+    def test_overlapping_partitions_fail_before_atomic_output_replacement(self):
+        book = lb.BookKey('s', 'b')
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            paths = [str(root / 'first.jsonl'), str(root / 'second.jsonl')]
+            for path in paths:
+                write_artifact(path, [LinkRecord(book, 1, 0, 1, 'A 1')])
+            output = str(root / 'out.jsonl')
+            old = [LinkRecord(book, 0, 0, 1, 'Original 1')]
+            write_artifact(output, old)
+            with self.assertRaisesRegex(RuntimeError, 'disjoint'):
+                write_artifact(output, lb.merged_book_records(paths, []))
+            self.assertEqual(list(read_artifact(output)), old)
 
 
 class CitationOnlyBuilderTest(unittest.TestCase):
