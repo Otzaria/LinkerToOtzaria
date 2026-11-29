@@ -90,3 +90,7 @@ limits. [Measurement and benchmark instructions](docs/performance/observability-
 describe strict output comparison, fixed-NER replay, resource accounting and
 fault/recovery tests. Optional model batching and whole-book overlap experiments
 remain separate from the production defaults until the target hardware qualifies.
+
+The [three-pair complete-book replay](docs/performance/issue18_complete_book_benchmark.md)
+records exact output parity and the measured CPU improvement on the development
+Mac, with its inputs, all six runs and limits on applying that result to production.

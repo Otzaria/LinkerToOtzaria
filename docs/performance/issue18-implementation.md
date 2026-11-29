@@ -76,6 +76,25 @@ wire representation. The reports retain variable timings: a tiny workload can
 become slower with a different grouping. CPU-model parity does not qualify GPU
 throughput or ROCm stability.
 
+The [repeated complete-book CPU benchmark](issue18_complete_book_benchmark.md)
+compares three alternating baseline/candidate pairs with exactly the same recorded
+NER, snapshot and resolver dump. All three comparisons contain the same 2,316
+canonical records, and each baseline repeats deterministically.
+
+| Measure, median of three runs | Baseline | Candidate | Change |
+|---|---:|---:|---:|
+| Replay elapsed time | 242.131 s | 69.208 s | 71.42% less; 3.50× speedup |
+| Measured process-tree CPU, user + system | 149.444 s | 46.423 s | 68.94% less |
+| Maximum-reported process RSS | 874.484 MiB | 879.281 MiB | 0.55% higher |
+
+This is a one-worker spawn replay on a 10-CPU arm64 Mac, with a fresh Python
+process per run and shared warm Mongo/OS caches. Elapsed time includes the selected
+real initializer and replay validation; it does not include live NER inference.
+The CPU counter excludes the separate Mongo service, and maximum-reported RSS is
+not aggregate process-tree PSS. These results do not establish a memory reduction,
+a throughput result on ROCm/Oracle, or a full-library speedup. The linked report
+preserves all six timings and their variability, immutable inputs and exact scope.
+
 The complete-book recorded corpus contains 4,465 source rows from:
 
 | Source | Book | Rows |
