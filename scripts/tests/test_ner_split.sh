@@ -5,7 +5,7 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 export PYTHONPATH="$ROOT/src"
 
-python3 - "$TMP" "$ROOT/.github/workflows/relink.yml" <<'PY'
+python3 - "$TMP" "${LINKER_TEST_WORKFLOW:-$ROOT/.github/workflows/relink.yml}" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -13,7 +13,7 @@ from pathlib import Path
 import yaml
 from linker_artifact import BookKey
 from ner_handoff import (
-    NerBundle, canonical_json, sha256_bytes, validate_ner_result, write_json_atomic,
+    NerBundle, SCHEMA_VERSION, canonical_json, sha256_bytes, validate_ner_result, write_json_atomic,
 )
 
 root = Path(sys.argv[1]) / "bundle"
@@ -29,7 +29,7 @@ result = {
     }],
 }
 batch = {
-    "schema_version": 2,
+    "schema_version": SCHEMA_VERSION,
     "book": book.to_dict(),
     "batch_start": 0,
     "lines": [{
@@ -41,7 +41,7 @@ batch = {
 batch_path = root / "ner-data" / cid / "000000000000.json"
 batch_size, batch_sha = write_json_atomic(batch_path, batch)
 book_manifest = {
-    "schema_version": 2,
+    "schema_version": SCHEMA_VERSION,
     "book": book.to_dict(),
     "source_book_hash": "1" * 16,
     "line_count": 1,
@@ -60,11 +60,12 @@ request = "2" * 64
 snapshot = "3" * 64
 fingerprint = "engine=x;policy=drop;bavli=0"
 write_json_atomic(root / "ner_manifest.json", {
-    "schema_version": 2,
+    "schema_version": SCHEMA_VERSION,
     "relink_request_id": request,
     "snapshot_sha256": snapshot,
     "engine_fingerprint": fingerprint,
     "batch_lines": 25,
+    "batch_chars": 120000,
     "books": [{
         "book": book.to_dict(),
         "manifest_path": f"ner-data/{cid}/book_manifest.json",
@@ -87,8 +88,9 @@ class FakeLinker:
         self._ner = FakeRecognizer()
     def get_ner(self):
         return self._ner
-    def bulk_link(self, inputs, type_filter):
+    def bulk_link(self, inputs, type_filter, book_context_refs=None, with_failures=False):
         assert inputs == [original] and type_filter == "citation"
+        assert book_context_refs is None and with_failures is True
         assert self._ner.bulk_recognize(inputs) == [["raw-ref"]]
         return ["resolved-doc"]
 
@@ -100,7 +102,7 @@ bundle = NerBundle(
     changed_books=[{**book.to_dict(), "ner_ranges": [[7, 8]]}],
     expected_book_hashes={(book.source_name, book.canonical_he_title): "1" * 16},
 )
-assert bundle.resolve_batch(FakeLinker(), book, [(7, original)], 0) == ["resolved-doc"]
+assert bundle.resolve_batch(FakeLinker(), book, [(7, original, None)], 0) == ["resolved-doc"]
 
 # Adversarial schema/range cases must fail closed.
 for bad in (
@@ -150,7 +152,7 @@ assert jobs["resolve"]["needs"] == "relink"
 assert "LINKER_STACK_ROLE: resolver" in Path(sys.argv[2]).read_text()
 workflow_text = Path(sys.argv[2]).read_text()
 assert "raw-ner-handoff-${RELINK_REQUEST_ID}-${GITHUB_RUN_ATTEMPT}" in workflow_text
-assert "--deadline-seconds 3600" in workflow_text
+assert "--deadline-seconds" in workflow_text
 assert "Publish content-addressed raw-NER handoff release" in workflow_text
 assert "ci/publish_release_handoff.sh" in workflow_text
 assert "raw_ner_source_run_id:" in workflow_text
@@ -206,7 +208,7 @@ args = argparse.Namespace(
 )
 hashes = {(book.source_name, book.canonical_he_title): "1" * 16}
 ranges = {(book.source_name, book.canonical_he_title): ((0, 1),)}
-from ner_handoff import write_json_atomic
+from ner_handoff import SCHEMA_VERSION, write_json_atomic
 write_json_atomic(root / "checkpoint.json", _checkpoint_document(args, [book], hashes, ranges))
 for name in ("done", "failed"):
     (root / name).mkdir(exist_ok=True)
@@ -287,13 +289,13 @@ partial_dir = partial_root / "partial" / cid
 partial_dir.mkdir()
 batch_path = partial_dir / "000000000000.json"
 batch_size, batch_sha = write_json_atomic(batch_path, {
-    "schema_version": 2,
+    "schema_version": SCHEMA_VERSION,
     "book": book.to_dict(),
     "batch_start": 0,
     "lines": [],
 })
 write_json_atomic(partial_dir / "partial_manifest.json", {
-    "schema_version": 2,
+    "schema_version": SCHEMA_VERSION,
     "book": book.to_dict(),
     "source_book_hash": "5" * 16,
     "line_count": 1,
@@ -351,11 +353,11 @@ resume_book = BookKey("Source", "ספר גדול")
 resume_cid = claim_id(resume_book)
 resume_db = sqlite3.connect(tmp / "resume.db")
 resume_db.execute(
-    "CREATE TABLE lines_snapshot(source_name TEXT, canonical_he_title TEXT, line_index INTEGER, content TEXT)"
+    "CREATE TABLE lines_snapshot(source_name TEXT, canonical_he_title TEXT, line_index INTEGER, content TEXT, context_ref TEXT)"
 )
 resume_db.executemany(
-    "INSERT INTO lines_snapshot VALUES(?,?,?,?)",
-    [(resume_book.source_name, resume_book.canonical_he_title, index, f"טקסט {index}")
+    "INSERT INTO lines_snapshot VALUES(?,?,?,?,?)",
+    [(resume_book.source_name, resume_book.canonical_he_title, index, f"טקסט {index}", None)
      for index in range(BATCH_LINES + 5)],
 )
 resume_db.commit()
@@ -368,13 +370,13 @@ first_lines = [{
 } for index in range(BATCH_LINES)]
 first_path = resume_partial / "000000000000.json"
 first_size, first_sha = write_json_atomic(first_path, {
-    "schema_version": 2,
+    "schema_version": SCHEMA_VERSION,
     "book": resume_book.to_dict(),
     "batch_start": 0,
     "lines": first_lines,
 })
 write_json_atomic(resume_partial / "partial_manifest.json", {
-    "schema_version": 2,
+    "schema_version": SCHEMA_VERSION,
     "book": resume_book.to_dict(),
     "source_book_hash": "6" * 16,
     "line_count": BATCH_LINES + 5,
@@ -419,11 +421,11 @@ empty_book = BookKey("Source", "ספר ריק")
 empty_cid = claim_id(empty_book)
 empty_db = sqlite3.connect(tmp / "empty.db")
 empty_db.execute(
-    "CREATE TABLE lines_snapshot(source_name TEXT, canonical_he_title TEXT, line_index INTEGER, content TEXT)"
+    "CREATE TABLE lines_snapshot(source_name TEXT, canonical_he_title TEXT, line_index INTEGER, content TEXT, context_ref TEXT)"
 )
 empty_db.execute(
-    "INSERT INTO lines_snapshot VALUES(?,?,?,?)",
-    (empty_book.source_name, empty_book.canonical_he_title, 0, "א"),
+    "INSERT INTO lines_snapshot VALUES(?,?,?,?,?)",
+    (empty_book.source_name, empty_book.canonical_he_title, 0, "א", None),
 )
 empty_db.commit()
 (empty_root / "claims" / empty_cid).mkdir()

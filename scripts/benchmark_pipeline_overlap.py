@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from linker_artifact import BookKey, book_key_to_relpath, read_artifact
 from link_books import BATCH_CHARS, BATCH_LINES, book_lines, claim_id, transport_batches, validate_snapshot_contract
 from ner_handoff import NerBundle, canonical_json, load_json_strict, sha256_file, validate_batch, validate_plan, write_json_atomic
-from precompute_ner import build_producer_normalizer, _prepare_root, finalize
+from precompute_ner import build_producer_normalizer, _prepare_root, _raw_cache, finalize
 
 
 class ReadyQueue:
@@ -329,6 +329,8 @@ def main(argv=None):
         size = freeze_group(group / "produced", group / "frozen", subset, args.snapshot, normalizer, args.max_ready_bytes)
         timings[group.name].update(freeze_seconds=time.monotonic() - started, handoff_bytes=size,
             handoff_sha256=sha256_file(group / "frozen/ner_manifest.json"))
+        timings[group.name]["raw_cache_workers"] = [load_json_strict(path)
+            for path in sorted((group / "produced/cache-metrics").glob("*.json"))]
         shutil.rmtree(group / "produced")
         return item, size
     def consume(item, stopped):
@@ -360,8 +362,11 @@ def main(argv=None):
         "snapshot_sha256": plan["snapshot_sha256"], "budget": budget, "group_books": args.group_books,
         "runtime_manifest_sha256": sha256_file(args.runtime_manifest),
         "timings": timings, "complete": False, "artifact_equal": None}
+    cache = _raw_cache()
     try:
         with inherited_lease(args.lease_path, args.lease_fd):
+            if cache is not None:
+                cache.prune()
             report.update(schedule(groups, produce, consume, mode=args.mode, max_ready_groups=args.max_ready_groups,
                 max_ready_bytes=args.max_ready_bytes, cancel=cancel))
         artifacts = {}
@@ -395,6 +400,8 @@ def main(argv=None):
         raise
     finally:
         cancel.set()
+        if cache is not None:
+            cache.prune()
         for sig, handler in old_handlers.items():
             signal.signal(sig, handler)
         write_json_atomic(args.output / "report.json", report)

@@ -62,14 +62,21 @@ def main():
     selected = []
     with sqlite3.connect(f"file:{snapshot}?mode=ro", uri=True) as con:
         validate_snapshot_contract(con)
+        counts = []
+        for title in sorted(args.title):
+            count = con.execute("SELECT COUNT(*) FROM lines_snapshot WHERE source_name=? AND canonical_he_title=?",
+                                (args.source, title)).fetchone()[0]
+            if not count:
+                raise RuntimeError(f"requested book is absent: {title!r}")
+            counts.append(count)
+        if sum(counts) > args.max_lines:
+            raise RuntimeError("selected complete books exceed the explicit recording limit")
         for title in sorted(args.title):
             book = BookKey(args.source, title)
             lines = book_lines(con, book)
             if not lines:
                 raise RuntimeError(f"requested book is absent: {book!r}")
             selected.append((book, lines))
-    if sum(len(lines) for _, lines in selected) > args.max_lines:
-        raise RuntimeError("selected complete books exceed the explicit recording limit")
     model_paths = {"named_entity": args.models_dir / "he_ref_ner/he_ref_ner-1.0.0",
                    "ref_part": args.models_dir / "he_subref_ner/he_subref_ner-1.0.0"}
     models = {kind: SpacyNER(str(path.resolve())) for kind, path in model_paths.items()}

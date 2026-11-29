@@ -124,5 +124,36 @@ results, and binds every model file, normalizer, source-book hash and snapshot h
 The `complete-books` corpus is accepted by the strict replay harness; a sparse
 selection of convenient citation rows is not equivalent to this whole-book test.
 
+The committed `tests/fixtures/issue18_complete_books_v41.json.gz` contains the
+following independently recorded whole books from the verified v41 snapshot:
+
+| Source book (Sefaria) | Stored rows | Raw entities | Source-book hash |
+|---|---:|---:|---|
+| ר"ן על גיטין | 1,495 | 1,050 | `ff1c87a8b4012808` |
+| ר"ש משאנץ על משנה טהרות | 396 | 396 | `a6771b916de22057` |
+| רי"ף בבא מציעא | 1,023 | 568 | `d5c1e24183bcfd1a` |
+| תוספות על יבמות | 1,551 | 2,407 | `4120fbdec71f00bb` |
+
+Corpus SHA-256 is
+`4bff763a9bca9a575b8c7258c9921573a4a9ae4da7090d66e70245cecd0cd7de`.
+The exact SQLite snapshot SHA-256 is
+`7b8a8ff975097595d54963280e10e89cee8f020bf161f5bd93cdbea75a3311f4`;
+its downloaded `lines_snapshot.db.zst` SHA-256 is
+`6d3cd9271c964b135d38e292238b440080b6ced38e82f9ea6cb827ba99c39002`.
+The file retains all 4,465 rows and 4,421 entities; the production normalizer and
+original upstream helper recorded the models on CPU in 188.9 seconds (model load
+and snapshot hashing excluded). This duration describes corpus preparation,
+not production GPU performance. The enclosing CPU replay reports establish final
+resolver/link equality separately.
+
+The historical `scripts/tests/real_split_equivalence.py` was refreshed for schema 3,
+the character budget, context-aware source tuples and current bulk-link arguments.
+It also completed against the real restored Sefaria/Mongo runtime and an isolated
+local CPU model service: **24 source words and 6 identical link records** through
+live transport and verified raw-NER replay. Its recognizer override is restored in
+`finally`, a failed/dropped-row path cannot pass as two empty outputs, and an explicit
+`--ner-url` avoids changing persistent runtime settings. No production service was
+used by this verification.
+
 See `docs/performance-overlap.md` for the separate, disabled-by-default whole-book
 GPU/CPU overlap experiment and its combined resource/identity gates.
