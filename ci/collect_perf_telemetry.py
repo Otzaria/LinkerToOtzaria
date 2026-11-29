@@ -20,33 +20,110 @@ def _stop(_signum, _frame):
     STOP = True
 
 
-def _proc_cpu():
-    fields = Path("/proc/stat").read_text(encoding="ascii").splitlines()[0].split()[1:]
-    values = [int(value) for value in fields]
-    idle = values[3] + (values[4] if len(values) > 4 else 0)
-    return sum(values), idle
+def _proc_cpu(proc_root=Path("/proc")):
+    """Cumulative host ticks, or None when the host counter is unavailable."""
+    try:
+        fields = (proc_root / "stat").read_text(encoding="ascii").splitlines()[0].split()
+        if len(fields) < 5 or fields[0] != "cpu":
+            return None
+        # guest/guest_nice are already included in user/nice. Count them once.
+        values = [int(value) for value in fields[1:9]]
+        if any(value < 0 for value in values):
+            return None
+        idle = values[3] + (values[4] if len(values) > 4 else 0)
+        return sum(values), idle
+    except (OSError, ValueError, IndexError):
+        return None
 
 
-def _memory():
-    result = {}
-    for line in Path("/proc/meminfo").read_text(encoding="ascii").splitlines():
-        key, value = line.split(":", 1)
-        if key in {"MemTotal", "MemAvailable", "SwapTotal", "SwapFree"}:
-            result[key.lower() + "_kib"] = int(value.strip().split()[0])
+def _memory(proc_root=Path("/proc")):
+    keys = {"MemTotal", "MemAvailable", "SwapTotal", "SwapFree"}
+    result = {key.lower() + "_kib": None for key in keys}
+    try:
+        lines = (proc_root / "meminfo").read_text(encoding="ascii").splitlines()
+    except (OSError, ValueError):
+        return result
+    for line in lines:
+        key, _, value = line.partition(":")
+        if key not in keys:
+            continue
+        try:
+            fields = value.split()
+            number = int(fields[0])
+            result[key.lower() + "_kib"] = (
+                number if number >= 0 and fields[1:] == ["kB"] else None
+            )
+        except (ValueError, IndexError):
+            result[key.lower() + "_kib"] = None
     return result
 
 
-def _disk_bytes():
-    devices = {path.name for path in Path("/sys/block").iterdir()}
-    read_sectors = 0
-    written_sectors = 0
-    for line in Path("/proc/diskstats").read_text(encoding="ascii").splitlines():
-        fields = line.split()
-        if len(fields) < 14 or fields[2] not in devices:
-            continue
-        read_sectors += int(fields[5])
-        written_sectors += int(fields[9])
-    return read_sectors * 512, written_sectors * 512
+def _disk_bytes(proc_root=Path("/proc"), sys_block=Path("/sys/block")):
+    """Whole-device bytes and inventory; absent sensors are not an idle disk."""
+    try:
+        devices = {path.name for path in sys_block.iterdir()}
+        read_sectors = 0
+        written_sectors = 0
+        inventory = []
+        for line in (proc_root / "diskstats").read_text(encoding="ascii").splitlines():
+            fields = line.split()
+            if len(fields) < 3 or fields[2] not in devices:
+                continue
+            if len(fields) < 14:
+                return None
+            read, written = int(fields[5]), int(fields[9])
+            if read < 0 or written < 0:
+                return None
+            read_sectors += read
+            written_sectors += written
+            inventory.append(tuple(fields[:3]))
+        if not inventory:
+            return None
+        return read_sectors * 512, written_sectors * 512, tuple(sorted(inventory))
+    except (OSError, ValueError):
+        return None
+
+
+def _loadavg():
+    try:
+        values = os.getloadavg()
+        if len(values) == 3 and all(math.isfinite(value) and value >= 0 for value in values):
+            return values
+    except (OSError, AttributeError, NotImplementedError, TypeError, ValueError):
+        pass
+    return None
+
+
+class HostDeltas:
+    """Independent counter baselines; a missing sample breaks that sensor's span.
+
+    The first reading after a gap/reset primes the baseline. It cannot describe
+    the latest interval. A changed block-device inventory likewise starts anew.
+    """
+
+    def __init__(self):
+        self.cpu = self.disk = self.monotonic = None
+
+    def sample(self, cpu, disk, monotonic):
+        elapsed = monotonic - self.monotonic if self.monotonic is not None else None
+        result = {
+            "interval_seconds": elapsed if elapsed is not None and elapsed > 0 else None,
+            "host_cpu_percent": None,
+            "disk_read_bytes_per_second": None,
+            "disk_write_bytes_per_second": None,
+        }
+        if elapsed is not None and elapsed > 0:
+            if cpu is not None and self.cpu is not None:
+                total, idle = cpu[0] - self.cpu[0], cpu[1] - self.cpu[1]
+                if total > 0 and 0 <= idle <= total:
+                    result["host_cpu_percent"] = 100.0 * (total - idle) / total
+            if disk is not None and self.disk is not None and disk[2] == self.disk[2]:
+                read, written = disk[0] - self.disk[0], disk[1] - self.disk[1]
+                if read >= 0 and written >= 0:
+                    result["disk_read_bytes_per_second"] = read / elapsed
+                    result["disk_write_bytes_per_second"] = written / elapsed
+        self.cpu, self.disk, self.monotonic = cpu, disk, monotonic
+        return result
 
 
 def _process_io(pid):
@@ -558,7 +635,7 @@ def main():
     parser.add_argument("--output", required=True)
     parser.add_argument("--interval", type=float, default=10.0)
     args = parser.parse_args()
-    if args.interval < 1:
+    if not math.isfinite(args.interval) or args.interval < 1:
         parser.error("--interval must be at least one second")
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -568,10 +645,10 @@ def main():
     # One line in the step log, so the GPU question is answerable from the log alone —
     # either which source is being recorded, or why no reading exists this run.
     print(gpu.start(), flush=True)
-    previous = _proc_cpu()
-    previous_disk = _disk_bytes()
-    previous_sample = time.monotonic()
+    host_deltas = HostDeltas()
+    host_deltas.sample(_proc_cpu(), _disk_bytes(), time.monotonic())
     samples = 0
+    cpu_samples = 0
     cpu_sum = 0.0
     process_deltas = ProcessDeltas()
     with output.open("a", encoding="utf-8") as stream:
@@ -580,34 +657,21 @@ def main():
             current = _proc_cpu()
             current_disk = _disk_bytes()
             now = time.monotonic()
-            elapsed = max(now - previous_sample, 0.001)
-            total_delta = current[0] - previous[0]
-            idle_delta = current[1] - previous[1]
-            cpu_percent = (
-                100.0 * (total_delta - idle_delta) / total_delta
-                if total_delta > 0 else 0.0
-            )
-            previous = current
-            disk_read_bps = (current_disk[0] - previous_disk[0]) / elapsed
-            disk_write_bps = (current_disk[1] - previous_disk[1]) / elapsed
-            previous_disk = current_disk
-            previous_sample = now
+            host = host_deltas.sample(current, current_disk, now)
             try:
                 processes = process_deltas.sample(_linker_processes(), now)
             except (OSError, ValueError, subprocess.SubprocessError) as error:
+                process_deltas.sample([], now)
                 processes = [{"error": f"{type(error).__name__}: {error}"}]
             record = {
                 "type": "sample",
                 "unix": time.time(),
-                "interval_seconds": elapsed,
                 "logical_cpu_count": os.cpu_count(),
                 "run_id": os.environ.get("GITHUB_RUN_ID"),
                 "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
                 "linker_commit": os.environ.get("GITHUB_SHA"),
-                "loadavg": os.getloadavg(),
-                "host_cpu_percent": cpu_percent,
-                "disk_read_bytes_per_second": disk_read_bps,
-                "disk_write_bytes_per_second": disk_write_bps,
+                "loadavg": _loadavg(),
+                **host,
                 **_memory(),
                 "processes": processes,
             }
@@ -617,7 +681,9 @@ def main():
             stream.write(json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n")
             stream.flush()
             samples += 1
-            cpu_sum += cpu_percent
+            if host["host_cpu_percent"] is not None:
+                cpu_sum += host["host_cpu_percent"]
+                cpu_samples += 1
             STOP_WAIT = args.interval - (time.monotonic() - started)
             if STOP_WAIT > 0:
                 time.sleep(STOP_WAIT)
@@ -625,7 +691,8 @@ def main():
             "type": "summary",
             "unix": time.time(),
             "samples": samples,
-            "average_host_cpu_percent": cpu_sum / samples if samples else 0.0,
+            "host_cpu_samples": cpu_samples,
+            "average_host_cpu_percent": cpu_sum / cpu_samples if cpu_samples else None,
             "gpu_source": gpu.source,
         }, sort_keys=True, separators=(",", ":")) + "\n")
 
