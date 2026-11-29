@@ -53,6 +53,8 @@ class RifDafTest(unittest.TestCase):
         mod=types.ModuleType('sefaria.model.linker.ref_part');mod.LEAF_TRIE_ENTRY='leaf'
         mock.patch.dict(sys.modules, {'sefaria.model.linker.ref_part':mod}).start()
         mock.patch.object(lb, '_bavli_chapter_books', return_value=()).start()
+        mock.patch.object(lb, '_bavli_citation_owners', return_value=(
+            frozenset({'רש"י','תוספות','רי"ף'}),1)).start()
         self.linker=NS(_ref_resolver=NS(get_ref_part_title_trie=lambda:NS(
             get_continuations=lambda *_a,**_k:(None,None))))
 
@@ -147,7 +149,66 @@ class RifDafTest(unittest.TestCase):
                          '(<span title="שבת דף ג.">אמרו</span>) (דף ה.)'):
                 with self.subTest(text=text):
                     self.assertFalse(lb.preceding_printed_tractates(
-                        text,len(text),include_bracketed_titles=True))
+                        text,len(text),include_direct_addresses=True))
+
+    def test_a_direct_unparenthesized_daf_preserves_the_printed_work(self):
+        with mock.patch.object(lb,'_bavli_chapter_books',return_value=(
+                ('Shabbat',('שבת',),()),('Gittin',('גיטין',),()))):
+            for printed in ('ובשבת דף ג.', 'ובשבת דף ג', 'בשבת ג:',
+                            'ובמסכת שבת דף ג ע״א', 'ובשבת, דף ג.',
+                            '<b>ובשבת</b> <small>דף ג:</small>'):
+                with self.subTest(printed=printed):
+                    prefix=printed+' איתא כך ובהמשך '
+                    self.assertIsNone(self.recover(prefix+'(דף ה.) אמרו כן.'))
+                    self.assertEqual(self.recover(
+                        prefix+'ובגיטין דף ד. ובהמשך (דף ה.)'),'Gittin 5a')
+
+    def test_a_bare_word_after_a_tractate_is_not_an_unparenthesized_daf(self):
+        with mock.patch.object(lb,'_bavli_chapter_books',return_value=(('Shabbat',('שבת',),()),)):
+            for text in ('ובשבת רב פלוני אמר כן (דף ה.)',
+                         'ובשבת אין עושים כן (דף ה.)'):
+                with self.subTest(text=text):
+                    self.assertFalse(lb.preceding_printed_tractates(
+                        text,len(text),include_direct_addresses=True))
+
+    def test_a_completed_footnote_does_not_change_the_main_texts_tractate(self):
+        with mock.patch.object(lb,'_bavli_chapter_books',return_value=(
+                ('Shabbat',('שבת',),()),('Gittin',('גיטין',),()))):
+            for opening,closing in [("<i class='footnote'>",'</i>'),
+                                    ('<span class="other footnote">','</span>')]:
+                with self.subTest(opening=opening):
+                    foreign=opening+'<b>וכן</b> בשבת דף ג. <i>נוסח</i>'+closing
+                    self.assertIsNone(self.recover('😀\n'+foreign+' ובהמשך (דף ה.)'))
+                    own=opening+'עיין בגיטין דף ד.'+closing
+                    self.assertIsNone(self.recover('ובשבת (דף ג.) '+own+' ובהמשך (דף ה.)'))
+
+    def test_the_current_footnotes_printed_work_is_retained(self):
+        with mock.patch.object(lb,'_bavli_chapter_books',return_value=(
+                ('Shabbat',('שבת',),()),('Gittin',('גיטין',),()))):
+            for close in ('</i>',''):
+                with self.subTest(close=close):
+                    self.assertIsNone(self.recover('<i class="footnote">בשבת דף ג. (דף ה.)'+close))
+                    self.assertEqual(self.recover('ובשבת (דף ג.) <i class="footnote">'
+                        'בגיטין דף ד. ובהמשך (דף ה.)'+close),'Gittin 5a')
+
+    def test_an_attributed_tractate_is_not_a_return_to_the_bare_gemara(self):
+        with mock.patch.object(lb,'_bavli_chapter_books',return_value=(
+                ('Shabbat',('שבת',),()),('Gittin',('גיטין',),()))):
+            for work in ('וברש״י על גיטין דף ד.', 'ובתוספות בגיטין דף ד.',
+                         'וברי״ף גיטין דף ד.'):
+                with self.subTest(work=work):
+                    self.assertIsNone(self.recover(
+                        'ובשבת (דף ג.) איתא כך '+work+' איתא כך ובהמשך (דף ה.)'))
+            self.assertEqual(self.recover('ובשבת (דף ג.) ואמר ר״י וברש״י דברים '
+                'ואילו בגיטין דף ד. ובהמשך (דף ה.)'),'Gittin 5a')
+
+    def test_postfixed_ownership_is_retained_across_a_later_sentence(self):
+        with mock.patch.object(lb,'_bavli_chapter_books',return_value=(
+                ('Shabbat',('שבת',),()),('Gittin',('גיטין',),()))):
+            for suffix in ('בפירוש רש״י.', 'בתרגום רבנו חננאל.'):
+                with self.subTest(suffix=suffix):
+                    self.assertIsNone(self.recover('ובשבת (דף ג.) וכן בגיטין דף ד. '
+                        +suffix+' ובהמשך (דף ה.)'))
 
     def test_a_postfixed_interpretation_does_not_become_the_base_gemara(self):
         for suffix in (' בפירוש רש"י.', ' <b>בביאור</b> רבנו חננאל.'):

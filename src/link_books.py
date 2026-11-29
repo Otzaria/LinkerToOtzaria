@@ -31,6 +31,7 @@ import time
 import uuid
 import warnings
 from contextlib import contextmanager
+from html.parser import HTMLParser
 
 # django/requests are imported lazily (main/ner_alive): the incremental driver imports
 # this module for claim_id alone and must not drag the whole Sefaria stack with it.
@@ -3108,7 +3109,7 @@ def parenthesized_rif_daf(linker, rr, content, source_ref, ref_factory):
     # "ובשבת (דף ג.) ... ובהמשך (דף ה.)" may still address Shabbat.
     # Inspect this paragraph through the current address, so an explicitly
     # printed return to the base tractate can supersede the foreign work too.
-    printed_works = preceding_printed_tractates(content, end, include_bracketed_titles=True)
+    printed_works = preceding_printed_tractates(content, end, include_direct_addresses=True)
     if printed_works and printed_works != {bases[0]}:
         return None
     # The resolver borrows titles from its earlier ibid history even when this
@@ -5749,54 +5750,176 @@ def _chapter_marker(text):
         r'ו?[במ]?(?:[רס]?פ["״][א-ת]+|ריש|סוף|שי?להי)(?![א-ת])', text))
 
 
-def preceding_printed_tractates(content, start, *, include_bracketed_titles=False):
+class _CompletedFootnotes(HTMLParser):
+    """Locate closed footnotes without consuming the citation's current note."""
+
+    def __init__(self, text):
+        super().__init__(convert_charrefs=False)
+        self.text = text
+        self.lines = [0] + [match.end() for match in re.finditer('\n', text)]
+        self.stack = []
+        self.ranges = []
+
+    def position(self):
+        line, column = self.getpos()
+        return self.lines[line - 1] + column
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+                   'link', 'meta', 'param', 'source', 'track', 'wbr'}:
+            return
+        classes = (dict(attrs).get('class') or '').split()
+        note = ('footnote' if 'footnote' in classes else
+                'marker' if 'footnote-marker' in classes else None)
+        self.stack.append((tag, self.position(), note))
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] != tag:
+                continue
+            _, start, note = self.stack[i]
+            del self.stack[i:]
+            end = self.text.find('>', self.position())
+            if note and end >= 0:
+                self.ranges.append((start, end + 1))
+            break
+
+
+def _printed_work_scopes(text):
+    if 'footnote' not in text:
+        return text, (), None
+    parser = _CompletedFootnotes(text)
+    parser.feed(text)
+    parser.close()
+    pieces, notes, end = [], [], 0
+    for left, right in sorted(parser.ranges):
+        if left < end:
+            continue
+        pieces.extend((text[end:left], ' '))
+        notes.append(text[left:right])
+        end = right
+    active = next((start for _, start, note in reversed(parser.stack)
+                   if note == 'footnote'), None)
+    return ''.join(pieces) + text[end:], notes, text[active:] if active is not None else None
+
+
+def preceding_printed_tractates(content, start, *, include_direct_addresses=False):
     """Closest explicitly cited Bavli work, including earlier printed locations.
 
     A book-like word alone is insufficient: its alias must lead into a printed
     daf, optionally through a chapter. Parentheses do not reset this discussion.
     This constrains only a new unnamed-chapter/source-tractate assumption.
-    Rif's new base-tractate inference also checks titles inside the brackets;
+    Rif's new base-tractate inference also checks adjacent work/daf addresses,
+    with or without brackets. A whole daf must print the word "דף";
     the established unnamed-chapter recovery retains its original grammar.
+    Completed notes contribute separate evidence and cannot erase a printed
+    main-text work. An explicit work in the current note owns its own citation.
     """
-    prefix = _NIQQUD_RE.sub('', _plain_quotes(_QUOTE_HTML_TAG_RE.sub(' ', content[:start])))
-    enclosed = []
-    if include_bracketed_titles:
-        stack = []
-        for char in prefix:
-            enclosed.append(bool(stack))
-            if char in '([':
-                stack.append(char)
-            elif char in ')]':
-                if stack and stack[-1] == {')': '(', ']': '['}[char]:
-                    stack.pop()
-                else:
-                    stack.clear()
+    scope = content[:start]
+    if include_direct_addresses:
+        scope, notes, active = _printed_work_scopes(scope)
+        current = _printed_tractates_in_scope(active, True, all_works=True) if active is not None else set()
+        if current:
+            return current
+        titles = _printed_tractates_in_scope(scope, True)
+        for note in notes:
+            titles.update(_printed_tractates_in_scope(note, True, all_works=True))
+        return titles
+    return _printed_tractates_in_scope(scope, False)
+
+
+@functools.lru_cache(maxsize=1)
+def _bavli_citation_owners():
+    """Registered writer names from dependent Bavli title templates."""
+    from sefaria.model import library
+    from sefaria.model.schema import NonUniqueTerm
+
+    indexes = list(library.get_indexes_in_category('Bavli', include_dependant=True, full_records=True))
+    bases = {template['term_slugs'][0] for index in indexes if _bavli_tractate_itself(index)
+             for template in index.nodes.serialize().get('match_templates', [])
+             if len(template.get('term_slugs', [])) == 1}
+    owners = set()
+    for index in indexes:
+        if not getattr(index, 'dependence', None) or not getattr(index, 'collective_title', None):
+            continue
+        for template in index.nodes.serialize().get('match_templates', []):
+            slugs = template.get('term_slugs', [])
+            if len(slugs) == 2 and len(set(slugs) & bases) == 1:
+                owners.update(set(slugs) - bases)
+    names = set()
+    for slug in owners:
+        term = NonUniqueTerm.init(slug)
+        if term is not None:
+            names.update(' '.join(_NIQQUD_RE.sub('', _plain_quotes(name)).split())
+                         for name in term.get_titles('he') if name.strip())
+    return frozenset(names), max((len(name.split()) for name in names), default=0)
+
+
+def _printed_owner_before(prefix, start):
+    words = _attribution_tokens(' '.join(clause_before(prefix, start)))
+    if not words:
+        return False
+    names, size = _bavli_citation_owners()
+    words = words[-(size + 8):]
+    cut = max((i + 1 for i, word in enumerate(words) if word in _ATTRIBUTION_BREAKS), default=0)
+    words = words[cut:]
+    for i in range(len(words)):
+        for n in range(1, min(size, len(words) - i) + 1):
+            phrase = ' '.join(words[i:i + n])
+            if any(phrase.startswith(lead + prep + article)
+                   and phrase[len(lead + prep + article):] in names
+                   for lead in ('', 'ו') for prep in ('', 'ב', 'כ', 'ל', 'מ', 'ד')
+                   for article in ('', 'ה')):
+                return True
+    return False
+
+
+def _printed_tractates_in_scope(scope, include_direct_addresses, *, all_works=False):
+    prefix = _NIQQUD_RE.sub('', _plain_quotes(_QUOTE_HTML_TAG_RE.sub(' ', scope)))
     last, titles = -1, set()
     for title, aliases, _ in _bavli_chapter_books():
         names = '|'.join(re.escape(_plain_quotes(alias)) for alias in sorted(aliases, key=len, reverse=True))
         for match in re.finditer(rf'(?<![א-ת])ו?[בדלמכ]?(?:מסכת\s+)?(?:{names})(?![א-ת])', prefix):
             tail = prefix[match.end():].lstrip()
-            if include_bracketed_titles:
+            if include_direct_addresses:
                 tail = tail.lstrip(',').lstrip()
-            # Both "שבת (דף ג.)" and "(שבת דף ג.)" print a work.
-            # Inside brackets, an adverb or a nested note may precede the title;
-            # the title must still lead directly into a printed daf address.
+            address_tail = tail
+            # The printed work survives the address's bracket placement.
+            # Require a daf/amud indicator so prose such as "בשבת רב" cannot
+            # turn the word "רב" into an unmarked page number.
             address = (re.match(_DAF_ADDRESS, tail)
-                       if include_bracketed_titles and enclosed[match.start()] else None)
+                       if include_direct_addresses else None)
+            if address is None and include_direct_addresses:
+                whole = re.match(rf'{_HEADING_ADDRESS_RE.pattern}(?![א-ת])', tail)
+                if whole is not None and whole['prefix']:
+                    address = whole
             if address is None:
-                opening = re.search(r'[(\[]' if include_bracketed_titles else r'\(', tail)
+                opening = re.search(r'[(\[]' if include_direct_addresses else r'\(', tail)
                 if opening is None or (opening.start() and (
                         not _chapter_marker(tail)
                         or any(c in tail[:opening.start()] for c in (
-                            '.:;)]' if include_bracketed_titles else '.:;[]')))):
+                            '.:;)]' if include_direct_addresses else '.:;[]')))):
                     continue
-                address = re.match(_DAF_ADDRESS, tail[opening.end():].lstrip())
+                address_tail = tail[opening.end():].lstrip()
+                address = re.match(_DAF_ADDRESS, address_tail)
             if address is None or not _is_canonical_numeral(re.sub(r'[^א-ת]', '', address['daf'])):
                 continue
+            work = title
+            address_end = len(prefix) - len(address_tail) + address.end()
+            if include_direct_addresses and (
+                    _printed_owner_before(prefix, match.start())
+                    or citation_local_attribution(prefix, match.start(), address_end)
+                    or commentary_qualifier_after(prefix, address_end)
+                    or postfix_interpretation_qualifier(prefix, address_end)):
+                # An ownership hint is veto evidence, never an emitted Ref.
+                work = 'attributed:' + title
+            if all_works:
+                titles.add(work)
+                continue
             if match.start() > last:
-                last, titles = match.start(), {title}
+                last, titles = match.start(), {work}
             elif match.start() == last:
-                titles.add(title)
+                titles.add(work)
     return titles
 
 

@@ -1,0 +1,1599 @@
+{
+  "schema_version": 1,
+  "reviewed_commit": "dc807948317a7530acf7e6298207e779a96e0b70",
+  "engine": {
+    "baseline_sha256": "672c8f6db6009443f1d6ad6c802dcb4af33c36a734917c191ea4700ae2bd5b53",
+    "candidate_sha256": "2f4b9befe4d2de251ae8f6338b7595569217de20d762005a46390b94e031af62",
+    "resolver_data": {
+      "index": 6595,
+      "non_unique_terms": 3366,
+      "texts": 11638,
+      "vstate": 6697,
+      "dibur_hamatchils": 1068507,
+      "passage": 14261,
+      "marked_up_text_chunks": 1420191,
+      "topics": 40632,
+      "topic_links": 810391
+    }
+  },
+  "method": "Identical pinned NER, source rows, headings and real resolver. Every reviewed-revision record is first compared byte-for-byte with the stored prior replay. Corpus totals are independent candidate paragraphs, not a full production corpus relink.",
+  "historical_validation": [
+    {
+      "path": "citation-recovery-v41.json",
+      "sha256": "0320dbe06eb63141c40d81e15e4ac660ad51193d4d3967b376bf88a1e03bbff6"
+    },
+    {
+      "path": "citation-recovery-v41-review-fixes.json",
+      "sha256": "d9d076ba3b096d1e2964f291e1a140b6a058bf534f46a73ec70f5de72421ea69"
+    },
+    {
+      "path": "citation-recovery-v41-review2.json",
+      "sha256": "c6a01106d4b17e42a1fa29d52ffbe15778b4aa3c0fa2a8f431a0d3fa8448b557"
+    }
+  ],
+  "paired_corpus": {
+    "counts": {
+      "rows": 24716,
+      "before": 58886,
+      "after": 58886,
+      "unchanged": 58886,
+      "excluded_rows": 1,
+      "added": 0,
+      "removed": 0,
+      "changed": 0
+    },
+    "against_original_base": {
+      "before": 57633,
+      "after": 58886,
+      "added": 1253,
+      "removed": 0,
+      "changed": 0,
+      "rows": 24716,
+      "unchanged": 57633
+    },
+    "selected_books": 2427,
+    "changed_rows": 0,
+    "changed_books": 0
+  },
+  "complete_books": [
+    {
+      "source": "Sefaria",
+      "title": "ר\"ש משאנץ על משנה טהרות",
+      "lines": 396,
+      "source_book_hash": "a6771b916de22057",
+      "matches_published_book": true,
+      "before": 215,
+      "after": 215,
+      "counts": {
+        "unchanged": 215,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      },
+      "against_original_base": {
+        "before": 211,
+        "after": 215,
+        "unchanged": 211,
+        "added": 4,
+        "removed": 0,
+        "changed": 0
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "תוספות על יבמות",
+      "lines": 1551,
+      "source_book_hash": "4120fbdec71f00bb",
+      "matches_published_book": true,
+      "before": 1259,
+      "after": 1259,
+      "counts": {
+        "unchanged": 1259,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      },
+      "against_original_base": {
+        "before": 1256,
+        "after": 1259,
+        "unchanged": 1256,
+        "added": 3,
+        "removed": 0,
+        "changed": 0
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "ר\"ן על גיטין",
+      "lines": 1495,
+      "source_book_hash": "ff1c87a8b4012808",
+      "matches_published_book": true,
+      "before": 466,
+      "after": 466,
+      "counts": {
+        "unchanged": 466,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      },
+      "against_original_base": {
+        "before": 466,
+        "after": 466,
+        "unchanged": 466,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      }
+    },
+    {
+      "source": "Sefaria",
+      "title": "רי\"ף בבא מציעא",
+      "lines": 1023,
+      "source_book_hash": "d5c1e24183bcfd1a",
+      "matches_published_book": true,
+      "before": 376,
+      "after": 376,
+      "counts": {
+        "unchanged": 376,
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      },
+      "against_original_base": {
+        "before": 267,
+        "after": 376,
+        "unchanged": 267,
+        "added": 109,
+        "removed": 0,
+        "changed": 0
+      }
+    }
+  ],
+  "synthetic_review_cases": [
+    {
+      "case_id": "plain",
+      "content": "ובשבת דף ג. איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 plain"
+          },
+          "line_index": 300000,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 10,
+          "target_ref": "Shabbat 3",
+          "source_hash": "0188665211e72fe5"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 plain"
+          },
+          "line_index": 300000,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 10,
+          "target_ref": "Shabbat 3",
+          "source_hash": "0188665211e72fe5"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 plain"
+          },
+          "line_index": 300000,
+          "line_index_base": 0,
+          "start": 28,
+          "end": 33,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "0188665211e72fe5"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 plain"
+          },
+          "line_index": 300000,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 10,
+          "target_ref": "Shabbat 3",
+          "source_hash": "0188665211e72fe5"
+        }
+      ]
+    },
+    {
+      "case_id": "colon",
+      "content": "ובשבת דף ג: איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 colon"
+          },
+          "line_index": 300001,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 11,
+          "target_ref": "Shabbat 3b",
+          "source_hash": "dfd498dc2aa33fdb"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 colon"
+          },
+          "line_index": 300001,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 11,
+          "target_ref": "Shabbat 3b",
+          "source_hash": "dfd498dc2aa33fdb"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 colon"
+          },
+          "line_index": 300001,
+          "line_index_base": 0,
+          "start": 28,
+          "end": 33,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "dfd498dc2aa33fdb"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 colon"
+          },
+          "line_index": 300001,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 11,
+          "target_ref": "Shabbat 3b",
+          "source_hash": "dfd498dc2aa33fdb"
+        }
+      ]
+    },
+    {
+      "case_id": "abbreviated",
+      "content": "ובשבת ד' ג. איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 abbreviated"
+          },
+          "line_index": 300002,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 10,
+          "target_ref": "Shabbat 3",
+          "source_hash": "9e887721cf09f52f"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 abbreviated"
+          },
+          "line_index": 300002,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 10,
+          "target_ref": "Shabbat 3",
+          "source_hash": "9e887721cf09f52f"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 abbreviated"
+          },
+          "line_index": 300002,
+          "line_index_base": 0,
+          "start": 28,
+          "end": 33,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "9e887721cf09f52f"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 abbreviated"
+          },
+          "line_index": 300002,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 10,
+          "target_ref": "Shabbat 3",
+          "source_hash": "9e887721cf09f52f"
+        }
+      ]
+    },
+    {
+      "case_id": "side_without_daf",
+      "content": "ובשבת ג: איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 side_without_daf"
+          },
+          "line_index": 300003,
+          "line_index_base": 0,
+          "start": 25,
+          "end": 30,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "3fd16bb63a353442"
+        }
+      ],
+      "after": []
+    },
+    {
+      "case_id": "whole_daf",
+      "content": "ובשבת דף ג איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 whole_daf"
+          },
+          "line_index": 300004,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 10,
+          "target_ref": "Shabbat 3",
+          "source_hash": "a75810eaaf8a5813"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 whole_daf"
+          },
+          "line_index": 300004,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 10,
+          "target_ref": "Shabbat 3",
+          "source_hash": "a75810eaaf8a5813"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 whole_daf"
+          },
+          "line_index": 300004,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 10,
+          "target_ref": "Shabbat 3",
+          "source_hash": "a75810eaaf8a5813"
+        }
+      ]
+    },
+    {
+      "case_id": "comma",
+      "content": "ובשבת, דף ג. איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 comma"
+          },
+          "line_index": 300005,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 11,
+          "target_ref": "Shabbat 3",
+          "source_hash": "36aa85ef0d673cb7"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 comma"
+          },
+          "line_index": 300005,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 11,
+          "target_ref": "Shabbat 3",
+          "source_hash": "36aa85ef0d673cb7"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 comma"
+          },
+          "line_index": 300005,
+          "line_index_base": 0,
+          "start": 29,
+          "end": 34,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "36aa85ef0d673cb7"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 comma"
+          },
+          "line_index": 300005,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 11,
+          "target_ref": "Shabbat 3",
+          "source_hash": "36aa85ef0d673cb7"
+        }
+      ]
+    },
+    {
+      "case_id": "html",
+      "content": "<b>ובשבת</b> <small>דף ג:</small> איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 html"
+          },
+          "line_index": 300006,
+          "line_index_base": 0,
+          "start": 3,
+          "end": 25,
+          "target_ref": "Shabbat 3b",
+          "source_hash": "626a6b6ab25c6505"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 html"
+          },
+          "line_index": 300006,
+          "line_index_base": 0,
+          "start": 3,
+          "end": 25,
+          "target_ref": "Shabbat 3b",
+          "source_hash": "626a6b6ab25c6505"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 html"
+          },
+          "line_index": 300006,
+          "line_index_base": 0,
+          "start": 50,
+          "end": 55,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "626a6b6ab25c6505"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 html"
+          },
+          "line_index": 300006,
+          "line_index_base": 0,
+          "start": 3,
+          "end": 25,
+          "target_ref": "Shabbat 3b",
+          "source_hash": "626a6b6ab25c6505"
+        }
+      ]
+    },
+    {
+      "case_id": "amud",
+      "content": "ובמסכת שבת דף ג ע״א איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 amud"
+          },
+          "line_index": 300007,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 19,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "86aeb2484bdfe483"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 amud"
+          },
+          "line_index": 300007,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 19,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "86aeb2484bdfe483"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 amud"
+          },
+          "line_index": 300007,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 19,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "86aeb2484bdfe483"
+        }
+      ]
+    },
+    {
+      "case_id": "return_from_brackets",
+      "content": "ובשבת (דף ג.) איתא כך ובבבא מציעא דף ד. איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_brackets"
+          },
+          "line_index": 300008,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "b39c5af378e6b6a4"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_brackets"
+          },
+          "line_index": 300008,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 38,
+          "target_ref": "Bava Metzia 4",
+          "source_hash": "b39c5af378e6b6a4"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_brackets"
+          },
+          "line_index": 300008,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "b39c5af378e6b6a4"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_brackets"
+          },
+          "line_index": 300008,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 38,
+          "target_ref": "Bava Metzia 4",
+          "source_hash": "b39c5af378e6b6a4"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_brackets"
+          },
+          "line_index": 300008,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "b39c5af378e6b6a4"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_brackets"
+          },
+          "line_index": 300008,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 38,
+          "target_ref": "Bava Metzia 4",
+          "source_hash": "b39c5af378e6b6a4"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_brackets"
+          },
+          "line_index": 300008,
+          "line_index_base": 0,
+          "start": 56,
+          "end": 61,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "b39c5af378e6b6a4"
+        }
+      ]
+    },
+    {
+      "case_id": "return_from_direct",
+      "content": "ובשבת דף ג. איתא כך ובבבא מציעא דף ד. איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_direct"
+          },
+          "line_index": 300009,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 10,
+          "target_ref": "Shabbat 3",
+          "source_hash": "34edf53ce1479961"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_direct"
+          },
+          "line_index": 300009,
+          "line_index_base": 0,
+          "start": 20,
+          "end": 36,
+          "target_ref": "Bava Metzia 4",
+          "source_hash": "34edf53ce1479961"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_direct"
+          },
+          "line_index": 300009,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 10,
+          "target_ref": "Shabbat 3",
+          "source_hash": "34edf53ce1479961"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_direct"
+          },
+          "line_index": 300009,
+          "line_index_base": 0,
+          "start": 20,
+          "end": 36,
+          "target_ref": "Bava Metzia 4",
+          "source_hash": "34edf53ce1479961"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_direct"
+          },
+          "line_index": 300009,
+          "line_index_base": 0,
+          "start": 54,
+          "end": 59,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "34edf53ce1479961"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_direct"
+          },
+          "line_index": 300009,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 10,
+          "target_ref": "Shabbat 3",
+          "source_hash": "34edf53ce1479961"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_direct"
+          },
+          "line_index": 300009,
+          "line_index_base": 0,
+          "start": 20,
+          "end": 36,
+          "target_ref": "Bava Metzia 4",
+          "source_hash": "34edf53ce1479961"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 return_from_direct"
+          },
+          "line_index": 300009,
+          "line_index_base": 0,
+          "start": 54,
+          "end": 59,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "34edf53ce1479961"
+        }
+      ]
+    },
+    {
+      "case_id": "ordinary_shabbat",
+      "content": "ובשבת אין עושים כך. ולרב (דף ה.) ששת.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 ordinary_shabbat"
+          },
+          "line_index": 300010,
+          "line_index_base": 0,
+          "start": 26,
+          "end": 31,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "49290eda2852a14b"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 ordinary_shabbat"
+          },
+          "line_index": 300010,
+          "line_index_base": 0,
+          "start": 26,
+          "end": 31,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "49290eda2852a14b"
+        }
+      ]
+    },
+    {
+      "case_id": "ordinary_rab",
+      "content": "ובשבת רב פלוני אמר כך. ולרב (דף ה.) ששת.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 ordinary_rab"
+          },
+          "line_index": 300011,
+          "line_index_base": 0,
+          "start": 29,
+          "end": 34,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "baa115c379fdfd30"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 ordinary_rab"
+          },
+          "line_index": 300011,
+          "line_index_base": 0,
+          "start": 29,
+          "end": 34,
+          "target_ref": "Bava Metzia 5a",
+          "source_hash": "baa115c379fdfd30"
+        }
+      ]
+    },
+    {
+      "case_id": "fn_foreign",
+      "content": "<sup class=\"footnote-marker\">*</sup><i class=\"footnote\">וכן בשבת דף ג.</i> ולרב (דף ה.) ששת.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_foreign"
+          },
+          "line_index": 300012,
+          "line_index_base": 0,
+          "start": 60,
+          "end": 69,
+          "target_ref": "Shabbat 3",
+          "source_hash": "d867f689c088addf"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_foreign"
+          },
+          "line_index": 300012,
+          "line_index_base": 0,
+          "start": 60,
+          "end": 69,
+          "target_ref": "Shabbat 3",
+          "source_hash": "d867f689c088addf"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_foreign"
+          },
+          "line_index": 300012,
+          "line_index_base": 0,
+          "start": 60,
+          "end": 69,
+          "target_ref": "Shabbat 3",
+          "source_hash": "d867f689c088addf"
+        }
+      ]
+    },
+    {
+      "case_id": "fn_return",
+      "content": "ובשבת (דף ג.) איתא כך <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">עיין בבבא מציעא דף ד.</i> ולרב (דף ה.) ששת.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_return"
+          },
+          "line_index": 300013,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "9399bf8845405f5f"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_return"
+          },
+          "line_index": 300013,
+          "line_index_base": 0,
+          "start": 83,
+          "end": 98,
+          "target_ref": "Bava Metzia 4",
+          "source_hash": "9399bf8845405f5f"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_return"
+          },
+          "line_index": 300013,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "9399bf8845405f5f"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_return"
+          },
+          "line_index": 300013,
+          "line_index_base": 0,
+          "start": 83,
+          "end": 98,
+          "target_ref": "Bava Metzia 4",
+          "source_hash": "9399bf8845405f5f"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_return"
+          },
+          "line_index": 300013,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "9399bf8845405f5f"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_return"
+          },
+          "line_index": 300013,
+          "line_index_base": 0,
+          "start": 83,
+          "end": 98,
+          "target_ref": "Bava Metzia 4",
+          "source_hash": "9399bf8845405f5f"
+        }
+      ]
+    },
+    {
+      "case_id": "fn_current",
+      "content": "ובשבת (דף ג.) איתא כך <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">עיין בבבא מציעא דף ד. ולרב (דף ה.) ששת.</i>",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_current"
+          },
+          "line_index": 300014,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "5014e8e9eadb5da5"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_current"
+          },
+          "line_index": 300014,
+          "line_index_base": 0,
+          "start": 83,
+          "end": 98,
+          "target_ref": "Bava Metzia 4",
+          "source_hash": "5014e8e9eadb5da5"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_current"
+          },
+          "line_index": 300014,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "5014e8e9eadb5da5"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_current"
+          },
+          "line_index": 300014,
+          "line_index_base": 0,
+          "start": 83,
+          "end": 98,
+          "target_ref": "Bava Metzia 4",
+          "source_hash": "5014e8e9eadb5da5"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_current"
+          },
+          "line_index": 300014,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "5014e8e9eadb5da5"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_current"
+          },
+          "line_index": 300014,
+          "line_index_base": 0,
+          "start": 83,
+          "end": 98,
+          "target_ref": "Bava Metzia 4",
+          "source_hash": "5014e8e9eadb5da5"
+        }
+      ]
+    },
+    {
+      "case_id": "fn_unclosed",
+      "content": "<sup class=\"footnote-marker\">*</sup><i class=\"footnote\">בשבת דף ג. ולרב (דף ה.) ששת.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_unclosed"
+          },
+          "line_index": 300015,
+          "line_index_base": 0,
+          "start": 56,
+          "end": 65,
+          "target_ref": "Shabbat 3",
+          "source_hash": "a1b69f43ebb37da2"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_unclosed"
+          },
+          "line_index": 300015,
+          "line_index_base": 0,
+          "start": 56,
+          "end": 65,
+          "target_ref": "Shabbat 3",
+          "source_hash": "a1b69f43ebb37da2"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic review3 fn_unclosed"
+          },
+          "line_index": 300015,
+          "line_index_base": 0,
+          "start": 56,
+          "end": 65,
+          "target_ref": "Shabbat 3",
+          "source_hash": "a1b69f43ebb37da2"
+        }
+      ]
+    },
+    {
+      "case_id": "rashi",
+      "content": "ובשבת (דף ג.) איתא כך וברש״י על בבא מציעא דף ד. איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership rashi"
+          },
+          "line_index": 400000,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "751cf45232137154"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership rashi"
+          },
+          "line_index": 400000,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 46,
+          "target_ref": "Rashi on Bava Metzia 4",
+          "source_hash": "751cf45232137154"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership rashi"
+          },
+          "line_index": 400000,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "751cf45232137154"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership rashi"
+          },
+          "line_index": 400000,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 46,
+          "target_ref": "Rashi on Bava Metzia 4",
+          "source_hash": "751cf45232137154"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership rashi"
+          },
+          "line_index": 400000,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "751cf45232137154"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership rashi"
+          },
+          "line_index": 400000,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 46,
+          "target_ref": "Rashi on Bava Metzia 4",
+          "source_hash": "751cf45232137154"
+        }
+      ]
+    },
+    {
+      "case_id": "tosafot",
+      "content": "ובשבת (דף ג.) איתא כך ובתוספות בבבא מציעא דף ד. איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership tosafot"
+          },
+          "line_index": 400001,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "caf0e67c4aeb354e"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership tosafot"
+          },
+          "line_index": 400001,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 46,
+          "target_ref": "Tosafot on Bava Metzia 4",
+          "source_hash": "caf0e67c4aeb354e"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership tosafot"
+          },
+          "line_index": 400001,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "caf0e67c4aeb354e"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership tosafot"
+          },
+          "line_index": 400001,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 46,
+          "target_ref": "Tosafot on Bava Metzia 4",
+          "source_hash": "caf0e67c4aeb354e"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership tosafot"
+          },
+          "line_index": 400001,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "caf0e67c4aeb354e"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership tosafot"
+          },
+          "line_index": 400001,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 46,
+          "target_ref": "Tosafot on Bava Metzia 4",
+          "source_hash": "caf0e67c4aeb354e"
+        }
+      ]
+    },
+    {
+      "case_id": "rif",
+      "content": "ובשבת (דף ג.) איתא כך וברי״ף בבא מציעא דף ד. איתא כך ובהמשך (דף ה.) אמרו כן.",
+      "context": "Rif Bava Metzia 4b:1",
+      "original_base": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership rif"
+          },
+          "line_index": 400002,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "692c72d79ab51053"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership rif"
+          },
+          "line_index": 400002,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 43,
+          "target_ref": "Rif Bava Metzia 4",
+          "source_hash": "692c72d79ab51053"
+        }
+      ],
+      "before": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership rif"
+          },
+          "line_index": 400002,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "692c72d79ab51053"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership rif"
+          },
+          "line_index": 400002,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 43,
+          "target_ref": "Rif Bava Metzia 4",
+          "source_hash": "692c72d79ab51053"
+        }
+      ],
+      "after": [
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership rif"
+          },
+          "line_index": 400002,
+          "line_index_base": 0,
+          "start": 0,
+          "end": 12,
+          "target_ref": "Shabbat 3a",
+          "source_hash": "692c72d79ab51053"
+        },
+        {
+          "book_key": {
+            "source_name": "Sefaria",
+            "canonical_he_title": "synthetic ownership rif"
+          },
+          "line_index": 400002,
+          "line_index_base": 0,
+          "start": 22,
+          "end": 43,
+          "target_ref": "Rif Bava Metzia 4",
+          "source_hash": "692c72d79ab51053"
+        }
+      ]
+    }
+  ],
+  "corpus_differences": [],
+  "complete_book_differences": [],
+  "previous_precision_review": {
+    "original_records": 538,
+    "retained_records": 538,
+    "retained_verdicts": {
+      "accept": 534,
+      "uncertain": 4
+    },
+    "removed_records": []
+  },
+  "acceptance": {
+    "unit_tests": 672,
+    "skipped": 12,
+    "real_resolver": {
+      "v36": {
+        "cases": 164,
+        "valid_links": 501,
+        "fixture_sha256": "64506a4f357dd39ee3d52b70bcc4087459209910622e048d8965fe2474702017"
+      },
+      "v41": {
+        "cases": 13,
+        "valid_links": 29,
+        "fixture_sha256": "8d8bb60d79ca654828a13a8dd4464e6d4094806bf3de82d2933d1864fc905054"
+      },
+      "v41_review": {
+        "cases": 11,
+        "valid_links": 15,
+        "fixture_sha256": "92360bd9a1cbc2039d438839c4643fb924ddfbc3f632e552222c394bda966005"
+      },
+      "v41_review2": {
+        "cases": 27,
+        "valid_links": 34,
+        "fixture_sha256": "76629537b94fa06d0287bea7ca74a1ff00f19f5a6120baf873264b05aec22e47"
+      },
+      "v41_review3": {
+        "cases": 19,
+        "valid_links": 27,
+        "fixture_sha256": "e3075894763d547a898722f1c439e714482a30450fa13217a9c4798a61800c56"
+      }
+    },
+    "total_real_cases": 234,
+    "total_valid_links": 606,
+    "unit_log_sha256": "65ddc39e4ff7d5f095d505c16860ebbb350970a67fed9c982cb85ee32f5de408"
+  },
+  "artifacts": [
+    {
+      "path": "/Users/david/.cache/linker-citation-audit/review3-corpus-0.jsonl.gz",
+      "sha256": "3fb3e3bcd85eb1640c6c7fc5735da560aba7e24dd43764f45a4728495f796aae",
+      "input_ner_sha256": "5a94595dee7b6ce1496da2d1e31cf9cc85739d23bb0cc67dc3cb0729deb2cc29",
+      "seconds": 1500.23
+    },
+    {
+      "path": "/Users/david/.cache/linker-citation-audit/review3-corpus-1.jsonl.gz",
+      "sha256": "779a51976b19aaee7a4b1be1d775eba9528af5380cf59d44f050e0e94070e106",
+      "input_ner_sha256": "5198d985fd6d4dd9bb206635397f67ff947565ec509c0018e74d89941604098d",
+      "seconds": 1505.52
+    },
+    {
+      "path": "/Users/david/.cache/linker-citation-audit/review3-corpus-2.jsonl.gz",
+      "sha256": "8794aecf711822dc7122eb31650870e4f3ce5e787f142411b5757ca6253c243c",
+      "input_ner_sha256": "22f0fd712ab451ae83d04e507a1f37c610c51f45674bebb14f7a0639a5f53ee4",
+      "seconds": 807.93
+    }
+  ],
+  "lexical_pattern_census": {
+    "scope": "Lexical source-context screen of selected Rif paragraphs and potentially absolute editorial daf addresses. Differences in printed-work evidence are candidates, not proof of wrong links; actual record differences are measured separately by real-resolver replay.",
+    "counts": {
+      "selected_rif_rows": 3216,
+      "potential_absolute_daf_addresses": 3562,
+      "rows_with_changed_work_evidence": 11,
+      "addresses_with_changed_work_evidence": 13
+    },
+    "examples": [
+      {
+        "source": "Sefaria",
+        "title": "רי\"ף פסחים",
+        "index": 321,
+        "content": "כתוב <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">כ\"ה בנזיר דף ג: ודף ה.</i>בסיפרי דבי רב (במדבר ו) מיין ושכר יזיר לעשות יין מצוה כיין הרשות וכו' (דף קכא.) רבי שמלאי איקלע לבי פדיון <i data-commentator=\"Sefer Mitzvot Gadol\" data-label=\"⚬\"></i><i data-commentator=\"Tur\" data-label=\"⚬\"></i>הבן בעו מיניה על פדיון הבן ודאי אבי הבן מברך <i data-commentator=\"Hagahot MeAlfas Yashan\" data-label=\"א\" data-order=\"1\"></i>שהחיינו מאן מברך כהן מברך דקא מאטי הנאה לידיה או דילמא אבי הבן מברך דקא עביד מצוה לא הוה בידיה אתא שאיל בי מדרשא אמרו ליה אבי הבן מברך שתים והלכתא אבי הבן מברך שתים ומיחייבין <i data-commentator=\"Mishneh Torah, Daily Offerings and Additional Offerings\" data-label=\"⚬\"></i><i data-commentator=\"Sefer Mitzvot Gadol\" data-label=\"⚬\"></i><i data-commentator=\"Tur\" data-label=\"⚬\"></i>למימני <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ג\" data-order=\"3\"></i>יומי דשבעה שבועי מאורתא דחמיסר בניסן נגהי שיתסר דכתיב (ויקרא כג) וספרתם לכם ממחרת השבת (מנחות סה:) ות\"ר <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"ב\" data-order=\"2\"></i>וספרתם לכם כל אחד ואחד מונה לעצמו ממחרת השבת ממחרת יו\"ט ותנ\"ה <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">שם סו.</i>(ויקרא כג) מיום הביאכם תספרו יכול יקצור ויביא ויספור אימתי שירצה ת\"ל (דברים טז) מהחל חרמש בקמה",
+        "evidence": [
+          {
+            "end": 165,
+            "before": [],
+            "after": [
+              "Nazir"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "Sefaria",
+        "title": "רי\"ף גיטין",
+        "index": 503,
+        "content": "או דילמא ע\"מ הוא ובעל מנת הוא <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"א\" data-order=\"1\"></i>דפליג ר\"א עלייהו דרבנן אבל בחוץ מודה להו דהא שייר ליה בגט ופשט רבינא דחוץ הוא <i data-commentator=\"Shiltei HaGiborim\" data-label=\"א\" data-order=\"1\"></i>אבל בע\"מ מודו ליה (דף פג:) אמר רבא הרי זה גיטיך ע\"מ שלא תשתי יין <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ב\" data-order=\"2\"></i>כל ימי <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">הרי\"ף ז\"ל גריס הכא בגיטין כמו ביומא (דף יג.) ולא קשיא מידי קושית התוס' דהכא בד\"ה כל ימי ע\"ש. (ג\"א)</i>חיי וחייכי אין זה כריתות כל ימי חיי פלוני הרי זה כריתות",
+        "evidence": [
+          {
+            "end": 503,
+            "before": [
+              "Yoma"
+            ],
+            "after": [
+              "attributed:Yoma"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "Sefaria",
+        "title": "רי\"ף כתובות",
+        "index": 570,
+        "content": "ליה <i data-commentator=\"Shiltei HaGiborim\" data-label=\"א\" data-order=\"1\"></i>זיל זבין את ואייתי הב לי א\"ל לא ההוא דשמיע לך תולה מעותיו בעובד כוכבים הוה <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ב\" data-order=\"2\"></i>הוא עשה שלא כהוגן לפיכך עשו לו שלא כהוגן <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">בגמ' וברא\"ש א\"ל רב כהנא לרב פפא וכן בערכין דף כב. אמר רב פפא פריעת בע\"ח מצוה (ג\"א)</i>א\"ל רב פפא לרב כהנא לדידך דאמרת <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ג\" data-order=\"3\"></i>פריעת בעל חוב <i data-commentator=\"Sefer Mitzvot Gadol\" data-label=\"⚬\"></i><i data-commentator=\"Tur\" data-label=\"⚬\"></i>מצוה אמר לא ניחא ליה למעבד מצוה מאי א\"ל תנינא בד\"א במצות לא תעשה אבל במצות עשה כגון שאומר לו עשה סוכה ואינו עושה (עשה) לולב ואינו נוטל היו (דף פו:) מכין אותו עד שתצא נפשו:",
+        "evidence": [
+          {
+            "end": 782,
+            "before": [],
+            "after": [
+              "attributed:Arakhin"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "Sefaria",
+        "title": "רי\"ף חולין",
+        "index": 530,
+        "content": "אמר רב יהודה בר רב חייא מפני מה אמרו מים אחרונים חובה מפני שאדם אוכל אחר סעודתו מלח ויש בה מלח סדומית שמסמא את העינים אמר אביי ומשתכחא כי קורטא בכורא וכו' כדכתיבנא לה במסכת ברכות (דף מב:) ואפילו אם לא אכל מלח קבעו רבנן חובה משום (דף קו.) דמים ראשונים האכילו בשר חזיר מים אחרונים הרגו את הנפש וכו':",
+        "evidence": [
+          {
+            "end": 186,
+            "before": [
+              "Berakhot"
+            ],
+            "after": [
+              "attributed:Berakhot"
+            ]
+          },
+          {
+            "end": 236,
+            "before": [
+              "Berakhot"
+            ],
+            "after": [
+              "attributed:Berakhot"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "Sefaria",
+        "title": "רי\"ף שבת",
+        "index": 614,
+        "content": "אמר ר' ינאי אם יש מקום <i data-commentator=\"Shiltei HaGiborim\" data-label=\"א\" data-order=\"1\"></i>קבוע לבית הכסא מלא היד ואם לאו כהכרע מדוכה קטנה של בשמים פי' ראש של בוכנא שדוכין בו את הבושם ופירשוהו בתלמוד ירושלמי מלא רגל מדוכה קטנה של בושם אמר רב ששת <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ב\" data-order=\"2\"></i>אם יש עליה עד מותר פירשוהו רבנן עד כגון סמרטוטין כדתנן התם <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">נדה יא. יב:</i>משמשת בעדים הן הן תיקוניה הן הן עיוותיה א\"ל אביי לרב יוסף ירדו עליהן גשמים ונטשטשו מהו כלומר אם ירדו גשמים על האבנים המקורזלות האלו ונטבעו בקרקע מהו מי חיישינן <i data-commentator=\"Hagahot HaBach\" data-label=\"ט\" data-order=\"9\"></i>שמא יהא כסותר או כטוחן או לא אמר ליה אם היה רשומו ניכר מותר (דף פא:) בעא מיניה רבה בר רב שילא מרב חסדא להעלותן לגג אחריו מהו אמר ליה גדול כבוד הבריות שדוחה את לא תעשה שבתורה:",
+        "evidence": [
+          {
+            "end": 754,
+            "before": [],
+            "after": [
+              "Niddah"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "Sefaria",
+        "title": "רי\"ף בבא בתרא",
+        "index": 790,
+        "content": "<b><big>גמ'</big></b> מתני' בשכיב מרע והא דתנן ילדה טומטום אינו נוטל אוקמא רבא כרשב\"ג <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">נראה דצ\"ל דתנן ילדה טומטום ואנדרוגינוס רשב\"ג אומר אין קדושה חלה כו' ומשנה היא בתמורה דף כד: [ועי' בנ\"י] וכ\"ה כאן בגמ'. (ג\"א)</i>דתניא ילדה טומטום ואנדרוגינוס אין קדושה חלה עליהן ולית הלכתא כרשב\"ג אלא אם ילדה טומטום נוטל כפחות שבשניהם (דף קמא:) ההוא דאמר לה לדביתהו נכסאי להאי דמעברת אמר רב הונא הוה מזכה <i data-commentator=\"Shiltei HaGiborim\" data-label=\"א\" data-order=\"1\"></i>לעובר והמזכה לעובר לא קנה איתיביה רב נחמן לרב הונא האומר אם ילדה אשתי זכר יטול מנה ילדה זכר נוטל מנה א\"ל משנתנו איני יודע מי שנאה (דף קמב:) ורבי יצחק אמר רבי יוחנן המזכה לעובר לא קנה ואם תאמר משנתנו הואיל ודעתו של אדם קרובה אצל בנו:",
+        "evidence": [
+          {
+            "end": 384,
+            "before": [],
+            "after": [
+              "Temurah"
+            ]
+          },
+          {
+            "end": 658,
+            "before": [],
+            "after": [
+              "Temurah"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "Sefaria",
+        "title": "רי\"ף עירובין",
+        "index": 164,
+        "content": "ואנן לא סבירא לן הכי דהאי תנא לא גמרינן מיניה אלא דר\"ג ור\"ע <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"ב\" data-order=\"2\"></i>פליגי אבל סיוע לחד מינייהו לא גמרינן מיניה דקיימא לן <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">בב\"ב קל:</i>אין למדין הלכה מפי משנה <i data-commentator=\"Hagahot MeAlfas Yashan\" data-label=\"א\" data-order=\"1\"></i>ולא מפי <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"ג\" data-order=\"3\"></i>תלמוד וכי תימא האי מכריע הוא וקי\"ל כל מקום ששנים חולקים ואחד מכריע הלכה כדברי המכריע הא אמרינן עלה דהא מימרא בפרק כירה (דף מ.) דילמא ה\"מ במתני' אבל בברייתא לא ועוד אחי אביו של חנניא היינו ר' יהושע והיאך יהא הוא החולק <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"ד\" data-order=\"4\"></i>והוא המכריע הלכך קא הדרין לכללא דהלכתא כרב באיסורי ובשמואל בדיני ועוד הא אמרינן לקמן <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"ה\" data-order=\"5\"></i>בענין נחמיה בריה דרב הונא בר חנילאי <i data-commentator=\"Hagahot HaBach\" data-label=\"א\" data-order=\"1\"></i>ואי סלקא דעתך בדמלאי גברי עסקינן הא אמר רב הלכה כרבן גמליאל בדיר וסהר וספינה דאלמא הלכתא <i data-commentator=\"Shiltei HaGiborim\" data-label=\"א\" data-order=\"1\"></i>כרב:",
+        "evidence": [
+          {
+            "end": 569,
+            "before": [],
+            "after": [
+              "Bava Batra"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "Sefaria",
+        "title": "רי\"ף גיטין",
+        "index": 233,
+        "content": "(דף מב:) תניא בכולן <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"א\" data-order=\"1\"></i>פירוש עשרים וארבעה ראשי איברים עבד יוצא בהן לחירות וצריך גט שחרור דברי ר\"ש ר\"מ אומר אינו צריך ר\"א אומר צריך רבי טרפון אומר אינו צריך ר\"ע אומר צריך המכריעין לפני חכמים אומרים נראין דברי רבי טרפון בשן ועין הואיל וזיכתה לו התורה ודברי ר\"ע בשאר איברים הואיל וקנס חכמים הוא קנס קראי קא דרשינן אלא אימא הואיל ומדרש חכמים הוא והלכתא כר' עקיבא דקי\"ל (עירובין דף מו:) <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">ועיין כתובות דף פד: (ג\"א)</i>הלכה כר\"ע מחבירו ואף על גב דאמרינן כל מקום שאתה מוצא שנים חולקין ואחד מכריע הלכה כדברי המכריע ה\"מ במתני' אבל בברייתא לא קי\"ל הכי דגרסינן בפ' כירה (דף לט:) דילמא ה\"מ במתני' אבל בברייתא לא וכבר ביררנו זה הענין בקידושין <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">פ\"ק סי' תקצח</i>:",
+        "evidence": [
+          {
+            "end": 693,
+            "before": [
+              "Eruvin"
+            ],
+            "after": [
+              "Eruvin",
+              "Ketubot"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "Sefaria",
+        "title": "רי\"ף בבא מציעא",
+        "index": 806,
+        "content": "(לעיל דף פא.) <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">ועיין נדרים דף לא ריש ע\"ב</i>אמר רב הונא <i data-commentator=\"Sefer Mitzvot Gadol\" data-label=\"⚬\"></i><i data-commentator=\"Tur\" data-label=\"⚬\"></i>השואל קרדום [מחבירו] ביקע בו קנאו <i data-commentator=\"Hagahot MeAlfas Yashan\" data-label=\"ד\" data-order=\"4\"></i>ולא מצי משאיל הדר ביה ופליגא דר' אלעזר דא\"ר אלעזר <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"ג\" data-order=\"3\"></i>[כדרך שתקנו משיכה בלקוחות כך תיקנו משיכה בשומרין תניא נמי הכי] כדרך שתיקנו משיכה בלקוחות כך תיקנו משיכה בשומרין וכשם (דף צט.) שהקרקע נקנה בכסף ובשטר ובחזקה כך שכירות קרקע נקנה בכסף ובשטר ובחזקה אמר שמואל האי <i data-commentator=\"Tur\" data-label=\"⚬\"></i>מאן דגזל חביצא דתמרי [מחבריה] ואית ביה חמשין תמרי אי מזדבן אגב הדדי מזבן בחמשין נכי חדא וחדא חדא לחודיה מזדבן בחמשין (להדיוט) משלם חמשין פריטי נכי חדא <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">ד\"ת מ\"ז</i>(להקדש משלם חמשין וחומשייהו) <i data-commentator=\"Chiddushei Anshei Shem\" data-label=\"א\" data-order=\"1\"></i><i data-commentator=\"Hagahot MeAlfas Yashan\" data-label=\"ה\" data-order=\"5\"></i>וכן במזיק <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"ד\" data-order=\"4\"></i>ולא <i data-commentator=\"Hagahot MeAlfas Yashan\" data-label=\"ו\" data-order=\"6\"></i>לימא ליה אנא חדא חדא הוה מזבינא ליה <i data-commentator=\"Hagahot Chavot Yair\" data-label=\"ה\" data-order=\"5\"></i>מ\"ט שמין בית סאה באותה שדה תנן פירוש שמין במה שויא (כולה) [בית סאה] בכלל השדה וכן הלכתא",
+        "evidence": [
+          {
+            "end": 580,
+            "before": [],
+            "after": [
+              "Nedarim"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "Sefaria",
+        "title": "רי\"ף בבא בתרא",
+        "index": 558,
+        "content": "גרסינן בפרק אלו טריפות (חולין דף נ:) ת\"ר <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ג\" data-order=\"3\"></i><i data-commentator=\"Sefer Mitzvot Gadol\" data-label=\"⚬\"></i><i data-commentator=\"Tur\" data-label=\"⚬\"></i><i data-commentator=\"Shulchan Arukh, Choshen Mishpat\" data-label=\"⚬\"></i><i data-commentator=\"Mishneh Torah, Ritual Slaughter\" data-label=\"⚬\"></i>מחט שנמצאת בעובי בית הכוסות מצד אחד כשרה משני צדדין פסולה נמצא עליה קורט דם בידוע שהיא קודם שחיטה לא נמצא עליה קורט דם בידוע שהיא לאחר שחיטה הוגלד פי המכה בידוע שהיא ג' ימים קודם שחיטה לא הוגלד פי המכה המוציא מחבירו עליו הראיה <sup class=\"footnote-marker\">*</sup><i class=\"footnote\">רש\"י בחולין (דף נא.) לא גריס למאי נ\"מ למו\"מ (ג\"א)</i>למאי נפקא מיניה למקח וממכר להודיע כי מקח טעות הוא ושנינו בבכורות בפרק כל פסולי המוקדשין (בכורות דף לז.) <i data-commentator=\"Sefer Mitzvot Gadol\" data-label=\"⚬\"></i><i data-commentator=\"Tur\" data-label=\"⚬\"></i><i data-commentator=\"Shulchan Arukh, Choshen Mishpat\" data-label=\"⚬\"></i><i data-commentator=\"Mishneh Torah, Sales\" data-label=\"⚬\"></i>השוחט <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ד\" data-order=\"4\"></i>את הבכור ומכרו ונודע שלא הראהו מה שאכלו אכלו ויחזיר להן את הדמים ומה שלא אכלו יקבר ויחזיר להן את הדמים השוחט את הפרה ומכרה ונודע שהיא טרפה מה שאכלו אכלו ויחזיר להן את הדמים ומה שלא אכלו יחזיר את הבשר ויחזיר להן את הדמים מכרוהו לעובד כוכבים או הטילוהו לכלבים ישלמו לו דמי טריפה ות\"ר המוכר <i data-commentator=\"Shiltei HaGiborim\" data-label=\"ה\" data-order=\"5\"></i>בשר לחבירו ונמצא בשר בכור פירות ונמצאו טבלים יין ונמצא יין נסך מה שאכלו אכלו ויחזיר להן את הדמים וכו' <i data-commentator=\"Sefer Mitzvot Gadol\" data-label=\"⚬\"></i><i data-commentator=\"Tur\" data-label=\"⚬\"></i><i data-commentator=\"Shulchan Arukh, Choshen Mishpat\" data-label=\"⚬\"></i>",
+        "evidence": [
+          {
+            "end": 669,
+            "before": [
+              "Chullin"
+            ],
+            "after": [
+              "attributed:Chullin"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "source_database": {
+    "path": "/Users/david/Downloads/otzaria_latest/otzaria/seforim.db",
+    "bytes": 4899323904,
+    "sha256": "6ea764191e78c79374fe9a374eb4e30e3e01dcbadba44762452cf440df196b42"
+  }
+}
