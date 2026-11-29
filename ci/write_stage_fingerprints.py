@@ -38,6 +38,10 @@ def accelerator_identity(require_gpu=False):
         import cupy
         runtime = cupy.cuda.runtime
         if runtime.getDeviceCount() > 0:
+            probe = cupy.zeros(1, dtype=cupy.uint8)
+            runtime.deviceSynchronize()
+            if cupy.asnumpy(probe).tolist() != [0]:
+                raise RuntimeError("CuPy device round-trip returned invalid data")
             props = runtime.getDeviceProperties(runtime.getDevice())
             def text(value):
                 return value.decode("utf-8", "replace") if isinstance(value, bytes) else value
@@ -47,6 +51,13 @@ def accelerator_identity(require_gpu=False):
                 "device": text(props["name"]), "capability": [props["major"], props["minor"]],
                 "architecture": text(props.get("gcnArchName")), "total_memory": props["totalGlobalMem"],
             }
+            # CUDA build/runtime API versions and the host shared runtime are
+            # distinct. HIP builds may not expose the optional latter accessor.
+            local_runtime = getattr(cupy.cuda, "get_local_runtime_version", None)
+            try:
+                accelerator["local_runtime"] = local_runtime() if local_runtime else None
+            except Exception:
+                accelerator["local_runtime"] = None
     except Exception as error:
         if require_gpu:
             raise RuntimeError("GPU was required but the CuPy model runtime cannot use it") from error

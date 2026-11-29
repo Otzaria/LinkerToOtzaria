@@ -19,8 +19,12 @@ class StageFingerprintSettingsTest(unittest.TestCase):
             getDeviceProperties=lambda _device: dict(name=b"AMD test", major=11, minor=0,
                                                      gcnArchName=b"gfx1100", totalGlobalMem=24000000000),
             is_hip=True, runtimeGetVersion=lambda: 60200, driverGetVersion=lambda: 60200,
+            deviceSynchronize=lambda: None,
         )
-        with mock.patch.dict(sys.modules, {"cupy": SimpleNamespace(cuda=SimpleNamespace(runtime=runtime))}):
+        cupy = SimpleNamespace(cuda=SimpleNamespace(runtime=runtime), uint8="uint8",
+                               zeros=lambda *_args, **_kwargs: object(),
+                               asnumpy=lambda _value: SimpleNamespace(tolist=lambda: [0]))
+        with mock.patch.dict(sys.modules, {"cupy": cupy}):
             value = writer.accelerator_identity(require_gpu=True)
             self.assertEqual(value["backend"], "rocm")
             self.assertEqual(value["execution"], "cupy")
