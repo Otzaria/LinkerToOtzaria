@@ -47,6 +47,32 @@ at 100; the full error count is retained. Quantile memory is bounded: counts, to
 and maxima are exact, and quantiles explicitly say when a deterministic reservoir
 was used.
 
+The workflow captures service counters before teardown, including a failed NER
+command, and retains the last successfully captured response. Host sampling runs
+on each compute target and on the Oracle resolver. Setup, model startup, planning,
+NER, the engine, teardown and packing have separate clocks where that topology
+executes them. The server's legacy online engine still includes its inference
+calls inside the engine interval; that interval alone is not a pure resolver
+benchmark.
+
+`ci/finalize_perf_summary.py --run-dir "$RUN_DIR" --workspace "$GITHUB_WORKSPACE"`
+refreshes the compute report **after** packing and the existing publication-work
+validation/corrected pool counts. It accepts that publication copy only for the
+same run and attempt. Stale optional summaries are removed before regeneration.
+Oracle diagnostics are uploaded by `always()` steps before workspace cleanup.
+These diagnostic steps are nonblocking; they cannot certify or suppress a failed
+link publication gate. In particular, a resolver-only setup does not reuse a
+surviving producer `stage_fingerprints.json` as its current GPU identity.
+
+The compute report becomes an immutable asset in the content-addressed release.
+Publishing, output-pointer creation and baseline commit therefore use a separate
+`publisher_perf.json` with their step outcomes, paired clocks and the exact compute
+report descriptor. They never edit an already published compute report. The small
+completion report is retained in the optional prerelease
+`linker-perf-RUN-ATTEMPT`; its upload is bounded to 60 seconds, with a 90-day Actions
+artifact fallback. Its own diagnostic upload is explicitly outside the measured
+publisher interval. Detailed compute logs retain the existing 14-day policy.
+
 ### Read the units correctly
 
 | Field | Meaning | Do not infer |

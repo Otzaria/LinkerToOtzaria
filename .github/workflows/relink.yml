@@ -890,6 +890,12 @@ jobs:
           finish_compute() {
             rc=$?
             trap - EXIT
+            if [ -n "${ACTIVE_PERF_PHASE:-}" ]; then
+              python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" \
+                --phase "$ACTIVE_PERF_PHASE" --event end --status "failed:$rc" || true
+            fi
+            python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" \
+              --phase teardown --event start || true
             if [ -n "${CHECKPOINT_SAVER_PID:-}" ]; then
               # Stop the tick loop AND any save it is running (a killed subshell would
               # otherwise leave that python child behind, racing the final save).
@@ -911,12 +917,16 @@ jobs:
                   [ "$rc" -ne 0 ] || rc=1
                 }
             fi
-            if [ "$TARGET" = local ]; then
-              echo "final NER micro-batch metrics:"
-              curl -fsS -m 10 http://127.0.0.1:5051/otzaria-microbatch-metrics || true
+            # A failed NER command skips the normal dump below. Preserve its last
+            # available counters before stopping the service; a stopped endpoint
+            # must not overwrite an already captured successful snapshot.
+            if [ ! -s "$RUN_DIR/perf/gpu_metrics.json" ]; then
+              capture_gpu_metrics || true
             fi
             bash ci/stop_ner.sh || true
             bash ci/stop_mongod.sh || true
+            python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" \
+              --phase teardown --event end --status success || true
             IDENTITY_ARGS=()
             [ -z "${NER_BUNDLE_DIR:-}" ] || IDENTITY_ARGS+=(--cache-metrics "$NER_BUNDLE_DIR/cache-metrics")
             python3 ci/write_perf_identity.py --run-dir "$RUN_DIR" \
@@ -925,16 +935,27 @@ jobs:
           }
           trap finish_compute EXIT
           perf_phase() {
+            if [ "$2" = start ]; then ACTIVE_PERF_PHASE=$1; fi
             python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" \
               --phase "$1" --event "$2" --status "${3:-success}" || true
+            if [ "$2" = end ]; then ACTIVE_PERF_PHASE=; fi
+          }
+          capture_gpu_metrics() {
+            mkdir -p "$RUN_DIR/perf"
+            if curl -fsS -m 10 http://127.0.0.1:5051/otzaria-microbatch-metrics \
+                -o "$RUN_DIR/perf/gpu_metrics.json.tmp"; then
+              mv "$RUN_DIR/perf/gpu_metrics.json.tmp" "$RUN_DIR/perf/gpu_metrics.json"
+            else
+              rm -f "$RUN_DIR/perf/gpu_metrics.json.tmp"
+            fi
           }
           if [ "$TARGET" = local ]; then
             python3 ci/relink_profile.py local --check-host
-            mkdir -p "$RUN_DIR/perf"
-            python3 ci/collect_perf_telemetry.py \
-              --output "$RUN_DIR/perf/host.jsonl" --interval 10 &
-            TELEMETRY_PID=$!
           fi
+          mkdir -p "$RUN_DIR/perf"
+          python3 ci/collect_perf_telemetry.py \
+            --output "$RUN_DIR/perf/host.jsonl" --interval 10 &
+          TELEMETRY_PID=$!
           # Four relinks on 2026-09-02/03 lost 2M+ resolved lines each: the durable
           # checkpoint was written only by the EXIT trap, which never runs when the
           # kernel OOM-kills the runner. Persist it periodically as well; shards are
@@ -993,7 +1014,9 @@ jobs:
             "$SEF_PROJECT/.venv/bin/python" src/incremental.py "${PLAN_ARGS[@]}"
             perf_phase plan end
             if [ "$TARGET" = local ] && [ "$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["changed"]))' "$PLAN")" -gt 0 ]; then
+              perf_phase model_startup start
               LINKER_STACK_ROLE=full bash ci/setup_stack.sh 9>&-
+              perf_phase model_startup end
             fi
             export LINKER_NER_SERVICE_ID="$(cat stack/ner_service_identity.txt)"
             export LINKER_NER_STAGE_FINGERPRINT="$(python3 -c 'import json; print(json.load(open("stack/stage_fingerprints.json"))["fingerprints"]["ner"])')"
@@ -1034,10 +1057,7 @@ jobs:
           fi
           if [ "$TARGET" = local ]; then
             echo "final local raw-NER micro-batch metrics:"
-            if curl -fsS -m 10 http://127.0.0.1:5051/otzaria-microbatch-metrics \
-                -o "$RUN_DIR/perf/gpu_metrics.json.tmp"; then
-              mv "$RUN_DIR/perf/gpu_metrics.json.tmp" "$RUN_DIR/perf/gpu_metrics.json"
-            fi
+            capture_gpu_metrics || true
             bash ci/stop_ner.sh
             # Memory budget for the WSL VM this job runs in: the VM of the RUNNER's
             # own Windows account, sized by that account's .wslconfig (outside this
@@ -1095,10 +1115,6 @@ jobs:
             export LINKER_POOL_MEMORY_SOFT_FLOOR_BYTES=10000000000
             export LINKER_POOL_MEMORY_HARD_FLOOR_BYTES=6000000000
             export MALLOC_ARENA_MAX=2
-            export OMP_NUM_THREADS=1
-            export OPENBLAS_NUM_THREADS=1
-            export MKL_NUM_THREADS=1
-            export NUMEXPR_NUM_THREADS=1
             ARGS+=(
               --ner-bundle-dir "$NER_BUNDLE_DIR"
               --verified-plan "$PLAN"
@@ -1112,6 +1128,12 @@ jobs:
           else
             ARGS+=(--engine-workers 3)
           fi
+          # Set resolver native-thread limits after the GPU service has started;
+          # server's legacy online path shares the same declared CPU budget.
+          export OMP_NUM_THREADS=1
+          export OPENBLAS_NUM_THREADS=1
+          export MKL_NUM_THREADS=1
+          export NUMEXPR_NUM_THREADS=1
           ARGS+=(--engine-restart-limit 2)
           [ -z "$LOCAL_CHECKPOINT_SOURCE_RUN_ID" ] || ARGS+=(--resume-checkpoints)
           # An explicit OLD::NEW attestation is output-neutral by contract and is
@@ -1126,24 +1148,20 @@ jobs:
           PYTHONHASHSEED="$ENGINE_HASH_SEED" "$SEF_PROJECT/.venv/bin/python" src/incremental.py "${ARGS[@]}"
           perf_phase cpu end
 
-      - name: Summarize performance with explicit missing measurements
-        if: always()
+      - name: Summarize GPU producer performance with explicit missing measurements
+        if: always() && inputs.target == 'kaggle'
         continue-on-error: true
         run: |
-          rm -f perf_summary.json "$RUN_DIR/perf_summary.json"
-          IDENTITY_ARGS=()
-          [ ! -f "$RUN_DIR/perf/identity.json" ] || IDENTITY_ARGS+=(--identity "$RUN_DIR/perf/identity.json")
-          python3 ci/summarize_perf.py --run-dir "$RUN_DIR" --output "$RUN_DIR/perf_summary.json" "${IDENTITY_ARGS[@]}"
-          cp "$RUN_DIR/perf_summary.json" perf_summary.json
+          python3 ci/finalize_perf_summary.py --run-dir "$RUN_DIR" --workspace "$GITHUB_WORKSPACE"
 
-      - name: Upload local performance diagnostics
-        if: always() && inputs.target == 'local'
+      - name: Upload GPU producer performance diagnostics
+        if: always() && inputs.target == 'kaggle'
         # Diagnostics only: after a 48h job the runtime token behind upload-artifact may
         # have expired, and that must not skip the publish steps that follow.
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: linker-perf-${{ github.run_id }}-${{ github.run_attempt }}
+          name: linker-perf-gpu-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ github.workspace }}/run/perf
             ${{ github.workspace }}/run/perf_summary.json
@@ -1156,7 +1174,7 @@ jobs:
 
       - name: Pack content-addressed linker_links.zst (compute only)
         if: ${{ !inputs.dry_run && inputs.target != 'kaggle' && steps.compute.outcome == 'success' }}
-        run: bash ci/pack_and_publish.sh
+        run: bash ci/with_perf_phase.sh "$RUN_DIR/perf/phases.jsonl" pack bash ci/pack_and_publish.sh
 
       # Bind the payload to the exact inputs it was linked against so the waiting build
       # can verify the handoff (payload digest + pinned Sefaria vintage + snapshot digest
@@ -1221,6 +1239,26 @@ jobs:
             "$RUN_DIR/logs/pool-exit-codes.json"
           python3 ci/validate_relink_work.py relink_work.json \
             --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+
+      # Refresh after pack and add_pool_replacements so the immutable asset binds
+      # the completed pack interval and the same corrected provenance that ships.
+      - name: Finalize compute performance evidence
+        if: always() && inputs.target != 'kaggle'
+        continue-on-error: true
+        run: python3 ci/finalize_perf_summary.py --run-dir "$RUN_DIR" --workspace "$GITHUB_WORKSPACE"
+
+      - name: Upload compute performance diagnostics
+        if: always() && inputs.target != 'kaggle'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: linker-perf-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ github.workspace }}/run/perf
+            ${{ github.workspace }}/run/perf_summary.json
+            ${{ github.workspace }}/run/logs/perf-*.jsonl
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Retain verified local artifact-store payload
         if: ${{ !inputs.dry_run && inputs.target == 'local' && steps.compute.outcome == 'success' }}
@@ -1340,9 +1378,10 @@ jobs:
         if: inputs.target == 'local' && steps.compute.outcome == 'success'
         env:
           BATCH_CHECKPOINT_SHIPPED: ${{ steps.publish_handoff.outcome == 'success' }}
+          RELINK_REQUEST_ID: ${{ inputs.relink_request_id }}
         run: |
           set -euo pipefail
-          ARGS=(--cache-root "$LINKER_LOCAL_CHECKPOINT_CACHE_ROOT" --request-id "${{ inputs.relink_request_id }}" --max-age-days 14)
+          ARGS=(--cache-root "$LINKER_LOCAL_CHECKPOINT_CACHE_ROOT" --request-id "$RELINK_REQUEST_ID" --max-age-days 14)
           if [ "$BATCH_CHECKPOINT_SHIPPED" = true ]; then ARGS+=(--drop-batch-checkpoint); fi
           python3 ci/cleanup_local_ner_cache.py "${ARGS[@]}"
 
@@ -1602,6 +1641,11 @@ jobs:
           finish_resolver() {
             rc=$?
             trap - EXIT
+            if [ -n "${ACTIVE_PERF_PHASE:-}" ]; then
+              python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" \
+                --phase "$ACTIVE_PERF_PHASE" --event end --status "failed:$rc" || true
+            fi
+            python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase teardown --event start || true
             if [ -n "${TELEMETRY_PID:-}" ]; then
               kill "$TELEMETRY_PID" 2>/dev/null || true
               wait "$TELEMETRY_PID" 2>/dev/null || true
@@ -1609,15 +1653,18 @@ jobs:
             python3 ci/write_perf_identity.py --run-dir "$RUN_DIR" \
               --plan "$NER_BUNDLE_DIR/ner_manifest.json" --output "$RUN_DIR/perf/identity.json" || true
             bash ci/stop_mongod.sh || true
+            python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase teardown --event end --status success || true
             exit "$rc"
           }
           trap finish_resolver EXIT
           python3 ci/collect_perf_telemetry.py \
             --output "$RUN_DIR/perf/host.jsonl" --interval 10 &
           TELEMETRY_PID=$!
+          ACTIVE_PERF_PHASE=setup
           python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase setup --event start || true
           bash ci/setup_stack.sh 9>&-
-          python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase setup --event end || true
+          python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase setup --event end --status success || true
+          ACTIVE_PERF_PHASE=
           FINGERPRINT="$(sort stack/engine_fingerprint.txt | tr '\n' ';')policy=drop;bavli=0"
           if [ -z "$ADOPT_FINGERPRINT" ]; then
             ADOPT_FINGERPRINT="$(python3 ci/resolve_output_neutral_fingerprint_migration.py \
@@ -1640,23 +1687,15 @@ jobs:
           )
           [ -z "$LIBRARY_RUN_ID" ] || ARGS+=(--forbid-full-relink)
           [ -z "$ADOPT_FINGERPRINT" ] || ARGS+=(--adopt-fingerprint "$ADOPT_FINGERPRINT")
+          ACTIVE_PERF_PHASE=cpu
           python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase cpu --event start || true
           "$SEF_PROJECT/.venv/bin/python" src/incremental.py "${ARGS[@]}"
-          python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase cpu --event end || true
+          python3 ci/perf_event.py --output "$RUN_DIR/perf/phases.jsonl" --phase cpu --event end --status success || true
+          ACTIVE_PERF_PHASE=
 
       - name: Pack final content-addressed linker payload
         if: ${{ !inputs.dry_run }}
-        run: bash ci/pack_and_publish.sh
-
-      - name: Summarize resolver performance
-        if: always()
-        continue-on-error: true
-        run: |
-          rm -f perf_summary.json "$RUN_DIR/perf_summary.json"
-          IDENTITY_ARGS=()
-          [ ! -f "$RUN_DIR/perf/identity.json" ] || IDENTITY_ARGS+=(--identity "$RUN_DIR/perf/identity.json")
-          python3 ci/summarize_perf.py --run-dir "$RUN_DIR" --output "$RUN_DIR/perf_summary.json" "${IDENTITY_ARGS[@]}"
-          cp "$RUN_DIR/perf_summary.json" perf_summary.json
+        run: bash ci/with_perf_phase.sh "$RUN_DIR/perf/phases.jsonl" pack bash ci/pack_and_publish.sh
 
       - name: Emit final relink manifest
         if: ${{ !inputs.dry_run }}
@@ -1708,6 +1747,24 @@ jobs:
             "$RUN_DIR/logs/pool-exit-codes.json"
           python3 ci/validate_relink_work.py relink_work.json \
             --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+
+      - name: Finalize resolver performance evidence
+        if: always()
+        continue-on-error: true
+        run: python3 ci/finalize_perf_summary.py --run-dir "$RUN_DIR" --workspace "$GITHUB_WORKSPACE"
+
+      - name: Upload resolver performance diagnostics before cleanup
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: linker-perf-resolver-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ github.workspace }}/run-resolver/perf
+            ${{ github.workspace }}/run-resolver/perf_summary.json
+            ${{ github.workspace }}/run-resolver/logs/perf-*.jsonl
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Publish verified publisher handoff release
         id: publish_handoff
@@ -1829,6 +1886,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          source ci/perf_shell.sh || true
+          perf_phase_begin "$RUNNER_TEMP/linker-publisher-perf/phases.jsonl" publish || true
           payload_digest="$(tr -d '\r\n' < handoff/linker_links.zst.sha256)"
           release_digest="$(python3 - <<'PY'
           import hashlib, json
@@ -1924,11 +1983,14 @@ jobs:
           gh release edit "$tag" --latest
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Expose exact payload pointer to the waiting Seforim build
+        id: output_pointer
         env:
           LINKER_RELEASE_TAG: ${{ steps.release.outputs.tag }}
           RELINK_REQUEST_ID: ${{ inputs.relink_request_id }}
         run: |
           set -euo pipefail
+          source ci/perf_shell.sh || true
+          perf_phase_begin "$RUNNER_TEMP/linker-publisher-perf/phases.jsonl" pointer || true
           mkdir -p output-pointer
           jq -cS -n --arg release_tag "$LINKER_RELEASE_TAG" \
             --arg payload_sha256 "$(tr -d '\r\n' < handoff/linker_links.zst.sha256)" \
@@ -1943,9 +2005,12 @@ jobs:
             "Immutable Linker output pointer ${RELINK_REQUEST_ID}:${GITHUB_RUN_ATTEMPT}" \
             "$GITHUB_SHA" output-pointer/linker_release_pointer.json output-pointer/relink_manifest.json
       - name: Commit baseline only after all immutable releases exist
+        id: baseline_commit
         shell: bash
         run: |
           set -euo pipefail
+          source ci/perf_shell.sh || true
+          perf_phase_begin "$RUNNER_TEMP/linker-publisher-perf/phases.jsonl" baseline || true
           rm -rf baseline
           cp -R handoff/baseline baseline
           cp handoff/meta.json meta.json
@@ -1956,3 +2021,37 @@ jobs:
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" pull --rebase origin main
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:main
+
+      # The compute summary is already part of the release descriptor digest.
+      # Completion clocks therefore get their own immutable optional pre-release;
+      # never rewrite perf_summary.json in a published content-addressed release.
+      - name: Retain immutable publisher completion timing
+        if: always()
+        continue-on-error: true
+        env:
+          LINKER_RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          PERF_PUBLISH_OUTCOME: ${{ steps.release.outcome }}
+          PERF_POINTER_OUTCOME: ${{ steps.output_pointer.outcome }}
+          PERF_BASELINE_OUTCOME: ${{ steps.baseline_commit.outcome }}
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/linker-publisher-perf/publisher_perf.json"
+          python3 ci/summarize_publisher_perf.py \
+            --events "$RUNNER_TEMP/linker-publisher-perf/phases.jsonl" \
+            --compute-summary handoff/perf_summary.json --output "$output"
+          # Optional diagnostics must not turn an already published valid result
+          # into a failure or extend the waiting build by an unbounded retry loop.
+          timeout 60 bash ci/publish_release_handoff.sh \
+            "linker-perf-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            "Immutable Linker completion metrics ${GITHUB_RUN_ID}:${GITHUB_RUN_ATTEMPT}" \
+            "$GITHUB_SHA" "$output"
+
+      - name: Upload publisher timing fallback
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: linker-perf-publisher-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/linker-publisher-perf
+          if-no-files-found: warn
+          retention-days: 90

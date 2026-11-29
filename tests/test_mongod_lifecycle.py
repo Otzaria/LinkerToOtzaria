@@ -137,11 +137,13 @@ class MongodOwnershipContractTest(unittest.TestCase):
         self.assertIn('> "$MONGO_OWNER_FILE"', self.setup)
 
     def test_every_exit_path_of_a_mongod_job_stops_it(self):
-        # the compute step's EXIT trap, plus BOTH always() cleanup steps (compute and
-        # resolver) — the paths a cancel or a runner death leaves behind.
-        self.assertEqual(self.workflow.count("bash ci/stop_mongod.sh"), 3)
-        trap = self.workflow.split("finish_compute() {", 1)[1].split("trap finish_compute EXIT", 1)[0]
-        self.assertIn("bash ci/stop_mongod.sh", trap)
+        # Both owning steps have an EXIT trap, plus independent always() cleanup
+        # steps for compute and resolver after an interrupted owning step.
+        self.assertEqual(self.workflow.count("bash ci/stop_mongod.sh"), 4)
+        for owner in ("finish_compute", "finish_resolver"):
+            with self.subTest(owner=owner):
+                trap = self.workflow.split(f"{owner}() {{", 1)[1].split(f"trap {owner} EXIT", 1)[0]
+                self.assertIn("bash ci/stop_mongod.sh", trap)
         always_cleanups = re.findall(
             r"if: always\(\)(?:(?!- name:).)*?bash ci/stop_mongod\.sh",
             self.workflow,
