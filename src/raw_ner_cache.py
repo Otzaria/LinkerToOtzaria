@@ -19,6 +19,9 @@ from ner_handoff import canonical_json, validate_ner_result
 
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 SCHEMA = 1
+# A disk-cache budget is not an allocation budget. Entries larger than this are
+# still resolved normally; only their optional reuse is bypassed.
+DEFAULT_MAX_ENTRY_BYTES = 32 * 1024**2
 
 
 def _unique(items):
@@ -39,14 +42,18 @@ class RawNerCache:
     runtime, accelerator and output-affecting settings. No CPU-only source enters it.
     """
 
-    def __init__(self, root, stage_fingerprint, max_bytes=20 * 1024**3):
+    def __init__(self, root, stage_fingerprint, max_bytes=20 * 1024**3,
+                 max_entry_bytes=DEFAULT_MAX_ENTRY_BYTES):
         if not isinstance(stage_fingerprint, str) or not _HEX64.fullmatch(stage_fingerprint):
             raise ValueError("raw NER cache requires a full stage fingerprint")
         if type(max_bytes) is not int or max_bytes < 0:
             raise ValueError("raw NER cache budget must be a nonnegative integer")
+        if type(max_entry_bytes) is not int or max_entry_bytes <= 0:
+            raise ValueError("raw NER cache entry limit must be a positive integer")
         self.root = Path(root)
         self.stage = stage_fingerprint
         self.max_bytes = max_bytes
+        self.max_entry_bytes = max_entry_bytes
         self.stats = dict(hits=0, misses=0, corrupt=0, writes=0, errors=0, hit_texts=0)
 
     def _key(self, texts, lang):
@@ -77,14 +84,18 @@ class RawNerCache:
         try:
             # One open/read supplies both the digest and parsed bytes: no hash/read
             # TOCTOU. Reject symlinks rather than following an unexpected cache path.
-            if path.is_symlink() or path.parent.is_symlink():
+            if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink():
                 raise ValueError("cache entry must not be a symlink")
             with path.open("rb") as stream:
-                if os.fstat(stream.fileno()).st_size > self.max_bytes:
-                    raise ValueError("cache entry exceeds budget")
-                raw = stream.read(self.max_bytes + 1)
-            if len(raw) > self.max_bytes:
-                raise ValueError("cache entry exceeds budget")
+                size = os.fstat(stream.fileno()).st_size
+                if size <= 0 or size > min(self.max_bytes, self.max_entry_bytes):
+                    raise ValueError("cache entry exceeds its allocation limit")
+                # BufferedReader allocates the requested length even for a tiny
+                # file. Read its checked size, never the multi-GB disk budget.
+                # Size, digest and parsing all refer to this one open descriptor.
+                raw = stream.read(size + 1)
+            if len(raw) != size:
+                raise ValueError("cache entry changed during read")
             value = json.loads(raw, object_pairs_hook=_unique)
             if type(value) is not dict or set(value) != {
                 "schema_version", "stage", "input_sha256", "results", "results_sha256",
@@ -116,13 +127,17 @@ class RawNerCache:
             "schema_version": SCHEMA, "stage": self.stage, "input_sha256": key,
             "results_sha256": hashlib.sha256(payload).hexdigest(), "results": results,
         })
-        if not self.max_bytes or len(raw) > self.max_bytes:
+        if not self.max_bytes or len(raw) > min(self.max_bytes, self.max_entry_bytes):
             return False
         destination = self._path(key)
         temporary = None
         try:
+            if (destination.is_symlink() or destination.parent.is_symlink()
+                    or destination.parent.parent.is_symlink()):
+                raise OSError("cache entry must not be a symlink")
             destination.parent.mkdir(parents=True, exist_ok=True)
-            if destination.is_symlink() or destination.parent.is_symlink():
+            if (destination.is_symlink() or destination.parent.is_symlink()
+                    or destination.parent.parent.is_symlink()):
                 raise OSError("cache entry must not be a symlink")
             with tempfile.NamedTemporaryFile(prefix=".ner-", dir=destination.parent, delete=False) as stream:
                 temporary = Path(stream.name)
@@ -143,7 +158,10 @@ class RawNerCache:
             return False
         finally:
             if temporary is not None:
-                temporary.unlink(missing_ok=True)
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError:
+                    self.stats["errors"] += 1
 
     def prune(self):
         """Sweep once in the driver, never for each batch; readers tolerate eviction.
@@ -158,7 +176,8 @@ class RawNerCache:
                 if not _HEX64.fullmatch(stage.name) or stage.is_symlink() or not stage.is_dir():
                     continue
                 for path in stage.glob("*/*.json"):
-                    if path.is_symlink() or not _HEX64.fullmatch(path.stem):
+                    if (path.is_symlink() or path.parent.is_symlink()
+                            or not _HEX64.fullmatch(path.stem)):
                         continue
                     try:
                         info = path.stat()

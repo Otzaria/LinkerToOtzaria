@@ -3,10 +3,12 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import tracemalloc
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
-from raw_ner_cache import RawNerCache
+from raw_ner_cache import DEFAULT_MAX_ENTRY_BYTES, RawNerCache
 from stage_identity import build_stage_identities
 
 
@@ -81,6 +83,74 @@ class RawNerCacheTests(unittest.TestCase):
         os.utime(path, (1, 1))
         self.assertEqual(self.cache.prune()["removed"], 1)
         self.assertTrue((foreign / "manifest.json").exists())
+
+    def test_small_entry_with_default_20gb_disk_budget_has_small_read_allocation(self):
+        cache = RawNerCache(self.temp.name, "d" * 64)
+        self.assertTrue(cache.put(self.texts, self.results))
+        tracemalloc.start()
+        try:
+            self.assertEqual(cache.get(self.texts), self.results)
+            _current, peak = tracemalloc.get_traced_memory()
+        finally:
+            tracemalloc.stop()
+        # This valid envelope is well below 1 KiB. The old read(20 GiB + 1)
+        # temporarily allocated the disk budget even though only that file existed.
+        self.assertLess(peak, 1024 * 1024)
+
+    def test_oversize_sparse_entry_misses_before_allocating_or_parsing(self):
+        cache = RawNerCache(self.temp.name, "e" * 64)
+        path = cache._path(cache._key(self.texts, "he"))
+        path.parent.mkdir(parents=True)
+        with path.open("wb") as stream:
+            stream.truncate(DEFAULT_MAX_ENTRY_BYTES + 1)
+        tracemalloc.start()
+        try:
+            self.assertIsNone(cache.get(self.texts))
+            _current, peak = tracemalloc.get_traced_memory()
+        finally:
+            tracemalloc.stop()
+        self.assertLess(peak, 1024 * 1024)
+        self.assertEqual(cache.stats["corrupt"], 1)
+
+    def test_entry_limit_bypasses_cache_without_truncating_valid_results(self):
+        cache = RawNerCache(self.temp.name, "a" * 64, max_entry_bytes=1)
+        self.assertFalse(cache.put(self.texts, self.results))
+        self.assertIsNone(cache.get(self.texts))
+        self.assertEqual(self.results, [empty_result(text) for text in self.texts])
+        for invalid in (0, -1, True, 1.5):
+            with self.assertRaises(ValueError):
+                RawNerCache(self.temp.name, "a" * 64, max_entry_bytes=invalid)
+
+    def test_stage_and_bucket_symlinks_cannot_escape_cache_or_gc_foreign_files(self):
+        self.cache.put(self.texts, self.results)
+        path = self.cache._path(self.cache._key(self.texts, "he"))
+        original = path.read_bytes()
+        with tempfile.TemporaryDirectory() as foreign_name:
+            foreign = Path(foreign_name)
+            outside = foreign / path.name
+            outside.write_bytes(original)
+            os.utime(outside, (1, 1))
+            path.unlink()
+            path.parent.rmdir()
+            path.parent.symlink_to(foreign, target_is_directory=True)
+            self.assertIsNone(self.cache.get(self.texts))
+            self.cache.max_bytes = 1
+            self.assertEqual(self.cache.prune()["removed"], 0)
+            self.assertEqual(outside.read_bytes(), original)
+            path.parent.unlink()
+            path.parent.parent.rmdir()
+            path.parent.parent.symlink_to(foreign, target_is_directory=True)
+            (foreign / path.parent.name).mkdir()
+            (foreign / path.parent.name / path.name).write_bytes(original)
+            self.cache.max_bytes = 10000
+            self.assertIsNone(self.cache.get(self.texts))
+            self.assertFalse(self.cache.put(self.texts, self.results))
+
+    def test_optional_cache_cleanup_failure_does_not_fail_model_output(self):
+        with mock.patch("raw_ner_cache.os.replace", side_effect=OSError("disk full")), \
+                mock.patch.object(Path, "unlink", side_effect=PermissionError("cleanup unavailable")):
+            self.assertFalse(self.cache.put(self.texts, self.results))
+        self.assertGreaterEqual(self.cache.stats["errors"], 1)
 
 
 class StageIdentityTests(unittest.TestCase):
