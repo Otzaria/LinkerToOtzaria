@@ -11,7 +11,8 @@ Full design: `SeforimLibrary/LINKER_DELTA_PLAN.md` and
 
 A link has two ends:
 - **source** — a span in a book (line + char range of the citation phrase),
-- **target** — a Sefaria **ref** (`"Yoma 55a:5"`), a stable logical id.
+- **target** — a Sefaria **ref** (`"Yoma 55a:5"`), or a versioned local-heading
+  ref containing the exact source BookKey and a unique heading content hash.
 
 We store the **ref**, not a resolved target line. The build resolves it to a line
 every time (via `resolveRefs`). Because Sefaria line ids are keyed on `REF:$heRef`,
@@ -58,13 +59,19 @@ One JSON object per line (see `schema/artifact.schema.json`):
 - `line_index` — 0-based, equals `line.lineIndex` in the DB.
 - `start` / `end` — offsets of the citation span into the **stored** line content
   (`line.content`, HTML included). The build maps raw→visible via `countVisibleChars`.
-- `target_ref` — canonical English ref (`Ref.normal()`). The only thing the build
-  needs to resolve the target.
+- `target_ref` — canonical English ref (`Ref.normal()`), or
+  `otzaria-heading:v1/<encoded source>/<encoded title>/<heading hash>` for a
+  proved citation to a heading in the source book. Local targets require
+  `source_hash`, `context_ref` and `relative_direction`; the consumer checks the
+  exact BookKey and unique current heading before importing them.
 - Ambiguous citations are **dropped** at detection time — artifacts hold only
   unambiguous links.
 
 `src/linker_artifact.py` is the single source of truth for this format and the
 `artifacts/<source>/<title>.jsonl` filename scheme. Import it — never re-implement.
+
+The [local-heading contract and rollout](docs/relative-dicta-targets-4901.md)
+describe its canonical encoding, consumer-first compatibility and shared fixture.
 
 ## Tests
 
