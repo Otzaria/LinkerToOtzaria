@@ -2,9 +2,10 @@
 
 An *artifact record* is one clickable citation link, oriented source → target and
 kept deliberately unresolved on the target side: it stores the target **ref**
-(e.g. `"Psalms 16:8"`), not a resolved line id. The SeforimLibrary build resolves
-each ref to a line at build time (via `resolveRefs`), which is what makes links
-survive Sefaria content updates without churn. See `LINKER_DELTA_PLAN.md`.
+(e.g. `"Psalms 16:8"`), not a resolved line id. Sefaria refs are resolved through
+the build's sidecar; versioned local-heading refs use an exact source BookKey and
+a unique heading content hash. Both resolve against the current library build.
+See `LINKER_DELTA_PLAN.md` and `docs/relative-dicta-targets-4901.md`.
 
 This module is the single source of truth for the artifact format. Both the linker
 engine (`link_books.py`, stage 2) and the incremental driver (stage 3) import it —
@@ -18,10 +19,13 @@ import os
 import re
 from dataclasses import dataclass
 from typing import Iterable, Iterator, Optional
+from urllib.parse import quote, unquote
 
 SCHEMA_VERSION = 1
 
 _HASH_RE = re.compile(r"[0-9a-f]{16}\Z")
+LOCAL_HEADING_NAMESPACE = "otzaria-heading:"
+_LOCAL_HEADING_PREFIX = LOCAL_HEADING_NAMESPACE + "v1/"
 
 
 def content_hash(content: str) -> str:
@@ -68,6 +72,35 @@ class BookKey:
         return BookKey(d["source_name"], d["canonical_he_title"])
 
 
+def local_heading_ref(book: BookKey, heading_hash: str) -> str:
+    """Stable own-book target: exact BookKey plus a unique heading's content hash.
+
+    Components use canonical UTF-8 percent encoding, not form encoding. No line
+    index/id is exported: the consumer finds the heading in the current book.
+    The namespace extends schema v1's target_ref string; old consumers skip it.
+    """
+    if not book.source_name or not book.canonical_he_title or not _HASH_RE.fullmatch(heading_hash):
+        raise ValueError("a local heading needs a complete BookKey and content hash")
+    return _LOCAL_HEADING_PREFIX + "/".join((
+        quote(book.source_name, safe=""), quote(book.canonical_he_title, safe=""), heading_hash))
+
+
+def parse_local_heading_ref(target: str) -> Optional[tuple[BookKey, str]]:
+    """Accept only the versioned canonical spelling, without guessing a legacy ref."""
+    if not target.startswith(_LOCAL_HEADING_PREFIX):
+        return None
+    parts = target[len(_LOCAL_HEADING_PREFIX):].split("/")
+    if len(parts) != 3 or not _HASH_RE.fullmatch(parts[2]):
+        return None
+    try:
+        book = BookKey(*(unquote(part, encoding="utf-8", errors="strict") for part in parts[:2]))
+        if local_heading_ref(book, parts[2]) != target:
+            return None
+    except (UnicodeError, ValueError):
+        return None
+    return book, parts[2]
+
+
 @dataclass(frozen=True)
 class LinkRecord:
     book_key: BookKey
@@ -76,7 +109,7 @@ class LinkRecord:
                               # UTF-16 code units (the Kotlin consumer's String indexing) — the
                               # engine converts spaCy's code-point offsets on non-BMP lines
     end: int                  # exclusive; end > start
-    target_ref: str           # canonical English Sefaria ref, e.g. "Psalms 16:8" — the stable key
+    target_ref: str           # canonical Sefaria ref or versioned local heading ref — the stable key
     line_index_base: int = 0  # only 0 is supported; explicit for forward-safety
     source_path: Optional[str] = None  # optional, debug only — never authoritative
     source_hash: Optional[str] = None  # content_hash(source line content); build safe-drops on mismatch
@@ -128,8 +161,9 @@ _ALLOWED_BOOK_KEY_KEYS = {"source_name", "canonical_he_title"}
 
 def validate_record(d: dict) -> None:
     """Raise ValueError if `d` is not a well-formed artifact record. Fails loudly —
-    there is no lenient/skip path (see the project's no-heuristics rule). Mirrors
-    schema/artifact.schema.json exactly, including additionalProperties: false."""
+    there is no lenient/skip path (see the project's no-heuristics rule). Shape
+    rules match schema/artifact.schema.json, including additionalProperties: false;
+    local refs additionally require canonical encoding and exact BookKey equality."""
     if not isinstance(d, dict):
         raise ValueError(f"record is not an object: {type(d).__name__}")
     extra = set(d) - _ALLOWED_KEYS
@@ -174,6 +208,12 @@ def validate_record(d: dict) -> None:
         raise ValueError("context_ref, when present, must be a non-empty string")
     if direction is not None and direction not in {"above", "below"}:
         raise ValueError("relative_direction must be 'above' or 'below'")
+    if tr.startswith(LOCAL_HEADING_NAMESPACE):
+        target = parse_local_heading_ref(tr)
+        if target is None or target[0] != BookKey.from_dict(bk):
+            raise ValueError("a local heading target must name the exact source BookKey")
+        if sh is None or context_ref is None:
+            raise ValueError("a local heading target requires source_hash, context_ref and direction")
 
 
 def book_key_to_relpath(bk: BookKey) -> str:

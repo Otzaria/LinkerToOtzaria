@@ -39,7 +39,7 @@ from html.parser import HTMLParser
 # linker_artifact lives next to this file — import it as the single format authority.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from linker_artifact import (  # noqa: E402
-    BookKey, LinkRecord, book_key_to_relpath, content_hash, remove_artifact, write_artifact,
+    BookKey, LinkRecord, book_key_to_relpath, content_hash, local_heading_ref, remove_artifact, write_artifact,
 )
 from line_baseline import indices_from_ranges, placed_by_daf_headings, requires_book_context  # noqa: E402
 
@@ -2257,6 +2257,7 @@ def process_batch(
                 own_ibid = False
                 chapter_ibid = False
                 supported_biblical = False
+                local_target_ref = None
                 source_relative = explicit_own_relative_ref(
                     linker, rr, content, start, end, relative_source, context_ref_factory)
                 preserves_own_history = (source_relative is not None and original_ref is not None
@@ -2418,7 +2419,28 @@ def process_batch(
                     if base_source or citation_local_attribution(content, start, end):
                         scope_words = [word for word in scope_words if not is_self_writing(word)
                                        and not _CITED_WRITING_RE.fullmatch(word)]
-                    if "(" in _bare_anchor(anchor_text) and (
+                    if bk.source_name != "Sefaria" and position is not None:
+                        # Dicta's context counts lines, not a Sefaria work. The
+                        # printed address and heading position prove the amud;
+                        # ownership is checked separately before choosing a work.
+                        if any(not _in_tractate(candidate, ref.index.title) for candidate in candidate_refs(rr)):
+                            continue
+                        attribution = citation_local_attribution(content, start, end, target=ref)
+                        if attribution == 'self':
+                            local_target_ref = local_relative_heading_ref(
+                                bk, talmud_positions, line_index, ref, relative_direction)
+                            if local_target_ref is None or not relative_clause_is_clear(
+                                    linker, rr, content, start, end, position, ref, allow_self=True):
+                                continue
+                        elif attribution == 'other':
+                            named = named_commentary_citation_ref(ref, content, start, end, context_ref_factory)
+                            if named is None:
+                                continue  # never replace an unproved writer with Gemara
+                            ref = named
+                        elif attribution or not relative_clause_is_clear(
+                                linker, rr, content, start, end, position, ref):
+                            continue
+                    elif "(" in _bare_anchor(anchor_text) and (
                             clause_names_elsewhere(
                                 linker, scope_words, ref, ref.index.title)
                             or commentary_qualifier_after(content, end)):
@@ -2452,7 +2474,7 @@ def process_batch(
                             continue
                     else:
                         ref, target_ref = quoted_ibid, quoted_ibid.normal()
-                if not target_has_text(ref):
+                if local_target_ref is None and not target_has_text(ref):
                     bounded_chapter = named_chapter_content_ref(
                         ref, rr, anchor_text, context_ref_factory, content=content, end=end, source_ref=context_object)
                     if bounded_chapter is None:
@@ -2468,7 +2490,8 @@ def process_batch(
                     # A rejected citation is not a book/address antecedent, even
                     # when Sefaria kept it in its private resolver history.
                     continue
-                history_ref = antecedent if own_ibid else None if ownership_base_repaired else ref
+                history_ref = (None if local_target_ref is not None else
+                               antecedent if own_ibid else None if ownership_base_repaired else ref)
                 if own_ibid:
                     last_ref = antecedent
                 # Upgrade only after the base citation passed every normal
@@ -2504,6 +2527,8 @@ def process_batch(
                     if named_commentary is not None:
                         ref, target_ref = named_commentary, named_commentary.normal()
                         relative_direction = None
+                if local_target_ref is not None:
+                    target_ref = local_target_ref
                 # Text-rebuilt targets stay out of the "שם" history, so later ibid
                 # picks match a run without them.
                 if (recovered is None and regrouped is None and spelled is None
@@ -4076,7 +4101,7 @@ _RELATIVE_DISCOURSE_ABBREVIATIONS = frozenset({
     'אע"ג', 'וא"ת', 'א"ת', 'וי"ל', 'י"ל', 'צ"ל', 'א"כ', 'א"נ', 'ה"ל', 'דה"ל',
     'וה"ל', 'והל"ל', 'הל"ל', 'דהל"ל', 'ע"י', 'ע"כ', 'א"ל', 'כ"ע', 'לכ"ע', 'דכ"ע',
     'י"ס', 'ס"ד', 'א"נ', 'מ"מ', 'מ"ל', 'נ"מ', 'ה"נ', 'כ"ש', 'א"א', 'כדפ"ל',
-    'ת"ל', 'כר"ע', 'ר"ע', 'דל"ל', 'דה"נ', 'ה"מ', 'בד"א', 'אע"פ', 'כה"ג', 'ב"ד', 'ס"ל',
+    'ת"ל', 'כר"ע', 'ר"ע', 'דל"ל', 'דה"נ', 'ה"מ', 'בד"א', 'אע"פ', 'כה"ג', 'ב"ד', 'ס"ל', 'לענ"ד',
 })
 _NATIVE_CITATION_VERB_RE = re.compile(
     r'(?P<prefix>ו?[דכבשמ]{0,2})(?:אמרינן|אמרו|אמר|קאמר|פריך|תנא|תנן|תניא|משמע|מוכח|מייתי|איתא|גרסינן|אשכחן|מפורש|מפרשינן|קתני|מצינו|פוסק|מסיק|מסקינן|פסלינן|קיי["״]ל)')
@@ -4092,10 +4117,11 @@ _ATTRIBUTION_BREAKS = frozenset({
     'אבל', 'אלא', 'ומיהו', 'מיהו', 'ואילו', 'והא', 'נראה', 'ונראה',
     'וההיא', 'ואמר', 'ואמרינן', 'ואיתא', 'ואשכחן', 'והאמר', 'ואף', 'ואם',
 })
+_TOSAFOT_WRITER = r'ו?[בכלמד]?ה?(?:תוספות|תוספ?["\'])'
 _EXTERNAL_ATTRIBUTION_RE = re.compile(
-    r'ו?[בכלמד]?(?:רש[\"\']י|ר[\"\']ת|קונטרס|קונט\'|תוספות|תוס[\"\'])')
+    r'ו?[בכלמד]?(?:רש[\"\']י|ר[\"\']ת|קונטרס|קונט\')|' + _TOSAFOT_WRITER)
 _WRITING_ATTRIBUTION_RE = re.compile(
-    r'ו?[כדשבמל]{0,3}(?:פירש|פרש|כתב|מפורש|פי[\"\']|פרש[\"\']י)')
+    r'ו?[כדשבמל]{0,3}(?:פירשו?|פרשו?|כתבו?|מפורש|פי[\"\']|פרש[\"\']י)')
 
 
 _POSTFIX_SELF_WRITING_RE = re.compile(
@@ -4230,7 +4256,7 @@ def citation_prefix_commentary(content, start, end, *, target=None):
     for i in range(len(before) - 1, -1, -1):
         word = before[i]
         family = ('Rashi' if re.fullmatch(r'ו?[בכלמד]?(?:רש["\']י|קונטרס|קונט\')|פרש["\']י', word)
-                  else 'Tosafot' if re.fullmatch(r'ו?[בכלמד]?(?:תוספות|תוס["\'])', word) else None)
+                  else 'Tosafot' if re.fullmatch(_TOSAFOT_WRITER, word) else None)
         if family is None:
             continue
         after = before[i + 1:]
@@ -4393,7 +4419,7 @@ def named_commentary_citation_ref(target, content, start, end, ref_factory):
     for i, word in enumerate(words[:3]):
         if re.fullmatch(r'ו?[בכלמד]?(?:רש["\']י|קונטרס|קונט\')|פרש["\']י', word):
             families.add('Rashi')
-        if re.fullmatch(r'ו?[בכלמד]?(?:תוספות|תוס["\'])', word):
+        if re.fullmatch(_TOSAFOT_WRITER, word):
             # The following abbreviation/name can identify another work.
             # Only an unqualified name, DH, or writing predicate is proven.
             rest = words[i + 1:]
@@ -4754,7 +4780,7 @@ def _sage_argument_abbreviation(word, previous_word):
                 and previous_word in ('טעמא', 'אליבא', 'סברי', 'דברי'))
 
 
-def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target):
+def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target, *, allow_self=False):
     """A scoped relative address may quote a discussion, not the earlier writer.
 
     Keep unknown writer acronyms and governing commentary/self attributions out.
@@ -4762,8 +4788,11 @@ def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target
     not name a book. A native discussion predicate can separate Tosafot's Rashi/
     Rabbenu Tam attribution from the Gemara address that follows it.
     """
+    # A caller with an independently proved local heading may retain its own
+    # writing predicate. Unknown/foreign work names still pass every guard below.
+    attribution = citation_local_attribution(content, start, end)
     if (commentary_qualifier_after(content, end) or has_raw_part_type(rr, "DH")
-            or citation_local_attribution(content, start, end)):
+            or attribution and not (allow_self and attribution == 'self')):
         return False
     words = [word for word in clause_before(content, start) if not is_self_writing(word)]
     # Discourse can narrow the governing clause only after an independently
@@ -4804,7 +4833,8 @@ def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target
         _CITED_WRITING_RE.fullmatch(_NIQQUD_RE.sub('', word).strip('(),;:.'))
         and len(words) - i <= 7 and self_locator_gap_is_clear(words[i + 1:])
         for i, word in enumerate(words)))
-    if not self_writing and not cited_writing and not clause_names_elsewhere(linker, words, target, target.index.title):
+    if (not self_writing and not cited_writing
+            and (not words or not clause_names_elsewhere(linker, words, target, target.index.title))):
         return True
     if len(words) > 512:
         return False
@@ -5685,6 +5715,31 @@ _HEADING_ADDRESS_RE = re.compile(
 _HEADING_AMUD_RE = re.compile(r"(?:ע[\"״'׳]|עמוד\s+)(?P<amud>[אב])")
 
 
+class _TalmudPositions(dict):
+    """Amud positions plus exact own-book heading identities, bounded to one book."""
+    def __init__(self, book_key):
+        super().__init__()
+        self.book_key = book_key
+        self.heading_targets = collections.defaultdict(list)
+        self.heading_hashes = collections.Counter()
+
+
+def local_relative_heading_ref(bk, positions, line_index, target, direction):
+    """An own-work relative needs one actual heading, in the stated direction."""
+    if not isinstance(positions, _TalmudPositions) or positions.book_key != bk:
+        return None
+    headings = positions.heading_targets.get(target.normal(), ())
+    if len(headings) != 1:
+        return None
+    heading_index, digest = headings[0]
+    if positions.heading_hashes[digest] != 1:
+        return None
+    if not ((direction == 'above' and heading_index < line_index)
+            or (direction == 'below' and heading_index > line_index)):
+        return None
+    return local_heading_ref(bk, digest)
+
+
 def talmud_positions(bk, lines, ref_factory) -> dict:
     """The Bavli amud of each line of a non-Sefaria "X על <tractate>", from its daf headings.
 
@@ -5705,17 +5760,25 @@ def talmud_positions(bk, lines, ref_factory) -> dict:
             refs[address] = _amud_ref(tractate, address[0], address[1], ref_factory)
         return refs[address]
 
-    positions = {}
+    positions = _TalmudPositions(bk)
     stack = {}
     ref = None
     for line_index, content, _context_ref in lines:
         heading = _HEADING_LINE_RE.fullmatch(content or "")
         if heading:
+            digest = content_hash(content)
+            positions.heading_hashes[digest] += 1
             level = int(heading.group(1))
             stack = {lvl: text for lvl, text in stack.items() if lvl < level}
             stack[level] = re.sub(r"\s+", " ", _HTML_TAG_RE.sub("", heading.group(2))).strip()
             address = _stack_address(stack)
             ref = amud_ref(address) if address is not None else None
+            # A nested commentary label inherits its position, but is not itself
+            # the requested daf heading. Different headings for one address are
+            # ambiguous even when their text hashes differ.
+            if (ref is not None and stack[level].startswith('דף')
+                    and _heading_address(stack[level], canonical=True) == address):
+                positions.heading_targets[ref.normal()].append((line_index, digest))
         if ref is not None:
             positions[line_index] = ref
     return positions

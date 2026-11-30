@@ -40,7 +40,7 @@
     "target_ref": {
       "type": "string",
       "minLength": 1,
-      "description": "Canonical English Sefaria ref (Ref.normal()), resolved to a line at build time."
+      "description": "Canonical English Sefaria ref (Ref.normal()), or otzaria-heading:v1/<percent-encoded source>/<percent-encoded canonical Hebrew title>/<16-hex content_hash>. Local headings name the exact source BookKey and resolve uniquely in that book at build time; no target line index/id is stored."
     },
     "source_path": {
       "type": "string",
@@ -62,6 +62,13 @@
       "description": "Direction validated by the linker for an explicit relative citation."
     }
   },
+  "allOf": [{
+    "if": {"properties": {"target_ref": {"pattern": "^otzaria-heading:"}}},
+    "then": {
+      "required": ["source_hash", "context_ref", "relative_direction"],
+      "properties": {"target_ref": {"pattern": "^otzaria-heading:v1/[^/]+/[^/]+/[0-9a-f]{16}$"}}
+    }
+  }],
   "dependentRequired": {
     "context_ref": ["relative_direction"],
     "relative_direction": ["context_ref"]
