@@ -11,6 +11,7 @@ back into an all-book replay.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -66,8 +67,15 @@ def expected_identity(args: argparse.Namespace) -> dict:
         raise RuntimeError("snapshot sha256 must be 64 lowercase hexadecimal characters")
     if not HEX64.fullmatch(args.sefaria_metadata_sha256):
         raise RuntimeError("Sefaria metadata sha256 must be 64 lowercase hexadecimal characters")
-    if args.parent_run_id <= 0 or args.parent_run_attempt <= 0:
-        raise RuntimeError("parent run id/attempt must be positive")
+    topology = getattr(args, "topology", "serial")
+    if topology == "serial":
+        if args.parent_run_id <= 0 or args.parent_run_attempt <= 0:
+            raise RuntimeError("parent run id/attempt must be positive")
+    elif topology == "standalone":
+        if args.parent_run_id != 0 or args.parent_run_attempt != 0:
+            raise RuntimeError("standalone checkpoint must not carry a parent")
+    else:
+        raise RuntimeError("unknown checkpoint topology")
     return {
         "request_id": args.request_id,
         "parent_run_id": args.parent_run_id,
@@ -76,6 +84,64 @@ def expected_identity(args: argparse.Namespace) -> dict:
         "sefaria_tag": args.sefaria_tag,
         "sefaria_metadata_sha256": args.sefaria_metadata_sha256,
     }
+
+
+@contextmanager
+def _generation_lock(args):
+    """Serialize generation rotation, hardlink reuse and restore's verify/copy.
+
+    The workflow's periodic-save lock is a separate outer lock. This shared
+    internal lock also protects direct CLI callers and recovery, so a verified
+    source generation cannot rotate between validation and copying.
+    """
+    import fcntl
+    cache_path(args)  # Validate the request before using it in a lock filename.
+    root = Path(args.cache_root)
+    root.mkdir(parents=True, exist_ok=True)
+    fd = os.open(root / f".generation-{args.request_id}.lock", os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
+
+
+def _fsync_directory(path):
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _copy_immutable(source: Path, destination: Path, previous: Path | None = None):
+    """Reuse a verified older cache inode; never hardlink the live mutable tree."""
+    if source.is_symlink():
+        raise RuntimeError(f"checkpoint source must not be a symlink: {source}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if previous is not None and previous.is_file() and not previous.is_symlink():
+        if source.stat().st_size == previous.stat().st_size and sha256_file(source) == sha256_file(previous):
+            try:
+                os.link(previous, destination)
+                return
+            except OSError:
+                pass
+    shutil.copy2(source, destination)
+
+
+def _fsync_tree(root: Path):
+    # Persist bytes and directory renames before acknowledging durable progress.
+    for path in root.rglob("*"):
+        if path.is_file():
+            with path.open("rb") as stream:
+                os.fsync(stream.fileno())
+    directories = [item for item in root.rglob("*") if item.is_dir()] + [root]
+    for path in directories:
+        fd = os.open(path, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
 
 
 def listed_files(root: Path) -> list[dict]:
@@ -146,7 +212,7 @@ def _artifact_relpath(source_name: str, canonical_he_title: str) -> Path:
     return Path(book_key_to_relpath(BookKey(source_name, canonical_he_title)))
 
 
-def _snapshot_completed(source: Path, repo: Path, destination: Path) -> list[dict]:
+def _snapshot_completed(source: Path, repo: Path, destination: Path, previous: Path | None = None) -> list[dict]:
     _plan, by_claim = _load_plan(source / "changed_books.json")
     done_root = source / "done"
     failed_root = source / "failed"
@@ -168,7 +234,10 @@ def _snapshot_completed(source: Path, repo: Path, destination: Path) -> list[dic
         if public_artifact.is_file():
             cached_name = f"{cid}.jsonl"
             artifacts_root.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(public_artifact, artifacts_root / cached_name)
+            _copy_immutable(
+                public_artifact, artifacts_root / cached_name,
+                previous / "completed_artifacts" / cached_name if previous else None,
+            )
         entries.append({
             "claim_id": cid,
             "source_name": item["source_name"],
@@ -180,6 +249,26 @@ def _snapshot_completed(source: Path, repo: Path, destination: Path) -> list[dic
 
 
 def save(args: argparse.Namespace) -> None:
+    with _generation_lock(args):
+        _save(args)
+
+
+def _publish_replacement(destination):
+    """There is always a named, complete generation across every rename boundary."""
+    replacement = destination.with_name(destination.name + ".replacement")
+    previous = destination.with_name(destination.name + ".previous")
+    # replacement was fully fsynced before receiving this recognized name. It is
+    # a valid recovery candidate even if this is the first save of the request.
+    shutil.rmtree(previous, ignore_errors=True)
+    if destination.exists():
+        os.replace(destination, previous)
+        _fsync_directory(destination.parent)
+    os.replace(replacement, destination)
+    _fsync_directory(destination.parent)
+
+
+def _save(args: argparse.Namespace) -> None:
+    expected_identity(args)  # Refuse invalid arguments before rotating any generation.
     source = Path(args.run_dir)
     repo = Path(args.repo)
     changed_books = source / "changed_books.json"
@@ -188,6 +277,31 @@ def save(args: argparse.Namespace) -> None:
         raise RuntimeError("run directory lacks a resumable plan/checkpoints directory")
     destination = cache_path(args)
     destination.parent.mkdir(parents=True, exist_ok=True)
+    replacement = destination.with_name(destination.name + ".replacement")
+    previous = destination.with_name(destination.name + ".previous")
+    if replacement.exists():
+        # A prior killed save may have left the ONLY complete generation here.
+        # Settle it before replacing its name with this save's newer snapshot.
+        try:
+            selected, _manifest, _files = _select_generation(args)
+        except RuntimeError:
+            selected = None  # No valid generation can be lost by removing it.
+        if selected == replacement:
+            _publish_replacement(destination)
+        elif selected == previous:
+            shutil.rmtree(destination, ignore_errors=True)
+            os.replace(previous, destination)
+            _fsync_directory(destination.parent)
+        shutil.rmtree(replacement, ignore_errors=True)
+    generation = 1
+    for candidate in (destination, previous):
+        try:
+            value = json.loads((candidate / "checkpoint_manifest.json").read_text())
+            old_generation = value.get("generation", 0)
+            if type(old_generation) is int and old_generation >= 0:
+                generation = max(generation, old_generation + 1)
+        except (OSError, ValueError, AttributeError):
+            pass
     with tempfile.TemporaryDirectory(
         prefix=f".{destination.name}.", dir=destination.parent
     ) as temporary_name:
@@ -196,39 +310,41 @@ def save(args: argparse.Namespace) -> None:
         # Advisory batch-lock files describe only live kernel ownership. They are
         # neither progress nor portable recovery state, and copying them would make
         # the strict member allow-list reject an otherwise valid checkpoint.
-        shutil.copytree(
-            checkpoints,
-            temporary / "checkpoints",
-            # A periodic save from a LIVE run also sees writers' in-flight
-            # ``<shard>.<pid>.tmp`` files; they are not checkpoint members.
-            ignore=shutil.ignore_patterns(".batch-locks", "*.tmp"),
-        )
-        completed = _snapshot_completed(source, repo, temporary)
+        (temporary / "checkpoints").mkdir()
+        for path in checkpoints.rglob("*"):
+            if path.is_symlink():
+                raise RuntimeError(f"checkpoint source must not be a symlink: {path}")
+            if not path.is_file():
+                continue
+            relative = path.relative_to(source)
+            if ".batch-locks" in relative.parts or path.name.endswith(".tmp"):
+                continue
+            _copy_immutable(path, temporary / relative, destination / relative)
+        completed = _snapshot_completed(source, repo, temporary, destination)
         (temporary / "completed_books.json").write_text(
             json.dumps(completed, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
             + "\n",
             encoding="utf-8",
         )
         manifest = {
-            "schema_version": 2,
+            "schema_version": 3,
+            "topology": getattr(args, "topology", "serial"),
             "source_run_id": args.source_run_id,
             "source_run_attempt": args.source_run_attempt,
             **expected_identity(args),
+            "generation": generation,
             "created_unix": int(time.time()),
+            "created_unix_ns": time.time_ns(),
             "files": listed_files(temporary),
         }
         (temporary / "checkpoint_manifest.json").write_text(
             json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n",
             encoding="utf-8",
         )
-        replacement = destination.with_name(destination.name + ".replacement")
-        shutil.rmtree(replacement, ignore_errors=True)
+        _fsync_tree(temporary)
         os.replace(temporary, replacement)
-        previous = destination.with_name(destination.name + ".previous")
-        shutil.rmtree(previous, ignore_errors=True)
-        if destination.exists():
-            os.replace(destination, previous)
-        os.replace(replacement, destination)
+        _fsync_directory(destination.parent)
+        _publish_replacement(destination)
     shard_count = sum(SHARD_PATH.fullmatch(item["path"]) is not None for item in manifest["files"])
     print(
         f"saved local checkpoint: {destination} "
@@ -236,16 +352,17 @@ def save(args: argparse.Namespace) -> None:
     )
 
 
-def restore(args: argparse.Namespace) -> None:
-    source = cache_path(args)
+def _verified_generation(source, args):
     manifest_path = source / "checkpoint_manifest.json"
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise RuntimeError(f"invalid local checkpoint manifest: {error}") from error
     schema_version = manifest.get("schema_version")
-    if schema_version not in (1, 2):
+    if type(schema_version) is not int or schema_version not in (1, 2, 3):
         raise RuntimeError("unsupported local checkpoint manifest schema")
+    if manifest.get("topology", "serial") != getattr(args, "topology", "serial"):
+        raise RuntimeError("local checkpoint topology mismatch")
     if manifest.get("source_run_id") != args.source_run_id:
         raise RuntimeError("local checkpoint source run id mismatch")
     if manifest.get("source_run_attempt") != args.source_run_attempt:
@@ -257,6 +374,57 @@ def restore(args: argparse.Namespace) -> None:
     actual_files = listed_files(source)
     if manifest.get("files") != actual_files:
         raise RuntimeError("local checkpoint file set/size/digest mismatch")
+    if not (source / "checkpoints").is_dir():
+        raise RuntimeError("local checkpoint lacks its checkpoints directory")
+    if schema_version >= 2 and not (source / "completed_books.json").is_file():
+        raise RuntimeError("schema-2 checkpoint lacks completed_books.json")
+    return manifest, actual_files
+
+
+def _select_generation(args):
+    """Select the latest fully validated published generation, never a live temp."""
+    canonical = cache_path(args)
+    ranked, errors = [], []
+    # On legacy timestamps tied within one second, replacement is the newer
+    # interrupted publication; canonical precedes its previous backup.
+    for suffix, priority in ((".previous", 0), ("", 1), (".replacement", 2)):
+        candidate = canonical.with_name(canonical.name + suffix)
+        if not candidate.exists():
+            continue
+        try:
+            value = json.loads((candidate / "checkpoint_manifest.json").read_text())
+            generation = value.get("generation", 0)
+            created = value.get("created_unix_ns")
+            if created is None:
+                seconds = value.get("created_unix", 0)
+                if type(seconds) is not int or seconds < 0:
+                    raise ValueError("invalid generation creation time")
+                created = seconds * 10**9
+            if (type(generation) is not int or generation < 0
+                    or type(created) is not int or created < 0):
+                raise ValueError("invalid generation ordering metadata")
+            ranked.append(((generation, created, priority), candidate))
+        except (OSError, ValueError, TypeError, AttributeError) as error:
+            errors.append(f"{candidate.name}: invalid local checkpoint manifest: {error}")
+    for _rank, candidate in sorted(ranked, reverse=True):
+        try:
+            manifest, files = _verified_generation(candidate, args)
+            return candidate, manifest, files
+        except (OSError, RuntimeError, ValueError, TypeError, AttributeError) as error:
+            errors.append(f"{candidate.name}: {error}")
+    detail = "; ".join(errors) if errors else "no published generation exists"
+    raise RuntimeError(f"no valid local checkpoint generation: {detail}")
+
+
+def restore(args: argparse.Namespace) -> None:
+    with _generation_lock(args):
+        _restore(args)
+
+
+def _restore(args: argparse.Namespace) -> None:
+    canonical_source_name = cache_path(args).name
+    source, manifest, actual_files = _select_generation(args)
+    schema_version = manifest["schema_version"]
 
     destination = Path(args.run_dir)
     destination.mkdir(parents=True, exist_ok=True)
@@ -271,7 +439,7 @@ def restore(args: argparse.Namespace) -> None:
     os.replace(temporary_plan, destination / "changed_books.json")
     shutil.rmtree(destination / "completed_artifacts", ignore_errors=True)
     completed_source = source / "completed_books.json"
-    if schema_version == 2:
+    if schema_version >= 2:
         if not completed_source.is_file():
             raise RuntimeError("schema-2 checkpoint lacks completed_books.json")
         shutil.copy2(completed_source, destination / "completed_books.json")
@@ -285,10 +453,10 @@ def restore(args: argparse.Namespace) -> None:
     # Name the source in the run dir so incremental.py's `done:` line can say what it
     # ADOPTED rather than claiming it linked those books.  Diagnostics only: nothing
     # gates on this file, and `save` copies an explicit member list, never this.
-    (destination / "checkpoint_source.txt").write_text(source.name + "\n", encoding="utf-8")
+    (destination / "checkpoint_source.txt").write_text(canonical_source_name + "\n", encoding="utf-8")
     shard_count = sum(SHARD_PATH.fullmatch(item["path"]) is not None for item in actual_files)
     completed_count = 0
-    if schema_version == 2:
+    if schema_version >= 2:
         completed_count = len(json.loads(completed_source.read_text(encoding="utf-8")))
     print(
         f"restored exact local checkpoint: {source} "
@@ -305,6 +473,7 @@ def main() -> None:
     parser.add_argument("--source-run-id", required=True, type=int)
     parser.add_argument("--source-run-attempt", required=True, type=int)
     parser.add_argument("--request-id", required=True)
+    parser.add_argument("--topology", choices=("serial", "standalone"), default="serial")
     parser.add_argument("--parent-run-id", required=True, type=int)
     parser.add_argument("--parent-run-attempt", required=True, type=int)
     parser.add_argument("--snapshot-sha256", required=True)

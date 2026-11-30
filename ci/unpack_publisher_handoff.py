@@ -13,7 +13,7 @@ if len(expected) != 64 or any(char not in "0123456789abcdef" for char in expecte
 if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
     raise SystemExit("publisher handoff digest mismatch")
 allowed_roots = {"linker_links.zst", "linker_links.zst.sha256", "relink_manifest.json",
-                 "relink_work.json", "baseline", "meta.json"}
+                 "relink_work.json", "baseline", "meta.json", "perf_summary.json"}
 with tarfile.open(archive, "r:") as bundle:
     members = bundle.getmembers()
     for member in members:

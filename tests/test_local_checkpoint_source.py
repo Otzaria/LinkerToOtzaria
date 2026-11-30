@@ -98,6 +98,15 @@ class LocalCheckpointSourceTest(unittest.TestCase):
             )
             self.assertTrue(any("is not terminal" in reason for reason in reasons))
 
+    def test_standalone_source_requires_explicit_topology_and_exact_title(self):
+        args = self.args(topology="standalone", parent_run_id="0", parent_run_attempt="0")
+        source = self.source(display_title=f"relink request={REQUEST} parent=standalone")
+        self.assertEqual(guard.rejections(source, args), [])
+        source["display_title"] += " (different)"
+        self.assertTrue(guard.rejections(source, args))
+        with self.assertRaisesRegex(ValueError, "must not carry a parent"):
+            guard.accepted_titles(self.args(topology="standalone"))
+
     def test_wrong_workflow_attempt_or_event_are_rejected_by_name(self):
         cases = {
             "run_attempt": {"run_attempt": 2},

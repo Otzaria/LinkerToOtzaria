@@ -73,6 +73,8 @@ with tarfile.open(archive, "r:") as stream:
     stream.extractall(path=".", members=selected, filter="data")
 PY
 echo "restored $(find artifacts -name '*.jsonl' | wc -l) artifact files"
+python3 ci/restore_perf_history.py --release "$selected" \
+  --output "${RUN_DIR:-run}/previous_perf_summary.json" || true
 if [ -f line-baseline/manifest.json ]; then
   echo "restored exact per-line reuse baseline"
 else

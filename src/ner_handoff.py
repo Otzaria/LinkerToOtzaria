@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import time
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -288,6 +289,7 @@ class NerBundle:
             raise RuntimeError("NER manifest snapshot digest mismatch")
         if manifest["engine_fingerprint"] != engine_fingerprint:
             raise RuntimeError("NER manifest engine fingerprint mismatch")
+        self.engine_fingerprint = engine_fingerprint
         if type(manifest["batch_lines"]) is not int or manifest["batch_lines"] <= 0:
             raise RuntimeError("NER manifest batch_lines is invalid")
         if expected_batch_lines is not None and manifest["batch_lines"] != expected_batch_lines:
@@ -321,6 +323,7 @@ class NerBundle:
         if type(books) is not list:
             raise RuntimeError("NER manifest books must be an array")
         self.books: dict[tuple[str, str], dict] = {}
+        self._batch_descriptors: dict[tuple[str, str], dict[int, dict]] = {}
         # Context probes whose producer covered the whole book instead.
         self.escalated: set[tuple[str, str]] = set()
         for index, descriptor in enumerate(books):
@@ -331,8 +334,7 @@ class NerBundle:
                 raise RuntimeError("NER manifest contains a duplicate book")
             relative = safe_relative_path(descriptor["manifest_path"], f"manifest.books[{index}].manifest_path")
             path = self._below_root(relative)
-            self._verify_descriptor(path, descriptor, f"manifest.books[{index}]")
-            book_manifest = load_json_strict(path)
+            book_manifest = self._read_verified_json(path, descriptor, f"manifest.books[{index}]")
             if (
                 key in context_ranges
                 and type(book_manifest) is dict
@@ -345,6 +347,11 @@ class NerBundle:
             if expected_book_hashes is not None and book_manifest["source_book_hash"] != expected_book_hashes.get(key):
                 raise RuntimeError(f"NER book manifest source hash differs from snapshot: {key!r}")
             self.books[key] = book_manifest
+            # Validation above rejects duplicate/out-of-order starts. This index
+            # changes lookup cost only; final manifests and transport stay exact.
+            self._batch_descriptors[key] = {
+                item["batch_start"]: item for item in book_manifest["batches"]
+            }
         if list(self.books) != expected:
             raise RuntimeError("NER manifest book order/set differs from the resolver changed-book plan")
         self.batch_lines = manifest["batch_lines"]
@@ -360,8 +367,7 @@ class NerBundle:
         for index, descriptor in enumerate(book_manifest["batches"]):
             where = f"book_manifest.batches[{index}]"
             path = self._below_root(safe_relative_path(descriptor["path"], f"{where}.path"))
-            self._verify_descriptor(path, descriptor, where)
-            value = load_json_strict(path)
+            value = self._read_verified_json(path, descriptor, where)
             lines = value.get("lines") if type(value) is dict else None
             if type(lines) is not list:
                 raise RuntimeError(f"{where}: NER batch has no line array")
@@ -403,6 +409,32 @@ class NerBundle:
             raise RuntimeError(f"{where}: missing file {path}") from error
         if size != descriptor["size"] or sha256_file(path) != descriptor["sha256"]:
             raise RuntimeError(f"{where}: content descriptor mismatch")
+
+    @staticmethod
+    def _read_verified_json(path: Path, descriptor: dict, where: str) -> Any:
+        """Parse the very bytes whose size/digest were verified, with one read.
+
+        No cached stat result authorizes later bytes: a replaced file is checked
+        again on every use. A replacement after read cannot change the JSON being
+        parsed. This also removes the old hash-open then JSON-open race.
+        """
+        if type(descriptor["size"]) is not int or descriptor["size"] <= 0:
+            raise RuntimeError(f"{where}: invalid size")
+        if type(descriptor["sha256"]) is not str or not HEX64.fullmatch(descriptor["sha256"]):
+            raise RuntimeError(f"{where}: invalid sha256")
+        try:
+            with path.open("rb") as source:
+                if os.fstat(source.fileno()).st_size != descriptor["size"]:
+                    raise RuntimeError(f"{where}: content descriptor mismatch")
+                raw = source.read(descriptor["size"] + 1)
+        except OSError as error:
+            raise RuntimeError(f"{where}: missing file {path}") from error
+        if len(raw) != descriptor["size"] or sha256_bytes(raw) != descriptor["sha256"]:
+            raise RuntimeError(f"{where}: content descriptor mismatch")
+        try:
+            return json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+            raise RuntimeError(f"invalid JSON contract {path}: {error}") from error
 
     def _validate_book_manifest(
         self,
@@ -452,23 +484,28 @@ class NerBundle:
         batch_start: int,
         *,
         book_context_refs=None,
+        metrics=None,
     ):
+        lookup_started = time.perf_counter()
         key = (book.source_name, book.canonical_he_title)
         book_manifest = self.books.get(key)
         if book_manifest is None:
             raise RuntimeError(f"no NER handoff for {key!r}")
-        descriptor = next(
-            (item for item in book_manifest["batches"] if item["batch_start"] == batch_start),
-            None,
-        )
+        descriptor = self._batch_descriptors[key].get(batch_start)
         if descriptor is None:
             raise RuntimeError(f"NER handoff is missing batch {batch_start} for {key!r}")
         path = self._below_root(descriptor["path"])
-        self._verify_descriptor(path, descriptor, f"batch {key!r}/{batch_start}")
+        lookup_done = time.perf_counter()
+        value = self._read_verified_json(path, descriptor, f"batch {key!r}/{batch_start}")
+        read_done = time.perf_counter()
         original_ner = linker.get_ner()
-        normalized = original_ner._normalize_input([content for _, content, _ in batch])
+        source_inputs = tuple(content for _, content, _ in batch)
+        normalized = original_ner._normalize_input(list(source_inputs))
+        if len(normalized) != len(batch):
+            raise RuntimeError("normalizer returned the wrong NER batch length")
+        normalize_done = time.perf_counter()
         payload = validate_batch(
-            load_json_strict(path),
+            value,
             expected_book=key,
             expected_start=batch_start,
             normalized_lines=[
@@ -476,16 +513,25 @@ class NerBundle:
                 for (line_index, _, _), text in zip(batch, normalized)
             ],
         )
+        validate_done = time.perf_counter()
 
         class ReplayRecognizer:
             normalizer = original_ner.normalizer
 
             def bulk_recognize(self, inputs):
-                current = original_ner._normalize_input(inputs)
-                if current != normalized:
+                # bulk_link passes the original list unchanged. Verify that
+                # exact contract, not just normalization-equivalent text: output
+                # offsets belong to the original, already validated source.
+                if tuple(inputs) != source_inputs:
                     raise RuntimeError("resolver inputs differ from the validated NER batch")
                 entities = []
-                for text, line in zip(current, payload["lines"]):
+                for text, line in zip(normalized, payload["lines"]):
+                    if not line["result"]["entities"]:
+                        # Keep the row and still call upstream bulk_link, so its
+                        # category/ibid behavior remains authoritative. Only the
+                        # empty parser allocation is avoided after validation.
+                        entities.append([])
+                        continue
                     raw_refs, non_citations = original_ner._parse_recognize_response(text, line["result"])
                     entities.append(raw_refs + non_citations)
                 return entities
@@ -496,9 +542,23 @@ class NerBundle:
         linker._ner = ReplayRecognizer()
         try:
             return linker.bulk_link(
-                [content for _, content, _ in batch],
+                list(source_inputs),
                 book_context_refs=book_context_refs,
                 type_filter="citation", with_failures=True,
             )
         finally:
             linker._ner = original
+            if metrics is not None:
+                metrics.update({
+                    "source_book_hash": book_manifest["source_book_hash"],
+                    "engine_fingerprint": self.engine_fingerprint,
+                    "resolve_detail_seconds": {
+                        "descriptor_lookup": lookup_done - lookup_started,
+                        "read_verify_json": read_done - lookup_done,
+                        "normalize": normalize_done - read_done,
+                        "validate_payload": validate_done - normalize_done,
+                        "bulk_link": time.perf_counter() - validate_done,
+                    },
+                    "ner_entities": sum(len(line["result"]["entities"]) for line in payload["lines"]),
+                    "ner_empty_lines": sum(not line["result"]["entities"] for line in payload["lines"]),
+                })

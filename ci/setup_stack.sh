@@ -24,8 +24,8 @@ PROCESS_SCOPE="$(dirname "$0")/process_scope.py"
 RUNTIME_LOCK_MANIFEST="$RUNTIME_LOCK_DIR/runtime-manifest.json"
 RUNTIME_LOCK_SEFARIA="$RUNTIME_LOCK_DIR/sefaria.txt"
 case "$STACK_ROLE" in
-  full|ner|resolver) ;;
-  *) echo "::error::LINKER_STACK_ROLE must be full, ner, or resolver"; exit 2 ;;
+  full|ner|resolver|prepare) ;;
+  *) echo "::error::LINKER_STACK_ROLE must be full, ner, resolver, or prepare"; exit 2 ;;
 esac
 mkdir -p "$STACK" "$CACHE"
 if [ "$STACK" != "$WORKSPACE_STACK" ]; then
@@ -360,10 +360,20 @@ if [ ! -f "$MODELS/.ready" ]; then
   rm -f "$MODELS/linker_models.tar.gz"
   touch "$MODELS/.ready"
 fi
-model_path() { find "$MODELS/$1_pkg/$1" -maxdepth 1 -mindepth 1 -type d -name "$1-*" | head -1; }
-REF_MODEL=$(model_path he_ref_ner)
-SUBREF_MODEL=$(model_path he_subref_ner)
-[ -n "$REF_MODEL" ] && [ -n "$SUBREF_MODEL" ] || { echo "::error::model dirs not found after unzip"; exit 1; }
+# A .ready marker does not prove the extracted tokenizer/config/weight bytes.
+# Verify the immutable wheels and the actual loaded trees before starting models.
+(cd "$MODELS" && sha256sum -c EXPECTED_SHA256.txt)
+python3 "${LINKER_REPO:-$PWD}/ci/model_identity.py" --models-root "$MODELS" \
+  --output "$STACK/model_identity.json" >/dev/null
+REF_MODEL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["he_ref_ner"]["path"])' "$STACK/model_identity.json")
+SUBREF_MODEL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["he_subref_ner"]["path"])' "$STACK/model_identity.json")
+MODEL_CONTENT_ID=$(python3 - "$STACK/model_identity.json" <<'PY'
+import hashlib, json, sys
+value = json.load(open(sys.argv[1]))
+content = {name: {key: row[key] for key in ("wheel_sha256", "tree_sha256")} for name, row in value.items()}
+print(hashlib.sha256(json.dumps(content, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16])
+PY
+)
 
 # ── 5. gpu-server venv + generated config + gunicorn on :5051 ────────────────
 # app/local_config.py is generated here (it is machine-specific, never committed).
@@ -448,10 +458,11 @@ MICROBATCH_PATCH="${LINKER_REPO:-$PWD}/ci/gpu_server_microbatch.patch"
   exit 1
 }
 install -m 0644 "$MICROBATCH_SOURCE" "$GPU/app/otzaria_microbatch.py"
+install -m 0644 "${LINKER_REPO:-$PWD}/ci/gpu_inference.py" "$GPU/app/otzaria_inference.py"
 # Reset exactly the generated overlay target to the pinned checkout, then apply the
 # current maintained patch.  Reverse-check idempotence alone breaks as soon as the
 # maintained patch itself changes and an older overlay is still present in the cache.
-git -C "$GPU" checkout -- app/app.py
+git -C "$GPU" checkout -- app/app.py app/named_entity_recognizer.py
 git -C "$GPU" apply --check --directory=app "$MICROBATCH_PATCH" || {
   echo "::error::GPU micro-batcher patch no longer applies to the pinned gpu-server"
   exit 1
@@ -486,17 +497,70 @@ NER_REQUEST_TIMEOUT_SECONDS="${LINKER_NER_REQUEST_TIMEOUT_SECONDS:-540}"
   echo "::error::LINKER_NER_REQUEST_TIMEOUT_SECONDS must be a positive integer"
   exit 1
 }
-# Include the patch and every scheduler setting in the live-service identity.  Merely
-# hashing the copied module allowed an old Gunicorn to survive a patch/window change.
-NER_IMPLEMENTATION_ID=$(sha256sum \
-  "$GPU/app/local_config.py" "$GPU/app/otzaria_microbatch.py" "$MICROBATCH_PATCH" \
-  | sha256sum | cut -c1-12)
-NER_ID="$MODELS_TAG:$GPU_SOURCE_ID:$NER_IMPLEMENTATION_ID:w$GUNICORN_WORKERS:t$NER_THREADS:b$MICROBATCH_TEXTS:q$MICROBATCH_WAIT_MS:r$NER_REQUEST_TIMEOUT_SECONDS"
+# Resolve defaults before fingerprinting so the canonical settings describe the
+# values inherited by the actual model process, including an unset caller env.
+export NER_WORKERS="$GUNICORN_WORKERS" NER_THREADS
+export LINKER_NER_MICROBATCH_TEXTS="$MICROBATCH_TEXTS"
+export LINKER_NER_MICROBATCH_WAIT_MS="$MICROBATCH_WAIT_MS"
+export LINKER_NER_REQUEST_TIMEOUT_SECONDS="$NER_REQUEST_TIMEOUT_SECONDS"
+
+# ── 6. Compute identities before NER service reuse/start ────────────────────
+# Everything that shapes linker OUTPUT: the two upstream checkouts, model wheels,
+# Mongo dump, verified Python environment and maintained engine sources. The NER
+# stage writer also probes the actual CuPy backend once, without loading models.
+{
+  echo "sefaria=$SEFARIA_SOURCE_ID"
+  echo "sefaria_patch=$(sha256sum "$PATCH" | cut -c1-16)"
+  echo "gpu-server=$GPU_SOURCE_ID"
+  echo "python_runtime=$PYTHON_RUNTIME_ID"
+  echo "dump=$DUMP_CONTENT_ID"
+  echo "engine_src=$(cat \
+    "${LINKER_REPO:-$PWD}/src/link_books.py" \
+    "${LINKER_REPO:-$PWD}/src/linker_artifact.py" \
+    "${LINKER_REPO:-$PWD}/src/line_baseline.py" \
+    "${LINKER_REPO:-$PWD}/src/incremental.py" \
+    "${LINKER_REPO:-$PWD}/src/ner_handoff.py" \
+    "${LINKER_REPO:-$PWD}/src/precompute_ner.py" \
+    "${LINKER_REPO:-$PWD}/src/raw_ner_cache.py" \
+    "${LINKER_REPO:-$PWD}/src/stage_identity.py" \
+    "${LINKER_REPO:-$PWD}/src/plan_cache.py" \
+    "${LINKER_REPO:-$PWD}/ci/model_identity.py" \
+    "${LINKER_REPO:-$PWD}/ci/write_stage_fingerprints.py" \
+    "${LINKER_REPO:-$PWD}/ci/gpu_inference.py" \
+    "${LINKER_REPO:-$PWD}/ci/gpu_server_microbatch.py" \
+    "${LINKER_REPO:-$PWD}/ci/gpu_server_microbatch.patch" \
+    | sha256sum | cut -c1-16)"
+  for name in he_ref_ner he_subref_ner; do
+    whl=$(find "$MODELS" -name "${name}-*.whl" | head -1)
+    echo "${name}=$(sha256sum "$whl" | cut -c1-16)"
+  done
+} > "$STACK/engine_fingerprint.txt"
+
+NER_STAGE_ID=resolver-disabled
+if [ "$STACK_ROLE" != resolver ]; then
+  STAGE_ARGS=()
+  [ "${LINKER_REQUIRE_GPU:-0}" != 1 ] || STAGE_ARGS+=(--require-gpu)
+  "$GPU/.venv/bin/python" "${LINKER_REPO:-$PWD}/ci/write_stage_fingerprints.py" \
+    --repo "${LINKER_REPO:-$PWD}" --sefaria-root "$SEF" --gpu-root "$GPU" \
+    --models-root "$MODELS" --engine-components "$STACK/engine_fingerprint.txt" \
+    --output "$STACK/stage_fingerprints.json" "${STAGE_ARGS[@]}"
+  NER_STAGE_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["fingerprints"]["ner"])' \
+    "$STACK/stage_fingerprints.json")
+  [[ "$NER_STAGE_ID" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::invalid NER stage fingerprint"; exit 1; }
+fi
+
+# The very same semantic identity authorizes raw-NER cache entries and live-model
+# reuse. Reusing a process from an older runtime could otherwise label its output
+# with the freshly installed runtime's cache key. Transport timeouts and the GPU
+# requirement remain explicit service settings; no second backend-setting list.
+NER_ID="$MODELS_TAG:$MODEL_CONTENT_ID:$GPU_SOURCE_ID:ner$NER_STAGE_ID:w$GUNICORN_WORKERS:t$NER_THREADS:b$MICROBATCH_TEXTS:q$MICROBATCH_WAIT_MS:r$NER_REQUEST_TIMEOUT_SECONDS:g${LINKER_REQUIRE_GPU:-0}"
+export LINKER_NER_SERVICE_ID="$NER_ID"
+printf '%s\n' "$NER_ID" > "$STACK/ner_service_identity.txt"
 NER_MARKER="$CACHE/.ner-identity"
 NER_PIDFILE="$CACHE/gunicorn.pid"
 NER_SCOPE="${LINKER_NER_SCOPE:-$CACHE/gunicorn.scope.json}"
 NER_SCOPE_MODE="${LINKER_NER_SCOPE_MODE:-0600}"
-if [ "$STACK_ROLE" = resolver ]; then
+if [ "$STACK_ROLE" = resolver ] || [ "$STACK_ROLE" = prepare ]; then
   # The CPU resolver deliberately has no model server in memory.  This runs under
   # the shared host lease, so stopping the exact owned group cannot race another job.
   if [ -f "$NER_SCOPE" ]; then
@@ -519,7 +583,7 @@ elif [ "$(cat "$NER_MARKER" 2>/dev/null)" != "$NER_ID" ]; then
     exit 1
   fi
 fi
-if [ "$STACK_ROLE" != resolver ] && ! curl -fsS -m 5 -X POST "$NER_URL" -H 'Content-Type: application/json' \
+if [ "$STACK_ROLE" != resolver ] && [ "$STACK_ROLE" != prepare ] && ! curl -fsS -m 5 -X POST "$NER_URL" -H 'Content-Type: application/json' \
       -d '{"text":"בדיקה","lang":"he"}' >/dev/null 2>&1; then
   # A same-fingerprint master may have become unhealthy while descendants still
   # exist. Reap its verified group before starting a replacement; never overlap
@@ -552,41 +616,15 @@ if [ "$STACK_ROLE" != resolver ] && ! curl -fsS -m 5 -X POST "$NER_URL" -H 'Cont
   done
   curl -fsS -m 5 -X POST "$NER_URL" -H 'Content-Type: application/json' \
     -d '{"text":"בדיקה","lang":"he"}' >/dev/null || { echo "::error::NER did not come up"; tail -50 "$CACHE/gunicorn.log"; exit 1; }
-elif [ "$STACK_ROLE" != resolver ]; then
+elif [ "$STACK_ROLE" != resolver ] && [ "$STACK_ROLE" != prepare ]; then
   python3 "$PROCESS_SCOPE" check --state "$NER_SCOPE" --expect 'app:create_app()' || {
     echo "::error::healthy :5051 service lacks valid process ownership state; refusing to adopt it"
     exit 1
   }
 fi
-if [ "$STACK_ROLE" != resolver ]; then
+if [ "$STACK_ROLE" != resolver ] && [ "$STACK_ROLE" != prepare ]; then
   printf '%s' "$NER_ID" > "$NER_MARKER"
 fi
-
-# ── 6. Engine fingerprint (consumed by relink.yml → incremental --engine-fingerprint) ─
-# Everything that shapes linker OUTPUT: the two upstream checkouts, the model wheels,
-# the Mongo dump identity (Refs are resolved against it), and the engine source itself
-# (link_books.py + the artifact contract). relink.yml appends the policy flags.
-{
-  echo "sefaria=$SEFARIA_SOURCE_ID"
-  echo "sefaria_patch=$(sha256sum "$PATCH" | cut -c1-16)"
-  echo "gpu-server=$GPU_SOURCE_ID"
-  echo "python_runtime=$PYTHON_RUNTIME_ID"
-  echo "dump=$DUMP_CONTENT_ID"
-  echo "engine_src=$(cat \
-    "${LINKER_REPO:-$PWD}/src/link_books.py" \
-    "${LINKER_REPO:-$PWD}/src/linker_artifact.py" \
-    "${LINKER_REPO:-$PWD}/src/line_baseline.py" \
-    "${LINKER_REPO:-$PWD}/src/incremental.py" \
-    "${LINKER_REPO:-$PWD}/src/ner_handoff.py" \
-    "${LINKER_REPO:-$PWD}/src/precompute_ner.py" \
-    "${LINKER_REPO:-$PWD}/ci/gpu_server_microbatch.py" \
-    "${LINKER_REPO:-$PWD}/ci/gpu_server_microbatch.patch" \
-    | sha256sum | cut -c1-16)"
-  for name in he_ref_ner he_subref_ner; do
-    whl=$(find "$MODELS" -name "${name}-*.whl" | head -1)
-    echo "${name}=$(sha256sum "$whl" | cut -c1-16)"
-  done
-} > "$STACK/engine_fingerprint.txt"
 
 echo "stack up: role=$STACK_ROLE Sefaria venv=$SEF/.venv NER=$([ "$STACK_ROLE" = resolver ] && echo disabled || echo "$NER_URL")"
 echo "engine fingerprint:"; cat "$STACK/engine_fingerprint.txt"

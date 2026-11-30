@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Otzaria/LinkerToOtzaria/schema/perf_summary.schema.json",
+  "title": "Durable relink performance summary v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "status", "identity", "definitions", "phases", "cpu", "host", "gpu", "work", "book_costs", "slowest_books", "eta", "diagnostics"],
+  "properties": {
+    "schema_version": {"const": 1, "type": "integer"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["complete", "partial"]},
+    "identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run_id", "run_attempt", "linker_commit", "engine_fingerprint", "resolution_fingerprint", "snapshot_sha256", "model_identity", "normalizer_identity", "environment", "cache_mode", "stage_identities", "cache"],
+      "properties": {
+        "run_id": {"type": ["string", "integer", "null"]}, "run_attempt": {"type": ["string", "integer", "null"]},
+        "linker_commit": {"type": ["string", "null"]}, "engine_fingerprint": {"type": ["string", "null"]},
+        "resolution_fingerprint": {"type": ["string", "null"]}, "snapshot_sha256": {"type": ["string", "null"]},
+        "model_identity": {"type": ["string", "object", "null"]}, "normalizer_identity": {"type": ["string", "object", "null"]},
+        "environment": {"type": ["string", "object", "null"]}, "cache_mode": {"type": ["string", "null"]},
+        "stage_identities": {"type": ["object", "null"]}, "cache": {"type": ["object", "null"]}
+      }
+    },
+    "definitions": {"type": "object", "additionalProperties": {"type": "string"}},
+    "phases": {"type": "array", "items": {"$ref": "#/$defs/phase"}},
+    "cpu": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "counts", "unidentified_batches", "identity_unverified_batches", "summed_worker_spans", "nested_resolve_spans", "batch_worker_wall_seconds", "batch_process_cpu_seconds", "observed_batch_envelope_seconds", "workers"],
+      "properties": {
+        "status": {"enum": ["measured", "not_measured"]},
+        "counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "unidentified_batches": {"type": "integer", "minimum": 0}, "identity_unverified_batches": {"type": "integer", "minimum": 0},
+        "summed_worker_spans": {"type": "object", "additionalProperties": false,
+          "required": ["context_seconds", "resolve_seconds", "mapping_seconds", "write_fsync_seconds", "gc_seconds"],
+          "properties": {
+            "context_seconds": {"$ref": "#/$defs/distribution"}, "resolve_seconds": {"$ref": "#/$defs/distribution"},
+            "mapping_seconds": {"$ref": "#/$defs/distribution"}, "write_fsync_seconds": {"$ref": "#/$defs/distribution"},
+            "gc_seconds": {"$ref": "#/$defs/distribution"}
+          }
+        },
+        "nested_resolve_spans": {"type": "object", "additionalProperties": {"$ref": "#/$defs/distribution"}},
+        "batch_worker_wall_seconds": {"$ref": "#/$defs/distribution"}, "batch_process_cpu_seconds": {"$ref": "#/$defs/distribution"},
+        "observed_batch_envelope_seconds": {"$ref": "#/$defs/nonnegative_nullable"},
+        "workers": {"type": "array", "items": {"$ref": "#/$defs/worker"}}
+      }
+    },
+    "host": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "samples", "first_unix", "last_unix", "cpu_covered_seconds", "weighted_host_cpu_percent", "tracked_process_cpu_seconds_lower_bound", "tracked_process_cpu_delta_count", "min_mem_available_kib", "max_swap_used_kib", "max_observed_sum_rss_kib_includes_shared_pages", "max_observed_sum_pss_kib", "max_observed_sum_private_kib", "gpu"],
+      "properties": {
+        "status": {"enum": ["measured", "not_measured"]}, "samples": {"type": "integer", "minimum": 0},
+        "first_unix": {"$ref": "#/$defs/nonnegative_nullable"}, "last_unix": {"$ref": "#/$defs/nonnegative_nullable"},
+        "cpu_covered_seconds": {"type": "number", "minimum": 0}, "weighted_host_cpu_percent": {"$ref": "#/$defs/nonnegative_nullable"},
+        "tracked_process_cpu_seconds_lower_bound": {"$ref": "#/$defs/nonnegative_nullable"}, "tracked_process_cpu_delta_count": {"type": "integer", "minimum": 0},
+        "min_mem_available_kib": {"$ref": "#/$defs/nonnegative_nullable"}, "max_swap_used_kib": {"$ref": "#/$defs/nonnegative_nullable"},
+        "max_observed_sum_rss_kib_includes_shared_pages": {"$ref": "#/$defs/nonnegative_nullable"},
+        "max_observed_sum_pss_kib": {"$ref": "#/$defs/nonnegative_nullable"}, "max_observed_sum_private_kib": {"$ref": "#/$defs/nonnegative_nullable"},
+        "gpu": {"type": "object", "additionalProperties": false,
+          "required": ["status", "measured_samples", "total_samples", "reasons", "devices"],
+          "properties": {"status": {"enum": ["measured", "unavailable"]}, "measured_samples": {"type": "integer", "minimum": 0},
+            "total_samples": {"type": "integer", "minimum": 0}, "reasons": {"type": "array", "items": {"type": "string"}},
+            "devices": {"type": "array", "items": {"$ref": "#/$defs/gpu_device"}}}}
+      }
+    },
+    "gpu": {"type": "object", "additionalProperties": false, "required": ["status", "counter_basis", "service_metrics"],
+      "properties": {"status": {"enum": ["measured", "not_measured"]}, "counter_basis": {"type": "string"},
+        "service_metrics": {"type": ["object", "null"], "description": "Opaque final service metrics snapshot. Its own server contract is authoritative; never sum cumulative snapshots."}}},
+    "work": {"type": ["object", "null"], "description": "Retained relink_work.json, independently validated by ci/validate_relink_work.py."},
+    "book_costs": {"type": "array", "items": {"$ref": "#/$defs/book"}},
+    "slowest_books": {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/book"}},
+    "eta": {"type": "object", "additionalProperties": false,
+      "required": ["status", "reason", "matched_books", "unknown_books", "estimated_remaining_worker_seconds", "optimistic_wall_lower_bound_seconds", "workers"],
+      "properties": {"status": {"enum": ["estimate", "unavailable"]}, "reason": {"type": "string"},
+        "matched_books": {"type": "integer", "minimum": 0}, "unknown_books": {"type": ["integer", "null"], "minimum": 0},
+        "estimated_remaining_worker_seconds": {"$ref": "#/$defs/nonnegative_nullable"},
+        "optimistic_wall_lower_bound_seconds": {"$ref": "#/$defs/nonnegative_nullable"}, "workers": {"type": "integer", "minimum": 1}}},
+    "diagnostics": {"type": "object", "additionalProperties": false, "required": ["missing_inputs", "issue_count", "issues"],
+      "properties": {"missing_inputs": {"type": "array", "items": {"type": "string"}}, "issue_count": {"type": "integer", "minimum": 0},
+        "issues": {"type": "array", "maxItems": 100, "items": {"type": "object", "additionalProperties": false,
+          "required": ["path", "line", "reason"], "properties": {"path": {"type": "string"}, "line": {"type": ["integer", "null"]}, "reason": {"type": "string"}}}}}}
+  },
+  "$defs": {
+    "nonnegative_nullable": {"type": ["number", "null"], "minimum": 0},
+    "distribution": {"type": "object", "additionalProperties": false,
+      "required": ["count", "sum", "max", "p50", "p95", "p99", "quantiles", "quantile_sample_count"],
+      "properties": {"count": {"type": "integer", "minimum": 0}, "sum": {"$ref": "#/$defs/nonnegative_nullable"},
+        "max": {"$ref": "#/$defs/nonnegative_nullable"}, "p50": {"$ref": "#/$defs/nonnegative_nullable"},
+        "p95": {"$ref": "#/$defs/nonnegative_nullable"}, "p99": {"$ref": "#/$defs/nonnegative_nullable"},
+        "quantiles": {"enum": ["exact", "deterministic_reservoir"]}, "quantile_sample_count": {"type": "integer", "minimum": 0}}},
+    "phase": {"type": "object", "additionalProperties": false,
+      "required": ["phase", "instance", "host", "run_id", "run_attempt", "start_unix", "end_unix", "wall_seconds", "clock", "status", "attempted_lines_per_second", "host_sample_window"],
+      "properties": {"phase": {"type": "string", "minLength": 1}, "instance": {"type": ["string", "null"]}, "host": {"type": ["string", "null"]},
+        "run_id": {"type": ["string", "integer", "null"]}, "run_attempt": {"type": ["string", "integer", "null"]},
+        "start_unix": {"$ref": "#/$defs/nonnegative_nullable"}, "end_unix": {"$ref": "#/$defs/nonnegative_nullable"},
+        "wall_seconds": {"$ref": "#/$defs/nonnegative_nullable"}, "clock": {"enum": ["same_host_monotonic", "wall_clock_fallback", null]},
+        "status": {"type": ["string", "null"]}, "attempted_lines_per_second": {"$ref": "#/$defs/nonnegative_nullable"},
+        "host_sample_window": {"anyOf": [{"type": "null"}, {"$ref": "#/properties/host"}]}}},
+    "book": {"type": "object", "additionalProperties": false,
+      "required": ["source_name", "canonical_he_title", "line_count", "batch_count", "worker_wall_seconds", "entity_count", "complete", "source_book_hash", "engine_fingerprint", "resolution_fingerprint"],
+      "properties": {"source_name": {"type": "string", "minLength": 1}, "canonical_he_title": {"type": "string", "minLength": 1},
+        "line_count": {"type": "integer", "minimum": 0}, "batch_count": {"type": "integer", "minimum": 0},
+        "worker_wall_seconds": {"type": "number", "minimum": 0}, "entity_count": {"type": ["integer", "null"], "minimum": 0},
+        "complete": {"type": "boolean"}, "source_book_hash": {"type": ["string", "null"]},
+        "engine_fingerprint": {"type": ["string", "null"]}, "resolution_fingerprint": {"type": ["string", "null"]}}},
+    "worker": {"type": "object", "additionalProperties": false,
+      "required": ["worker", "generation", "batches", "lines", "worker_wall_seconds", "first_batch_end_unix", "last_batch_end_unix", "peak_memory_bytes", "memory_kinds"],
+      "properties": {"worker": {"type": "string"}, "generation": {"type": "string"}, "batches": {"type": "integer", "minimum": 0}, "lines": {"type": "integer", "minimum": 0},
+        "worker_wall_seconds": {"type": "number", "minimum": 0}, "first_batch_end_unix": {"$ref": "#/$defs/nonnegative_nullable"},
+        "last_batch_end_unix": {"$ref": "#/$defs/nonnegative_nullable"}, "peak_memory_bytes": {"$ref": "#/$defs/nonnegative_nullable"},
+        "memory_kinds": {"type": "array", "items": {"type": "string"}}}},
+    "gpu_device": {"type": "object", "additionalProperties": false,
+      "required": ["source", "device", "utilization_basis", "samples", "covered_seconds", "peak_util_pct", "peak_mem_used_mb", "mem_total_mb", "weighted_util_pct"],
+      "properties": {"source": {"type": "string"}, "device": {"type": "string"}, "utilization_basis": {"type": "string"},
+        "samples": {"type": "integer", "minimum": 0}, "covered_seconds": {"type": "number", "minimum": 0},
+        "peak_util_pct": {"$ref": "#/$defs/nonnegative_nullable"}, "peak_mem_used_mb": {"$ref": "#/$defs/nonnegative_nullable"},
+        "mem_total_mb": {"$ref": "#/$defs/nonnegative_nullable"}, "weighted_util_pct": {"$ref": "#/$defs/nonnegative_nullable"}}}
+  }
+}

@@ -68,6 +68,29 @@ One JSON object per line (see `schema/artifact.schema.json`):
 
 ## Tests
 
-```
+```bash
 python3 -m unittest discover -s tests -v
 ```
+
+CI additionally prepares exact pinned Sefaria sources for differential CPU tests.
+To require those tests locally:
+
+```bash
+python3 scripts/prepare_cpu_validation.py --destination /tmp/linker-cpu-upstream
+SEFARIA_CPU_SOURCE=/tmp/linker-cpu-upstream/optimized \
+SEFARIA_CPU_BASELINE=/tmp/linker-cpu-upstream/baseline \
+REQUIRE_CPU_UPSTREAM_TESTS=1 python3 -m unittest discover -s tests -v
+```
+
+## Performance and recovery
+
+The [issue #18 implementation and qualification map](docs/performance/issue18-implementation.md)
+documents each CPU, GPU and pipeline change, its validation evidence and rollout
+limits. [Measurement and benchmark instructions](docs/performance/observability-and-benchmarks.md)
+describe strict output comparison, fixed-NER replay, resource accounting and
+fault/recovery tests. Optional model batching and whole-book overlap experiments
+remain separate from the production defaults until the target hardware qualifies.
+
+The [three-pair complete-book replay](docs/performance/issue18_complete_book_benchmark.md)
+records exact output parity and the measured CPU improvement on the development
+Mac, with its inputs, all six runs and limits on applying that result to production.

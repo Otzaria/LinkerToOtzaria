@@ -21,7 +21,15 @@ TITLE_PREFIXES = ("relink", "relink-recovery")
 
 
 def accepted_titles(args: argparse.Namespace) -> list[str]:
-    parent = f"parent={args.parent_run_id}:{args.parent_run_attempt}"
+    topology = getattr(args, "topology", "serial")
+    if topology == "standalone":
+        if str(args.parent_run_id) != "0" or str(args.parent_run_attempt) != "0":
+            raise ValueError("standalone checkpoint must not carry a parent")
+        parent = "parent=standalone"
+    elif topology == "serial":
+        parent = f"parent={args.parent_run_id}:{args.parent_run_attempt}"
+    else:
+        raise ValueError("unknown checkpoint topology")
     return [f"{prefix} request={args.request_id} {parent}" for prefix in TITLE_PREFIXES]
 
 
@@ -57,6 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--parent-run-id", required=True)
     parser.add_argument("--parent-run-attempt", required=True)
     parser.add_argument("--head-sha", required=True)
+    parser.add_argument("--topology", choices=("serial", "standalone"), default="serial")
     args = parser.parse_args(argv)
     try:
         source = json.loads(args.source_json.read_text(encoding="utf-8"))

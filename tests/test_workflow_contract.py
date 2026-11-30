@@ -19,6 +19,12 @@ ENGINE_SRC_FILES = (
     "src/incremental.py",
     "src/ner_handoff.py",
     "src/precompute_ner.py",
+    "src/raw_ner_cache.py",
+    "src/stage_identity.py",
+    "src/plan_cache.py",
+    "ci/model_identity.py",
+    "ci/write_stage_fingerprints.py",
+    "ci/gpu_inference.py",
     "ci/gpu_server_microbatch.py",
     "ci/gpu_server_microbatch.patch",
 )
@@ -85,6 +91,13 @@ def substitute_component(fingerprint: str, key: str, value: str) -> str:
 
 
 class RelinkWorkflowContractTest(unittest.TestCase):
+    def test_fingerprint_guard_tracks_the_actual_setup_recipe(self):
+        root = Path(__file__).parents[1]
+        script = (root / "ci/setup_stack.sh").read_text()
+        recipe = script.split('echo "engine_src=$(cat', 1)[1].split("| sha256sum", 1)[0]
+        actual = tuple(re.findall(r'\}/((?:src|ci)/[^"]+)"', recipe))
+        self.assertEqual(actual, ENGINE_SRC_FILES)
+
     def test_relink_timeout_expressions_match_the_shared_contract(self):
         """Inspect required YAML scalars and bind shared timeouts to contract bytes.
 
@@ -424,7 +437,9 @@ class RelinkWorkflowContractTest(unittest.TestCase):
         # hand it the exact coordinates — above all THIS Linker commit.
         self.assertIn('python3 ci/validate_local_checkpoint_source.py "$source_json"', workflow)
         self.assertIn('--request-id "$RELINK_REQUEST_ID"', workflow)
-        self.assertIn('--parent-run-attempt "$PARENT_RUN_ATTEMPT"', workflow)
+        self.assertIn('--parent-run-attempt "${PARENT_RUN_ATTEMPT:-0}"', workflow)
+        self.assertIn('--topology "$([ -n "$LIBRARY_RUN_ID" ] && echo serial || echo standalone)"', workflow)
+        self.assertIn("standalone recovery requires local CPU checkpoint coordinates or an attested raw-NER fingerprint, and pinned snapshot/Sefaria digests", workflow)
         self.assertIn('--head-sha "$GITHUB_SHA"', workflow)
         guard = (
             Path(__file__).parents[1] / "ci/validate_local_checkpoint_source.py"

@@ -11,8 +11,8 @@
 # would contend with a live relink. Nothing here needs it — the suite has zero
 # third-party imports (no `pip install` step at all), and the heavy-sounding modules
 # drive stubs: a fake mongod daemon, recorded rocm-smi/amd-smi output, tiny forked
-# children. Measured: ~31 s, green with GPU tools masked and PATH stripped to
-# /usr/bin:/bin.
+# children. CPU differential tests additionally download four exact pinned source
+# files and execute the relevant upstream AST, without importing its runtime.
 name: CI · Python test suite (not a build stage)
 run-name: "ci ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref_name }}"
 
@@ -48,6 +48,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: Prepare pinned upstream CPU differential cases
+        shell: bash
+        run: |
+          python3 scripts/prepare_cpu_validation.py \
+            --destination "$RUNNER_TEMP/cpu-upstream" --github-env "$GITHUB_ENV"
 
       - name: Run the Python test suite
         shell: bash

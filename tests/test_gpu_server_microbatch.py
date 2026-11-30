@@ -29,6 +29,52 @@ def _batcher(module, runner, *, maximum=150, wait_ms=8, timeout=2):
 
 
 class OrderedMicroBatcherTest(unittest.TestCase):
+    def test_character_budget_routes_concurrent_partial_tickets_exactly(self):
+        module = _module()
+        calls = []
+        def runner(texts, *_):
+            calls.append(list(texts))
+            return {"results": [{"text": text} for text in texts]}
+        with patch.dict(os.environ, {"LINKER_NER_MICROBATCH_CHARS": "5"}):
+            batcher = _batcher(module, runner, maximum=10, wait_ms=30)
+        requests = [["אב", "גד", "הוז"], ["ח", "ט", "י", "כ" * 9, ""]]
+        results = {}
+        gate = threading.Barrier(2)
+        def send(index):
+            gate.wait(timeout=1)
+            results[index] = batcher.submit(requests[index], "he", False)
+        threads = [threading.Thread(target=send, args=(index,)) for index in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=2)
+            self.assertFalse(thread.is_alive())
+        for index, inputs in enumerate(requests):
+            self.assertEqual(results[index], {"results": [{"text": text} for text in inputs]})
+        self.assertTrue(all(sum(map(len, batch)) <= 5 or len(batch) == 1 for batch in calls))
+        self.assertEqual(sum(map(len, calls)), sum(map(len, requests)))
+
+    def test_readiness_checks_identity_and_stalled_inference(self):
+        module = _module()
+        entered, release = threading.Event(), threading.Event()
+        def runner(texts, *_):
+            entered.set()
+            release.wait(timeout=1)
+            return {"results": [{"text": text} for text in texts]}
+        batcher = _batcher(module, runner, maximum=1, wait_ms=0)
+        with patch.dict(os.environ, {"LINKER_NER_SERVICE_ID": "test-engine"}):
+            self.assertEqual(batcher.readiness()["service_identity"], "test-engine")
+            thread = threading.Thread(target=batcher.submit, args=(["אב"], "he", False))
+            thread.start()
+            self.assertTrue(entered.wait(timeout=1))
+            with batcher._metrics_lock:
+                batcher._active_since -= batcher._request_timeout_seconds + 1
+            self.assertFalse(batcher.readiness()["ready"])
+            release.set()
+            thread.join(timeout=2)
+            self.assertFalse(thread.is_alive())
+            self.assertTrue(batcher.readiness()["ready"])
+
     def test_concurrent_requests_share_one_ordered_model_without_reordering(self):
         module = _module()
         calls = []

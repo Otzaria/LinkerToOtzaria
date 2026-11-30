@@ -98,6 +98,32 @@ def _orphan_drain_worker_code():
 
 
 class ProcessHygieneTest(unittest.TestCase):
+    def _run_isolated_fixture(self, fixture_name):
+        # The production driver inherits fd 9 from the shell that owns its lease.
+        # A long-lived unittest process may instead have an unrelated SQLite file
+        # at fd 9; cyclic GC can close it between _run_engine's probe and Popen.
+        # Keep real process fixtures in a fresh driver, as the lease/cancel tests
+        # already do, without closing or replacing another test's descriptors.
+        code = textwrap.dedent(f"""\
+            import os, sys, unittest
+            sys.path.insert(0, {os.path.dirname(__file__)!r})
+            from test_process_hygiene import ProcessHygieneTest
+            try:
+                os.fstat(9)
+            except OSError:
+                pass
+            else:
+                raise AssertionError("isolated fixture inherited an ambient fd 9")
+            result = unittest.TextTestRunner(verbosity=2).run(
+                ProcessHygieneTest({fixture_name!r}))
+            raise SystemExit(not result.wasSuccessful())
+        """)
+        result = subprocess.run(
+            [sys.executable, "-c", code], close_fds=True, timeout=30,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout)
+
     def test_orphan_drain_fixture_worker_source_compiles(self):
         compile(_orphan_drain_worker_code(), "<orphan-drain-fixture-worker>", "exec")
 
@@ -124,6 +150,9 @@ class ProcessHygieneTest(unittest.TestCase):
         proc.poll.assert_not_called()
 
     def test_nonzero_worker_is_replaced_and_completes_exact_ledger(self):
+        self._run_isolated_fixture("_assert_nonzero_worker_is_replaced_and_completes_exact_ledger")
+
+    def _assert_nonzero_worker_is_replaced_and_completes_exact_ledger(self):
         with tempfile.TemporaryDirectory() as tmp:
             run_dir = os.path.join(tmp, "run")
             os.makedirs(os.path.join(run_dir, "done"))
@@ -325,6 +354,9 @@ class ProcessHygieneTest(unittest.TestCase):
                             f"workers did not inherit fd 9: {seen}")
 
     def test_partial_spawn_failure_reaps_already_started_worker(self):
+        self._run_isolated_fixture("_assert_partial_spawn_failure_reaps_already_started_worker")
+
+    def _assert_partial_spawn_failure_reaps_already_started_worker(self):
         with tempfile.TemporaryDirectory() as tmp:
             fake = os.path.join(tmp, "fake_python")
             with open(fake, "w") as fh:

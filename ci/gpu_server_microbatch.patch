@@ -1,32 +1,29 @@
+diff --git a/app.py b/app.py
+index e6a19d4..24375b4 100644
 --- a/app.py
 +++ b/app.py
-@@ -5,6 +5,7 @@
+@@ -5,6 +5,8 @@ from functools import wraps
  from flask import Flask, request, jsonify
  from named_entity_recognizer import NERFactory
  from app_helper import make_recognize_entities_output, make_bulk_recognize_entities_output
 +from otzaria_microbatch import OrderedMicroBatcher
++from otzaria_inference import InferenceRunner
  
  
  class JSONFormatter(logging.Formatter):
-@@ -97,7 +98,16 @@
+@@ -97,7 +99,10 @@ def create_app():
  
      with app.app_context():
          models_by_type_and_lang = create_models_from_config(app.config)
 -    
-+
-+    bulk_batcher = OrderedMicroBatcher(
-+        lambda texts, lang, with_span_text: make_bulk_recognize_entities_output(
-+            texts,
-+            models_by_type_and_lang["named_entity"][lang],
-+            models_by_type_and_lang["ref_part"][lang],
-+            with_span_text,
-+        )
-+    )
++    inference = InferenceRunner(models_by_type_and_lang)
++    bulk_batcher = OrderedMicroBatcher(inference)
++    logger.info("Model backends: %s", inference.backends)
 +
      duration_ms = (time.time() - start_time) * 1000
      logger.info("App creation completed", extra={'duration': duration_ms})
  
-@@ -108,9 +118,8 @@
+@@ -108,9 +113,8 @@ def create_app():
          if not data or 'text' not in data:
              return jsonify({"error": "Missing 'text' in request body."}), 400
          with_span_text = request.args.get('with_span_text', '0') == '1'
@@ -38,7 +35,7 @@
  
      @app.route('/bulk-recognize-entities', methods=['POST'])
      @timing_and_logging
-@@ -119,11 +128,12 @@
+@@ -119,11 +123,18 @@ def create_app():
          if not data or 'texts' not in data:
              return jsonify({"error": "Missing 'texts' in request body."}), 400
          with_span_text = request.args.get('with_span_text', '0') == '1'
@@ -51,7 +48,48 @@
 +
 +    @app.route('/otzaria-microbatch-metrics', methods=['GET'])
 +    def otzaria_microbatch_metrics():
-+        return jsonify(bulk_batcher.metrics()), 200
++        return jsonify({**bulk_batcher.metrics(), "inference": inference.metrics(),
++                        "readiness": bulk_batcher.readiness()}), 200
++
++    @app.route('/otzaria-ready', methods=['GET'])
++    def otzaria_ready():
++        state = {**bulk_batcher.readiness(), "model_backends": inference.backends}
++        return jsonify(state), 200 if state['ready'] else 503
      return app
  
  
+diff --git a/named_entity_recognizer.py b/named_entity_recognizer.py
+index 462b2f4..8f603b9 100644
+--- a/named_entity_recognizer.py
++++ b/named_entity_recognizer.py
+@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
+ from ne_span import NESpan, NEDoc
+ from google_storage_manager import GoogleStorageManager
+ import spacy
++import os
+ 
+ 
+ class NERFactory:
+@@ -65,12 +66,22 @@ class SpacyNER(AbstractNER):
+ 
+     def __init__(self, model_location: str):
+         self.__ner = self.__load_model(model_location)
++        if os.environ.get("LINKER_REQUIRE_GPU", "0") == "1" and not self.runtime_info()["gpu_enabled"]:
++            raise RuntimeError("GPU required but a loaded spaCy model is not using CuPy")
++
++    def runtime_info(self):
++        backends = [getattr(component.model.ops, "name", "unknown")
++                    for _, component in self.__ner.pipeline if hasattr(component, "model")]
++        return {"backend": "spacy", "component_backends": backends,
++                "gpu_enabled": bool(backends) and all(name == "cupy" for name in backends)}
+ 
+     @staticmethod
+     def __load_model(path: str):
+         from spacy_function_registry import inner_punct_tokenizer_factory  # this looks unused, but spacy.load() expects this function to be in scope
+ 
+         using_gpu = spacy.prefer_gpu()
++        if os.environ.get("LINKER_REQUIRE_GPU", "0") == "1" and not using_gpu:
++            raise RuntimeError("GPU required but spacy.prefer_gpu() returned False")
+ 
+         if path.startswith("gs://"):
+             tar_buffer = GoogleStorageManager.get_tar_buffer(path)
