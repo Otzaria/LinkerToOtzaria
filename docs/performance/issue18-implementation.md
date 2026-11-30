@@ -37,6 +37,16 @@ from a previous verified checkpoint generation; live worker files are never
 hardlinked. Checkpoints survive compute completion until the publisher handoff
 succeeds.
 
+Standalone local raw-NER recovery does not require a CPU checkpoint. Dispatch a
+new run on the updated revision with the same request ID, pinned snapshot and
+Sefaria metadata/tag, `recovery_mode=true`, and the attested previous
+`ner_checkpoint_source_engine_fingerprint`. Leave CPU source coordinates empty
+when only inference is being reused across revisions. Under the host lease the
+workflow first requires the existing raw checkpoint and preserves a hardlinked
+backup under `raw-ner-backups/<request>/before-<run>-<attempt>`. The producer then
+validates its normal request/input/batch contracts before rebinding the engine;
+CPU resolution still runs under the new engine and strict release lineage.
+
 ## Coverage of all issue tasks
 
 | Task | Implementation | Qualification / rollout |

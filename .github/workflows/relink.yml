@@ -118,7 +118,7 @@ on:
       recovery_mode:
         description: >
           Marks an explicitly validated replay of one failed terminal parent snapshot,
-          or an exact standalone local checkpoint with pinned input digests.
+          or standalone local CPU/raw-NER recovery with pinned input digests.
           Its distinct exact title prevents the normal orphan reconciler from treating
           the intentionally terminal parent as proof that the recovery is orphaned.
         required: false
@@ -586,10 +586,11 @@ jobs:
             echo "::error::standalone relink must not carry parent_run_attempt"; exit 1
           fi
           if [ -n "$RECOVERY_MODE" ] && [ -z "$LIBRARY_RUN_ID" ]; then
-            [ "$TARGET" = local ] && [ -n "$LOCAL_CHECKPOINT_SOURCE_RUN_ID" ] &&
+            [ "$TARGET" = local ] &&
+              { [ -n "$LOCAL_CHECKPOINT_SOURCE_RUN_ID" ] || [ -n "$NER_CHECKPOINT_SOURCE_ENGINE_FINGERPRINT" ]; } &&
               [ -n "$SNAPSHOT_SHA256" ] && [ -n "$SEFARIA_METADATA_SHA256" ] &&
               [ -n "$SEFARIA_TAG_INPUT" ] || {
-              echo "::error::standalone recovery requires exact local checkpoint coordinates and pinned snapshot/Sefaria digests"; exit 1;
+              echo "::error::standalone recovery requires local CPU checkpoint coordinates or an attested raw-NER fingerprint, and pinned snapshot/Sefaria digests"; exit 1;
             }
           fi
           if [ -n "$ALLOW_FULL_RELINK" ]; then
@@ -858,6 +859,16 @@ jobs:
             else
               echo "host lease acquired: $HOST_LEASE_PATH"
             fi
+          fi
+          if [ "$TARGET" = local ] && [ -n "$NER_CHECKPOINT_SOURCE_ENGINE_FINGERPRINT" ]; then
+            # Under the host lease, before setup or producer reconciliation can
+            # modify recovery state. A missing checkpoint must never start a cold
+            # full inference run under an explicit resume request.
+            python3 ci/preserve_local_ner_checkpoint.py \
+              --source "$LINKER_LOCAL_CHECKPOINT_CACHE_ROOT/raw-ner/$RELINK_REQUEST_ID" \
+              --backup "$LINKER_LOCAL_CHECKPOINT_CACHE_ROOT/raw-ner-backups/$RELINK_REQUEST_ID/before-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+              --request-id "$RELINK_REQUEST_ID" \
+              --engine-fingerprint "$NER_CHECKPOINT_SOURCE_ENGINE_FINGERPRINT"
           fi
           if [ -n "$SEED_LINE_BASELINE" ]; then
             python3 ci/seed_line_baseline.py \

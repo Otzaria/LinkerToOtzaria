@@ -439,7 +439,7 @@ class RelinkWorkflowContractTest(unittest.TestCase):
         self.assertIn('--request-id "$RELINK_REQUEST_ID"', workflow)
         self.assertIn('--parent-run-attempt "${PARENT_RUN_ATTEMPT:-0}"', workflow)
         self.assertIn('--topology "$([ -n "$LIBRARY_RUN_ID" ] && echo serial || echo standalone)"', workflow)
-        self.assertIn("standalone recovery requires exact local checkpoint coordinates and pinned snapshot/Sefaria digests", workflow)
+        self.assertIn("standalone recovery requires local CPU checkpoint coordinates or an attested raw-NER fingerprint, and pinned snapshot/Sefaria digests", workflow)
         self.assertIn('--head-sha "$GITHUB_SHA"', workflow)
         guard = (
             Path(__file__).parents[1] / "ci/validate_local_checkpoint_source.py"
