@@ -3195,8 +3195,16 @@ def recoverable_citations(linker, citations, content, source_ref=None, ref_facto
     Rebuilt groups pass through the ordinary record/offset validation below and
     never enter the legacy ibid history.
     """
+    citations = tuple(citations)
     for rr in citations:
         chapter_dapim = explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory)
+        if chapter_dapim:
+            old_end = rr.raw_entity.span.range[1]
+            new_end = chapter_dapim[-1].raw_entity.span.range[1]
+            if new_end > old_end and any(
+                    other is not rr and other.raw_entity.span.range[0] < new_end
+                    and other.raw_entity.span.range[1] > old_end for other in citations):
+                chapter_dapim = ()  # another recognized citation owns the added address
         if chapter_dapim:
             # Preserve the original successful citation's history reset. Only
             # the first split address owns it; later members are new citations.
@@ -3651,6 +3659,15 @@ def named_chapters(lead: str, ref) -> tuple:
     """The chapters of ref's book that a citation's lead text names."""
     names = chapter_lead_names(lead)
     return tuple(whole for whole, spelled in _book_chapters(ref.index.title) if names & spelled)
+
+
+def _unique_short_chapter(names, chapters):
+    """A shortened chapter name is evidence only within an independently known work."""
+    prefixes = {name for name in names
+                if not re.fullmatch(r'פרק|פ\'|ר"פ|ס"פ|ריש|סוף|שי?להי', name)}
+    shortened = tuple(whole for whole, spelled in chapters if any(
+        name.startswith(prefix + ' ') for prefix in prefixes for name in spelled))
+    return shortened if len(shortened) == 1 else ()
 
 
 def chapter_led_citation(linker, rr, context_ref):
@@ -4732,16 +4749,22 @@ def chapter_quotation_clause(linker, words, target):
     for i in range(len(words) - 1, 0, -1):
         word = _NIQQUD_RE.sub('', _plain_quotes(words[i])).strip('(),;:.')
         predicate = _NATIVE_CITATION_VERB_RE.fullmatch(word)
-        if predicate is None:
+        nominal = re.fullmatch(r'ו?דאיכא סתמא אחרינא', ' '.join(words[i:]))
+        if predicate is None and nominal is None:
             continue
-        if not (predicate['prefix'].lstrip('ו')
+        if predicate is not None and not (predicate['prefix'].lstrip('ו')
                 or words[i - 1] in ('והא', 'הא')
                 or (word.startswith('ו') and words[i + 1:i + 2] == ['נמי'])):
             continue
         nearby = words[max(0, i - 3):i]
+        # A complete nominal quotation has the same ownership veto as a verb.
+        # Its existence must not be negated immediately before the phrase.
+        if nominal is not None and any(re.fullmatch(r'ו?[דשכ]?(?:לא|אין|לית)', w) for w in nearby):
+            continue
         if any(is_self_writing(w) or _CITED_WRITING_RE.fullmatch(w) for w in nearby):
             continue
-        if clause_names_elsewhere(linker, nearby, target, target.index.title):
+        if clause_names_elsewhere(linker, nearby, target, target.index.title,
+                                  allow_discourse=nominal is not None):
             continue
         return words[i:]
     return words
@@ -4754,7 +4777,7 @@ def _sage_argument_abbreviation(word, previous_word):
                 and previous_word in ('טעמא', 'אליבא', 'סברי', 'דברי'))
 
 
-def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target):
+def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target, *, chapter_proof=()):
     """A scoped relative address may quote a discussion, not the earlier writer.
 
     Keep unknown writer acronyms and governing commentary/self attributions out.
@@ -4766,17 +4789,22 @@ def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target
             or citation_local_attribution(content, start, end)):
         return False
     words = [word for word in clause_before(content, start) if not is_self_writing(word)]
+    def located_chapters(lead):
+        exact = named_chapters(lead, target)
+        return exact or (_unique_short_chapter(chapter_lead_names(lead),
+                         _book_chapters(target.index.title)) if chapter_proof else ())
     # Discourse can narrow the governing clause only after an independently
     # verified chapter contains the address. Bare relatives keep the full clause.
     anchor = _NIQQUD_RE.sub('', _plain_quotes(content[start:end]))
     chapter_lead = anchor.split('(', 1)[0].strip()
-    located = (_chapter_marker(chapter_lead) and any(
-        chapter.overlaps(target) for chapter in named_chapters(chapter_lead, target)))
+    located = any(chapter.overlaps(target) for chapter in chapter_proof) or (
+        _chapter_marker(chapter_lead) and any(
+            chapter.overlaps(target) for chapter in located_chapters(chapter_lead)))
     if not located:
         # The chapter may end immediately before the NER span: 'כדתניא בפ"ק
         # (לעיל דף ב.)'. Moving an entity boundary cannot change its owner.
         located = any(_chapter_marker(word) and any(
-            chapter.overlaps(target) for chapter in named_chapters(' '.join(words[i:]), target))
+            chapter.overlaps(target) for chapter in located_chapters(' '.join(words[i:])))
             for i, word in enumerate(words))
     tail = _plain_quotes(_QUOTE_HTML_TAG_RE.sub(' ', content[end:])).lstrip(' )]')
     after = tail.split()[:2]
@@ -4854,7 +4882,7 @@ def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target
             continue  # a generic Gemara/Mishnah descriptor identifies no other work
         if any(_chapter_marker(lead) for lead in chapter_lead_names(word) | {word}):
             if not any(chapter.overlaps(target) for j in range(i + 1, len(words) + 1)
-                       for chapter in named_chapters(' '.join(words[i:j]), target)):
+                       for chapter in located_chapters(' '.join(words[i:j]))):
                 return False
             continue  # a proven פ״ג/ס״פ is an address, not an unknown author acronym
         if re.search(r'[א-ת]["\'][א-ת]', word) and not common:
@@ -4965,7 +4993,12 @@ def explicit_own_relative_ref(linker, rr, content, start, end, source_ref, ref_f
     target, direction = recovered
     if any(not _in_tractate(candidate, target.index.title) for candidate in candidate_refs(rr)):
         return None
+    chapter_evidence = _chapter_relative_evidence(content[start:end], source_ref, ref_factory)
     attribution = citation_local_attribution(content, start, end)
+    if (attribution and chapter_evidence is not None and chapter_evidence[2]
+            and (getattr(rr, 'resolution_failed', False) or rr.is_ambiguous
+                 or getattr(rr, 'text_rebuilt', False) or _pick_ref(rr) is None)):
+        return None  # a new shortened-chapter guess has no legacy ownership exception
     if attribution == 'self':
         own = own_commentary_self_ref(rr, target, content, start, end, source_ref, ref_factory)
         if own is not None:
@@ -5033,8 +5066,19 @@ def explicit_own_relative_ref(linker, rr, content, start, end, source_ref, ref_f
     if commentary_qualifier_after(content, end):
         return own_relative_dh_ref(linker, rr, content, start, end, source_ref,
                                    target, direction, ref_factory)
-    if not relative_clause_is_clear(linker, rr, content, start, end, source_ref, target):
+    chapter_proof = (chapter_evidence[1] if chapter_evidence is not None
+                     and chapter_evidence[0][0].normal() == target.normal() else ())
+    if not relative_clause_is_clear(linker, rr, content, start, end, source_ref, target,
+                                    chapter_proof=chapter_proof):
         return None
+    current = _pick_ref(rr)
+    if (chapter_evidence is not None and chapter_evidence[2]
+            and not getattr(rr, 'resolution_failed', False) and not rr.is_ambiguous
+            and not getattr(rr, 'text_rebuilt', False) and current is not None
+            and current.index.title == target.index.title
+            and current.sections[:1] == target.sections
+            and current.toSections[:1] == target.toSections):
+        return current, direction
     return target, direction
 
 
@@ -5221,7 +5265,7 @@ def own_relative_dh_ref(linker, rr, content, start, end, source_ref, target, dir
     return (found[0], direction) if len(found) == 1 else None
 
 
-def clause_names_elsewhere(linker, words: list[str], target, tractate: str) -> bool:
+def clause_names_elsewhere(linker, words: list[str], target, tractate: str, *, allow_discourse=False) -> bool:
     """Whether these words, ending just before target's address, may place it elsewhere.
 
     They do when they name another tractate, or a chapter that does not contain target:
@@ -5258,7 +5302,13 @@ def clause_names_elsewhere(linker, words: list[str], target, tractate: str) -> b
                 if n == 1 and re.search(r"[א-ת][\"'][א-ת]", word):
                     letters = re.sub(r"[^א-ת]", "", word)
                     if not _is_canonical_numeral(letters):
-                        return True
+                        variants = {word[j:] for j in range(3)
+                                    if j == 0 or re.fullmatch(r'[ובכלמדשה]{1,2}', word[:j])}
+                        governed = i > 0 and re.fullmatch(
+                            r'ו?(?:עיין|ראה|כתב|פירש|ספר|הרב|הגאון|רבנו|רבינו)', words[i - 1])
+                        if not (allow_discourse and not governed
+                                and variants & _RELATIVE_DISCOURSE_ABBREVIATIONS):
+                            return True
                 continue
             if LEAF_TRIE_ENTRY not in titles:
                 if n == 1 and not re.fullmatch(
@@ -5546,6 +5596,12 @@ def chapter_located_relative_ref(anchor_text: str, source_ref, ref_factory):
     the source's own one ("בפירקין") or one the phrase names in Sefaria's own chapter terms,
     and it must contain the address (Otzaria/otzaria#3450).
     """
+    evidence = _chapter_relative_evidence(anchor_text, source_ref, ref_factory)
+    return None if evidence is None else evidence[0]
+
+
+def _chapter_relative_evidence(anchor_text, source_ref, ref_factory):
+    """Return the relative target, its chapters and whether the name was shortened."""
     match = _CHAPTER_RELATIVE_RE.fullmatch(_bare_anchor(anchor_text))
     if match is None or bool(match["before"]) == bool(match["inside"]):
         return None
@@ -5560,6 +5616,7 @@ def chapter_located_relative_ref(anchor_text: str, source_ref, ref_factory):
         return None
     target = found[0]
     chapter = _plain_quotes(match["chapter"])
+    shortened = False
     if _OWN_CHAPTER_RE.fullmatch(chapter):
         amud = source_ref.sections[0]
         if source_ref.toSections[0] != amud:
@@ -5569,7 +5626,11 @@ def chapter_located_relative_ref(anchor_text: str, source_ref, ref_factory):
                     if source is not None and whole.overlaps(source)]
     else:
         chapters = named_chapters(chapter, target)
-    return found if any(whole.overlaps(target) for whole in chapters) else None
+        if not chapters:
+            chapters = _unique_short_chapter(chapter_lead_names(chapter),
+                                             _book_chapters(target.index.title))
+            shortened = bool(chapters)
+    return (found, tuple(chapters), shortened) if any(whole.overlaps(target) for whole in chapters) else None
 
 
 def _address_ref(match, tractate: str, ref_factory):
@@ -6075,6 +6136,23 @@ def _printed_tractates_in_scope(scope, include_direct_addresses, *, all_works=Fa
     return titles
 
 
+def _titled_chapter_address(body, books):
+    """One complete tractate alias and amud, optionally followed by a separate ibid."""
+    choices = {}
+    for title, aliases, _chapters in books:
+        for alias in aliases:
+            escaped = re.escape(_plain_quotes(alias)).replace(r'\ ', r'\s+')
+            escaped = escaped.replace('"', '["״]').replace("'", "['׳]")
+            named = re.match(rf'\s*(?:מסכת\s+)?{escaped}\s+', body)
+            address = re.compile(_DAF_ADDRESS).match(body, named.end()) if named else None
+            if address and re.fullmatch(r'\s*(?:ו?שם)?\s*', body[address.end():]):
+                choices[title, address.start(), address.end()] = address
+    if len(choices) != 1:
+        return None
+    (title, left, right), address = next(iter(choices.items()))
+    return title, address, left, right
+
+
 def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
     """Read a named chapter and its printed amud(s), without chapter-relative arithmetic.
 
@@ -6090,6 +6168,12 @@ def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
     if postfix_interpretation_qualifier(content, end):
         return ()  # only veto rebuilding; the existing resolver result survives
     anchor = content[start:end]
+    extended = '(' not in anchor
+    if extended:
+        adjacent = re.match(r'[ \t]{0,16}\([^()\r\n]{1,120}\)', content[end:end + 140])
+        if adjacent is None:
+            return ()
+        anchor += adjacent[0]
     if anchor.count('(') != 1:
         return ()
     opening = anchor.index('(')
@@ -6112,8 +6196,18 @@ def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
         return ()
     # Parse the original string so every rebuilt anchor retains exact raw offsets.
     body = anchor[opening + 1:].rstrip(' )')
+    if not re.search(rf'{_DAF_ADDRESS}\s*(?:ו?שם)?\s*$', body):
+        return ()  # an incomplete address cannot require a catalogue lookup
     addresses = []
     cursor = 0
+    books = _bavli_chapter_books()
+    titled = _titled_chapter_address(body, books)
+    if titled is not None:
+        inner_title, address, left, right = titled
+        addresses.append((address, opening + 1 + left, opening + 1 + right))
+        cursor = len(body)
+    elif extended:
+        return ()  # crossing the NER boundary requires a printed work and amud
     while cursor < len(body) and len(addresses) < 4:
         spaces = re.match(r'\s*', body[cursor:]).end()
         cursor += spaces
@@ -6130,10 +6224,16 @@ def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
         cursor += separator.end()
     if not addresses or cursor != len(body):
         return ()
-    books = _bavli_chapter_books()
+    if extended:
+        end = start + addresses[-1][2]
+        if postfix_interpretation_qualifier(content, end):
+            return ()
     # Both printed orders name the same work. Consume the entire alias and
     # require the remaining phrase to start with a chapter locator.
     explicit_leads = collections.defaultdict(set)
+    first_chapters = set()
+    if titled is not None:
+        explicit_leads[inner_title].update(chapter_lead_names(lead))
     for title, aliases, _ in books:
         for alias in aliases:
             after_pattern, before_pattern = _chapter_lead_patterns(alias)
@@ -6142,6 +6242,8 @@ def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
             for match in (after, before):
                 if match and _chapter_marker(match[1]):
                     explicit_leads[title].update(chapter_lead_names(match[1]))
+                    if re.fullmatch(r'ו?[במ]?ריש', match[1]):
+                        first_chapters.add(title)
     if not _chapter_marker(lead) and not explicit_leads:
         return ()
     explicit, unnamed = {}, {}
@@ -6155,15 +6257,11 @@ def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
             if explicit_leads.get(title, set()) & names:
                 explicit.setdefault(title, []).append(whole)
         if title in explicit_leads and title not in explicit:
-            # With an independently named tractate, an abbreviated chapter
-            # ('המביא' for 'המביא כדי יין') is safe only if it identifies
-            # exactly one chapter in that tractate. Generic 'פרק' is no name.
-            prefixes = {name for name in explicit_leads[title]
-                        if not re.fullmatch(r'פרק|פ\'|ר"פ|ס"פ', name)}
-            shortened = [whole for whole, names in chapters if any(
-                name.startswith(prefix + ' ') for prefix in prefixes for name in names)]
-            if len(shortened) == 1:
+            shortened = _unique_short_chapter(explicit_leads[title], chapters)
+            if shortened:
                 explicit[title] = shortened
+            elif title in first_chapters and chapters:
+                explicit[title] = (chapters[0][0],)
     if explicit_leads and not explicit:
         return ()  # a named work cannot fall back to another work's chapter
     choices = explicit or unnamed
@@ -6212,7 +6310,8 @@ def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
         if any(target is None for target in own_targets):
             return ()
         targets = own_targets
-    elif not relative_clause_is_clear(linker, rr, content, start, end, source_ref, targets[0]):
+    elif not relative_clause_is_clear(linker, rr, content, start, end, source_ref, targets[0],
+                                     chapter_proof=chapters):
         return ()
     if (len(targets) == 1 and not getattr(rr, 'resolution_failed', False)
             and not rr.is_ambiguous and _pick_ref(rr) is not None):
