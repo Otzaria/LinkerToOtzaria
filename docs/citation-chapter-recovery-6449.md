@@ -17,6 +17,12 @@ an independently known work and that chapter contains the printed address.
 An opening locator such as `בריש שבועות` uses the work's actual first chapter.
 Direction, source position, full address and chapter bounds remain necessary.
 
+If the chapter lead and the adjacent parenthesis both print a tractate, their
+canonical identities must agree before chapter lookup. For example,
+`בריש שבועות (קידושין ד.)` is contradictory and is not reconstructed as either
+tractate. Different aliases of the same tractate remain accepted. This check
+applies whether NER absorbed the parenthesis or ended before it.
+
 The complete nominal quotation suffix `דאיכא סתמא אחרינא` can bound the governing
 clause only after chapter/address proof. Nearby named or partial work aliases,
 governing writers, explicit self/author attribution, negation and following
