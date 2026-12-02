@@ -246,6 +246,25 @@ class ReportedChapterCitationsTest(unittest.TestCase):
         _, rows = self.one(anchor, [('NAMED', anchor)], after=' (קידושין סו:)')
         self.assertEqual(rows, [])
 
+    def test_inner_and_outer_tractates_must_agree_before_rebuilding(self):
+        for lead, body in (('בריש שבועות', 'קידושין ד.'),
+                           ('בפרק ראשון דיבמות', 'שבועות ד.'),
+                           ('בפרק ראשון דיבמות', 'שבועות קיד.'),
+                           ('בפרק ראשון דשבועות', 'יבמות ד.')):
+            for absorbed in (False, True):
+                anchor = lead + (' (' + body if absorbed else '')
+                after = ')' if absorbed else ' (' + body + ')'
+                with self.subTest(lead=lead, body=body, absorbed=absorbed):
+                    _, rows = self.one(anchor, [('NAMED', lead)], after=after)
+                    self.assertEqual(rows, [])
+
+    def test_matching_inner_and_outer_tractates_allow_aliases(self):
+        for lead, body, target in (('בריש שבועות', 'שבועות ד.', 'Shevuot 4a'),
+                                   ('בפרק עשרה יוחסין דקידושין', 'קדושין עה:', 'Kiddushin 75b')):
+            with self.subTest(lead=lead):
+                _, rows = self.one(lead, [('NAMED', lead)], after=' (' + body + ')')
+                self.assertEqual([row.target_ref for row in rows], [target])
+
     def test_adjacent_address_keeps_writer_and_following_dh_guards(self):
         anchor = 'בפרק עשרה יוחסין'
         for before, after in (('פירש רש"י ', ' (קידושין עה:)'),

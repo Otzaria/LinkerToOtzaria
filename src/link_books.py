@@ -6232,6 +6232,7 @@ def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
     # require the remaining phrase to start with a chapter locator.
     explicit_leads = collections.defaultdict(set)
     first_chapters = set()
+    outer_titles = set()
     if titled is not None:
         explicit_leads[inner_title].update(chapter_lead_names(lead))
     for title, aliases, _ in books:
@@ -6241,9 +6242,12 @@ def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
             before = before_pattern.fullmatch(lead)
             for match in (after, before):
                 if match and _chapter_marker(match[1]):
+                    outer_titles.add(title)
                     explicit_leads[title].update(chapter_lead_names(match[1]))
                     if re.fullmatch(r'ו?[במ]?ריש', match[1]):
                         first_chapters.add(title)
+    if titled is not None and outer_titles and outer_titles != {inner_title}:
+        return ()  # chapter membership cannot choose between contradictory printed works
     if not _chapter_marker(lead) and not explicit_leads:
         return ()
     explicit, unnamed = {}, {}
