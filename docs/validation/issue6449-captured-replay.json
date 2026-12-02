@@ -1,0 +1,718 @@
+{
+  "started": 1796167230.140007,
+  "input_sha256": "4bff763a9bca9a575b8c7258c9921573a4a9ae4da7090d66e70245cecd0cd7de",
+  "engine_sha256": "0194f7301195b1ecb16e9323a9326c3161a0a3d2f6f397b77c20b230bc02e362",
+  "validator_sha256": "8edd08d685210333987d21534d5122900e7961adcb386088a94095c80033cdae",
+  "row": {
+    "content": "<b><b></b><i></i>אמוראי נינהו ואליבא דרבי יוחנן</b> - דההוא דסבר אין מקבלים גרים מן התרמוד לית ליה אליבא דרבי יוחנן שתהא הלכה כסתם משנה א\"נ סבר מן העובדי כוכבים טהורים לבד מתרמוד ומיהו ע\"כ צ\"ל דל\"ל הלכה כסתם משנה דהא קסבר עובד כוכבים ועבד הבא על ישראלית הולד ממזר וסתם מתני' דהאומר (קדושין דף סו:) סברה דהולד כשר דלר\"ע דוקא דאמר אין קידושין תופסין בחייבי לאוין הוא דהוי ממזר מעובד כוכבים ועבד כדמוכח בפרק עשרה יוחסין (קידושין עה: ושם) ומתני' דהאומר סוברת דקידושין תופסין בחייבי לאוין דקתני כל מקום שיש קידושין ויש שם עבירה כגון ממזרת ונתינה לישראל וא\"כ אין ממזר מעובד כוכבים ועבד והא דקתני התם כל מי שאין לה עליו קידושין אבל יש עליה קידושין מעל אחרים הולד ממזר היינו כמו שמפרש התם ואיזו היא כגון הבא על אחת מכל עריות שבתורה ולא מעובד כוכבים ועבד נמי אע\"ג דעובד כוכבים ועבד נמי אין לה עליו קידושין ויש עליה קידושין מעל אחרים וכה\"ג איכא בגמרא ואע\"ג דאיכא סתמא אחרינא לקמן בפרק אלמנה (דף סט:) דסברה דיש ממזר מעובד כוכבים ועבד מ\"מ מאי אולמיה דהך סתמא מהך סתמא דכה\"ג פריך בריש שבועות (דף ד.) ובמרובה (ב\"ק סט:) ובכמה דוכתי והכא דפריך ומי א\"ר יוחנן הכי הוה מצי למיפרך מסתם דמתני' דפרק האומר אלא דניחא ליה למיפרך ממתני' דנדה דאמר רבי יוחנן בהדיא דמקבלים גרים מן התרמוד ולעיל אמר דאין מקבלים ועוד דמתני' דנדה אלימא טפי לאקשויי מינה משום דהתם מוכח דלא באו עליהן עובד כוכבים ועבד דאי באו עליהם אמאי כתמיהן טהורים וליכא למימר משום דסברה דהולד כשר דבתר עובד כוכבים ועבד שדינן ליה דהא משמע דאתיא נמי כרבי יהודה דאיירי ברישא ורבי יהודה על כרחך סבר דעובד כוכבים ועבד הבא על בת ישראל הולד ממזר כדפי' לעיל גבי מה לאלמנה שכן היא עצמה מתחללת:",
+    "context": "תוספות על יבמות, טז:, ב, א",
+    "index": 200,
+    "ner": {
+      "entities": [
+        {
+          "label": "מקור",
+          "parts": [
+            {
+              "label": "כותרת",
+              "range": [
+                0,
+                6
+              ]
+            },
+            {
+              "label": "מספר",
+              "range": [
+                7,
+                13
+              ]
+            }
+          ],
+          "range": [
+            263,
+            276
+          ]
+        },
+        {
+          "label": "מקור",
+          "parts": [
+            {
+              "label": "כותרת",
+              "range": [
+                0,
+                16
+              ]
+            }
+          ],
+          "range": [
+            380,
+            396
+          ]
+        },
+        {
+          "label": "מקור",
+          "parts": [
+            {
+              "label": "שם",
+              "range": [
+                0,
+                3
+              ]
+            }
+          ],
+          "range": [
+            410,
+            413
+          ]
+        },
+        {
+          "label": "מקור",
+          "parts": [
+            {
+              "label": "לקמן-להלן",
+              "range": [
+                0,
+                4
+              ]
+            },
+            {
+              "label": "כותרת",
+              "range": [
+                5,
+                15
+              ]
+            },
+            {
+              "label": "מספר",
+              "range": [
+                17,
+                23
+              ]
+            }
+          ],
+          "range": [
+            845,
+            868
+          ]
+        },
+        {
+          "label": "מקור",
+          "parts": [
+            {
+              "label": "כותרת",
+              "range": [
+                0,
+                11
+              ]
+            },
+            {
+              "label": "מספר",
+              "range": [
+                13,
+                18
+              ]
+            }
+          ],
+          "range": [
+            947,
+            965
+          ]
+        },
+        {
+          "label": "מקור",
+          "parts": [
+            {
+              "label": "כותרת",
+              "range": [
+                0,
+                7
+              ]
+            },
+            {
+              "label": "כותרת",
+              "range": [
+                9,
+                12
+              ]
+            },
+            {
+              "label": "מספר",
+              "range": [
+                13,
+                16
+              ]
+            }
+          ],
+          "range": [
+            967,
+            983
+          ]
+        }
+      ]
+    },
+    "normalized": " אמוראי נינהו ואליבא דרבי יוחנן - דההוא דסבר אין מקבלים גרים מן התרמוד לית ליה אליבא דרבי יוחנן שתהא הלכה כסתם משנה א\"נ סבר מן העובדי כוכבים טהורים לבד מתרמוד ומיהו ע\"כ צ\"ל דל\"ל הלכה כסתם משנה דהא קסבר עובד כוכבים ועבד הבא על ישראלית הולד ממזר וסתם מתני' דהאומר (קדושין דף סו:) סברה דהולד כשר דלר\"ע דוקא דאמר אין קידושין תופסין בחייבי לאוין הוא דהוי ממזר מעובד כוכבים ועבד כדמוכח בפרק עשרה יוחסין (קידושין עה: ושם) ומתני' דהאומר סוברת דקידושין תופסין בחייבי לאוין דקתני כל מקום שיש קידושין ויש שם עבירה כגון ממזרת ונתינה לישראל וא\"כ אין ממזר מעובד כוכבים ועבד והא דקתני התם כל מי שאין לה עליו קידושין אבל יש עליה קידושין מעל אחרים הולד ממזר היינו כמו שמפרש התם ואיזו היא כגון הבא על אחת מכל עריות שבתורה ולא מעובד כוכבים ועבד נמי אע\"ג דעובד כוכבים ועבד נמי אין לה עליו קידושין ויש עליה קידושין מעל אחרים וכה\"ג איכא בגמרא ואע\"ג דאיכא סתמא אחרינא לקמן בפרק אלמנה (דף סט:) דסברה דיש ממזר מעובד כוכבים ועבד מ\"מ מאי אולמיה דהך סתמא מהך סתמא דכה\"ג פריך בריש שבועות (דף ד.) ובמרובה (ב\"ק סט:) ובכמה דוכתי והכא דפריך ומי א\"ר יוחנן הכי הוה מצי למיפרך מסתם דמתני' דפרק האומר אלא דניחא ליה למיפרך ממתני' דנדה דאמר רבי יוחנן בהדיא דמקבלים גרים מן התרמוד ולעיל אמר דאין מקבלים ועוד דמתני' דנדה אלימא טפי לאקשויי מינה משום דהתם מוכח דלא באו עליהן עובד כוכבים ועבד דאי באו עליהם אמאי כתמיהן טהורים וליכא למימר משום דסברה דהולד כשר דבתר עובד כוכבים ועבד שדינן ליה דהא משמע דאתיא נמי כרבי יהודה דאיירי ברישא ורבי יהודה על כרחך סבר דעובד כוכבים ועבד הבא על בת ישראל הולד ממזר כדפי' לעיל גבי מה לאלמנה שכן היא עצמה מתחללת:",
+    "source": "Sefaria",
+    "title": "תוספות על יבמות"
+  },
+  "raw_resolver_documents": [
+    {
+      "entry": "bulk_link",
+      "text": "<b><b></b><i></i>אמוראי נינהו ואליבא דרבי יוחנן</b> - דההוא דסבר אין מקבלים גרים מן התרמוד לית ליה אליבא דרבי יוחנן שתהא הלכה כסתם משנה א\"נ סבר מן העובדי כוכבים טהורים לבד מתרמוד ומיהו ע\"כ צ\"ל דל\"ל הלכה כסתם משנה דהא קסבר עובד כוכבים ועבד הבא על ישראלית הולד ממזר וסתם מתני' דהאומר (קדושין דף סו:) סברה דהולד כשר דלר\"ע דוקא דאמר אין קידושין תופסין בחייבי לאוין הוא דהוי ממזר מעובד כוכבים ועבד כדמוכח בפרק עשרה יוחסין (קידושין עה: ושם) ומתני' דהאומר סוברת דקידושין תופסין בחייבי לאוין דקתני כל מקום שיש קידושין ויש שם עבירה כגון ממזרת ונתינה לישראל וא\"כ אין ממזר מעובד כוכבים ועבד והא דקתני התם כל מי שאין לה עליו קידושין אבל יש עליה קידושין מעל אחרים הולד ממזר היינו כמו שמפרש התם ואיזו היא כגון הבא על אחת מכל עריות שבתורה ולא מעובד כוכבים ועבד נמי אע\"ג דעובד כוכבים ועבד נמי אין לה עליו קידושין ויש עליה קידושין מעל אחרים וכה\"ג איכא בגמרא ואע\"ג דאיכא סתמא אחרינא לקמן בפרק אלמנה (דף סט:) דסברה דיש ממזר מעובד כוכבים ועבד מ\"מ מאי אולמיה דהך סתמא מהך סתמא דכה\"ג פריך בריש שבועות (דף ד.) ובמרובה (ב\"ק סט:) ובכמה דוכתי והכא דפריך ומי א\"ר יוחנן הכי הוה מצי למיפרך מסתם דמתני' דפרק האומר אלא דניחא ליה למיפרך ממתני' דנדה דאמר רבי יוחנן בהדיא דמקבלים גרים מן התרמוד ולעיל אמר דאין מקבלים ועוד דמתני' דנדה אלימא טפי לאקשויי מינה משום דהתם מוכח דלא באו עליהן עובד כוכבים ועבד דאי באו עליהם אמאי כתמיהן טהורים וליכא למימר משום דסברה דהולד כשר דבתר עובד כוכבים ועבד שדינן ליה דהא משמע דאתיא נמי כרבי יהודה דאיירי ברישא ורבי יהודה על כרחך סבר דעובד כוכבים ועבד הבא על בת ישראל הולד ממזר כדפי' לעיל גבי מה לאלמנה שכן היא עצמה מתחללת:",
+      "refs": [
+        {
+          "ambiguous": false,
+          "failed": false,
+          "debug_spans": [
+            {
+              "text": "קדושין דף סו:",
+              "charRange": [
+                283,
+                296
+              ],
+              "failed": false,
+              "ambiguous": false,
+              "type": "citation",
+              "ref": "Kiddushin 66b",
+              "inputRefParts": [
+                "קדושין",
+                "דף סו:"
+              ],
+              "inputRefPartTypes": [
+                "NAMED",
+                "NUMBERED"
+              ],
+              "inputRefPartClasses": [
+                "RawRefPart",
+                "RawRefPart"
+              ],
+              "refPartsToMatch": [
+                "קדושין",
+                "דף סו:"
+              ],
+              "contextRef": null,
+              "contextType": null,
+              "resolvedRefParts": [
+                "קדושין",
+                "דף סו:"
+              ],
+              "resolvedRefPartTypes": [
+                "NAMED",
+                "NUMBERED"
+              ],
+              "resolvedRefPartClasses": [
+                "RawRefPart",
+                "RawRefPart"
+              ]
+            }
+          ]
+        },
+        {
+          "ambiguous": true,
+          "failed": false,
+          "debug_spans": [
+            {
+              "text": "בפרק עשרה יוחסין",
+              "charRange": [
+                400,
+                416
+              ],
+              "failed": false,
+              "ambiguous": true,
+              "type": "citation",
+              "ref": "Kiddushin 69a:12-82b:6",
+              "inputRefParts": [
+                "בפרק עשרה יוחסין"
+              ],
+              "inputRefPartTypes": [
+                "NAMED"
+              ],
+              "inputRefPartClasses": [
+                "RawRefPart"
+              ],
+              "refPartsToMatch": [
+                "בפרק עשרה יוחסין"
+              ],
+              "contextRef": null,
+              "contextType": null,
+              "resolvedRefParts": [
+                "בפרק עשרה יוחסין"
+              ],
+              "resolvedRefPartTypes": [
+                "NAMED"
+              ],
+              "resolvedRefPartClasses": [
+                "RawRefPart"
+              ]
+            },
+            {
+              "text": "בפרק עשרה יוחסין",
+              "charRange": [
+                400,
+                416
+              ],
+              "failed": false,
+              "ambiguous": true,
+              "type": "citation",
+              "ref": "Jerusalem Talmud Kiddushin 4:1:1-12:3",
+              "inputRefParts": [
+                "בפרק עשרה יוחסין"
+              ],
+              "inputRefPartTypes": [
+                "NAMED"
+              ],
+              "inputRefPartClasses": [
+                "RawRefPart"
+              ],
+              "refPartsToMatch": [
+                "בפרק עשרה יוחסין"
+              ],
+              "contextRef": null,
+              "contextType": null,
+              "resolvedRefParts": [
+                "בפרק עשרה יוחסין"
+              ],
+              "resolvedRefPartTypes": [
+                "NAMED"
+              ],
+              "resolvedRefPartClasses": [
+                "RawRefPart"
+              ]
+            }
+          ]
+        },
+        {
+          "ambiguous": true,
+          "failed": false,
+          "debug_spans": [
+            {
+              "text": "ושם",
+              "charRange": [
+                430,
+                433
+              ],
+              "failed": false,
+              "ambiguous": true,
+              "type": "citation",
+              "ref": "Mishnah Kiddushin",
+              "inputRefParts": [
+                "ושם"
+              ],
+              "inputRefPartTypes": [
+                "IBID"
+              ],
+              "inputRefPartClasses": [
+                "RawRefPart"
+              ],
+              "refPartsToMatch": [
+                "ושם"
+              ],
+              "contextRef": "Jerusalem Talmud Kiddushin 4:1:1-12:3",
+              "contextType": "IBID",
+              "resolvedRefParts": [
+                "kiddushin"
+              ],
+              "resolvedRefPartTypes": [
+                "NAMED"
+              ],
+              "resolvedRefPartClasses": [
+                "TermContext"
+              ]
+            },
+            {
+              "text": "ושם",
+              "charRange": [
+                430,
+                433
+              ],
+              "failed": false,
+              "ambiguous": true,
+              "type": "citation",
+              "ref": "Kiddushin",
+              "inputRefParts": [
+                "ושם"
+              ],
+              "inputRefPartTypes": [
+                "IBID"
+              ],
+              "inputRefPartClasses": [
+                "RawRefPart"
+              ],
+              "refPartsToMatch": [
+                "ושם"
+              ],
+              "contextRef": "Jerusalem Talmud Kiddushin 4:1:1-12:3",
+              "contextType": "IBID",
+              "resolvedRefParts": [
+                "kiddushin"
+              ],
+              "resolvedRefPartTypes": [
+                "NAMED"
+              ],
+              "resolvedRefPartClasses": [
+                "TermContext"
+              ]
+            },
+            {
+              "text": "ושם",
+              "charRange": [
+                430,
+                433
+              ],
+              "failed": false,
+              "ambiguous": true,
+              "type": "citation",
+              "ref": "Kiddushin 66b",
+              "inputRefParts": [
+                "ושם"
+              ],
+              "inputRefPartTypes": [
+                "IBID"
+              ],
+              "inputRefPartClasses": [
+                "RawRefPart"
+              ],
+              "refPartsToMatch": [
+                "ושם"
+              ],
+              "contextRef": "Kiddushin 66b",
+              "contextType": "IBID",
+              "resolvedRefParts": [
+                "kiddushin",
+                "SectionContext(AddressTalmud(0), 'Daf', 132)"
+              ],
+              "resolvedRefPartTypes": [
+                "NAMED",
+                "NUMBERED"
+              ],
+              "resolvedRefPartClasses": [
+                "TermContext",
+                "SectionContext"
+              ]
+            },
+            {
+              "text": "ושם",
+              "charRange": [
+                430,
+                433
+              ],
+              "failed": false,
+              "ambiguous": true,
+              "type": "citation",
+              "ref": "Kiddushin 69a",
+              "inputRefParts": [
+                "ושם"
+              ],
+              "inputRefPartTypes": [
+                "IBID"
+              ],
+              "inputRefPartClasses": [
+                "RawRefPart"
+              ],
+              "refPartsToMatch": [
+                "ושם"
+              ],
+              "contextRef": "Kiddushin 69a:12-82b:6",
+              "contextType": "IBID",
+              "resolvedRefParts": [
+                "kiddushin",
+                "SectionContext(AddressTalmud(0), 'Daf', 137)"
+              ],
+              "resolvedRefPartTypes": [
+                "NAMED",
+                "NUMBERED"
+              ],
+              "resolvedRefPartClasses": [
+                "TermContext",
+                "SectionContext"
+              ]
+            },
+            {
+              "text": "ושם",
+              "charRange": [
+                430,
+                433
+              ],
+              "failed": false,
+              "ambiguous": true,
+              "type": "citation",
+              "ref": "Jerusalem Talmud Kiddushin 4:1",
+              "inputRefParts": [
+                "ושם"
+              ],
+              "inputRefPartTypes": [
+                "IBID"
+              ],
+              "inputRefPartClasses": [
+                "RawRefPart"
+              ],
+              "refPartsToMatch": [
+                "ושם"
+              ],
+              "contextRef": "Jerusalem Talmud Kiddushin 4:1:1-12:3",
+              "contextType": "IBID",
+              "resolvedRefParts": [
+                "yerushalmi",
+                "kiddushin",
+                "SectionContext(AddressPerek(0), 'Chapter', 4)",
+                "SectionContext(AddressHalakhah(0), 'Halakhah', 1)"
+              ],
+              "resolvedRefPartTypes": [
+                "NAMED",
+                "NAMED",
+                "NUMBERED",
+                "NUMBERED"
+              ],
+              "resolvedRefPartClasses": [
+                "TermContext",
+                "TermContext",
+                "SectionContext",
+                "SectionContext"
+              ]
+            }
+          ]
+        },
+        {
+          "ambiguous": false,
+          "failed": true,
+          "debug_spans": [
+            {
+              "text": "לקמן בפרק אלמנה (דף סט:",
+              "charRange": [
+                865,
+                888
+              ],
+              "failed": true,
+              "ambiguous": false,
+              "type": "citation",
+              "ref": null,
+              "inputRefParts": [
+                "לקמן",
+                "בפרק אלמנה",
+                "דף סט:"
+              ],
+              "inputRefPartTypes": [
+                "RELATIVE",
+                "NAMED",
+                "NUMBERED"
+              ],
+              "inputRefPartClasses": [
+                "RawRefPart",
+                "RawRefPart",
+                "RawRefPart"
+              ],
+              "refPartsToMatch": [
+                "לקמן",
+                "בפרק אלמנה",
+                "דף סט:"
+              ],
+              "contextRef": "Tosafot on Yevamot 16b:2:1",
+              "contextType": null
+            }
+          ]
+        },
+        {
+          "ambiguous": false,
+          "failed": true,
+          "debug_spans": [
+            {
+              "text": "בריש שבועות (דף ד.",
+              "charRange": [
+                967,
+                985
+              ],
+              "failed": true,
+              "ambiguous": false,
+              "type": "citation",
+              "ref": null,
+              "inputRefParts": [
+                "בריש שבועות",
+                "דף ד."
+              ],
+              "inputRefPartTypes": [
+                "NAMED",
+                "NUMBERED"
+              ],
+              "inputRefPartClasses": [
+                "RawRefPart",
+                "RawRefPart"
+              ],
+              "refPartsToMatch": [
+                "בריש שבועות",
+                "דף ד."
+              ],
+              "contextRef": "Tosafot on Yevamot 16b:2:1",
+              "contextType": null
+            }
+          ]
+        },
+        {
+          "ambiguous": false,
+          "failed": false,
+          "debug_spans": [
+            {
+              "text": "ובמרובה (ב\"ק סט:",
+              "charRange": [
+                987,
+                1003
+              ],
+              "failed": false,
+              "ambiguous": false,
+              "type": "citation",
+              "ref": "Bava Kamma 69b",
+              "inputRefParts": [
+                "ובמרובה",
+                "ב\"ק",
+                "סט:"
+              ],
+              "inputRefPartTypes": [
+                "NAMED",
+                "NAMED",
+                "NUMBERED"
+              ],
+              "inputRefPartClasses": [
+                "RawRefPart",
+                "RawRefPart",
+                "RawRefPart"
+              ],
+              "refPartsToMatch": [
+                "ובמרובה",
+                "ב\"ק",
+                "סט:"
+              ],
+              "contextRef": null,
+              "contextType": null,
+              "resolvedRefParts": [
+                "ב\"ק",
+                "ובמרובה",
+                "סט:"
+              ],
+              "resolvedRefPartTypes": [
+                "NAMED",
+                "NAMED",
+                "NUMBERED"
+              ],
+              "resolvedRefPartClasses": [
+                "RawRefPart",
+                "RawRefPart",
+                "RawRefPart"
+              ]
+            }
+          ]
+        }
+      ],
+      "categories": []
+    }
+  ],
+  "emitted_anchors": [
+    {
+      "record": {
+        "book_key": {
+          "source_name": "Sefaria",
+          "canonical_he_title": "תוספות על יבמות"
+        },
+        "line_index": 200,
+        "line_index_base": 0,
+        "start": 283,
+        "end": 296,
+        "target_ref": "Kiddushin 66b",
+        "source_hash": "ed93c5764f7a28dd"
+      },
+      "anchor": "קדושין דף סו:"
+    },
+    {
+      "record": {
+        "book_key": {
+          "source_name": "Sefaria",
+          "canonical_he_title": "תוספות על יבמות"
+        },
+        "line_index": 200,
+        "line_index_base": 0,
+        "start": 400,
+        "end": 429,
+        "target_ref": "Kiddushin 75b",
+        "source_hash": "ed93c5764f7a28dd"
+      },
+      "anchor": "בפרק עשרה יוחסין (קידושין עה:"
+    },
+    {
+      "record": {
+        "book_key": {
+          "source_name": "Sefaria",
+          "canonical_he_title": "תוספות על יבמות"
+        },
+        "line_index": 200,
+        "line_index_base": 0,
+        "start": 865,
+        "end": 888,
+        "target_ref": "Yevamot 69b",
+        "source_hash": "ed93c5764f7a28dd",
+        "context_ref": "תוספות על יבמות, טז:, ב, א",
+        "relative_direction": "below"
+      },
+      "anchor": "לקמן בפרק אלמנה (דף סט:"
+    },
+    {
+      "record": {
+        "book_key": {
+          "source_name": "Sefaria",
+          "canonical_he_title": "תוספות על יבמות"
+        },
+        "line_index": 200,
+        "line_index_base": 0,
+        "start": 967,
+        "end": 985,
+        "target_ref": "Shevuot 4a",
+        "source_hash": "ed93c5764f7a28dd"
+      },
+      "anchor": "בריש שבועות (דף ד."
+    },
+    {
+      "record": {
+        "book_key": {
+          "source_name": "Sefaria",
+          "canonical_he_title": "תוספות על יבמות"
+        },
+        "line_index": 200,
+        "line_index_base": 0,
+        "start": 987,
+        "end": 1003,
+        "target_ref": "Bava Kamma 69b",
+        "source_hash": "ed93c5764f7a28dd"
+      },
+      "anchor": "ובמרובה (ב\"ק סט:"
+    }
+  ],
+  "scope": "Exactly one captured line; no full-book or live NER replay",
+  "resolver_data": {
+    "index": 6595,
+    "non_unique_terms": 3366,
+    "texts": 11638,
+    "vstate": 6697,
+    "dibur_hamatchils": 1068507,
+    "passage": 14261,
+    "marked_up_text_chunks": 1420191,
+    "topics": 40632,
+    "topic_links": 810391
+  },
+  "completed": true,
+  "words": 283,
+  "emitted_count": 5,
+  "recovery_oracle_sha256": "d9b33b4a4436f81672f00eeb07d360f5014f20acc5408e66705ed5e16144b10b",
+  "existing_anchors_unchanged": true,
+  "captured_resolver_documents_unchanged": true,
+  "mongo_client_closed": true,
+  "boundary": {
+    "denied_endpoints": [],
+    "mongo_connects": 6,
+    "live_http_calls": 0,
+    "health_calls": 0,
+    "bulk_request_count": 1,
+    "single_request_count": 0,
+    "normalized_inputs": [
+      [
+        " אמוראי נינהו ואליבא דרבי יוחנן - דההוא דסבר אין מקבלים גרים מן התרמוד לית ליה אליבא דרבי יוחנן שתהא הלכה כסתם משנה א\"נ סבר מן העובדי כוכבים טהורים לבד מתרמוד ומיהו ע\"כ צ\"ל דל\"ל הלכה כסתם משנה דהא קסבר עובד כוכבים ועבד הבא על ישראלית הולד ממזר וסתם מתני' דהאומר (קדושין דף סו:) סברה דהולד כשר דלר\"ע דוקא דאמר אין קידושין תופסין בחייבי לאוין הוא דהוי ממזר מעובד כוכבים ועבד כדמוכח בפרק עשרה יוחסין (קידושין עה: ושם) ומתני' דהאומר סוברת דקידושין תופסין בחייבי לאוין דקתני כל מקום שיש קידושין ויש שם עבירה כגון ממזרת ונתינה לישראל וא\"כ אין ממזר מעובד כוכבים ועבד והא דקתני התם כל מי שאין לה עליו קידושין אבל יש עליה קידושין מעל אחרים הולד ממזר היינו כמו שמפרש התם ואיזו היא כגון הבא על אחת מכל עריות שבתורה ולא מעובד כוכבים ועבד נמי אע\"ג דעובד כוכבים ועבד נמי אין לה עליו קידושין ויש עליה קידושין מעל אחרים וכה\"ג איכא בגמרא ואע\"ג דאיכא סתמא אחרינא לקמן בפרק אלמנה (דף סט:) דסברה דיש ממזר מעובד כוכבים ועבד מ\"מ מאי אולמיה דהך סתמא מהך סתמא דכה\"ג פריך בריש שבועות (דף ד.) ובמרובה (ב\"ק סט:) ובכמה דוכתי והכא דפריך ומי א\"ר יוחנן הכי הוה מצי למיפרך מסתם דמתני' דפרק האומר אלא דניחא ליה למיפרך ממתני' דנדה דאמר רבי יוחנן בהדיא דמקבלים גרים מן התרמוד ולעיל אמר דאין מקבלים ועוד דמתני' דנדה אלימא טפי לאקשויי מינה משום דהתם מוכח דלא באו עליהן עובד כוכבים ועבד דאי באו עליהם אמאי כתמיהן טהורים וליכא למימר משום דסברה דהולד כשר דבתר עובד כוכבים ועבד שדינן ליה דהא משמע דאתיא נמי כרבי יהודה דאיירי ברישא ורבי יהודה על כרחך סבר דעובד כוכבים ועבד הבא על בת ישראל הולד ממזר כדפי' לעיל גבי מה לאלמנה שכן היא עצמה מתחללת:"
+      ]
+    ],
+    "unknown_inputs": []
+  },
+  "finished": 1796167237.459541
+}
