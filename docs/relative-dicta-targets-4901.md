@@ -18,6 +18,12 @@ commentary attribution resolves to its named Sefaria work. A neutral Gemara
 quotation retains the base-work target. A local heading never seeds a Gemara ibid
 antecedent.
 
+Named commentary ownership does not prove the tractate. Before recovering a
+non-Sefaria relative citation, the producer also checks the governing clause for
+foreign tractates, foreign commentaries and explicitly governed unknown writers.
+For example, `בגיטין כתבו התוספ' לעיל (ח:)` in a Yevamot commentary must not become
+`Tosafot on Yevamot 8b`. A new punctuation-delimited clause ends that scope.
+
 Schema version 1 keeps its existing fields and adds a versioned `target_ref`
 namespace:
 
