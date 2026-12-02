@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "issue": "Otzaria/otzaria#6449",
+  "prepared_at": "2026-12-01T23:28:42.169670+00:00",
+  "source_base": "f3964b5fe32cda6a10d86ee2f6c186da169b9a6c",
+  "resolver_baseline": "ffa03130a18ac6da6f054cba279f3279649ecbbf",
+  "source_sha256": {
+    "src/link_books.py": "0194f7301195b1ecb16e9323a9326c3161a0a3d2f6f397b77c20b230bc02e362",
+    "tests/test_reported_chapter_citations.py": "beece608f4786294a4553a74b6a621e69604d621be8ff0eb9eb77c9041e95b2d"
+  },
+  "fingerprint": {
+    "from": "dump=44e55916743983b8;engine_src=49620d5611111fac;gpu-server=d9da16119e9c0de64224d7b187cd999b2ead4bad;he_ref_ner=37ff5191562e8655;he_subref_ner=4480a8acec08bae0;python_runtime=d4dc6ca766526322;sefaria=59291d9f8754de0062711bc1cd49214b0e618fc5;sefaria_patch=5eeed603b3102c66;policy=drop;bavli=0",
+    "to": "dump=44e55916743983b8;engine_src=73870084481f2a3a;gpu-server=d9da16119e9c0de64224d7b187cd999b2ead4bad;he_ref_ner=37ff5191562e8655;he_subref_ner=4480a8acec08bae0;python_runtime=d4dc6ca766526322;sefaria=59291d9f8754de0062711bc1cd49214b0e618fc5;sefaria_patch=5eeed603b3102c66;policy=drop;bavli=0",
+    "engine_src": "73870084481f2a3a",
+    "sefaria_patch": "5eeed603b3102c66",
+    "full_relink_required": true,
+    "output_neutral": false
+  },
+  "units": {
+    "engine_sha256": "0194f7301195b1ecb16e9323a9326c3161a0a3d2f6f397b77c20b230bc02e362",
+    "new_fixture_methods": [
+      "test_reported_adjacent_titled_amud_uses_the_printed_address",
+      "test_reported_relative_short_chapter_retains_direction_and_scope_proof",
+      "test_adjacent_foreign_work_still_blocks_a_native_predicate",
+      "test_short_chapter_preserves_existing_base_and_commentary_candidates",
+      "test_nominal_quotation_is_scoped_by_another_chapters_actual_address",
+      "test_nominal_quotation_keeps_foreign_writer_negation_and_scope_guards",
+      "test_nominal_discourse_cannot_hide_a_named_or_partial_work_alias",
+      "test_reported_opening_tractate_requires_first_chapter_membership",
+      "test_short_chapter_ambiguity_is_not_resolved_by_the_daf",
+      "test_short_chapter_rejects_wrong_direction_range_and_source_work",
+      "test_short_chapter_cannot_override_a_foreign_candidate",
+      "test_chapter_proof_does_not_remove_writer_or_dh_guards",
+      "test_opening_locator_rejects_later_chapter_unknown_work_and_end_locator",
+      "test_opening_locator_keeps_attribution_and_following_qualifier",
+      "test_adjacent_parenthesis_must_be_immediate_bounded_and_fully_explicit",
+      "test_adjacent_address_must_belong_to_the_named_chapter",
+      "test_adjacent_address_keeps_writer_and_following_dh_guards",
+      "test_an_existing_entity_owns_its_address_and_is_not_duplicated",
+      "test_adjacent_recovery_stops_before_ibid_and_preserves_its_entity",
+      "test_five_targets_keep_two_existing_anchors_and_utf16_source_hash"
+    ],
+    "pass": 266,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "unique_test_ids": 266,
+    "result_sha256": "c4bac9cdd7ea6d51361080e6d504267ac8d282e4b3871ddcf14e20b041d4fd67",
+    "manifest_sha256": "94c59c2f4e57a52ceb70f55c51f4511719bdfc37563b38ac786f6d27675de094",
+    "audit_sha256": "61d50673454d7624793e39483e921bf46aabe4cc49027e59e9e536ad4203cea0",
+    "baseline_red": {
+      "cases": 10,
+      "expected_failures": 3,
+      "controls": 7,
+      "result_sha256": "9161ede3686eadf595c8c5aa1ecbf546ab961bd0a7173a4ba74d56e43371c635",
+      "scope": "Historical baseline proof; not rerun in the passing candidate-only gate"
+    }
+  },
+  "captured_replay": {
+    "path": "docs/validation/issue6449-captured-replay.json",
+    "sha256": "fa2506018af269492a38d1a0125ca44e73195c366c2782c286091dc889a13228",
+    "manifest_sha256": "d3971314dde3e3ea1f20aabcf91da6208b81e89734b27a1916cb1fb98ba939d5",
+    "mongo_manifest_sha256": "fbb54bb5a999ebda977eae65ed0e45fd33b683c9718177e8d8a56bb0fff3da7b",
+    "scope": "Exactly one captured line; no full-book or live NER replay",
+    "started": "2026-12-01T23:20:26.771609+00:00",
+    "finished": "2026-12-01T23:20:40.995242+00:00",
+    "input_sha256": "4bff763a9bca9a575b8c7258c9921573a4a9ae4da7090d66e70245cecd0cd7de",
+    "validator_sha256": "8edd08d685210333987d21534d5122900e7961adcb386088a94095c80033cdae",
+    "targets": [
+      "Kiddushin 66b",
+      "Kiddushin 75b",
+      "Yevamot 69b",
+      "Shevuot 4a",
+      "Bava Kamma 69b"
+    ],
+    "new_targets": [
+      "Kiddushin 75b",
+      "Yevamot 69b",
+      "Shevuot 4a"
+    ],
+    "existing_targets": [
+      "Kiddushin 66b",
+      "Bava Kamma 69b"
+    ],
+    "existing_records_unchanged": true,
+    "captured_resolver_documents_unchanged": true,
+    "bulk_captured_calls": 1,
+    "single_calls": 0,
+    "live_http_calls": 0,
+    "health_calls": 0,
+    "unknown_inputs": [],
+    "source_restored": true,
+    "owned_groups_empty": true,
+    "signals": []
+  },
+  "limits": [
+    "One exact source line, not a full-book or full-corpus relink",
+    "Captured NER responses; the model was not run again",
+    "Public released library data is unchanged until a full producer relink and library import",
+    "PR20 integration remains a plan with no joint-runtime claim",
+    "Earlier failed runs and corrected synthetic oracle evidence were retained; they are not counted as current passing proof"
+  ]
+}
