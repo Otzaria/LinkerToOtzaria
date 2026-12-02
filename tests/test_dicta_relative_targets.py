@@ -136,6 +136,21 @@ class DictaRelativeTargetsTest(unittest.TestCase):
         self.named_titles['לענ"ד'] = Ref('Rosh on Yevamot')
         self.assertEqual(self.run_line('לענ"ד כתבתי לעיל (ח:)', ['לעיל (ח:)'], ['Yevamot 8b']), [])
 
+    def test_named_commentary_cannot_erase_a_foreign_work_in_the_clause(self):
+        for prefix in ('בגיטין כתבו התוספ\' ', 'כתב הרא"ש כמו שכתבו התוספ\' ',
+                       'בספר אב"ג כתבו התוספ\' ', 'הרב אב"ג כתבו התוספ\' '):
+            for failed in (False, True):
+                with self.subTest(prefix=prefix, failed=failed):
+                    self.assertEqual(self.run_line(prefix + 'לעיל (ח:)', ['לעיל (ח:)'],
+                                                   ['Yevamot 8b'], failed=failed), [])
+
+    def test_named_commentary_accepts_its_own_tractate_and_stops_at_a_clause_boundary(self):
+        self.named_titles['ביבמות'] = Ref('Yevamot')
+        for prefix in ('ביבמות כתבו התוספ\' ', 'בגיטין אמרו כך; כתבו התוספ\' '):
+            with self.subTest(prefix=prefix):
+                rows = self.run_line(prefix + 'לעיל (ח:)', ['לעיל (ח:)'], ['Yevamot 8b'])
+                self.assertEqual([row['target_ref'] for row in rows], ['Tosafot on Yevamot 8b'])
+
     def test_a_local_self_reference_does_not_seed_a_gemara_ibid_antecedent(self):
         history = lb.IbidContext()
         history.resolve = lambda _linker, invoke: invoke()

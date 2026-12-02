@@ -2434,7 +2434,8 @@ def process_batch(
                                 continue
                         elif attribution == 'other':
                             named = named_commentary_citation_ref(ref, content, start, end, context_ref_factory)
-                            if named is None:
+                            if named is None or not named_relative_scope_is_clear(
+                                    linker, content, start, ref, named):
                                 continue  # never replace an unproved writer with Gemara
                             ref = named
                         elif attribution or not relative_clause_is_clear(
@@ -4451,6 +4452,49 @@ def named_commentary_citation_ref(target, content, start, end, ref_factory):
     return commentary if (commentary is not None
         and _commented_tractates(commentary, ref_factory) == [target.index.title]
         and target_has_text(commentary)) else None
+
+
+def named_relative_scope_is_clear(linker, content, start, base, commentary):
+    """A named writer proves ownership, not the relative citation's tractate.
+
+    Keep foreign work locators in the governing clause even when the nearest
+    predicate names the expected commentary. Ordinary prose and sage acronyms
+    need not become Gemara quotation predicates to cite a named commentary.
+    """
+    from sefaria.model.linker.ref_part import LEAF_TRIE_ENTRY
+
+    prefix = _QUOTE_HTML_TAG_RE.sub(' ', content[:start])
+    words = _attribution_tokens(' '.join(clause_before(prefix, len(prefix))))
+    if len(words) > 512:
+        return False
+    trie = linker._ref_resolver.get_ref_part_title_trie()
+    allowed = {base.index.title, 'Mishnah ' + base.index.title, commentary.index.title}
+    for i, word in enumerate(words):
+        if word in ('ספר', 'בספר', 'חידושי', 'בחידושי'):
+            return False
+        known_writer = False
+        for size in (1, 2, 3):
+            if i + size > len(words):
+                break
+            node, _ = trie.get_continuations(' '.join(words[i:i + size]), allow_partial=False)
+            if node is None or LEAF_TRIE_ENTRY not in node:
+                continue
+            for entry in node[LEAF_TRIE_ENTRY]:
+                try:
+                    named = entry.ref()
+                except Exception:
+                    continue
+                if (getattr(named.index, 'dependence', None)
+                        or getattr(named.index, 'base_text_titles', None)
+                        or _top_category(named.index) in ('Talmud', 'Mishnah', 'Tosefta')):
+                    if named.index.title not in allowed:
+                        return False
+                    known_writer = True
+        if (not known_writer and i and re.search(r'[א-ת]["\'][א-ת]', word)
+                and re.fullmatch(r'ו?(?:עיין|ראה|כתב|פירש|הרב|הגאון|רבנו|רבינו)', words[i - 1])
+                and not _EXTERNAL_ATTRIBUTION_RE.fullmatch(word)):
+            return False
+    return True
 
 
 def attributed_address_parts(anchor, tractate, ref_factory, *, verified_target=None):
