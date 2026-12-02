@@ -1,0 +1,1762 @@
+{
+  "review_date": "2026-12-02",
+  "main": "f3964b5fe32cda6a10d86ee2f6c186da169b9a6c",
+  "original_pr20": "46e4e482e1242661522f8d3dfbc41f9e59cf2de1",
+  "original_pr21": "d49d528166d0ef710332484bac72fa0780e2a17a",
+  "fixed_pr20": "27b2cf6",
+  "fixed_pr21": "a1555cd",
+  "combined_code_commit": "00bb78a",
+  "engine_fingerprints": {
+    "pr20": "f936ba025bc04b14",
+    "pr21": "47252adc460a73d9",
+    "combined": "0c959ba3602ed21f"
+  },
+  "unit_tests": {
+    "pr20": {
+      "run": 878,
+      "passed": 865,
+      "skipped": 13
+    },
+    "pr21": {
+      "run": 885,
+      "passed": 872,
+      "skipped": 13
+    },
+    "combined": {
+      "run": 900,
+      "passed": 887,
+      "skipped": 13
+    }
+  },
+  "consumer": {
+    "pr": 171,
+    "commit": "19efa7e4907c4dc48249f76e542d7c688f4d7c6c",
+    "jvm_tests": 76,
+    "failures": 0,
+    "shared_fixture_sha256": "62849e1b9d313c3835ae6bed29de20111a0afc021c91eb6e49724063224dfa5b"
+  },
+  "captured_four_book_replay": {
+    "fixture_sha256": "4bff763a9bca9a575b8c7258c9921573a4a9ae4da7090d66e70245cecd0cd7de",
+    "rows": 4465,
+    "eligible_lines": 3878,
+    "main_records": 2316,
+    "pr20_records": 2316,
+    "pr21_records": 2352,
+    "combined_records": 2352,
+    "pr20_equal_to_main_bytes": true,
+    "combined_equal_to_pr21_bytes": true,
+    "unchanged_records": 2311,
+    "additional_citations": 36,
+    "expanded_anchors": 3,
+    "ownership_corrections": 2,
+    "missing_without_replacement": 0,
+    "differences": [
+      {
+        "key": [
+          "Sefaria",
+          "ר\"ן על גיטין",
+          281,
+          512,
+          536
+        ],
+        "context": "ר\"ן על גיטין, יא:, ה",
+        "anchor": "ביבמות בפרק כיצד (דף כה.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "ר\"ן על גיטין",
+            "source_name": "Sefaria"
+          },
+          "end": 536,
+          "line_index": 281,
+          "line_index_base": 0,
+          "source_hash": "cff9b026db3273c8",
+          "start": 512,
+          "target_ref": "Yevamot 25a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "ר\"ש משאנץ על משנה טהרות",
+          68,
+          232,
+          256
+        ],
+        "context": "ר\"ש משאנץ על משנה טהרות, ב, ג, ב",
+        "anchor": "בריש תמורה <small>(דף ד.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "ר\"ש משאנץ על משנה טהרות",
+            "source_name": "Sefaria"
+          },
+          "end": 256,
+          "line_index": 68,
+          "line_index_base": 0,
+          "source_hash": "d68e84c4eaa0fe71",
+          "start": 232,
+          "target_ref": "Temurah 4a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "ר\"ש משאנץ על משנה טהרות",
+          136,
+          1376,
+          1403
+        ],
+        "context": "ר\"ש משאנץ על משנה טהרות, ד, ו, א",
+        "anchor": "בריש מסכת נדה <small>(דף ב.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "ר\"ש משאנץ על משנה טהרות",
+            "source_name": "Sefaria"
+          },
+          "end": 1403,
+          "line_index": 136,
+          "line_index_base": 0,
+          "source_hash": "1e491c7a6e4aec01",
+          "start": 1376,
+          "target_ref": "Niddah 2a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "ר\"ש משאנץ על משנה טהרות",
+          143,
+          636,
+          661
+        ],
+        "context": "ר\"ש משאנץ על משנה טהרות, ד, ז, ו",
+        "anchor": "בפסחים פ״ק <small>(דף יז.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "ר\"ש משאנץ על משנה טהרות",
+            "source_name": "Sefaria"
+          },
+          "end": 661,
+          "line_index": 143,
+          "line_index_base": 0,
+          "source_hash": "1102d481372ff147",
+          "start": 636,
+          "target_ref": "Pesachim 17a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          12,
+          185,
+          202
+        ],
+        "context": "תוספות על יבמות, ב:, יב, א",
+        "anchor": "לקמן בפ\"ב (דף כב:",
+        "before": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, ב:, יב, א",
+          "end": 202,
+          "line_index": 12,
+          "line_index_base": 0,
+          "relative_direction": "below",
+          "source_hash": "c23c9b86cf3ebf68",
+          "start": 185,
+          "target_ref": "Tosafot on Yevamot 22b"
+        },
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, ב:, יב, א",
+          "end": 202,
+          "line_index": 12,
+          "line_index_base": 0,
+          "relative_direction": "below",
+          "source_hash": "c23c9b86cf3ebf68",
+          "start": 185,
+          "target_ref": "Yevamot 22b"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          49,
+          327,
+          350
+        ],
+        "context": "תוספות על יבמות, ה., ז, א",
+        "anchor": "בפרק אלו מציאות (ב״מ ל.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 350,
+          "line_index": 49,
+          "line_index_base": 0,
+          "source_hash": "77e4acbba419dd1d",
+          "start": 327,
+          "target_ref": "Bava Metzia 30a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          95,
+          265,
+          288
+        ],
+        "context": "תוספות על יבמות, ח:, יד, ב",
+        "anchor": "לקמן בפרק אלמנה (דף סח:",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, ח:, יד, ב",
+          "end": 288,
+          "line_index": 95,
+          "line_index_base": 0,
+          "relative_direction": "below",
+          "source_hash": "b6696b698bb7b534",
+          "start": 265,
+          "target_ref": "Yevamot 68b"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          113,
+          370,
+          399
+        ],
+        "context": "תוספות על יבמות, י., ט, א",
+        "anchor": "בפרק ד' מיתות (סנהדרין דף נג.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 399,
+          "line_index": 113,
+          "line_index_base": 0,
+          "source_hash": "9f2d0df281383e8f",
+          "start": 370,
+          "target_ref": "Sanhedrin 53a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          120,
+          106,
+          129
+        ],
+        "context": "תוספות על יבמות, יא., ה, א",
+        "anchor": "בפרק ד' נדרים (נדרים ל:",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 129,
+          "line_index": 120,
+          "line_index_base": 0,
+          "source_hash": "5c5db04a02cd324a",
+          "start": 106,
+          "target_ref": "Nedarim 30b"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          148,
+          685,
+          708
+        ],
+        "context": "תוספות על יבמות, יב:, ט, ב",
+        "anchor": "בפ' בא סימן (נדה דף נב.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 708,
+          "line_index": 148,
+          "line_index_base": 0,
+          "source_hash": "208e9b29a89c8450",
+          "start": 685,
+          "target_ref": "Niddah 52a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          197,
+          82,
+          99
+        ],
+        "context": "תוספות על יבמות, טז., יז, ב",
+        "anchor": "בריש גיטין (דף ב.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 99,
+          "line_index": 197,
+          "line_index_base": 0,
+          "source_hash": "37849867c65c929e",
+          "start": 82,
+          "target_ref": "Gittin 2a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          200,
+          400,
+          429
+        ],
+        "context": "תוספות על יבמות, טז:, ב, א",
+        "anchor": "בפרק עשרה יוחסין (קידושין עה:",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 429,
+          "line_index": 200,
+          "line_index_base": 0,
+          "source_hash": "ed93c5764f7a28dd",
+          "start": 400,
+          "target_ref": "Kiddushin 75b"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          200,
+          865,
+          888
+        ],
+        "context": "תוספות על יבמות, טז:, ב, א",
+        "anchor": "לקמן בפרק אלמנה (דף סט:",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, טז:, ב, א",
+          "end": 888,
+          "line_index": 200,
+          "line_index_base": 0,
+          "relative_direction": "below",
+          "source_hash": "ed93c5764f7a28dd",
+          "start": 865,
+          "target_ref": "Yevamot 69b"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          200,
+          967,
+          985
+        ],
+        "context": "תוספות על יבמות, טז:, ב, א",
+        "anchor": "בריש שבועות (דף ד.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 985,
+          "line_index": 200,
+          "line_index_base": 0,
+          "source_hash": "ed93c5764f7a28dd",
+          "start": 967,
+          "target_ref": "Shevuot 4a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          204,
+          203,
+          220
+        ],
+        "context": "תוספות על יבמות, טז:, ט, א",
+        "anchor": "לקמן בפ\"ב (ד' כב.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, טז:, ט, א",
+          "end": 220,
+          "line_index": 204,
+          "line_index_base": 0,
+          "relative_direction": "below",
+          "source_hash": "0e1b437f1c4f99b0",
+          "start": 203,
+          "target_ref": "Yevamot 22a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          225,
+          237,
+          253
+        ],
+        "context": "תוספות על יבמות, יח:, א, א",
+        "anchor": "בהחולץ (לקמן מא.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, יח:, א, א",
+          "end": 253,
+          "line_index": 225,
+          "line_index_base": 0,
+          "relative_direction": "below",
+          "source_hash": "5e03df5a046651ed",
+          "start": 237,
+          "target_ref": "Yevamot 41a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          272,
+          252,
+          270
+        ],
+        "context": "תוספות על יבמות, כב:, ו, ב",
+        "anchor": "בריש קדושין (דף ד.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 270,
+          "line_index": 272,
+          "line_index_base": 0,
+          "source_hash": "1be0eabdfd0ee93d",
+          "start": 252,
+          "target_ref": "Kiddushin 4a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          312,
+          239,
+          263
+        ],
+        "context": "תוספות על יבמות, כה:, יב, א",
+        "anchor": "בסוף התקבל (גיטין דף סז.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 263,
+          "line_index": 312,
+          "line_index_base": 0,
+          "source_hash": "f5cf8cefd1fd9f42",
+          "start": 239,
+          "target_ref": "Gittin 67a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          312,
+          251,
+          263
+        ],
+        "context": "תוספות על יבמות, כה:, יב, א",
+        "anchor": "גיטין דף סז.",
+        "before": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 263,
+          "line_index": 312,
+          "line_index_base": 0,
+          "source_hash": "f5cf8cefd1fd9f42",
+          "start": 251,
+          "target_ref": "Gittin 67a"
+        },
+        "after": null
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          354,
+          299,
+          316
+        ],
+        "context": "תוספות על יבמות, כט., ה, א",
+        "anchor": "דלעיל פ\"ב (דף יח.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, כט., ה, א",
+          "end": 316,
+          "line_index": 354,
+          "line_index_base": 0,
+          "relative_direction": "above",
+          "source_hash": "84cd31b795f5dd73",
+          "start": 299,
+          "target_ref": "Yevamot 18a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          356,
+          182,
+          203
+        ],
+        "context": "תוספות על יבמות, כט., ז, א",
+        "anchor": "לעיל בריש פ\"ב (דף יח.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, כט., ז, א",
+          "end": 203,
+          "line_index": 356,
+          "line_index_base": 0,
+          "relative_direction": "above",
+          "source_hash": "383f2d7b96fba6fb",
+          "start": 182,
+          "target_ref": "Yevamot 18a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          409,
+          480,
+          497
+        ],
+        "context": "תוספות על יבמות, לג., ג, א",
+        "anchor": "בריש מעילה (ד' ה.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 497,
+          "line_index": 409,
+          "line_index_base": 0,
+          "source_hash": "cc0a827dd6f49fd5",
+          "start": 480,
+          "target_ref": "Meilah 5a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          547,
+          2221,
+          2239
+        ],
+        "context": "תוספות על יבמות, מג:, יב, א",
+        "anchor": "בריש כתובות (דף ד.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 2239,
+          "line_index": 547,
+          "line_index_base": 0,
+          "source_hash": "c5cdcaa56482675f",
+          "start": 2221,
+          "target_ref": "Ketubot 4a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          559,
+          149,
+          173
+        ],
+        "context": "תוספות על יבמות, מד:, ה, א",
+        "anchor": "דלקמן בפרק אלמנה (דף סט.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, מד:, ה, א",
+          "end": 173,
+          "line_index": 559,
+          "line_index_base": 0,
+          "relative_direction": "below",
+          "source_hash": "f274cfbc681d9230",
+          "start": 149,
+          "target_ref": "Yevamot 69a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          560,
+          291,
+          313
+        ],
+        "context": "תוספות על יבמות, מד:, טו, א",
+        "anchor": "לקמן בפ' אלמנה (דף סח:",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, מד:, טו, א",
+          "end": 313,
+          "line_index": 560,
+          "line_index_base": 0,
+          "relative_direction": "below",
+          "source_hash": "740d5ff10127ae31",
+          "start": 291,
+          "target_ref": "Yevamot 68b"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          572,
+          111,
+          130
+        ],
+        "context": "תוספות על יבמות, מה:, יג, א",
+        "anchor": "בריש סנהדרין (דף ג.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 130,
+          "line_index": 572,
+          "line_index_base": 0,
+          "source_hash": "15c3d96370493fcd",
+          "start": 111,
+          "target_ref": "Sanhedrin 3a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          655,
+          305,
+          324
+        ],
+        "context": "תוספות על יבמות, נב., ד, א",
+        "anchor": "בריש קידושין (דף ב.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 324,
+          "line_index": 655,
+          "line_index_base": 0,
+          "source_hash": "9e78af5a014cad08",
+          "start": 305,
+          "target_ref": "Kiddushin 2a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          728,
+          2350,
+          2369
+        ],
+        "context": "תוספות על יבמות, נז:, א, א",
+        "anchor": "בריש קידושין (דף ג.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 2369,
+          "line_index": 728,
+          "line_index_base": 0,
+          "source_hash": "1fd76d0b7d9246ae",
+          "start": 2350,
+          "target_ref": "Kiddushin 3a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          730,
+          1576,
+          1605
+        ],
+        "context": "תוספות על יבמות, נז:, ג, א",
+        "anchor": "בפרק ד' מיתות (סנהדרין דף נה:",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 1605,
+          "line_index": 730,
+          "line_index_base": 0,
+          "source_hash": "ff3350e3de3e92ec",
+          "start": 1576,
+          "target_ref": "Sanhedrin 55b"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          799,
+          130,
+          153
+        ],
+        "context": "תוספות על יבמות, סב:, יט, א",
+        "anchor": "לקמן בפרק אלמנה (דף סח.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, סב:, יט, א",
+          "end": 153,
+          "line_index": 799,
+          "line_index_base": 0,
+          "relative_direction": "below",
+          "source_hash": "4be3545f60d36665",
+          "start": 130,
+          "target_ref": "Yevamot 68a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          841,
+          125,
+          154
+        ],
+        "context": "תוספות על יבמות, סו:, ד, א",
+        "anchor": "בריש המפקיד (בבא מציעא דף לו.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 154,
+          "line_index": 841,
+          "line_index_base": 0,
+          "source_hash": "d24429a12a276602",
+          "start": 125,
+          "target_ref": "Bava Metzia 36a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          841,
+          138,
+          154
+        ],
+        "context": "תוספות על יבמות, סו:, ד, א",
+        "anchor": "בבא מציעא דף לו.",
+        "before": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 154,
+          "line_index": 841,
+          "line_index_base": 0,
+          "source_hash": "d24429a12a276602",
+          "start": 138,
+          "target_ref": "Bava Metzia 36a"
+        },
+        "after": null
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          857,
+          675,
+          694
+        ],
+        "context": "תוספות על יבמות, סז:, יד, א",
+        "anchor": "בהחולץ (לעיל דף מא:",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, סז:, יד, א",
+          "end": 694,
+          "line_index": 857,
+          "line_index_base": 0,
+          "relative_direction": "above",
+          "source_hash": "7151c2e837b87942",
+          "start": 675,
+          "target_ref": "Yevamot 41b"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          871,
+          514,
+          542
+        ],
+        "context": "תוספות על יבמות, סט., ו, א",
+        "anchor": "בפרק עשרה יוחסין (קדושין עה:",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 542,
+          "line_index": 871,
+          "line_index_base": 0,
+          "source_hash": "33c49f060bbedebc",
+          "start": 514,
+          "target_ref": "Kiddushin 75b"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          968,
+          338,
+          355
+        ],
+        "context": "תוספות על יבמות, עד:, טז, א",
+        "anchor": "בריש ברכות (דף ב.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 355,
+          "line_index": 968,
+          "line_index_base": 0,
+          "source_hash": "3ec8907d167b1979",
+          "start": 338,
+          "target_ref": "Berakhot 2a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          1100,
+          299,
+          318
+        ],
+        "context": "תוספות על יבמות, פה:, ח, א",
+        "anchor": "בהחולץ (לעיל דף מט.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, פה:, ח, א",
+          "end": 318,
+          "line_index": 1100,
+          "line_index_base": 0,
+          "relative_direction": "above",
+          "source_hash": "4554c75c72285ed4",
+          "start": 299,
+          "target_ref": "Yevamot 49a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          1186,
+          946,
+          966
+        ],
+        "context": "תוספות על יבמות, צב., יז, א",
+        "anchor": "לעיל סוף פ\"ק (דף טו:",
+        "before": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, צב., יז, א",
+          "end": 966,
+          "line_index": 1186,
+          "line_index_base": 0,
+          "relative_direction": "above",
+          "source_hash": "c202b6eacb6033db",
+          "start": 946,
+          "target_ref": "Tosafot on Yevamot 15b"
+        },
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, צב., יז, א",
+          "end": 966,
+          "line_index": 1186,
+          "line_index_base": 0,
+          "relative_direction": "above",
+          "source_hash": "c202b6eacb6033db",
+          "start": 946,
+          "target_ref": "Yevamot 15b"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          1290,
+          64,
+          85
+        ],
+        "context": "תוספות על יבמות, קא., טו, א",
+        "anchor": "ובפ' בא סימן (נדה מט:",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 85,
+          "line_index": 1290,
+          "line_index_base": 0,
+          "source_hash": "be953c448ad7b71e",
+          "start": 64,
+          "target_ref": "Niddah 49b"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          1363,
+          840,
+          866
+        ],
+        "context": "תוספות על יבמות, קז., ה, א",
+        "anchor": "לעיל בס\"פ האשה רבה (דף צה:",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "context_ref": "תוספות על יבמות, קז., ה, א",
+          "end": 866,
+          "line_index": 1363,
+          "line_index_base": 0,
+          "relative_direction": "above",
+          "source_hash": "dc36f3373ce51fe0",
+          "start": 840,
+          "target_ref": "Yevamot 95b"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          1365,
+          276,
+          302
+        ],
+        "context": "תוספות על יבמות, קז., י, א",
+        "anchor": "בכתובות בס\"פ אלמנה (דף קא.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 302,
+          "line_index": 1365,
+          "line_index_base": 0,
+          "source_hash": "202277e6516a1e23",
+          "start": 276,
+          "target_ref": "Ketubot 101a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          1397,
+          193,
+          213
+        ],
+        "context": "תוספות על יבמות, קט:, יג, א",
+        "anchor": "בפ' בא סימן (נדה נב.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 213,
+          "line_index": 1397,
+          "line_index_base": 0,
+          "source_hash": "35eb85a18b3455e0",
+          "start": 193,
+          "target_ref": "Niddah 52a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          1417,
+          174,
+          203
+        ],
+        "context": "תוספות על יבמות, קיא:, יב, א",
+        "anchor": "בנדרים בפ' נערה (נדרים דף עד.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 203,
+          "line_index": 1417,
+          "line_index_base": 0,
+          "source_hash": "deead38cae52faf0",
+          "start": 174,
+          "target_ref": "Nedarim 74a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          1474,
+          62,
+          83
+        ],
+        "context": "תוספות על יבמות, קטז., א, א",
+        "anchor": "בפ' גט פשוט (ב\"ב קעג.",
+        "before": null,
+        "after": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 83,
+          "line_index": 1474,
+          "line_index_base": 0,
+          "source_hash": "4904147fa3fbdaec",
+          "start": 62,
+          "target_ref": "Bava Batra 173a"
+        }
+      },
+      {
+        "key": [
+          "Sefaria",
+          "תוספות על יבמות",
+          1474,
+          75,
+          83
+        ],
+        "context": "תוספות על יבמות, קטז., א, א",
+        "anchor": "ב\"ב קעג.",
+        "before": {
+          "book_key": {
+            "canonical_he_title": "תוספות על יבמות",
+            "source_name": "Sefaria"
+          },
+          "end": 83,
+          "line_index": 1474,
+          "line_index_base": 0,
+          "source_hash": "4904147fa3fbdaec",
+          "start": 75,
+          "target_ref": "Bava Batra 173a"
+        },
+        "after": null
+      }
+    ],
+    "engine_sha256": {
+      "main": "d2d8547f7685832418baee273a4c31000d61ce417512140ea3274a5b214c01b5",
+      "pr20": "2e1164920a16e686249258939ebc4ae43e266ddff6d8db21470e640b1ee5988e",
+      "pr21": "9ca5ba9a34c6cfdd8b43315e586d1db11f98e3dd2407467a870de77f57ae720d",
+      "combined": "eabded7b918a85405e4f5e9320b714aa5f6c414c44b7f3f7b0b6912c59603e7a"
+    }
+  },
+  "historical_regressions": {
+    "cases": 234,
+    "baseline_expected_mismatches": 0,
+    "candidate_exact_historical_expected_mismatches": 5,
+    "expected_mismatch_classification": {
+      "expanded_anchor_same_target": 2,
+      "corrected_self_target_to_own_book": 2,
+      "rejected_ambiguous_writer_as_gemara": 1
+    },
+    "forbidden_targets": 0,
+    "main_records": 606,
+    "combined_records": 613,
+    "additional_citations": 8,
+    "expanded_anchors": 4,
+    "corrected_self_targets": 2,
+    "rejected_unproved_writer": 1,
+    "changed_cases": [
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 4,
+        "source": "Sefaria",
+        "title": "תוספות על שבועות",
+        "line": 496,
+        "removed": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על שבועות"
+              },
+              "line_index": 496,
+              "line_index_base": 0,
+              "start": 121,
+              "end": 131,
+              "target_ref": "Bava Metzia 34a",
+              "source_hash": "cc97e2885a656b5c"
+            },
+            "anchor": "ב\"מ דף לד."
+          }
+        ],
+        "added": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על שבועות"
+              },
+              "line_index": 496,
+              "line_index_base": 0,
+              "start": 108,
+              "end": 131,
+              "target_ref": "Bava Metzia 34a",
+              "source_hash": "cc97e2885a656b5c"
+            },
+            "anchor": "בריש המפקיד (ב\"מ דף לד."
+          }
+        ],
+        "changed": [],
+        "historical_expected_mismatches": [
+          {
+            "anchor": "ב\"מ דף לד.",
+            "target_ref": "Bava Metzia 34a"
+          }
+        ],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 37,
+        "source": "Sefaria",
+        "title": "תוספות על בכורות",
+        "line": 234,
+        "removed": [],
+        "added": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על בכורות"
+              },
+              "line_index": 234,
+              "line_index_base": 0,
+              "start": 1249,
+              "end": 1265,
+              "target_ref": "Bava Batra 2a",
+              "source_hash": "92c1c5c9cdb887b5"
+            },
+            "anchor": "ובריש ב\"ב (דף ב."
+          }
+        ],
+        "changed": [],
+        "historical_expected_mismatches": [],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 38,
+        "source": "Sefaria",
+        "title": "תוספות על בכורות",
+        "line": 525,
+        "removed": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על בכורות"
+              },
+              "line_index": 525,
+              "line_index_base": 0,
+              "start": 71,
+              "end": 84,
+              "target_ref": "Bava Metzia 44b",
+              "source_hash": "e49c1808f5cf8c6f"
+            },
+            "anchor": "בבא מציעא מד:"
+          }
+        ],
+        "added": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על בכורות"
+              },
+              "line_index": 525,
+              "line_index_base": 0,
+              "start": 60,
+              "end": 84,
+              "target_ref": "Bava Metzia 44b",
+              "source_hash": "e49c1808f5cf8c6f"
+            },
+            "anchor": "בריש הזהב (בבא מציעא מד:"
+          }
+        ],
+        "changed": [],
+        "historical_expected_mismatches": [],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 46,
+        "source": "Sefaria",
+        "title": "תוספות על בבא בתרא",
+        "line": 1427,
+        "removed": [],
+        "added": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על בבא בתרא"
+              },
+              "line_index": 1427,
+              "line_index_base": 0,
+              "start": 130,
+              "end": 156,
+              "target_ref": "Bava Batra 27a",
+              "source_hash": "16ff245fc2632bcb",
+              "context_ref": "תוספות על בבא בתרא, קנ., ג, א",
+              "relative_direction": "above"
+            },
+            "anchor": "לעיל בפרק לא יחפור (דף כז."
+          }
+        ],
+        "changed": [],
+        "historical_expected_mismatches": [],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 54,
+        "source": "Sefaria",
+        "title": "תוספות על חולין",
+        "line": 211,
+        "removed": [],
+        "added": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על חולין"
+              },
+              "line_index": 211,
+              "line_index_base": 0,
+              "start": 180,
+              "end": 204,
+              "target_ref": "Chullin 28a",
+              "source_hash": "0ec4676159bbd95e",
+              "context_ref": "תוספות על חולין, כ., ט, א",
+              "relative_direction": "below"
+            },
+            "anchor": "לקמן בריש פרק ב' (דף כח."
+          }
+        ],
+        "changed": [],
+        "historical_expected_mismatches": [],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 68,
+        "source": "Sefaria",
+        "title": "תוספות על בבא בתרא",
+        "line": 598,
+        "removed": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על בבא בתרא"
+              },
+              "line_index": 598,
+              "line_index_base": 0,
+              "start": 475,
+              "end": 487,
+              "target_ref": "Arakhin 21b",
+              "source_hash": "8d3af1a65250af25"
+            },
+            "anchor": "ערכין דף כא:"
+          }
+        ],
+        "added": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על בבא בתרא"
+              },
+              "line_index": 598,
+              "line_index_base": 0,
+              "start": 458,
+              "end": 487,
+              "target_ref": "Arakhin 21b",
+              "source_hash": "8d3af1a65250af25"
+            },
+            "anchor": "בפ' האומר משקלי (ערכין דף כא:"
+          }
+        ],
+        "changed": [],
+        "historical_expected_mismatches": [
+          {
+            "anchor": "ערכין דף כא:",
+            "target_ref": "Arakhin 21b"
+          }
+        ],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 69,
+        "source": "Sefaria",
+        "title": "תוספות על בבא קמא",
+        "line": 957,
+        "removed": [],
+        "added": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על בבא קמא"
+              },
+              "line_index": 957,
+              "line_index_base": 0,
+              "start": 1702,
+              "end": 1721,
+              "target_ref": "Bava Kamma 89a",
+              "source_hash": "f6f2f55b4b5f7f60",
+              "context_ref": "תוספות על בבא קמא, ע., ד, א",
+              "relative_direction": "below"
+            },
+            "anchor": "בהחובל (לקמן ד' פט."
+          }
+        ],
+        "changed": [],
+        "historical_expected_mismatches": [],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 74,
+        "source": "Sefaria",
+        "title": "תוספות על מנחות",
+        "line": 944,
+        "removed": [],
+        "added": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על מנחות"
+              },
+              "line_index": 944,
+              "line_index_base": 0,
+              "start": 193,
+              "end": 210,
+              "target_ref": "Meilah 2a",
+              "source_hash": "60ffdf56f3e0095f"
+            },
+            "anchor": "בריש מעילה (דף ב."
+          }
+        ],
+        "changed": [],
+        "historical_expected_mismatches": [],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 78,
+        "source": "Sefaria",
+        "title": "תוספות על עירובין",
+        "line": 433,
+        "removed": [],
+        "added": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על עירובין"
+              },
+              "line_index": 433,
+              "line_index_base": 0,
+              "start": 77,
+              "end": 93,
+              "target_ref": "Beitzah 2b",
+              "source_hash": "713358ef0be5f0f8"
+            },
+            "anchor": "בריש ביצה (דף ב:"
+          }
+        ],
+        "changed": [],
+        "historical_expected_mismatches": [],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 93,
+        "source": "Sefaria",
+        "title": "תוספות על סוכה",
+        "line": 166,
+        "removed": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על סוכה"
+              },
+              "line_index": 166,
+              "line_index_base": 0,
+              "start": 1064,
+              "end": 1074,
+              "target_ref": "Bava Batra 25b",
+              "source_hash": "c765ce59d77d3bb3"
+            },
+            "anchor": "ב\"ב דף כה:"
+          }
+        ],
+        "added": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על סוכה"
+              },
+              "line_index": 166,
+              "line_index_base": 0,
+              "start": 1048,
+              "end": 1074,
+              "target_ref": "Bava Batra 25b",
+              "source_hash": "c765ce59d77d3bb3"
+            },
+            "anchor": "בשלהי לא יחפור (ב\"ב דף כה:"
+          }
+        ],
+        "changed": [],
+        "historical_expected_mismatches": [],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 117,
+        "source": "DictaToOtzaria",
+        "title": "קרן אורה על נדרים",
+        "line": 860,
+        "removed": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "DictaToOtzaria",
+                "canonical_he_title": "קרן אורה על נדרים"
+              },
+              "line_index": 860,
+              "line_index_base": 0,
+              "start": 17,
+              "end": 25,
+              "target_ref": "Nedarim 65b",
+              "source_hash": "05aa0dc0c5575fe8",
+              "context_ref": "קרן אורה על נדרים 861",
+              "relative_direction": "below"
+            },
+            "anchor": "להלן ע\"ב"
+          }
+        ],
+        "added": [],
+        "changed": [],
+        "historical_expected_mismatches": [
+          {
+            "anchor": "להלן ע\"ב",
+            "target_ref": "Nedarim 65b"
+          }
+        ],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 140,
+        "source": "DictaToOtzaria",
+        "title": "קרן אורה על נדרים",
+        "line": 712,
+        "removed": [],
+        "added": [],
+        "changed": [
+          {
+            "before": {
+              "record": {
+                "book_key": {
+                  "source_name": "DictaToOtzaria",
+                  "canonical_he_title": "קרן אורה על נדרים"
+                },
+                "line_index": 712,
+                "line_index_base": 0,
+                "start": 362,
+                "end": 375,
+                "target_ref": "Nedarim 47a",
+                "source_hash": "9028ba7d32bf2378",
+                "context_ref": "קרן אורה על נדרים 713",
+                "relative_direction": "above"
+              },
+              "anchor": "לעיל (מ\"ז ע\"א"
+            },
+            "after": {
+              "record": {
+                "book_key": {
+                  "source_name": "DictaToOtzaria",
+                  "canonical_he_title": "קרן אורה על נדרים"
+                },
+                "line_index": 712,
+                "line_index_base": 0,
+                "start": 362,
+                "end": 375,
+                "target_ref": "otzaria-heading:v1/DictaToOtzaria/%D7%A7%D7%A8%D7%9F%20%D7%90%D7%95%D7%A8%D7%94%20%D7%A2%D7%9C%20%D7%A0%D7%93%D7%A8%D7%99%D7%9D/824fc6749a5fb3e5",
+                "source_hash": "9028ba7d32bf2378",
+                "context_ref": "קרן אורה על נדרים 713",
+                "relative_direction": "above"
+              },
+              "anchor": "לעיל (מ\"ז ע\"א"
+            }
+          }
+        ],
+        "historical_expected_mismatches": [
+          {
+            "anchor": "לעיל (מ\"ז ע\"א",
+            "target_ref": "Nedarim 47a"
+          }
+        ],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 141,
+        "source": "DictaToOtzaria",
+        "title": "קרן אורה על נדרים",
+        "line": 1093,
+        "removed": [],
+        "added": [],
+        "changed": [
+          {
+            "before": {
+              "record": {
+                "book_key": {
+                  "source_name": "DictaToOtzaria",
+                  "canonical_he_title": "קרן אורה על נדרים"
+                },
+                "line_index": 1093,
+                "line_index_base": 0,
+                "start": 641,
+                "end": 654,
+                "target_ref": "Nedarim 25b",
+                "source_hash": "8d75c24991ca1649",
+                "context_ref": "קרן אורה על נדרים 1094",
+                "relative_direction": "above"
+              },
+              "anchor": "לעיל (כ\"ה ע\"ב"
+            },
+            "after": {
+              "record": {
+                "book_key": {
+                  "source_name": "DictaToOtzaria",
+                  "canonical_he_title": "קרן אורה על נדרים"
+                },
+                "line_index": 1093,
+                "line_index_base": 0,
+                "start": 641,
+                "end": 654,
+                "target_ref": "otzaria-heading:v1/DictaToOtzaria/%D7%A7%D7%A8%D7%9F%20%D7%90%D7%95%D7%A8%D7%94%20%D7%A2%D7%9C%20%D7%A0%D7%93%D7%A8%D7%99%D7%9D/ffba403d53c456f5",
+                "source_hash": "8d75c24991ca1649",
+                "context_ref": "קרן אורה על נדרים 1094",
+                "relative_direction": "above"
+              },
+              "anchor": "לעיל (כ\"ה ע\"ב"
+            }
+          }
+        ],
+        "historical_expected_mismatches": [
+          {
+            "anchor": "לעיל (כ\"ה ע\"ב",
+            "target_ref": "Nedarim 25b"
+          }
+        ],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 146,
+        "source": "Sefaria",
+        "title": "תוספות על חולין",
+        "line": 335,
+        "removed": [],
+        "added": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על חולין"
+              },
+              "line_index": 335,
+              "line_index_base": 0,
+              "start": 1235,
+              "end": 1255,
+              "target_ref": "Chullin 32a",
+              "source_hash": "6a840f01d9f3f3a0",
+              "context_ref": "תוספות על חולין, ל:, י, א",
+              "relative_direction": "below"
+            },
+            "anchor": "לקמן בפירקין (דף לב."
+          }
+        ],
+        "changed": [],
+        "historical_expected_mismatches": [],
+        "forbidden": []
+      },
+      {
+        "fixture": "citation_cases_v36.json.gz",
+        "number": 149,
+        "source": "Sefaria",
+        "title": "תוספות על מנחות",
+        "line": 102,
+        "removed": [],
+        "added": [
+          {
+            "record": {
+              "book_key": {
+                "source_name": "Sefaria",
+                "canonical_he_title": "תוספות על מנחות"
+              },
+              "line_index": 102,
+              "line_index_base": 0,
+              "start": 571,
+              "end": 594,
+              "target_ref": "Menachot 79a",
+              "source_hash": "e9593e7282c1d20f",
+              "context_ref": "תוספות על מנחות, ט., ד, ב",
+              "relative_direction": "below"
+            },
+            "anchor": "לקמן בפרק התודה (דף עט."
+          }
+        ],
+        "changed": [],
+        "historical_expected_mismatches": [],
+        "forbidden": []
+      }
+    ],
+    "dicta_real_catalog_fixture_exact_equal": true
+  },
+  "limits": [
+    "Captured NER, no live model inference",
+    "Four-book replay lacks independent source snapshot and is deliberately labelled sparse-regression",
+    "Historical rows are replayed separately and do not qualify full-book ibid behavior",
+    "One deliberately rejected ambiguous writer relative remains unresolved; no cross-line writer recovery was added",
+    "No full corpus recall measurement, production relink or library publication"
+  ]
+}
