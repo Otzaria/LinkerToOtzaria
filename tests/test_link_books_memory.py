@@ -646,7 +646,17 @@ class WorkerMemoryTest(unittest.TestCase):
 
     def test_a_non_sefaria_talmud_commentary_recovers_by_its_daf_heading(self):
         """"(לקמן ד.)" in a Dicta "X על גיטין" line under "דף ג:" links to Gittin 4a."""
+        import types
         from test_citation_plausibility import TalmudRef
+
+        # Heading-based recovery now checks work names in the governing clause.
+        # This fixture has no named work, so supply an empty title trie rather
+        # than skipping the production guard or requiring a Sefaria installation.
+        ref_part = types.ModuleType("sefaria.model.linker.ref_part")
+        ref_part.LEAF_TRIE_ENTRY = object()
+        module_patch = mock.patch.dict(sys.modules, {"sefaria.model.linker.ref_part": ref_part})
+        module_patch.start()
+        self.addCleanup(module_patch.stop)
 
         Kind = lambda name: type("Kind", (), {"name": name})()  # noqa: E731
         content = "עיין (לקמן ד.) ובבראשית"
@@ -664,6 +674,9 @@ class WorkerMemoryTest(unittest.TestCase):
         class Linker:
             def __init__(self):
                 self.contexts = []
+                self._ref_resolver = types.SimpleNamespace(
+                    get_ref_part_title_trie=lambda: types.SimpleNamespace(
+                        get_continuations=lambda *_args, **_kwargs: (None, None)))
 
             def bulk_link(self, texts, book_context_refs=None, type_filter=None, **_):
                 self.contexts.append(list(book_context_refs))
