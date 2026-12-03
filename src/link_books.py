@@ -2530,6 +2530,10 @@ def process_batch(
                         relative_direction = None
                 if local_target_ref is not None:
                     target_ref = local_target_ref
+                # Display-only like the commentary upgrades: the Torah verse stays the ibid antecedent.
+                onkelos = bare_targum_onkelos_ref(ref, content, start, end, context_ref_factory)
+                if onkelos is not None:
+                    target_ref = onkelos.normal()
                 # Text-rebuilt targets stay out of the "שם" history, so later ibid
                 # picks match a run without them.
                 if (recovered is None and regrouped is None and spelled is None
@@ -4042,6 +4046,45 @@ def postfix_interpretation_qualifier(content: str, end: int) -> bool:
     return bool(re.match(
         r'(?:(?:שם|התם)\s+)?ו?[בכלמד]?(?:פירוש|פרוש|ביאור|באור|תרגו[םמ])'
         r'(?:י|ו|ה|ם|ן|ים|יהם|יהן|א)?(?![א-ת])', tail))
+
+
+_TORAH_TITLES = frozenset({'Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'})
+_BARE_TARGUM_LEAD_RE = re.compile(
+    r'(?<![א-ת"\'])ו?[בכלמדהש]{0,2}תרגום(?:\s+אונקלוס)?\s*[(\[]?\s*$')
+_NAMED_OTHER_TARGUM_RE = re.compile(
+    r'ו?ה?(?:ירושלמי|ירושלמית|יונתן|יב["\']ע|ת["\']י|ירוש["\']|המיוחס)')
+
+
+def bare_targum_onkelos_ref(ref, content, start, end, ref_factory):
+    """'תרגום' directly governing a Torah citation names Targum Onkelos.
+
+    Only the word right before the citation or its opening bracket counts. A named
+    other targum, a Prophets/Writings book or an Onkelos gap keeps the Bible target.
+    """
+    index = getattr(ref, 'index', None)
+    if (ref_factory is None or getattr(index, 'title', None) not in _TORAH_TITLES
+            or getattr(index, 'dependence', None)):
+        return None
+    lead = _NIQQUD_RE.sub('', _plain_quotes(_QUOTE_HTML_TAG_RE.sub(' ', content[:start])))
+    if not _BARE_TARGUM_LEAD_RE.search(lead):
+        return None
+    following = _attribution_tokens(_QUOTE_HTML_TAG_RE.sub(' ', content[end:]).lstrip(' )]'))
+    if following and _NAMED_OTHER_TARGUM_RE.fullmatch(following[0]):
+        return None
+    try:
+        target = ref_factory('Onkelos ' + ref.normal())
+    except Exception as error:
+        if isinstance(error, (ValueError, IndexError)) or any(
+                cls.__name__ == 'InputError' and cls.__module__ == 'sefaria.system.exceptions'
+                for cls in type(error).__mro__):
+            return None
+        raise
+    if (getattr(target.index, 'title', None) != 'Onkelos ' + index.title
+            or list(target.sections) != list(ref.sections)
+            or list(target.toSections) != list(ref.toSections)
+            or not target_has_text(target)):
+        return None
+    return target
 
 
 def untitled_daf_anchor(anchor_text, source_ref, ref_factory):
