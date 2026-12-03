@@ -17,6 +17,7 @@ Run (from the Sefaria-Project dir, its venv, with the NER server up):
 from __future__ import annotations
 
 import argparse
+import bisect
 import collections
 import functools
 import hashlib
@@ -2203,6 +2204,7 @@ def process_batch(
         marker_end = leading_hebrew_numeral_marker_end(content)
         relative_source = context_object if bk.source_name == "Sefaria" else None
         base_source = bool(_bavli_tractate_itself(getattr(relative_source, 'index', None)))
+        targum_leads = None  # lazily scan this line once, shared by its Torah citations
         for rr in recoverable_citations(linker, doc.resolved_refs, content, relative_source,
                                         context_ref_factory):
             try:
@@ -2530,6 +2532,20 @@ def process_batch(
                         relative_direction = None
                 if local_target_ref is not None:
                     target_ref = local_target_ref
+                # Display-only like the commentary upgrades: the Torah verse stays the ibid antecedent.
+                if (context_ref_factory is not None
+                        and getattr(getattr(ref, 'index', None), 'title', None) in _TORAH_TITLES):
+                    if targum_leads is None:
+                        targum_leads = _bare_targum_leads(content)
+                    raw_start = rr.raw_entity.span.range[0]
+                    address_end = max((raw_start + part.span.range[1]
+                        for part in rr.raw_entity.raw_ref_parts if part.type.name == 'NUMBERED'
+                        and start < raw_start + part.span.range[1] <= end), default=end)
+                    onkelos = bare_targum_onkelos_ref(
+                        ref, content, start, end, context_ref_factory,
+                        lead_spans=targum_leads, address_end=address_end)
+                    if onkelos is not None:
+                        target_ref = onkelos.normal()
                 # Text-rebuilt targets stay out of the "שם" history, so later ibid
                 # picks match a run without them.
                 if (recovered is None and regrouped is None and spelled is None
@@ -4042,6 +4058,81 @@ def postfix_interpretation_qualifier(content: str, end: int) -> bool:
     return bool(re.match(
         r'(?:(?:שם|התם)\s+)?ו?[בכלמד]?(?:פירוש|פרוש|ביאור|באור|תרגו[םמ])'
         r'(?:י|ו|ה|ם|ן|ים|יהם|יהן|א)?(?![א-ת])', tail))
+
+
+_TORAH_TITLES = frozenset({'Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'})
+# Match the original HTML so all positions remain source offsets. Tags are the
+# first alternative: their attributes cannot supply a translation name.
+_TARGUM_MARKS = r'[\u0591-\u05c7]*'
+_TARGUM_WORD = ''.join(letter + _TARGUM_MARKS for letter in 'תרגום')
+_TARGUM_WORD_RE = re.compile(_TARGUM_WORD)
+_ONKELOS_WORD = ''.join(letter + _TARGUM_MARKS for letter in 'אונקלוס')
+_TARGUM_SPACE = rf'(?:\s|{_QUOTE_HTML_TAG})'
+_BARE_TARGUM_LEAD_RE = re.compile(
+    rf'{_QUOTE_HTML_TAG}|(?P<lead>(?<![א-ת\u0591-\u05c7"\'״׳])'
+    rf'(?:ו{_TARGUM_MARKS})?(?:[בכלמדהש]{_TARGUM_MARKS}){{0,2}}{_TARGUM_WORD}'
+    rf'(?![א-ת\u0591-\u05c7]))')
+_TARGUM_LOCATOR_RE = re.compile(
+    rf'(?:{_TARGUM_SPACE}+{_ONKELOS_WORD}(?![א-ת\u0591-\u05c7]))?'
+    rf'(?P<locator>{_TARGUM_SPACE}*[(\[]?{_TARGUM_SPACE}*)')
+_TARGUM_FOLLOWING_RE = re.compile(
+    rf'(?:{_TARGUM_SPACE}|[()\[\],"\'״׳]|[.:](?={_TARGUM_SPACE}*[)\]]))*'
+    r'(?P<word>[א-ת][א-ת\u0591-\u05c7"\'״׳]*)(?!\w)')
+_NAMED_OTHER_TARGUM_RE = re.compile(
+    r'ו?ה?(?:ירושלמי|ירושלמית|יונתן|יב["\']ע|ת["\']י|ירוש["\']|המיוחס)')
+
+
+def _bare_targum_leads(content):
+    """Sorted intervals in which a citation can start after a bare targum word."""
+    if not _TARGUM_WORD_RE.search(content):
+        return (), ()
+    starts, ends = [], []
+    for match in _BARE_TARGUM_LEAD_RE.finditer(content):
+        if match['lead'] is not None:
+            locator = _TARGUM_LOCATOR_RE.match(content, match.end())
+            starts.append(locator.start('locator'))
+            ends.append(locator.end())
+    return starts, ends
+
+
+def bare_targum_onkelos_ref(ref, content, start, end, ref_factory, *,
+                           lead_spans=None, address_end=None):
+    """'תרגום' directly governing a Torah citation names Targum Onkelos.
+
+    Only the word right before the citation or its opening bracket counts. A named
+    other targum, a Prophets/Writings book or an Onkelos gap keeps the Bible target.
+    """
+    index = getattr(ref, 'index', None)
+    if (ref_factory is None or getattr(index, 'title', None) not in _TORAH_TITLES
+            or getattr(index, 'dependence', None)):
+        return None
+    starts, ends = _bare_targum_leads(content) if lead_spans is None else lead_spans
+    lead = bisect.bisect_right(starts, start) - 1
+    if lead < 0 or start > ends[lead]:
+        return None
+    # An entity may absorb the writer after its address. Inspect from the last
+    # numbered part, not just from the model's entity end. A dot before a closing
+    # bracket belongs to the address; a dot after that bracket ends the sentence.
+    following = _TARGUM_FOLLOWING_RE.match(content, end if address_end is None else address_end)
+    word = (_NIQQUD_RE.sub('', _plain_quotes(following['word']))
+            if following else '')
+    if (_NAMED_OTHER_TARGUM_RE.fullmatch(word)
+            or _NAMED_OTHER_TARGUM_RE.fullmatch(word.strip('"\''))):
+        return None
+    try:
+        target = ref_factory('Onkelos ' + ref.normal())
+    except Exception as error:
+        if isinstance(error, (ValueError, IndexError)) or any(
+                cls.__name__ == 'InputError' and cls.__module__ == 'sefaria.system.exceptions'
+                for cls in type(error).__mro__):
+            return None
+        raise
+    if (getattr(target.index, 'title', None) != 'Onkelos ' + index.title
+            or list(target.sections) != list(ref.sections)
+            or list(target.toSections) != list(ref.toSections)
+            or not target_has_text(target)):
+        return None
+    return target
 
 
 def untitled_daf_anchor(anchor_text, source_ref, ref_factory):
