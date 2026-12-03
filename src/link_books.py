@@ -2547,6 +2547,7 @@ def process_batch(
                     if onkelos is not None:
                         target_ref = onkelos.normal()
                 if (target_ref == ref.normal()
+                        and rr.raw_entity.raw_ref_parts
                         and all(part.type.name == 'NAMED' for part in rr.raw_entity.raw_ref_parts)
                         and cites_own_location(ref, relative_source)):
                     continue  # a bare name of its own section, e.g. "כי תשא" inside Exodus 30:12
@@ -4089,6 +4090,9 @@ _NAMED_OTHER_TARGUM_RE = re.compile(
 def cites_own_location(ref, source_ref) -> bool:
     """True when the target contains the citing line, i.e. leads back to where the reader is."""
     if source_ref is None or getattr(getattr(ref, 'index', None), 'title', None) != source_ref.index.title:
+        return False
+    # A source broader than the target makes contains() expand it through the database.
+    if len(source_ref.sections) < len(ref.sections):
         return False
     return ref.contains(source_ref)
 
