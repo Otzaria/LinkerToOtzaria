@@ -2,16 +2,16 @@
   "schema_version": 3,
   "description": "Lineage of the last linker run (see stage 3). Source-change clock = snapshot.",
   "snapshot": {
-    "sha256": "7b8a8ff975097595d54963280e10e89cee8f020bf161f5bd93cdbea75a3311f4",
-    "book_count": 8270
+    "sha256": "caf798ce54ba674bccd465856b5b6c3615ae377065f2f62138dd6b3d7027ae61",
+    "book_count": 8300
   },
   "sefaria": {
-    "export_tag": "2026-11-26_17-15-45846886986-1"
+    "export_tag": "2026-12-03_21-57-47190368917-1"
   },
   "engine": {
     "ambiguity_policy": "drop",
     "bavli_convention": false,
-    "fingerprint": "dump=44e55916743983b8;engine_src=0c959ba3602ed21f;gpu-server=d9da16119e9c0de64224d7b187cd999b2ead4bad;he_ref_ner=37ff5191562e8655;he_subref_ner=4480a8acec08bae0;python_runtime=d4dc6ca766526322;sefaria=59291d9f8754de0062711bc1cd49214b0e618fc5;sefaria_patch=5eeed603b3102c66;policy=drop;bavli=0"
+    "fingerprint": "dump=44e55916743983b8;engine_src=2fb4176b4ba6c5f9;gpu-server=d9da16119e9c0de64224d7b187cd999b2ead4bad;he_ref_ner=37ff5191562e8655;he_subref_ner=4480a8acec08bae0;python_runtime=d4dc6ca766526322;sefaria=59291d9f8754de0062711bc1cd49214b0e618fc5;sefaria_patch=5eeed603b3102c66;policy=drop;bavli=0"
   },
-  "generated_at": "2026-12-02T08:11:04Z"
+  "generated_at": "2026-12-04T14:14:46Z"
 }
