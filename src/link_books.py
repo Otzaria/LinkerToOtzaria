@@ -2546,6 +2546,11 @@ def process_batch(
                         lead_spans=targum_leads, address_end=address_end)
                     if onkelos is not None:
                         target_ref = onkelos.normal()
+                if (target_ref == ref.normal()
+                        and rr.raw_entity.raw_ref_parts
+                        and all(part.type.name == 'NAMED' for part in rr.raw_entity.raw_ref_parts)
+                        and cites_own_location(ref, relative_source)):
+                    continue  # a bare name of its own section, e.g. "כי תשא" inside Exodus 30:12
                 # Text-rebuilt targets stay out of the "שם" history, so later ibid
                 # picks match a run without them.
                 if (recovered is None and regrouped is None and spelled is None
@@ -4080,6 +4085,16 @@ _TARGUM_FOLLOWING_RE = re.compile(
     r'(?P<word>[א-ת][א-ת\u0591-\u05c7"\'״׳]*)(?!\w)')
 _NAMED_OTHER_TARGUM_RE = re.compile(
     r'ו?ה?(?:ירושלמי|ירושלמית|יונתן|יב["\']ע|ת["\']י|ירוש["\']|המיוחס)')
+
+
+def cites_own_location(ref, source_ref) -> bool:
+    """True when the target contains the citing line, i.e. leads back to where the reader is."""
+    if source_ref is None or getattr(getattr(ref, 'index', None), 'title', None) != source_ref.index.title:
+        return False
+    # A source broader than the target makes contains() expand it through the database.
+    if len(source_ref.sections) < len(ref.sections):
+        return False
+    return ref.contains(source_ref)
 
 
 def _bare_targum_leads(content):
