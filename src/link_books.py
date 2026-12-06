@@ -6480,11 +6480,14 @@ def _section_marked_numbers(token):
 def _quoted_chapter_verses(book, chapter, before, after, ref_factory):
     """The verses of a chapter that three adjoining words quote, reading the chapter once first."""
     runs = [" " + " ".join(map(_divine_word, words)) + " " for words in (before[-3:], after[:3]) if len(words) >= 3]
+    # "(לקמן פ״ט)" in Isaiah, or "(לקמן קכ)", names no chapter: Ref would raise.
+    segments = _chapter_verse_refs(book, chapter, ref_factory) if runs else ()
+    if not segments:
+        return []
     text = " " + " ".join(map(_divine_word, _tanakh_ref_words(f"{book} {chapter}"))) + " "
     if not any(run in text for run in runs):
         return []
-    return [segment for segment in _chapter_verse_refs(book, chapter, ref_factory)
-            if _verse_quote_length(segment, before, after) >= 3]
+    return [segment for segment in segments if _verse_quote_length(segment, before, after) >= 3]
 
 
 def _own_commentary_verse(source_ref, verse, ref_factory):

@@ -38,6 +38,16 @@ BOOK_CATEGORY = {'Genesis': 'Torah', 'Exodus': 'Torah', 'Numbers': 'Torah', 'Deu
                  'II Kings': 'Prophets', 'I Samuel': 'Prophets', 'I Kings': 'Prophets', 'Psalms': 'Writings'}
 
 
+CHAPTER_COUNT = {'Genesis': 50, 'Exodus': 40, 'Numbers': 36, 'Deuteronomy': 34, 'Isaiah': 66, 'II Kings': 25,
+                 'I Samuel': 31, 'I Kings': 22, 'Psalms': 150}
+
+
+def _check_chapter(title, sections):
+    """Sefaria raises "Isaiah ends at Chapter 66." for a chapter past the book's end."""
+    if sections and sections[0] > CHAPTER_COUNT[title]:
+        raise InputError(f'{title} ends at Chapter {CHAPTER_COUNT[title]}.')
+
+
 def _book(title):
     return NS(title=title, categories=['Tanakh', BOOK_CATEGORY[title]], dependence=None, base_text_titles=[])
 
@@ -124,7 +134,9 @@ def factory(text):
         title, numbers = text, ''
     if title not in BOOK_CATEGORY:
         raise InputError(text)
-    return TRef(_book(title), [int(n) for n in numbers.split(':')] if numbers else [])
+    sections = [int(n) for n in numbers.split(':')] if numbers else []
+    _check_chapter(title, sections)
+    return TRef(_book(title), sections)
 
 
 def citation(content, anchor, parts, *, refs=(), failed=False, occurrence=0):
@@ -146,6 +158,9 @@ def _ref_words(normal):
     """A verse's words, or a chapter's (its verses in order)."""
     if normal in VERSES:
         return lb.hebrew_quote_words(VERSES[normal])
+    title, _, numbers = normal.rpartition(' ')
+    if title in CHAPTER_COUNT:
+        _check_chapter(title, [int(n) for n in numbers.split(':')])
     verses = sorted((int(key.rpartition(':')[2]), text) for key, text in VERSES.items()
                     if key.rpartition(':')[0] == normal)
     return lb.hebrew_quote_words(' '.join(text for _n, text in verses))
@@ -673,6 +688,19 @@ class ReviewedFalsePositivesTest(Fixtures, unittest.TestCase):
                                             'Metzudat Zion on Psalms 5:8:1'))
         # Two words are no quotation.
         self.assertIsNone(self.relative('כמו מה חלד (לקמן פ״ט):', 'לקמן פ״ט', 'Metzudat Zion on Psalms 17:14:1'))
+
+    def test_a_chapter_past_the_end_of_the_book_is_no_reading(self):
+        # Mechokekei Yehudah and Metzudat Zion lines that stopped the replay:
+        # Isaiah has 66 chapters, so "פ״ט" is only "פרק ט" and "קכ" nothing.
+        lb._chapter_verse_refs.cache_clear()
+        for anchor in ('לקמן פ״ט', 'לקמן קכ', 'לקמן ע״ב'):
+            with self.subTest(anchor=anchor):
+                self.assertIsNone(self.relative(f'כמו והיה כאסף קציר ({anchor}) וזהו', anchor,
+                                                'Metzudat Zion on Isaiah 10:6:1'))
+        with mock.patch.dict(VERSES, {'Isaiah 9:3': 'והיה כאסף קציר קמה'}):
+            lb._chapter_verse_refs.cache_clear()
+            self.assertEqual(self.relative('כמו והיה כאסף קציר (לקמן פ״ט) וזהו', 'לקמן פ״ט',
+                                           'Metzudat Zion on Isaiah 7:6:1'), ('Isaiah 9:3', 'below'))
 
 
 class CorrectLinksStayTest(ReviewedFalsePositivesTest):
