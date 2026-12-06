@@ -22,6 +22,7 @@ import collections
 import functools
 import hashlib
 import itertools
+import math
 import os
 import re
 import resource
@@ -29,6 +30,7 @@ import sqlite3
 import sys
 import threading
 import time
+import types
 import uuid
 import warnings
 from contextlib import contextmanager
@@ -1958,7 +1960,7 @@ class IbidContext:
     exposes the contract rather than silently making output batch-size dependent.
     """
 
-    IBID_STATE_SCHEMA = 4
+    IBID_STATE_SCHEMA = 5
 
     def __init__(self):
         self.initialized = False
@@ -1969,6 +1971,9 @@ class IbidContext:
         # The immediately preceding citation, including a text-rebuilt target.
         # It is separate from Sefaria's history: recovery never rewrites that history.
         self.previous_citation = None
+        # The verse when that preceding citation is one Sefaria itself did not
+        # resolve (a recovered Tanakh citation): Sefaria's own "שם" never saw it.
+        self.recovered_citation = None
 
     def state(self, book_key, batch_start: int, batch, shard_sha256: str) -> dict:
         """The whole cross-batch state, as normalized ref strings.
@@ -2000,6 +2005,9 @@ class IbidContext:
                 "trusted_ref": (None if self.previous_citation[4] is None
                                 else self.previous_citation[4].normal()),
             },
+            "recovered_citation": (
+                None if self.recovered_citation is None else self.recovered_citation.normal()
+            ),
         }
 
     def restore_state(self, state, ref_factory, book_key, batch_start, batch, shard_sha256) -> None:
@@ -2016,6 +2024,9 @@ class IbidContext:
             raise RuntimeError("unrecognized ibid checkpoint state")
         if "previous_citation" not in state:
             raise RuntimeError("missing preceding citation state")
+        recovered = state.get("recovered_citation", 0)
+        if recovered is not None and not isinstance(recovered, str):
+            raise RuntimeError("malformed recovered citation state")
         if state.get("book") != [book_key.source_name, book_key.canonical_he_title]:
             raise RuntimeError("ibid checkpoint state belongs to a different book")
         if state.get("batch_start") != int(batch_start):
@@ -2047,9 +2058,11 @@ class IbidContext:
             previous = (previous["line"], previous["end"], previous["failed"],
                         tuple(ref_factory(r) for r in previous["refs"]),
                         None if previous["trusted_ref"] is None else ref_factory(previous["trusted_ref"]))
+        recovered = None if recovered is None else ref_factory(recovered)
         self.resolved_refs = resolved
         self.last_emitted_ref = emitted
         self.previous_citation = previous
+        self.recovered_citation = recovered
         self.initialized = True
 
     @staticmethod
@@ -2193,6 +2206,8 @@ def process_batch(
     last_ref = ibid_context.last_emitted_ref if ibid_context is not None else None
     # (line, end, failed, candidates, trusted target) across transport boundaries.
     previous = ibid_context.previous_citation if ibid_context is not None else None
+    # The preceding citation's verse when this linker, not Sefaria, resolved it.
+    recovered_citation = getattr(ibid_context, "recovered_citation", None)
     for (line_index, content, context_ref), context_object, doc in zip(batch, context_objects, docs):
         # Digest the exact content the offsets index, so the build can drop this line's
         # links if the source book changed before Phase-2 applies them (cross-cycle drift).
@@ -2214,9 +2229,14 @@ def process_batch(
                 text_rebuilt = getattr(rr, "text_rebuilt", False)
                 relative = has_raw_part_type(rr, "RELATIVE")
                 ref = None if failed else _pick_ref(rr, last_ref)
+                if ref is not None and recovered_citation is not None and not continues_recovered_citation(
+                        rr, ref, recovered_citation):
+                    ref = None  # Sefaria's "שם" continued an older citation than the recovered one
+                recovered_citation = None
+                alias_ref = None
                 if ref is None and not failed and not text_rebuilt:
                     # "דבר'" is Deuteronomy, not "ד" + "בר'" (Otzaria/otzaria#6755).
-                    ref = exact_alias_ref(rr, content)
+                    ref = alias_ref = exact_alias_ref(rr, content)
                 original_ref = ref
                 if not failed and (not text_rebuilt or getattr(rr, "resets_emitted_history", False)):
                     # A citation this book drops is not an antecedent for the next "שם".
@@ -2574,6 +2594,8 @@ def process_batch(
                     # The verified verse is the citation a following "שם" continues,
                     # exactly as if Sefaria had resolved it.
                     last_ref = history_ref
+                if (tanakh_relative is not None or alias_ref is not None) and last_ref is history_ref:
+                    recovered_citation = history_ref
                 record_context = context_ref if relative_direction is not None else None
                 if has_non_bmp:
                     start += sum(1 for c in content[:start] if ord(c) > 0xFFFF)
@@ -2597,6 +2619,7 @@ def process_batch(
     if ibid_context is not None:
         ibid_context.last_emitted_ref = last_ref
         ibid_context.previous_citation = previous
+        ibid_context.recovered_citation = recovered_citation
     if metrics is not None:
         finished = time.perf_counter()
         metrics.update({
@@ -3044,6 +3067,24 @@ def _ibid_candidate(rr, last_ref):
     return matches[0] if len(matches) == 1 else None
 
 
+def continues_recovered_citation(rr, ref, recovered) -> bool:
+    """Whether Sefaria's reading of a "שם" continues the citation this linker recovered.
+
+    Sefaria's private ibid history never saw a recovered citation, so right after
+    "(למעלה יב טו)" it can read "(שם שם יח)" from an older Exodus 21 citation as
+    Exodus 21:18. In the same book, every section the "שם" does not print must
+    be the recovered verse's; another book is left to the existing ibid proofs.
+    """
+    if not has_raw_part_type(rr, "IBID") or has_raw_part_type(rr, "NAMED"):
+        return True
+    if ref.index.title != recovered.index.title:
+        return True
+    printed = sum(1 for part in rr.raw_entity.raw_ref_parts
+                  if getattr(getattr(part, "type", None), "name", None) == "NUMBERED")
+    kept = len(recovered.sections) - printed
+    return kept <= 0 or list(ref.sections[:kept]) == list(recovered.sections[:kept])
+
+
 def _pick_ref(rr, last_ref=None):
     """Return the single target Ref for a resolved citation, or None to drop it."""
     if (
@@ -3120,11 +3161,17 @@ def exact_alias_ref(rr, content=None):
     -- a book of Tanakh, without inherited context -- spells the whole name, and
     every other candidate is a different work reached only through a stripped
     prefix. Two complete readings (``מ"ב``: II Kings / Mishnah Berurah) stay
-    ambiguous and are dropped. Given the line, the words adjoining the citation
-    must not prove another candidate's verse better: Chemdat Yamim prints
-    ``(שמ"א ה,י)`` after a quotation of I Kings 5:10.
+    ambiguous and are dropped. The citation must stand inside a short
+    parenthesis (Sefat Emet's running "במד' ג' מתנות" is "במדרש, שלש מתנות"), and
+    the words adjoining it must not prove another verse: Chemdat Yamim prints
+    ``(שמ"א ה,י)`` after a quotation of I Kings 5:10, Mechokekei Yehudah
+    ``(דבר' טו א)`` before one of Deuteronomy 16:1. A citation the writer hands
+    to a commentator ("וכן פירש"י ז"ל (דבר' יא ל)") or to his own explanation
+    is not a verse link either.
     """
     if not getattr(rr, "is_ambiguous", False) or getattr(rr, "resolution_failed", False):
+        return None
+    if content is None or not _inside_parenthesis(content, *rr.raw_entity.span.range):
         return None
     parts = list(getattr(getattr(rr, "raw_entity", None), "raw_ref_parts", ()) or ())
     kinds = [getattr(getattr(part, "type", None), "name", None) for part in parts]
@@ -3152,12 +3199,16 @@ def exact_alias_ref(rr, content=None):
             if other.ref.index.title == winner.ref.index.title or not any(
                     alias in _index_he_aliases(other.ref.index.title) for alias in stripped):
                 return None
-        if content is not None:
-            before, after, _lead = _adjoining_words(content, *_citation_bounds(content, *rr.raw_entity.span.range))
-            quoted = _verse_quote_length(winner.ref, before, after)
-            if any(_verse_quote_length(other.ref, before, after) >= max(2, quoted + 1)
-                   for other in resolved if other is not winner and _is_tanakh_book(other.ref.index)):
-                return None
+        open_at, close_end = _citation_bounds(content, *rr.raw_entity.span.range)
+        before, after, _lead = _adjoining_words(content, open_at, close_end)
+        quoted = _verse_quote_length(winner.ref, before, after)
+        if any(_verse_quote_length(other.ref, before, after) >= max(2, quoted + 1)
+               for other in resolved if other is not winner and _is_tanakh_book(other.ref.index)):
+            return None
+        if (_quote_contradicts(winner.ref, before, after,
+                               after_ends=_ends_at_next_citation(content, close_end, after))
+                or _citation_attribution(content, open_at, winner.ref, before) is not None):
+            return None
     except Exception as error:
         if not _is_catalog_miss(error):
             raise  # a missing catalog entry proves nothing; database failures fail the book
@@ -5909,9 +5960,28 @@ _TANAKH_RELATIVE_WORD_RE = re.compile(r"לעיל|לקמן|להלן|למעלה|ל
 _QUOTE_ELLIPSIS = frozenset({"וגו", "וגומר", "וכו", "וכולי"})
 # Words that hand the address to a named writer or to a commentary on the verse.
 _WRITER_LEAD_RE = re.compile(r"ו?[בכשד]?(?:פי|פירוש|פירש|פרש|פירשו|כתב|כתבו|הביא|הביאו|דברי)$")
-# The writer's own first-person explanation: "כמו שפרשתי", "כבר ביארנו", "התבאר אצלי".
+# The writer's own first-person explanation: "כמו שפרשתי", "כבר ביארנו", "התבאר
+# אצלי", Ramban's "כאשר אמרנו". ("אמרתי" is too often the speaker of a verse.)
 _SELF_EXPLANATION_RE = re.compile(
-    r"(?:ו?(?:כ|ש|כש|וש)?(?:פירש|פרש|ביאר|באר|כתב|הזכר|הוכח)(?:תי|נו)(?:ו|יו|הו|ה|ם)?|אצלי)")
+    r"(?:ו?(?:כ|ש|כש|וש|כאשר)?(?:(?:פירש|פרש|ביאר|באר|כתב|הזכר|הוכח)(?:תי|נו)(?:ו|יו|הו|ה|ם)?|אמרנו)|אצלי)")
+# Another writer's explanation cited by the address: "וכן פירש"י ז"ל (דבר' יא ל)",
+# "וכמו שפירש רש"י אצל 'ועלית אתה ואהרן' (להלן יט, כד)", "וכן פי' הח' ז"ל". The reader is
+# sent to his words, which the verse does not hold. A name alone is not enough
+# ("והקשה הרא"ם שהרי כתיב ..." cites the verse), nor is a verb alone outside the
+# plain "פירש" (Gur Aryeh's "שכן כתב" is Scripture, Ibn Ezra's "ופי'" "its meaning").
+_ATTRIBUTION_PREFIX = r"ו?(?:כ|ש|כש|ד|ב|מ|כמ|וכ|וש)?"
+_ATTRIBUTION_NAME_RE = re.compile(
+    _ATTRIBUTION_PREFIX + r'(?:ה?(?:רש"י|רמב"ן|רמב"ם|ראב"ע|רשב"ם|רד"ק|רלב"ג|רא"ם|מהר"ל|ספורנו|מזרחי'
+    r'|חכם|מפרש|מפרשים)|הח)')
+_ATTRIBUTION_PHRASE_RE = re.compile(r"אבן\s+עזרא|אור\s+החיים|בעל\s+הטורים|דעת\s+זקנים|שפתי\s+חכמים")
+_ATTRIBUTION_VERB_RE = re.compile(_ATTRIBUTION_PREFIX + r"(?:פירש|פרש|פירשו|פרשו|פי'|כתב|כתבו|הביא|הביאו|ביאר|ביארו)")
+# Explaining with the commentator in one word, or the bare third-person "פירש" of a
+# supercommentary on Rashi ("כמו שפירש אצל ..."); not "לפרש" or "פירוש".
+_ATTRIBUTION_WORD_RE = re.compile(_ATTRIBUTION_PREFIX + r'(?:פירש"י|פרש"י|פירש|פרש)')
+# A quoted verse given as an example or a source of a word: it is the citation.
+_EXAMPLE_LEADS = frozenset({"כמו", "וכמו", "וכן", "מלשון", "לשון", "כלשון", "מגזרת"})
+# Scripture introduced after the writer is named: the citation is the verse again.
+_SCRIPTURE_WORD_RE = re.compile(r"ו?(?:ד|כד|ש|כ|וכ)?(?:כתיב|כתוב|הכתוב|נאמר|קרא)")
 
 
 def _is_catalog_miss(error) -> bool:
@@ -5996,6 +6066,24 @@ def _relative_order(side, chapter, verse, source_chapter, source_verse):
     return ((chapter, verse) < (source_chapter, source_verse)) == (side == "above")
 
 
+# Spellings a quotation may use for the Tetragrammaton and for אלהים. Applied to
+# the corpus and to the quotation alike, so a quoted "ושב ד' אלקיך" still meets
+# "וְשָׁב יְהוָה אֱלֹהֶיךָ".
+_DIVINE_NAME_WORDS = {"ה": "יהוה", "ד": "יהוה", "יי": "יהוה", "ידוד": "יהוה", "יקוק": "יהוה",
+                      "וה": "ויהוה", "וד": "ויהוה"}
+_ELOKIM_RE = re.compile(r"^([ובלכמהש]{0,2})אלו?ק")
+
+
+def _divine_word(word):
+    return _ELOKIM_RE.sub(r"\1אלה", _DIVINE_NAME_WORDS.get(word, word))
+
+
+def _skeleton_word(word):
+    """A word without its inner vowel letters: "הרואה" and "הראה" are one quotation."""
+    word = _divine_word(word)
+    return word[:1] + re.sub("[וי]", "", word[1:])
+
+
 def _adjoining_run(words, verse_words, *, from_end):
     """The number of words touching the parenthesis that occur in order in the verse."""
     joined = " " + " ".join(verse_words) + " "
@@ -6008,12 +6096,26 @@ def _adjoining_run(words, verse_words, *, from_end):
     return best
 
 
+# Sefaria marks enlarged and small letters inside a word ("שְׁמַ<big>ע</big>" in
+# Deuteronomy 6:4); the tag is not a word boundary.
+_LETTER_SIZE_TAG_RE = re.compile(r"</?(?:big|small)>")
+
+
+@functools.lru_cache(maxsize=4096)
+def _tanakh_ref_words(normal: str) -> tuple[str, ...]:
+    """A verse's (or chapter's) words for the quotation checks of the Tanakh rules."""
+    from sefaria.model import Ref
+
+    return hebrew_quote_words(_LETTER_SIZE_TAG_RE.sub("", Ref(normal).text("he").as_string()))
+
+
 def _verse_quote_length(target, before, after):
-    verse_words = _hebrew_ref_words(target.normal())
+    """Exact words touching the parenthesis, in order in the verse ("ה'" spells the Name)."""
+    verse_words = [_divine_word(word) for word in _tanakh_ref_words(target.normal())]
     if not verse_words:
         return 0
-    return max(_adjoining_run(before, verse_words, from_end=True),
-               _adjoining_run(after, verse_words, from_end=False))
+    return max(_adjoining_run([_divine_word(word) for word in before], verse_words, from_end=True),
+               _adjoining_run([_divine_word(word) for word in after], verse_words, from_end=False))
 
 
 @functools.lru_cache(maxsize=256)
@@ -6080,6 +6182,180 @@ def _citation_bounds(content, start, end):
     return window + opening.start(), closing.end()
 
 
+_CITATION_OPEN_RE = re.compile(r"[(\[][^()\[\]]{0,24}$")
+_CITATION_SHUT_RE = re.compile(r"[^()\[\]]{0,24}[)\]]")
+
+
+def _ends_at_next_citation(content, close_end, after):
+    """Whether the words after a parenthesis run straight into the next bracket."""
+    tail = _QUOTE_HTML_TAG_RE.sub(" ", content[close_end:close_end + 400])
+    cut = min([at for at in (tail.find(mark) for mark in "([") if at >= 0], default=-1)
+    return cut >= 0 and len(hebrew_quote_words(tail[:cut])) <= len(after)
+
+
+def _inside_parenthesis(content, start, end):
+    """Whether a citation span stands inside a short (...) or [...] of its own."""
+    opened = content[start:start + 1] in "([" and start < len(content) or bool(
+        _CITATION_OPEN_RE.search(content, max(0, start - 24), start))
+    shut = content[end - 1:end] in ")]" and end > 0 or bool(_CITATION_SHUT_RE.match(content, end))
+    return opened and shut
+
+
+@functools.lru_cache(maxsize=1)
+def _tanakh_skeleton_index():
+    """The 39 books in skeleton spelling, or None when the corpus is incomplete.
+
+    ``corpus``: every book's words, " | " between books, so a quotation spanning
+    two verses is still found; ``pairs``: its adjacent word pairs, a cheap
+    first test; ``verses``: per book, each verse as (normal, text, word set);
+    ``weights``: per word, how rare it is in Tanakh (log of inverse frequency).
+    """
+    from sefaria.model import Ref
+
+    books = _tanakh_quote_books()
+    if not books:
+        return None
+    verses = {}
+    for title, _corpus in books:
+        rows = []
+        for chapter, texts in enumerate(Ref(title).text("he").text, 1):
+            for verse, text in enumerate(texts, 1):
+                words = [_skeleton_word(word) for word in hebrew_quote_words(_LETTER_SIZE_TAG_RE.sub("", text))]
+                rows.append((f"{title} {chapter}:{verse}", " " + " ".join(words) + " ", frozenset(words)))
+        verses[title] = tuple(rows)
+    return _skeleton_index_from(verses)
+
+
+def _skeleton_index_from(verses):
+    corpus = " " + " | ".join(" ".join(text.strip() for _normal, text, _set in rows)
+                              for rows in verses.values()) + " "
+    words = corpus.split()
+    counts = collections.Counter(word for word in words if word != "|")
+    total = sum(counts.values())
+    return types.SimpleNamespace(
+        corpus=corpus, pairs=frozenset(zip(words, words[1:])), verses=verses,
+        weights=collections.defaultdict(lambda: math.log(total), {
+            word: math.log(total / count) for word, count in counts.items()}))
+
+
+def _skeleton_runs(index, verse_text, words, *, from_end):
+    """(longest Tanakh run beside the parenthesis, longest of those inside the verse).
+
+    A run touching the parenthesis counts from two words. One may also start up
+    to two words away (Or LaShamayim's "(שמ"א א, יד) בואו ונלכה הגלגל" opens with
+    a word of its own), but then needs three, so the writer's own prose ("רק הוא
+    כמו") is not mistaken for a quotation, and is a contradiction only when the
+    touching word is not the cited verse's. The verse's own support is counted
+    from every start: Mechilta's "אם יוספים אנחנו לשמוע את קול ד' אלהינו ומתנו
+    (דבר' ה כב)" quotes 5:22 although the verse has "עוד" before "ומתנו".
+    """
+    skeleton = [_skeleton_word(word) for word in words]
+    if from_end:
+        skeleton.reverse()
+    found, supported = "", 0
+    # When the word touching the parenthesis is the cited verse's, the quotation
+    # starts there ("ואם לא יחפוץ ליבם, וחלצה (דבר' כה ט)" runs into 25:7 before it).
+    starts_in_verse = bool(skeleton) and f" {skeleton[0]} " in verse_text
+    for skip in range(min(3, len(skeleton))):
+        for size in range(1, len(skeleton) - skip + 1):
+            run = skeleton[skip:skip + size]
+            if size > 1 and ((run[-1], run[-2]) if from_end else (run[-2], run[-1])) not in index.pairs:
+                break  # its newest word pair is not in Tanakh: no full scan needed
+            text = " " + " ".join(run[::-1] if from_end else run) + " "
+            if text not in index.corpus:
+                break
+            if text in verse_text:
+                supported = max(supported, size)
+            if size >= (2 if skip == 0 else 3) and size > len(found.split()) and not (skip and starts_in_verse):
+                found = text
+    return found, supported
+
+
+def _quote_contradicts(target, before, after, *, after_ends=False):
+    """Whether a quotation beside a citation pinpoints a verse other than the printed one.
+
+    The printed address can itself be a misprint: Mechokekei Yehudah's "(דבר' טו א)
+    שמור את חדש האביב" quotes Deuteronomy 16:1. Spelling is compared without inner
+    "ו"/"י" ("הרואה" = "הראה"), reading "ה'"/"ד'" as the Name and "אלקים" as
+    "אלהים". A run beside the parenthesis (see _skeleton_runs) that is not in the
+    cited verse, occurs at most three times in Tanakh and in the cited book, and
+    belongs to a verse of that book whose words explain the quotation better than
+    the cited verse's do (each shared word weighted by its rarity) contradicts the
+    address. "ויאמר להם פרו ורבו וכבשה" stays Genesis 1:28 although its first
+    words are 9:1's. When the other side of the parenthesis quotes the cited verse
+    (two words or more), the run is the next quotation: Ibn Ezra's "אתה עובר
+    היום (דבר' ט א)" is followed by the words of 29:27, cited next. Words after the
+    parenthesis that end at the next bracket (``after_ends``) are the next
+    citation's quotation when the word before the parenthesis is the cited verse's
+    (Mechokekei Yehudah's "כתיב שמור (דבר' ה יב) עד שוא (שם שם יז)"): they then
+    contradict nothing, though they may still quote the cited verse. Otherwise the
+    writer quotes after his addresses (Malbim's "(שמ"א ב יא) וירם קרן משיחו, (תהלים
+    ...)", a quotation of 2:10). Without the complete corpus nothing can be ruled
+    out, and the citation is not accepted.
+    """
+    index = _tanakh_skeleton_index()
+    if index is None or target.index.title not in index.verses:
+        return True
+    rows = index.verses[target.index.title]
+    verse_words = [_skeleton_word(word) for word in _tanakh_ref_words(target.normal())]
+    verse_text = " " + " ".join(verse_words) + " "
+    sides = [(before, _skeleton_runs(index, verse_text, before, from_end=True)),
+             (after, _skeleton_runs(index, verse_text, after, from_end=False))]
+    next_quotation = after_ends and bool(before) and f" {_skeleton_word(before[-1])} " in verse_text
+    for (words, (found, _supported)), (_other, (_found, other_supported)) in (sides, sides[::-1]):
+        if words is after and next_quotation:
+            continue
+        if not found or found in verse_text or other_supported >= 2 or index.corpus.count(found) > 3:
+            continue
+        window = {_skeleton_word(word) for word in words}
+        own = sum(index.weights[word] for word in window & set(verse_words))
+        if any(found in text and sum(index.weights[word] for word in window & shared) > own
+               for _normal, text, shared in rows):
+            return True
+    return False
+
+
+def _citation_attribution(content, open_at, target, before):
+    """'other' / 'self' when the clause before a citation hands it to a writer, else None.
+
+    The words quoting ``target`` that touch the parenthesis are set aside first:
+    "ובכל אשר אמרתי אליכם (למטה כג יג)" is the verse speaking. The clause ends at
+    a bracket or a sentence mark; the last six of its words are read.
+    """
+    prefix = content[max(0, open_at - 2000):open_at]
+    if open_at > 2000 and ">" in prefix and ("<" not in prefix or prefix.index(">") < prefix.index("<")):
+        prefix = prefix[prefix.index(">") + 1:]
+    prefix = _QUOTE_HTML_TAG_RE.sub(" ", prefix)
+    prefix = prefix[max(prefix.rfind(mark) for mark in "()[]") + 1:]
+    prefix = re.split(r"[.:;?!]", _NIQQUD_RE.sub("", _plain_quotes(prefix)))[-1]
+    tokens = prefix.split()
+    while tokens and hebrew_quote_words(tokens[-1]) and all(
+            word in _QUOTE_ELLIPSIS for word in hebrew_quote_words(tokens[-1])):
+        tokens.pop()
+    verse = [_skeleton_word(word) for word in _tanakh_ref_words(target.normal())]
+    quoted = _adjoining_run([_skeleton_word(word) for word in before], verse, from_end=True)
+    left = quoted
+    while tokens and left > 0:
+        left -= len(hebrew_quote_words(tokens.pop()))
+    if quoted and tokens and tokens[-1].strip('.,:;"-–\'') in _EXAMPLE_LEADS:
+        return None  # "וכן פי' רש"י ז"ל מלשון 'עקש ופתלתל' (דבר' לב ה)": the verse is the example
+    window = [token.strip('.,:;"-–') for token in tokens[-6:]]
+    words = [token.strip("'") for token in window]
+    scripture = max((at for at, word in enumerate(words) if _SCRIPTURE_WORD_RE.fullmatch(word)), default=-1)
+    named = [at for at, word in enumerate(words) if _ATTRIBUTION_NAME_RE.fullmatch(word)]
+    named += [at for at in range(len(words)) if _ATTRIBUTION_PHRASE_RE.match(" ".join(words[at:at + 2]))]
+    explained = [at for at, token in enumerate(window)
+                 if _ATTRIBUTION_VERB_RE.fullmatch(token) or _ATTRIBUTION_VERB_RE.fullmatch(words[at])]
+    attributed = [at for at, word in enumerate(words) if _ATTRIBUTION_WORD_RE.fullmatch(word)]
+    if named and explained:
+        attributed.append(max(named + explained))
+    if attributed and max(attributed) > scripture:
+        return "other"
+    if any(_SELF_EXPLANATION_RE.fullmatch(word) for word in words[-4:]):
+        return "self"
+    return None
+
+
 def tanakh_relative_ref(rr, content, start, end, source_ref, ref_factory):
     """(Ref, direction, verse) of a relative verse citation in a commentary on Tanakh.
 
@@ -6093,10 +6369,11 @@ def tanakh_relative_ref(rr, content, start, end, source_ref, ref_factory):
     occur in that verse, in order (two words; three when the side cannot be
     checked or the reading is inferred). Only an explicit "פסוק" / "פרק ... פסוק"
     label stands alone, and only when the source verse proves the side and no
-    writer is named just before it. The cited verse is the target, except that
-    the writer's own first-person reference ("כמו שפרשתי") directly before it
-    shows his commentary on that verse, when it exists; any other writer's
-    explanation is not guessed.
+    writer is named just before it. A quotation that pinpoints another verse
+    rejects the address (see _quote_contradicts). The cited verse is the
+    target, except that the writer's own first-person reference ("כמו שפרשתי",
+    "כאשר אמרנו") shows his commentary on that verse, which must then exist;
+    another writer's explanation ("כמו שפירש רש"י") is never guessed.
     """
     if (source_ref is None or ref_factory is None or not _TANAKH_RELATIVE_WORD_RE.search(content, start, end)
             or any(has_raw_part_type(rr, kind) for kind in ("IBID", "DH"))):
@@ -6120,6 +6397,7 @@ def tanakh_relative_ref(rr, content, start, end, source_ref, ref_factory):
     side = _TANAKH_RELATIVE_SIDE[match["word"]]
 
     before, after, lead_words = _adjoining_words(content, open_at, closing.end())
+    after_ends = _ends_at_next_citation(content, closing.end(), after)
     writer_lead = any('"' in word or _WRITER_LEAD_RE.fullmatch(word.strip(".,:;'")) for word in lead_words)
 
     def accept(chapter, verse, *, printed, labeled):
@@ -6127,7 +6405,7 @@ def tanakh_relative_ref(rr, content, start, end, source_ref, ref_factory):
         if target is None:
             return None
         order = _relative_order(side, chapter, verse, source_chapter, source_verse)
-        if order is False:
+        if order is False or _quote_contradicts(target, before, after, after_ends=after_ends):
             return None
         if labeled and order and source_verse is not None and not writer_lead:
             return target
@@ -6146,38 +6424,67 @@ def tanakh_relative_ref(rr, content, start, end, source_ref, ref_factory):
         found = accept(*numbers, printed=True, labeled=False) if all(numbers) else None
     else:
         # A lone number is a verse of this chapter for some writers and a chapter
-        # for others (Metzudot); "פ'" is either. Exactly one reading may prove itself.
-        number = _tanakh_number(match["pe"] or match["single"])
-        if not number:
+        # for others (Metzudot); "פ'" is either, and Metzudat Zion's "(לקמן פ״ט)" is
+        # Psalm 89 or "פרק ט". Exactly one reading may prove itself.
+        token = match["pe"] or match["single"]
+        number = _tanakh_number(token)
+        chapters = [number] if number else _section_marked_numbers(token)
+        if not chapters:
             return None
         readings = {}
         if source_chapter is not None:
-            target = accept(source_chapter, number, printed=False, labeled=False)
+            target = accept(source_chapter, chapters[0], printed=False, labeled=False)
             if target is not None:
                 readings[target.normal()] = target
-        quoted = [segment for segment in _chapter_verse_refs(book, number, ref_factory)
-                  if _verse_quote_length(segment, before, after) >= 3]
-        if len(quoted) == 1:
-            verse = list(quoted[0].sections)[-1]
-            target = accept(number, verse, printed=False, labeled=False)
-            if target is not None:
-                readings[target.normal()] = target
-        elif len(quoted) > 1:
-            return None
+        for chapter in chapters if max(len(before), len(after)) >= 3 else ():
+            if source_chapter is not None and (
+                    chapter > source_chapter if side == "above" else chapter < source_chapter):
+                continue  # the whole chapter lies on the other side of the source
+            quoted = [segment for segment in _quoted_chapter_verses(book, chapter, before, after, ref_factory)
+                      if _relative_order(side, chapter, list(segment.sections)[-1],
+                                         source_chapter, source_verse) is not False]
+            if len(quoted) > 1:
+                return None
+            if quoted:
+                target = accept(chapter, list(quoted[0].sections)[-1], printed=False, labeled=False)
+                if target is not None:
+                    readings[target.normal()] = target
         found = next(iter(readings.values())) if len(readings) == 1 else None
     if found is None:
         return None
-    # "כמו שפרשתי (לעיל פסוק ג)": the writer's own explanation of that verse.
-    # Only when it directly precedes the address, no verse words adjoin it (in
-    # "ובכל אשר אמרתי אליכם (למטה כג יג)" the speaker is the verse) and the
-    # commentary has text there; the verse stays the antecedent of a "שם".
+    # The verse stays the antecedent of a following "שם" under a self display.
+    attribution = _citation_attribution(content, open_at, found, before)
+    if attribution == "other":
+        return None
     shown = found
-    if (source_verse is not None and not _verse_quote_length(found, before, after) and any(
-            _SELF_EXPLANATION_RE.fullmatch(word.strip(".,:;'\"")) for word in lead_words[-3:])):
-        own = _own_commentary_verse(source_ref, found, ref_factory)
-        if own is not None:
-            shown = own
+    if attribution == "self":
+        own = (_own_commentary_verse(source_ref, found, ref_factory)
+               if source_verse is not None else None)
+        if own is None:
+            return None  # his explanation is meant, and it cannot be located
+        shown = own
     return shown, side, found
+
+
+def _section_marked_numbers(token):
+    """Chapters a "ע״ג" / "פ״ט" may print in a relative Tanakh address: 73; 89 or 9 ("פרק ט")."""
+    letters = re.sub(r"[^א-ת]", "", token or "")
+    if not re.search(r"[\"״]", token or "") or letters[:1] not in ("פ", "ע") or not _is_canonical_numeral(letters):
+        return []
+    numbers = [_numeral(letters)]
+    if letters[0] == "פ" and _is_canonical_numeral(letters[1:]):
+        numbers.append(_numeral(letters[1:]))
+    return numbers
+
+
+def _quoted_chapter_verses(book, chapter, before, after, ref_factory):
+    """The verses of a chapter that three adjoining words quote, reading the chapter once first."""
+    runs = [" " + " ".join(map(_divine_word, words)) + " " for words in (before[-3:], after[:3]) if len(words) >= 3]
+    text = " " + " ".join(map(_divine_word, _tanakh_ref_words(f"{book} {chapter}"))) + " "
+    if not any(run in text for run in runs):
+        return []
+    return [segment for segment in _chapter_verse_refs(book, chapter, ref_factory)
+            if _verse_quote_length(segment, before, after) >= 3]
 
 
 def _own_commentary_verse(source_ref, verse, ref_factory):
