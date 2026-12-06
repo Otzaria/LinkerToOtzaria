@@ -2214,6 +2214,9 @@ def process_batch(
                 text_rebuilt = getattr(rr, "text_rebuilt", False)
                 relative = has_raw_part_type(rr, "RELATIVE")
                 ref = None if failed else _pick_ref(rr, last_ref)
+                if ref is None and not failed and not text_rebuilt:
+                    # "דבר'" is Deuteronomy, not "ד" + "בר'" (Otzaria/otzaria#6755).
+                    ref = exact_alias_ref(rr, content)
                 original_ref = ref
                 if not failed and (not text_rebuilt or getattr(rr, "resets_emitted_history", False)):
                     # A citation this book drops is not an antecedent for the next "שם".
@@ -2265,6 +2268,13 @@ def process_batch(
                 preserves_own_history = (source_relative is not None and original_ref is not None
                     and not failed and not text_rebuilt
                     and original_ref.normal() == source_relative[0].normal())
+                tanakh_relative = None
+                if source_relative is None and original_ref is None and not text_rebuilt:
+                    # A relative verse address in a commentary on Tanakh, proved by
+                    # its own book, side and adjoining quotation; see tanakh_relative_ref.
+                    tanakh_relative = tanakh_relative_ref(
+                        rr, content, start, end, relative_source, context_ref_factory)
+                    source_relative = tanakh_relative
                 if source_relative is not None:
                     ref, relative = source_relative[0], False
                 else:
@@ -2495,6 +2505,8 @@ def process_batch(
                     continue
                 history_ref = (None if local_target_ref is not None else
                                antecedent if own_ibid else None if ownership_base_repaired else ref)
+                if tanakh_relative is not None:
+                    history_ref = tanakh_relative[2]  # the verse, also under a self display
                 if own_ibid:
                     last_ref = antecedent
                 # Upgrade only after the base citation passed every normal
@@ -2557,6 +2569,10 @@ def process_batch(
                         and own_daf is None and contextual is None and quoted_ibid is None
                         and not text_rebuilt and code_commentary is None and bounded_chapter is None
                         and (source_relative is None or preserves_own_history) and not own_ibid and not chapter_ibid):
+                    last_ref = history_ref
+                if tanakh_relative is not None:
+                    # The verified verse is the citation a following "שם" continues,
+                    # exactly as if Sefaria had resolved it.
                     last_ref = history_ref
                 record_context = context_ref if relative_direction is not None else None
                 if has_non_bmp:
@@ -3044,6 +3060,109 @@ def _pick_ref(rr, last_ref=None):
         cands = [r.ref for r in rr.resolved_raw_refs if r.ref]
         return disambiguate_bavli(cands)
     return rr.ref if rr.ref else None
+
+
+def _alias_text(text: str) -> str:
+    """A NAMED part or title spelling, compared exactly (no prefix stripping)."""
+    return (_NIQQUD_RE.sub("", _HTML_TAG_RE.sub("", text or ""))
+            .replace("׳", "'").replace("״", '"').strip())
+
+
+@functools.lru_cache(maxsize=4096)
+def _index_he_aliases(title: str) -> frozenset:
+    """Every Hebrew spelling the linker accepts as the complete name of one work.
+
+    Index titles plus the titles of its match-template terms (joined in order).
+    A template whose combinations would be unbounded contributes nothing, so an
+    alias can be missing but never invented.
+    """
+    from sefaria.model import library
+    from sefaria.model.schema import NonUniqueTerm
+
+    index = library.get_index(title)
+    aliases = {_alias_text(t) for t in index.all_titles("he")}
+    for template in index.nodes.get_match_templates():
+        options = []
+        for slug in template.term_slugs:
+            term = NonUniqueTerm.init(slug)
+            options.append(sorted({_alias_text(t) for t in term.get_titles("he")}) if term else [])
+        size = 1
+        for option in options:
+            size *= len(option)
+        if 0 < size <= 4096:
+            aliases.update(" ".join(combo) for combo in itertools.product(*options))
+    aliases.discard("")
+    return frozenset(aliases)
+
+
+def _prefix_stripped_names(name: str) -> list[str]:
+    """The names Sefaria's trie also tries after removing one Hebrew prefix."""
+    from sefaria.utils.hebrew import get_prefixless_inds
+
+    return [name[i:] for i in get_prefixless_inds(name)]
+
+
+def _is_tanakh_book(index) -> bool:
+    categories = list(getattr(index, "categories", None) or ())
+    return (len(categories) == 2 and categories[0] == "Tanakh"
+            and categories[1] in ("Torah", "Prophets", "Writings")
+            and not getattr(index, "dependence", None)
+            and not getattr(index, "base_text_titles", None))
+
+
+def exact_alias_ref(rr, content=None):
+    """The one candidate whose complete name is the printed abbreviation.
+
+    Sefaria also reads a title after stripping a Hebrew prefix, so ``דבר' כג יא``
+    is both Deuteronomy (its listed alias ``דבר'``) and ``ד`` + ``בר'`` (Genesis),
+    and the drop policy loses it (Otzaria/otzaria#6755). This resolves only that
+    collision: one NAMED part followed by plain printed numbers, exactly one candidate
+    -- a book of Tanakh, without inherited context -- spells the whole name, and
+    every other candidate is a different work reached only through a stripped
+    prefix. Two complete readings (``מ"ב``: II Kings / Mishnah Berurah) stay
+    ambiguous and are dropped. Given the line, the words adjoining the citation
+    must not prove another candidate's verse better: Chemdat Yamim prints
+    ``(שמ"א ה,י)`` after a quotation of I Kings 5:10.
+    """
+    if not getattr(rr, "is_ambiguous", False) or getattr(rr, "resolution_failed", False):
+        return None
+    parts = list(getattr(getattr(rr, "raw_entity", None), "raw_ref_parts", ()) or ())
+    kinds = [getattr(getattr(part, "type", None), "name", None) for part in parts]
+    if len(parts) < 2 or kinds[0] != "NAMED" or any(kind != "NUMBERED" for kind in kinds[1:]):
+        return None
+    # Plain numbers only: in "(שמ״א פ״ג)" after "עיין בע״ח" the name is Etz Chaim's
+    # gate 41 and "פ״ג" its chapter, not I Samuel 3.
+    if not all(_plain_number(part.text) for part in parts[1:]):
+        return None
+    name = _alias_text(parts[0].text)
+    resolved = [r for r in getattr(rr, "resolved_raw_refs", ()) if getattr(r, "ref", None) is not None]
+    if len(resolved) < 2 or not name:
+        return None
+    try:
+        complete = [r for r in resolved if name in _index_he_aliases(r.ref.index.title)]
+        if len(complete) != 1:
+            return None
+        winner = complete[0]
+        if getattr(winner, "context_type", None) is not None or not _is_tanakh_book(winner.ref.index):
+            return None
+        stripped = _prefix_stripped_names(name)
+        for other in resolved:
+            if other is winner:
+                continue
+            if other.ref.index.title == winner.ref.index.title or not any(
+                    alias in _index_he_aliases(other.ref.index.title) for alias in stripped):
+                return None
+        if content is not None:
+            before, after, _lead = _adjoining_words(content, *_citation_bounds(content, *rr.raw_entity.span.range))
+            quoted = _verse_quote_length(winner.ref, before, after)
+            if any(_verse_quote_length(other.ref, before, after) >= max(2, quoted + 1)
+                   for other in resolved if other is not winner and _is_tanakh_book(other.ref.index)):
+                return None
+    except Exception as error:
+        if not _is_catalog_miss(error):
+            raise  # a missing catalog entry proves nothing; database failures fail the book
+        return None
+    return winner.ref
 
 
 def has_raw_part_type(rr, type_name: str) -> bool:
@@ -3613,18 +3732,22 @@ def parenthesized_address(linker, rr, content: str, context_ref):
         return None
     parts = [part.realign_to_new_raw_ref(raw.span, span) for part in raw.raw_ref_parts[first:]]
     resolved = linker._ref_resolver.resolve_raw_ref(context_ref, RawRef(span, raw.lang, parts))
-    if resolved is None or resolved.is_ambiguous or resolved.ref is None:
+    if resolved is None:
+        return None
+    # The address alone may hit the same prefix collision as a whole citation.
+    target = exact_alias_ref(resolved, content) if resolved.is_ambiguous else resolved.ref
+    if target is None:
         return None
     if getattr(getattr(resolved, "context_type", None), "name", None) == "CURRENT_BOOK":
         return None
     if not all(_locates_only(part) for part in raw.raw_ref_parts[:first]) and not lead_names_other_works(
-            linker, raw, first, resolved.ref, content):
+            linker, raw, first, target, content):
         return None
     raw_start, raw_end = raw.span.range
     text = content[raw_start:raw_end]
     lead = text[raw.raw_ref_parts[0].span.range[0]:text.index("(")]
-    chapters = tuple(c for c in named_chapters(lead, resolved.ref) if c.overlaps(resolved.ref))
-    return resolved.ref, span.range, chapters
+    chapters = tuple(c for c in named_chapters(lead, target) if c.overlaps(target))
+    return target, span.range, chapters
 
 
 def chapter_led_splits(raw_entity) -> list[tuple[str, int, int]]:
@@ -5760,6 +5883,315 @@ def contextual_ibid_ref(linker, rr, content, start, end, antecedent, ref_factory
             or target.index.title != antecedent.index.title):
         return None
     return target if quoted_tanakh_address(target, content, start, end) else None
+
+
+# Relative citations inside a commentary on a book of Tanakh (Otzaria/otzaria#6755):
+# "(למעלה יב טו)", "(להלן כו, ה)", "(לעיל פסוק ג)", "(ר' להלן פרק לד פסוק כה)".
+_TANAKH_RELATIVE_SIDE = {"לעיל": "above", "למעלה": "above",
+                         "לקמן": "below", "להלן": "below", "למטה": "below"}
+_TANAKH_NUMBER = r"[א-ת]{1,3}['׳]?|[א-ת]{1,2}[\"״][א-ת]"
+_TANAKH_NUMBER_RE = re.compile(_TANAKH_NUMBER)
+_TANAKH_LEAD = r"(?:ו?(?:ראה|עיין)\s+|(?:ו?ע|ועי|ר)['׳]\s*)"
+_TANAKH_VERSE_WORD = r"(?:פסוק|פס['׳])"
+_TANAKH_RELATIVE_RE = re.compile(
+    rf"(?:{_TANAKH_LEAD})?ו?(?P<word>לעיל|לקמן|להלן|למעלה|למטה)\s+(?:"
+    rf"(?:פרק\s+|פ['׳]\s*)(?P<labeled_chapter>{_TANAKH_NUMBER})(?:\s*,\s*|\s+){_TANAKH_VERSE_WORD}\s*"
+    rf"(?P<labeled_verse>{_TANAKH_NUMBER})"
+    rf"|(?:פסוק\s+|פס['׳]\s*)(?P<verse_only>{_TANAKH_NUMBER})"
+    rf"|פ['׳]\s*(?P<pe>{_TANAKH_NUMBER})"
+    # A separator is required: "יז" is one number, never chapter 10 verse 7.
+    rf"|(?P<chapter>{_TANAKH_NUMBER})(?:\s*[,:]\s*|\s+)(?P<verse>{_TANAKH_NUMBER})"
+    rf"|(?P<single>{_TANAKH_NUMBER}))")
+_TANAKH_PAREN_OPEN_RE = re.compile(rf"\(\s*(?:{_TANAKH_LEAD})?$")
+_TANAKH_PAREN_CLOSE_RE = re.compile(r"\s*\)")
+_TANAKH_RELATIVE_WORD_RE = re.compile(r"לעיל|לקמן|להלן|למעלה|למטה")
+# "וגו'" after a quotation still leaves the quoted words adjoining the address.
+_QUOTE_ELLIPSIS = frozenset({"וגו", "וגומר", "וכו", "וכולי"})
+# Words that hand the address to a named writer or to a commentary on the verse.
+_WRITER_LEAD_RE = re.compile(r"ו?[בכשד]?(?:פי|פירוש|פירש|פרש|פירשו|כתב|כתבו|הביא|הביאו|דברי)$")
+# The writer's own first-person explanation: "כמו שפרשתי", "כבר ביארנו", "התבאר אצלי".
+_SELF_EXPLANATION_RE = re.compile(
+    r"(?:ו?(?:כ|ש|כש|וש)?(?:פירש|פרש|ביאר|באר|כתב|הזכר|הוכח)(?:תי|נו)(?:ו|יו|הו|ה|ם)?|אצלי)")
+
+
+def _is_catalog_miss(error) -> bool:
+    """Sefaria's own "no such title/address"; anything else (database, bugs) fails the book."""
+    return any(cls.__name__ in ("InputError", "BookNameError")
+               and cls.__module__ == "sefaria.system.exceptions" for cls in type(error).__mro__)
+
+
+def _plain_number(text):
+    """One bare canonical numeral ("יז", "ט\"ו", "ב'"), without a section marker."""
+    token = _alias_text(text).strip(" ,.:;")
+    return _tanakh_number(token) if _TANAKH_NUMBER_RE.fullmatch(token) else None
+
+
+def _tanakh_number(token):
+    letters = re.sub(r"[^א-ת]", "", token or "")
+    # "פ"ב" / "ע"א" are a chapter and an amud, not 82 and 71.
+    if re.search(r"[\"״]", token or "") and letters[:1] in ("פ", "ע"):
+        return None
+    return _numeral(letters) if _is_canonical_numeral(letters) else None
+
+
+def _tanakh_source_position(source_ref, ref_factory):
+    """(base book, chapter or None, verse or None) of a line of a Tanakh commentary.
+
+    The book is the commentary's only Tanakh base text, or the Tanakh book its
+    own schema node is titled by (Siftei Chakhamim, Mechokekei Yehudah). Chapter
+    and verse come only from address types Sefaria itself labels Perek/Pasuk; an
+    Integer level (a note number in Mechokekei Yehudah) is never read as a verse.
+    """
+    index = getattr(source_ref, "index", None)
+    if (index is None or ref_factory is None or _top_category(index) != "Tanakh"
+            or not getattr(index, "dependence", None) or _is_tanakh_book(index)):
+        return None
+    bases = list(getattr(index, "base_text_titles", None) or ())
+
+    def tanakh_book(title):
+        try:
+            found = ref_factory(title)
+        except Exception as error:
+            if not _is_catalog_miss(error):
+                raise
+            return None
+        return (found.index.title if not getattr(found, "sections", None)
+                and _is_tanakh_book(found.index) else None)
+
+    books = set()
+    if len(bases) == 1:
+        books.update(filter(None, [tanakh_book(bases[0])]))
+    node = getattr(source_ref, "index_node", None)
+    if not books:
+        while node is not None and getattr(node, "parent", None) is not None:
+            title = node.get_primary_title("en")
+            book = tanakh_book(title) if title else None
+            if book and (book in bases or any(base.endswith(" on " + book) for base in bases)):
+                books.add(book)
+            node = node.parent
+        node = getattr(source_ref, "index_node", None)
+    if len(books) != 1:
+        return None
+    address_types = list(getattr(node, "addressTypes", None) or ())
+    sections = list(getattr(source_ref, "sections", None) or ())
+    to_sections = list(getattr(source_ref, "toSections", None) or ())
+    chapter = verse = None
+    if address_types[:1] == ["Perek"] and sections and to_sections[:1] == sections[:1]:
+        chapter = sections[0]
+        if address_types[1:2] == ["Pasuk"] and len(sections) > 1 and to_sections[1:2] == sections[1:2]:
+            verse = sections[1]
+    return books.pop(), chapter, verse
+
+
+def _relative_order(side, chapter, verse, source_chapter, source_verse):
+    """True/False on the stated side of the source; None when the source cannot tell."""
+    if source_chapter is None:
+        return None
+    if source_verse is None:
+        if chapter == source_chapter:
+            return None
+        return chapter < source_chapter if side == "above" else chapter > source_chapter
+    if (chapter, verse) == (source_chapter, source_verse):
+        return False
+    return ((chapter, verse) < (source_chapter, source_verse)) == (side == "above")
+
+
+def _adjoining_run(words, verse_words, *, from_end):
+    """The number of words touching the parenthesis that occur in order in the verse."""
+    joined = " " + " ".join(verse_words) + " "
+    best = 0
+    for size in range(1, len(words) + 1):
+        run = words[-size:] if from_end else words[:size]
+        if " " + " ".join(run) + " " not in joined:
+            break
+        best = size
+    return best
+
+
+def _verse_quote_length(target, before, after):
+    verse_words = _hebrew_ref_words(target.normal())
+    if not verse_words:
+        return 0
+    return max(_adjoining_run(before, verse_words, from_end=True),
+               _adjoining_run(after, verse_words, from_end=False))
+
+
+@functools.lru_cache(maxsize=256)
+def _chapter_verse_refs(book, chapter, ref_factory):
+    try:
+        whole = ref_factory(f"{book} {chapter}")
+    except Exception as error:
+        if not _is_catalog_miss(error):
+            raise
+        return ()
+    if whole.index.title != book or list(whole.sections) != [chapter]:
+        return ()
+    return tuple(whole.all_segment_refs())
+
+
+def _tanakh_verse(book, chapter, verse, ref_factory):
+    try:
+        target = ref_factory(f"{book} {chapter}:{verse}")
+    except Exception as error:
+        if not _is_catalog_miss(error):
+            raise
+        return None
+    if (target.index.title != book or list(target.sections) != [chapter, verse]
+            or list(target.toSections) != [chapter, verse] or target.is_empty()):
+        return None
+    return target
+
+
+def _adjoining_words(content, open_at, close_end):
+    """(before, after, lead) words touching a parenthesized citation.
+
+    Quotation words come after HTML tag removal (never from attributes) and stop
+    at another bracket; a trailing "וגו'" is skipped. ``lead`` keeps the last
+    four plain words before the parenthesis for attribution checks.
+    """
+    prefix = content[max(0, open_at - 2000):open_at]
+    if open_at > 2000 and ">" in prefix and ("<" not in prefix or prefix.index(">") < prefix.index("<")):
+        prefix = prefix[prefix.index(">") + 1:]  # the window began inside a tag
+    prefix = _QUOTE_HTML_TAG_RE.sub(" ", prefix)
+    prefix = prefix[max(prefix.rfind(mark) for mark in "()[]") + 1:]
+    before = list(hebrew_quote_words(prefix)[-10:])
+    if before and before[-1] in _QUOTE_ELLIPSIS:
+        before.pop()
+    tail = content[close_end:close_end + 400]
+    if tail.rfind("<") > tail.rfind(">"):
+        tail = tail[:tail.rfind("<")]  # the window ended inside a tag
+    tail = _QUOTE_HTML_TAG_RE.sub(" ", tail)
+    tail = tail[:min([at for at in (tail.find(mark) for mark in "()[]") if at >= 0], default=len(tail))]
+    after = list(hebrew_quote_words(tail)[:8])
+    lead = _NIQQUD_RE.sub("", _plain_quotes(prefix)).split()[-4:]
+    return before, after, lead
+
+
+_CITATION_CLOSE_RE = re.compile(r"[^()]{0,24}?\)")
+
+
+def _citation_bounds(content, start, end):
+    """The enclosing "(" and the end of its ")" around a citation span, else the span."""
+    window = max(0, start - 24)
+    opening = re.search(r"\([^()]*$", content[window:start + (content[start:start + 1] == "(")])
+    closing = _CITATION_CLOSE_RE.match(content, end)
+    if opening is None or closing is None:
+        return start, end
+    return window + opening.start(), closing.end()
+
+
+def tanakh_relative_ref(rr, content, start, end, source_ref, ref_factory):
+    """(Ref, direction, verse) of a relative verse citation in a commentary on Tanakh.
+
+    Sefaria leaves "(למעלה יב טו)" unresolved (it reads למעלה as a name) and finds
+    "(להלן כו, ה)" ambiguous between the base verse and the commentary itself, so
+    both are dropped; the existing relative recovery is Bavli-only. The whole
+    parenthesis must be one relative word and one address, and the target lies in
+    the commentary's own Tanakh book on the stated side of the source line. The
+    printed numbers alone never prove a verse: unlabeled ones ("יב טו", a single
+    "טו", Ibn Ezra's "פ' יד") also need the words that adjoin the parenthesis to
+    occur in that verse, in order (two words; three when the side cannot be
+    checked or the reading is inferred). Only an explicit "פסוק" / "פרק ... פסוק"
+    label stands alone, and only when the source verse proves the side and no
+    writer is named just before it. The cited verse is the target, except that
+    the writer's own first-person reference ("כמו שפרשתי") directly before it
+    shows his commentary on that verse, when it exists; any other writer's
+    explanation is not guessed.
+    """
+    if (source_ref is None or ref_factory is None or not _TANAKH_RELATIVE_WORD_RE.search(content, start, end)
+            or any(has_raw_part_type(rr, kind) for kind in ("IBID", "DH"))):
+        return None
+    inner_start = start + (content[start:start + 1] == "(")
+    inner_end = end - (content[end - 1:end] == ")")
+    window = max(0, inner_start - 24)
+    opening = _TANAKH_PAREN_OPEN_RE.search(content[window:inner_start])
+    closing = _TANAKH_PAREN_CLOSE_RE.match(content, inner_end)
+    if opening is None or closing is None or inner_end <= inner_start:
+        return None
+    open_at = window + opening.start()
+    anchor = " ".join(_NIQQUD_RE.sub("", _plain_quotes(content[open_at + 1:inner_end])).split())
+    match = _TANAKH_RELATIVE_RE.fullmatch(anchor)
+    if match is None:
+        return None
+    position = _tanakh_source_position(source_ref, ref_factory)
+    if position is None:
+        return None
+    book, source_chapter, source_verse = position
+    side = _TANAKH_RELATIVE_SIDE[match["word"]]
+
+    before, after, lead_words = _adjoining_words(content, open_at, closing.end())
+    writer_lead = any('"' in word or _WRITER_LEAD_RE.fullmatch(word.strip(".,:;'")) for word in lead_words)
+
+    def accept(chapter, verse, *, printed, labeled):
+        target = _tanakh_verse(book, chapter, verse, ref_factory)
+        if target is None:
+            return None
+        order = _relative_order(side, chapter, verse, source_chapter, source_verse)
+        if order is False:
+            return None
+        if labeled and order and source_verse is not None and not writer_lead:
+            return target
+        needed = 2 if printed and order else 3
+        return target if _verse_quote_length(target, before, after) >= needed else None
+
+    if match["labeled_chapter"]:
+        numbers = [_tanakh_number(match["labeled_chapter"]), _tanakh_number(match["labeled_verse"])]
+        found = accept(*numbers, printed=True, labeled=True) if all(numbers) else None
+    elif match["verse_only"]:
+        number = _tanakh_number(match["verse_only"])
+        found = (accept(source_chapter, number, printed=True, labeled=True)
+                 if number and source_chapter is not None else None)
+    elif match["chapter"]:
+        numbers = [_tanakh_number(match["chapter"]), _tanakh_number(match["verse"])]
+        found = accept(*numbers, printed=True, labeled=False) if all(numbers) else None
+    else:
+        # A lone number is a verse of this chapter for some writers and a chapter
+        # for others (Metzudot); "פ'" is either. Exactly one reading may prove itself.
+        number = _tanakh_number(match["pe"] or match["single"])
+        if not number:
+            return None
+        readings = {}
+        if source_chapter is not None:
+            target = accept(source_chapter, number, printed=False, labeled=False)
+            if target is not None:
+                readings[target.normal()] = target
+        quoted = [segment for segment in _chapter_verse_refs(book, number, ref_factory)
+                  if _verse_quote_length(segment, before, after) >= 3]
+        if len(quoted) == 1:
+            verse = list(quoted[0].sections)[-1]
+            target = accept(number, verse, printed=False, labeled=False)
+            if target is not None:
+                readings[target.normal()] = target
+        elif len(quoted) > 1:
+            return None
+        found = next(iter(readings.values())) if len(readings) == 1 else None
+    if found is None:
+        return None
+    # "כמו שפרשתי (לעיל פסוק ג)": the writer's own explanation of that verse.
+    # Only when it directly precedes the address, no verse words adjoin it (in
+    # "ובכל אשר אמרתי אליכם (למטה כג יג)" the speaker is the verse) and the
+    # commentary has text there; the verse stays the antecedent of a "שם".
+    shown = found
+    if (source_verse is not None and not _verse_quote_length(found, before, after) and any(
+            _SELF_EXPLANATION_RE.fullmatch(word.strip(".,:;'\"")) for word in lead_words[-3:])):
+        own = _own_commentary_verse(source_ref, found, ref_factory)
+        if own is not None:
+            shown = own
+    return shown, side, found
+
+
+def _own_commentary_verse(source_ref, verse, ref_factory):
+    node = getattr(source_ref, "index_node", None)
+    try:
+        own = ref_factory(f"{node.full_title('en')} {verse.sections[0]}:{verse.sections[1]}")
+    except Exception as error:
+        if not _is_catalog_miss(error):
+            raise
+        return None
+    if (own.index.title != source_ref.index.title or list(own.sections) != list(verse.sections)
+            or list(own.toSections) != list(verse.sections) or not target_has_text(own)):
+        return None
+    return own
 
 
 # A chapter phrase with the relative word before it or inside the parenthesis:
