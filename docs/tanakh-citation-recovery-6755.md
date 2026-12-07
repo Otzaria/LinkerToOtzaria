@@ -38,8 +38,9 @@ An ambiguous citation is resolved to one candidate only when all of these hold:
 - that candidate is a book of Tanakh, reached without inherited context;
 - every other candidate is a different work whose alias is the NAMED text
   minus one Hebrew prefix, as stripped by Sefaria's own `get_prefixless_inds`;
-- the citation stands inside a short parenthesis or bracket of its own (Sefat
-  Emet's running `במד' ג' מתנות` is "במדרש, שלש מתנות", not Numbers 3);
+- the citation stands inside a short matched pair of its own, `(...)` or `[...]`
+  (Sefat Emet's running `במד' ג' מתנות` is "במדרש, שלש מתנות", not Numbers 3); the
+  same pair bounds every quotation and attribution check below;
 - the words adjoining the parenthesis do not prove another candidate's verse
   better than the chosen one (at least two words, and more than the chosen one);
 - no quotation beside the parenthesis contradicts the printed address (see
@@ -86,11 +87,16 @@ be one relative word (`לעיל`, `לקמן`, `להלן`, `למעלה`, `למט�
   73, and `פ״ט` is 89 or `פרק ט`; each reading needs the same three-word proof and
   exactly one may succeed.
 - **Contradiction.** A quotation that pinpoints another verse rejects the
-  address, as in rule 1.
+  address, as in rule 1, except right after the writer's own first-person
+  explanation: in Ramban's `לקראת מקום הכבוד, כמו שפרשתי (לעיל פסוק ג), והזהיר פן
+  יהרסו` his explanation is cited, and the words after it open the next clause.
 - **Target.** The cited verse. When the writer's own first-person explanation
   (`כמו שפרשתי`, `כבר ביארנו`, `התבאר אצלי`, Ramban's `כאשר אמרנו`) precedes the
-  address, his commentary on that verse is meant: it is the target when it has
-  text there, and otherwise nothing is linked. The verse remains the ibid
+  address, followed by nothing but locating words (`אצל`, `במלת`, `למעלה`) and the
+  verse's own words, his commentary on that verse is meant: it is the target when
+  it has text there, and otherwise nothing is linked. Ibn Ezra's `זהו שהזכרתי
+  שתחלת ספר הברית, אתם ראיתם (למעלה כ יט)` cites the verse: his first-person word
+  is about an earlier remark. The verse remains the ibid
   antecedent. Another writer's explanation is never guessed (see *Attribution*).
 
 ## Shared guards
@@ -109,7 +115,14 @@ when all of these hold:
   (Or LaShamayim's `(שמ"א א, יד) בואו ונלכה הגלגל` opens with a word of its own;
   Ibn Ezra's own `רק הוא כמו` is not a quotation);
 - the run is not in the cited verse, occurs at most three times in Tanakh, and
-  occurs in a verse of the cited book;
+  occurs whole in a verse of the cited book, or, from four words, of any book.
+  Shorter runs of another book are prose or formulas (`גם ידי`, `וכן הוא אומר`, Ibn
+  Ezra's `כי יהיה נערה בתולה` beside Deuteronomy's ketiv `נער`). Chemdat Yamim's `אדמוני עם יפה עיניים (שמ"ב
+  טז יב)` is I Samuel 16:12 (the same line also prints the correct `(שמ"א טז יב)`),
+  `ואלה שמות בני ישראל (שמ"א א א)` is Exodus 1:1 or Genesis 46:8, and `פן יבאו
+  הערלים האלה... והתעללו בי (שמ"א טו ד)` is I Chronicles 10:4 (I Samuel 31:4 has
+  `ודקרני` in between). The verses holding a run are found by their positions in
+  one corpus string, without scanning the verses;
 - that verse explains the quotation better than the cited verse: the words of
   the quotation it shares, each weighted by its rarity in Tanakh, outweigh the
   cited verse's. `ויאמר להם פרו ורבו וכבשה (לעיל א, כח)` stays Genesis 1:28,
@@ -117,12 +130,23 @@ when all of these hold:
   (דבר' ט ט)` stays 9:9, although `שני לוחות האבנים` is 9:10's;
 - the other side of the parenthesis does not quote the cited verse (two words
   or more). Ibn Ezra's `אתה עובר היום (דבר' ט א)` is followed directly by the next
-  quotation, of 29:27, which has its own citation.
+  quotation, of 29:27, which has its own citation;
+- the run is not the cited verse's own phrase of three words or more with one
+  word of the writer's: Mechokekei Yehudah's `כאשר צוך ד' אלהיך (דבר' ד כג)` (4:23
+  has `אשר צוך`), Ibn Ezra's `לא תחמד אשת רעך (דבר' ה יח)` (Exodus's wording of
+  Deuteronomy's `ולא תחמד`);
+- the same side does not also quote the cited verse apart from the run (three
+  words, as rare): one quotation of two verses cited by one of them, as Arvei
+  Nachal's `גם ה' העביר חטאתך ואולם ניאצת את אויבי ה' כו' (שמ"ב יב, יג)` (12:13 into
+  12:14), or Reshit Chochmah's `(שמ"א יא, ז) ותצלח רוח אלהים אל שאול בשומעו וגו'
+  ויקח צמד בקר`, which reaches 11:7 after its `וגו'` (up to twelve words after the
+  parenthesis are read for this);
+- the run is not after the parenthesis when the quotation before it closed with
+  `וגו'`/`וכו'`: in Reshit Chochmah's `שעפר בעפר וכו' (שמ"ב טז, יג), ואמר כי ה' אמר
+  לו קלל את דוד` the next clause goes on to 16:10.
 
-A quotation from another book is left to the candidate veto of rule 1; Ibn
-Ezra's `ומשה אמר לא תחמד אשת רעך (דבר' ה יח)` quotes Exodus's wording of
-Deuteronomy's verse. Without the complete corpus nothing can be ruled out, and
-the citation is not accepted. A missing quotation is not a contradiction: an
+Without the complete corpus nothing can be ruled out, and the citation is not
+accepted. A missing quotation is not a contradiction: an
 address with no quotation beside it is accepted on its printed numbers, as every
 unambiguous citation already is.
 
@@ -131,17 +155,30 @@ unambiguous citation already is.
 The clause before the parenthesis (from the last bracket or sentence mark), less
 the words that quote the cited verse, is read for its last six words. The
 citation is another writer's explanation, which the verse does not hold, when
-they contain `פירש"י` or a bare third-person `פירש` (a supercommentary's Rashi), or
-both a commentator (`רש"י`, `רמב"ן`, `ראב"ע`, `הח'`, `המפרשים`, `אבן עזרא`, …) and a verb
-of explaining (`פירש`, `פי'`, `כתב`, `הביא`, `ביאר`), and no `כתיב`/`שנאמר`/`הכתוב` follows
-them. Examples: Mechokekei Yehudah's `וכן פירש"י ז"ל (דבר' יא ל)`, and Gur Aryeh's
-`וכמו שפירש רש"י אצל "ועלית אתה ואהרן" (להלן יט, כד)`, where the verse words are
-Rashi's heading. A name alone is not enough: `והקשה הרא"ם שהרי כתיב ... (ר' לעיל כד,
+they contain `פירש"י` (also `כדפירש"י`) or a bare third-person `פירש` (a
+supercommentary's Rashi), or both a commentator (`רש"י`, `רמב"ן`, `ראב"ע`, `הח'`,
+`המפרשים`, `אבן עזרא`, `הרדי"א`, `אונקלוס`, `התרגום`, …) and a verb of explaining
+(`פירש`, `פי'`, `כתב`, `הביא`, `ביאר`, `תרגם`), and no `כתיב`/`שנאמר`/`הכתוב` follows
+them. `יאמר`/`ישאל` count as such a verb only when no quotation of the verse
+adjoins the address: `הכתוב יאמר ואתה פה עמוד עמדי (דבר' ה' כח)` is Scripture
+speaking, and `הקשה הרא"ם ... "למה זה שלחתני" (לעיל ה, כב)` asks about the verse. Examples: Mechokekei Yehudah's `וכן פירש"י ז"ל
+(דבר' יא ל)`, `וכן ישאל הרדי"א בשאלותיו (דבר' ה יב)` (Abarbanel's question) and `וכן
+יאמר הח' ז"ל (דבר' יב יז) "והמכחשים אמרו..."`; Siftei Chakhamim's `כדפירש"י גבי פי
+המדבר אליכם (לעיל מה יב)`; Gur Aryeh's `וכמו שפירש רש"י אצל "ועלית אתה ואהרן"
+(להלן יט, כד)` and `ומה שתרגם אונקלוס "או בנפש אדם אשר ימות" (ר' להלן יט, יג)`, where
+the verse words are the heading of the explanation or translation. A bare
+`יאמר`/`ישאל` touching the parenthesis, with no quotation of the verse on either
+side, is the supercommentary's commentator speaking (`וכן יאמר (דבר' ה ה) "אל
+תשית לב אל המלות..."`). After `וז"ל` the writer named before it is quoted
+verbatim, and the verses he cites are verses: `וכן פי' הרמב"ן וז"ל "וכן אמר ויתנו
+עליו פתיל תכלת ... (למטה לט לא)` is Exodus 39:31. A name alone is not enough: `והקשה הרא"ם שהרי כתיב ... (ר' לעיל כד,
 מט)` cites the verse. Neither is a verb alone: Gur Aryeh's `שכן כתב (לעיל ז, יז)` is
 Scripture writing, Ibn Ezra's `ופי'` is "its meaning", and `לפרש` is the writer's own
 reading. Neither rule links another writer's explanation. A first-person verb
-among the last four words is the writer's own explanation: rule 2's target,
-and never linked by rule 1.
+followed only by locating words and the verse's words is the writer's own
+explanation: rule 2's target, and never linked by rule 1. Followed by other
+words it is not: Or LaShamayim's `ובזה פירשנו הפסוק (שמ"א ג, ג) ושמואל שוכב`
+names the verse it explained.
 
 ### Ibid after a recovered citation (`continues_recovered_citation`)
 
@@ -149,8 +186,11 @@ Sefaria's private ibid history never saw a recovered citation. Right after a
 recovered `(למעלה יב טו)` it can still read `(שם שם יח)` from an older Exodus 21
 citation, as Exodus 21:18. When the preceding citation was recovered by these
 rules and Sefaria resolves a following `שם` in the same book, every section the
-`שם` does not print must be the recovered verse's; otherwise Sefaria's reading
-is discarded and only the existing quotation proofs may link it. The recovered
+`שם` does not print must be the recovered citation's (after a recovered chapter
+`(שמ"א יז)`, `(שם פסוק ו)` is 17:6 and never 14:6; a bare `שם` after a chapter
+proves no verse); otherwise Sefaria's reading is discarded and only the existing
+quotation proofs may link it. This also holds after an address that rule 1
+decided inside `parenthesized_address` (`לקמן (שמ"א יז ג)`, which the NER joins). The recovered
 verse is part of the ibid checkpoint state (schema 5), so the result does not
 depend on batch boundaries.
 
@@ -162,12 +202,13 @@ HTML tag removal, never from attributes, and not across another parenthesis.
 
 ### Unit tests
 
-`tests/test_tanakh_citation_6755.py` (47 tests, 61 subtests) uses controlled NER
+`tests/test_tanakh_citation_6755.py` (70 tests, 87 subtests) uses controlled NER
 parts and resolver candidates. It covers the reported line through
 `process_batch`, the ambiguous-relative path and `parenthesized_address`, plus
-every guard above with its negative case, including each error class the review
-below found; each guard's test was confirmed to fail with the guard disabled.
-The complete suite passes locally (946 passed, 24 skipped).
+every guard above with its negative case, including each error class the two
+reviews below found, in the books' own wording; each guard's test was confirmed
+to fail with the guard disabled. The complete suite passes locally (969 passed,
+24 skipped).
 
 ### Paired complete-book replay with the real model and resolver
 
@@ -178,7 +219,10 @@ resolver (`sefaria_patch=5eeed603b3102c66`, Mongo `sefaria`). Every record of th
 two runs was compared by `(line, start, end)`.
 
 Engine identities: baseline `link_books.py` SHA-256 prefix `e355a469c7b298ac`
-(`origin/main`), candidate `64b0912e0cc0710e` (this branch). The books are the
+(`origin/main`), candidate `39c11f1b5b7bf68a` (this branch's final commit), the same in all
+35 books. The replay script reuses an earlier output only when its baseline,
+candidate and recorded-NER digests all match, so every book below ran on exactly
+this code. The books are the
 affected Tanakh commentaries plus non-Tanakh books that use the colliding
 abbreviations, and Talmud, Musar and philosophy controls.
 
@@ -191,49 +235,60 @@ abbreviations, and Talmud, Musar and philosophy controls.
 | אבן עזרא על דברים | 1,872 | 3 | 3 | 0 | 0 | 0 | 0 |
 | אבן עזרא על שמות; פירוש הקצר | 1,839 | 469 | 510 | 41 | 0 | 0 | 0 |
 | גור אריה על בראשית | 2,251 | 1,225 | 1,372 | 0 | 147 | 0 | 0 |
-| גור אריה על שמות | 1,548 | 1,348 | 1,417 | 0 | 69 | 0 | 0 |
+| גור אריה על שמות | 1,548 | 1,348 | 1,418 | 0 | 70 | 0 | 0 |
 | גור אריה על ויקרא | 1,360 | 1,064 | 1,118 | 0 | 54 | 0 | 0 |
-| גור אריה על במדבר | 1,334 | 811 | 846 | 0 | 35 | 0 | 0 |
-| שפתי חכמים | 9,028 | 1,140 | 1,271 | 0 | 131 | 0 | 0 |
-| מחוקקי יהודה יהל אור | 28,304 | 2,345 | 2,696 | 136 | 213 | 2 | 0 |
-| מחוקקי יהודה קרני אור | 5,439 | 1,791 | 1,957 | 62 | 103 | 1 | 0 |
+| גור אריה על במדבר | 1,334 | 811 | 844 | 0 | 33 | 0 | 0 |
+| שפתי חכמים | 9,028 | 1,140 | 1,269 | 0 | 129 | 0 | 0 |
+| מחוקקי יהודה יהל אור | 28,304 | 2,345 | 2,694 | 133 | 214 | 2 | 0 |
+| מחוקקי יהודה קרני אור | 5,439 | 1,791 | 1,955 | 61 | 102 | 1 | 0 |
 | אור חדש | 1,131 | 1,174 | 1,222 | 0 | 48 | 0 | 0 |
 | מצודת ציון על ישעיהו | 3,957 | 953 | 1,052 | 0 | 99 | 0 | 0 |
 | מצודת ציון על איוב | 2,132 | 584 | 647 | 0 | 63 | 0 | 0 |
-| מצודת ציון על תהילים | 3,490 | 616 | 669 | 0 | 53 | 0 | 0 |
 | רמב"ן על בראשית | 1,316 | 2,058 | 2,062 | 0 | 4 | 0 | 0 |
-| רמב"ן על שמות | 960 | 2,214 | 2,222 | 0 | 7 | 1 | 0 |
-| רמב"ן על דברים | 743 | 1,204 | 1,206 | 0 | 2 | 0 | 0 |
+| רמב"ן על שמות | 960 | 2,214 | 2,223 | 0 | 8 | 1 | 0 |
 | רש"י על בראשית | 3,141 | 774 | 774 | 0 | 0 | 0 | 0 |
 | אור החיים על בראשית | 2,204 | 1,129 | 1,129 | 0 | 0 | 0 | 0 |
 | מלבי"ם על בראשית | 2,301 | 84 | 87 | 0 | 3 | 0 | 0 |
-| ראשית חכמה | 5,159 | 6,694 | 6,817 | 123 | 0 | 0 | 0 |
-| אור לשמים | 704 | 1,659 | 1,676 | 17 | 0 | 0 | 0 |
-| ערבי נחל | 3,539 | 2,236 | 2,247 | 11 | 0 | 0 | 0 |
+| ראשית חכמה | 5,159 | 6,694 | 6,819 | 125 | 0 | 0 | 0 |
+| אור לשמים | 704 | 1,659 | 1,677 | 18 | 0 | 0 | 0 |
+| ערבי נחל | 3,539 | 2,236 | 2,248 | 12 | 0 | 0 | 0 |
 | כתונת פסים | 1,604 | 2,047 | 2,064 | 17 | 0 | 0 | 0 |
 | תולדות יעקב יוסף | 6,880 | 7,143 | 7,152 | 9 | 0 | 0 | 0 |
 | מאירי על תהלים | 4,858 | 1,078 | 1,095 | 7 | 10 | 0 | 0 |
-| שפת אמת | 8,941 | 220 | 220 | 0 | 0 | 0 | 0 |
 | רש"י על ברכות | 3,265 | 290 | 290 | 0 | 0 | 0 | 0 |
 | תוספות על ברכות | 616 | 198 | 198 | 0 | 0 | 0 | 0 |
 | דרך חיים | 1,814 | 2,083 | 2,084 | 1 | 0 | 0 | 0 |
 | נצח ישראל | 1,036 | 1,481 | 1,481 | 0 | 0 | 0 | 0 |
 | עקידת יצחק | 1,969 | 8,455 | 8,455 | 0 | 0 | 0 | 0 |
-| **Total (35 books)** | 122,993 | 56,523 | 58,343 | 621 | 1188 | 11 | 0 |
+| מצודת ציון על תהילים | 3,490 | 616 | 669 | 0 | 53 | 0 | 0 |
+| רמב"ן על דברים | 743 | 1,204 | 1,206 | 0 | 2 | 0 | 0 |
+| שפת אמת | 8,941 | 220 | 220 | 0 | 0 | 0 | 0 |
+| **Total (35 books)** | 122,993 | 56,523 | 58,341 | 621 | 1186 | 11 | 0 |
 
 "Following ibid" counts `שם` citations that now have a validated antecedent
 (for example `(שם שם ו)` after a recovered `(למטה יז א)`); they pass the existing
 ibid rules unchanged. Six relative additions target the writer's own commentary
-(Ibn Ezra on Exodus 20:19, Gur Aryeh on Shemot 21:10, Ramban on Genesis 1:4,
-Ramban on Deuteronomy 2:10 twice, Malbim on Genesis 1:7).
+(Gur Aryeh on Shemot 21:10, Ramban on Genesis 1:4, Ramban on Exodus 19:3, Ramban
+on Deuteronomy 2:10 twice, Malbim on Genesis 1:7).
 
 Timing: ten books were also run a second time on the baseline engine in the
-same process, so that noise can be told from cost. Over those ten books the
-baseline took 706.8 s and this engine 728.2 s (+3%); single books moved between
-−6% and +27% against a baseline whose own two runs differed by up to 24% (Ibn
-Ezra on Exodus: 19.8 s and 24.6 s). A profile of Gur Aryeh on Genesis puts the
-new code at about 1.5 s of 42 s, plus a one-time build of the Tanakh index
-(about 3 s per process); the rest is the resolver.
+same process, so that noise can be told from cost, and every engine built its
+Tanakh indexes before any book was timed (the earlier runs charged that one-time
+build to the first book of each process, which inflated single books by up to
+a third). Over those ten books
+the baseline took 696.4 s and this engine 708.5 s (+1.8%); eight of them moved
+between −0.6% and +6.3%. The two with the most relative citations per line pay
+more: Ibn Ezra on Exodus +12.9% (17.5 s to 19.8 s) and Metzudat Zion on Isaiah
++25.6% (10.7 s to 13.5 s). A profile of the latter puts the new code at about
+1.0 s, a third of it reading quotations against the corpus; the rest of the
+difference is the existing pipeline handling its 99 added links.
+
+Memory and build: the Tanakh index keeps 10 MiB after its build (82 MiB in the
+first version, which kept a word set per verse and a set of word pairs; pairs
+are now a 1 MiB Bloom filter, and verses are found by position in the one corpus
+string). The build takes about 2 s once per process, after the corpus the
+existing ibid proofs already load; peak RSS during it rose by 40 MiB, against
+99 MiB before.
 
 No existing link was removed or retargeted in any book, including the controls.
 
@@ -250,14 +305,19 @@ book. No wrong target remains.
 The full-name rule was also checked across the **whole library**. All 4,401
 parenthesized citations in the latest released database that start with a
 colliding abbreviation (`דבר'`, `שמ"א`, `שמ"ב`, `במד'`, `הו'`, `דהי"א`, …) were run
-through the real NER and resolver. Of 940 ambiguous ones, the final rule decides
-864 in 39 books: Deuteronomy 444, I Samuel 236, II Samuel 163, Numbers 21. In 727
-of them the words adjoining the parenthesis are in the chosen verse and in no
-alternative (564 exactly, 163 after spelling normalization). None prove an
-alternative. The other 137 carry no quotation; a sample of 30 was read and is
-correct. The 54 that the first version also decided and the final one does not
-were all read: 35 misprinted addresses and 16 attributions to another writer,
-rightly dropped, and three correct links listed under *Limits*.
+through the real NER and resolver. Of 940 ambiguous ones, the second version
+decided 864: in 727 the words adjoining the parenthesis are in the chosen verse
+and in no alternative (564 exactly, 163 after spelling normalization), none
+proved an alternative, and a sample of 30 of the other 137 was read and is
+correct. The 54 that the first version also decided and the second did not were
+all read: 35 misprinted addresses and 16 attributions to another writer, rightly
+dropped, and three correct links listed under *Limits*. The final rule was run
+again on the same recorded parts and resolver candidates: it decides 861 in 39
+books (Deuteronomy 440, I Samuel 236, II Samuel 164, Numbers 21). All 13 changed
+decisions were read: the 8 it no longer makes are the second review's three
+Chemdat Yamim misprints and five references to Ibn Ezra's or Abarbanel's words;
+the 5 it now makes are correct links the second version had rejected (see
+below).
 
 This review found three error classes, all fixed before the final run:
 
@@ -295,12 +355,44 @@ Of the drops, 52 are correct: misprinted addresses, a verse cited for another
 writer's explanation, and one wrong self target. Six were correct links and
 are listed under *Limits*.
 
-The final run also stopped on one line: `(לקמן פ״ט)` in Isaiah named a chapter
-past the end of the book and Sefaria raised. A chapter that does not exist is
-now no reading, with a test.
+That run also stopped on one line: `(לקמן פ״ט)` in Isaiah named a chapter past
+the end of the book and Sefaria raised. A chapter that does not exist is now no
+reading, with a test.
 
-The final complete-book run above uses exactly the committed code, after these
-fixes.
+### Review of the second version of this PR
+
+A second review of the second version reproduced, with the real models and
+resolver candidates, wrong links it still made, and found two leaks. Each case
+below has a test in the book's own wording:
+
+- Misprinted addresses whose quotation is of a verse in another book (Chemdat
+  Yamim's `אדמוני עם יפה עיניים (שמ"ב טז יב)`, `ואלה שמות בני ישראל (שמ"א א א)`, `פן
+  יבאו הערלים האלה... והתעללו בי (שמ"א טו ד)`): the contradiction guard now reads
+  every book, from four words; the line's correct `(שמ"א טז יב)` stays.
+- References to another writer's words: `ישאל הרדי"א`, `יאמר הח' ז"ל`, a bare `וכן
+  יאמר`/`וכן כתב`, `כדפירש"י גבי`, `תרגם אונקלוס`.
+- Ibn Ezra on Exodus 23:24 (`זהו שהזכרתי ..., אתם ראיתם (למעלה כ יט)`) targets the
+  verse again; Ramban on Exodus 19:20 targets the verse at the first `(לעיל פסוק
+  ג)` and his own commentary at the second (`כמו שפרשתי`), which the next clause
+  had vetoed.
+- Square brackets: `וכן [דבר׳ טו א] שמור את חדש האביב` was accepted because the
+  quotation checks only knew parentheses. One matched pair now bounds every check.
+- A following `שם` after a recovered chapter (`(שמ"א יז)`, then `(שם פסוק ו)`) or
+  after an address decided inside `parenthesized_address` keeps that chapter.
+
+The same round fixed the six correct links the second version rejected (two
+quotations of two verses, a quotation closed by `וכו'`, the cited verse's phrase
+with one more word, `פירשנו הפסוק`, a verse inside a quoted Ramban). A trial of
+these fixes, also run on all 35 books, rejected eight further correct links:
+two- and three-word runs of another book (`נערה בתולה`, `גם ידי`, `וכן הוא אומר`,
+`ואל תשמע אל`, `מקלל אביו ואמו`) and `יאמר`/`הקשה` before the verse's own words.
+Hence the four-word minimum for another book and the narrower speech verbs;
+those eight lines are tests too.
+
+Against the second version, the final run gains 8 additions and drops 11; every
+one was read and each is one of the cases above. Against the trial, it drops
+only Mechokekei Yehudah's `וכן כתב (דבר' ו ג) עה"פ "שמע ישראל"`. The final
+complete-book run above uses exactly the committed code.
 
 ## Limits
 
@@ -315,18 +407,14 @@ fixes.
   ז"ל (למעלה ד יג)`) is not linked to that writer's commentary; it stays unlinked.
   A first-person reference whose commentary cannot be located (Or Chadash's
   `כי לעיל בארנו אצל (למעלה ג, ב)`) stays unlinked too.
-- The guards reject six correct links of the final run, all previously added by
-  the first version; none produces a wrong link:
-  - two quotations that run across two verses, cited by the second (Reshit
-    Chochma's `(שמ"א יא, ז) ותצלח רוח אלהים ... ויקח צמד בקר`; Arvei Nachal's
-    `... ואולם ניאצת את אויבי ה' (שמ"ב יב, יג)`);
-  - Reshit Chochma's `ועפר בעפר (שמ"ב טז, יג)`, where the next clause quotes 16:10;
-  - Or LaShamayim's `ובזה פירשנו הפסוק (שמ"א ג, ג)`, where the explained verse
-    itself is meant;
-  - Mechokekei Yehudah's `כאשר צוך ד' אלהיך (דבר' ד כג)`, where the phrase is
-    rarer elsewhere than in 4:23;
-  - a verse cited inside a quoted Ramban (`וכן פי' הרמב"ן וז"ל "... (למטה לט לא)`),
-    read as attribution.
+- One known wrong link remains among the additions: Karnei Ohr's `"פארות" (יחז' יז
+  ו) "תפאר" (דבר', כז ד)` quotes 24:20; its only evidence is one word, which by
+  design proves nothing either way. The previous versions linked it too.
+- A quotation shorter than four words of another book does not contradict an
+  address, and a quotation interrupted by `...` is read only as its runs.
+- A verse quoted as the heading of another writer's explanation or translation
+  (`כדפירש"י גבי פי המדבר אליכם`, `שתרגם אונקלוס "..."`) is left unlinked with the
+  attribution, although the verse itself is quoted.
 - Ketonet Pasim's `מפזז ומכרכר (עי' שמ"ב ו, יד)` is also dropped: the words are
   16's, and 14 is only the same event.
 
