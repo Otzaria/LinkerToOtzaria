@@ -2119,12 +2119,13 @@ def process_book(
     words = 0
     ibid_context = IbidContext() if requires_book_context(lines) else None
     positions = talmud_positions(bk, lines, context_ref_factory)
+    labels = recurring_heading_labels(lines)
     for batch_start, batch in transport_batches(lines):
         heartbeat()
         batch_records, batch_words = process_batch(
             linker, bk, batch, skipped_log, batch_start=batch_start, precomputed=precomputed,
             context_ref_factory=context_ref_factory, ibid_context=ibid_context,
-            talmud_positions=positions,
+            talmud_positions=positions, heading_labels=labels,
         )
         records.extend(batch_records)
         words += batch_words
@@ -2134,11 +2135,14 @@ def process_book(
 def process_batch(
     linker, bk, batch, skipped_log, *, batch_start=0, precomputed=None,
     context_ref_factory=None, metrics=None, ibid_context=None, talmud_positions=None,
+    heading_labels=None,
 ):
     """Link one transport batch, optionally continuing a book's ibid history.
 
     ``talmud_positions`` (from :func:`talmud_positions`) places lines whose own
     context Sefaria cannot parse, for relative-citation recovery only.
+    ``heading_labels`` (from :func:`recurring_heading_labels`) names the work a
+    line quotes, for recovered Tanakh citations only.
     """
     started = time.perf_counter()
     cpu_started = time.process_time()
@@ -2231,6 +2235,7 @@ def process_batch(
                 if ref is not None and recovered_citation is not None and not continues_recovered_citation(
                         rr, ref, recovered_citation):
                     ref = None  # Sefaria's "שם" continued an older citation than the recovered one
+                recovered_chain = recovered_citation
                 recovered_citation = None
                 alias_ref = None
                 if ref is None and not failed and not text_rebuilt:
@@ -2348,6 +2353,19 @@ def process_batch(
                     ref = quoted_ibid
                 if ref is None and not relative:
                     continue
+                # A recovered verse citation may close a commentator's words (under his
+                # heading) or quote the commentary the source explains: show those.
+                display_ref = None
+                if alias_ref is not None or regrouped_alias:
+                    open_at, close_end = _citation_bounds(content, start, end)
+                    label = heading_labels.get(line_index) if heading_labels else None
+                    labeled = (None if label is None else labeled_commentary_ref(
+                        label, ref, content, open_at, close_end, context_ref_factory))
+                    if labeled is False:
+                        continue
+                    display_ref = labeled or (base_commentary_quote_ref(
+                        ref, content, open_at, close_end, relative_source, context_ref_factory)
+                        if alias_ref is not None and relative_source is not None else None)
                 # A parenthesized Hebrew number opening a line is its structural
                 # marker, not a citation (for example "(נח)" as Parashat Noach).
                 if end <= marker_end:
@@ -2578,6 +2596,8 @@ def process_batch(
                         lead_spans=targum_leads, address_end=address_end)
                     if onkelos is not None:
                         target_ref = onkelos.normal()
+                if display_ref is not None:
+                    target_ref = display_ref.normal()  # the verse stays the "שם" antecedent
                 if (target_ref == ref.normal()
                         and rr.raw_entity.raw_ref_parts
                         and all(part.type.name == 'NAMED' for part in rr.raw_entity.raw_ref_parts)
@@ -2596,6 +2616,12 @@ def process_batch(
                     last_ref = history_ref
                 if (tanakh_relative is not None or alias_ref is not None or regrouped_alias) and last_ref is history_ref:
                     recovered_citation = history_ref
+                elif (recovered_chain is not None and history_ref is not None
+                      and (contextual is not None or quoted_ibid is not None)):
+                    # A "שם" this linker corrected after a recovered citation ("(שם שם יח)"
+                    # proved 12:18 against Sefaria's 21:18) is the citation the next "שם"
+                    # continues; Sefaria's own history still has not seen either.
+                    last_ref = recovered_citation = history_ref
                 record_context = context_ref if relative_direction is not None else None
                 if has_non_bmp:
                     start += sum(1 for c in content[:start] if ord(c) > 0xFFFF)
@@ -2848,6 +2874,7 @@ def process_book_checkpointed(
     ibid_resumable = stateful_ibid and context_ref_factory is not None
     # From the whole book: a batch may start mid-daf, below its heading.
     positions = talmud_positions(bk, lines, context_ref_factory)
+    labels = recurring_heading_labels(lines)
     for i, batch in transport_batches(lines, ner_indices):
         total_words += sum(len(content.split()) for _, content, _ in batch)
         heartbeat()
@@ -2930,7 +2957,7 @@ def process_book_checkpointed(
             records, _ = process_batch(
                 linker, bk, batch, skipped_log, batch_start=i, precomputed=precomputed,
                 context_ref_factory=context_ref_factory, metrics=metrics,
-                ibid_context=ibid_context, talmud_positions=positions,
+                ibid_context=ibid_context, talmud_positions=positions, heading_labels=labels,
             )
             write_started = time.perf_counter()
             refuse_to_commit_after_memory_trouble()
@@ -3211,7 +3238,8 @@ def exact_alias_ref(rr, content=None):
             return None
         if (_quote_contradicts(winner.ref, before, after,
                                after_ends=_ends_at_next_citation(content, close_end, after),
-                               before_closed=_closed_by_ellipsis(lead))
+                               before_closed=_closed_by_ellipsis(lead),
+                               quoted_word=_quoted_word_before(content, open_at))
                 or _citation_attribution(content, open_at, winner.ref, before, after) is not None):
             return None
     except Exception as error:
@@ -6312,12 +6340,27 @@ class _SkeletonIndex:
         total = sum(counts.values())
         self._rare = math.log(total)
         self.weights = {word: math.log(total / count) for word, count in counts.items()}
+        self._with_word = {}
 
     def weight(self, word):
         return self.weights.get(word, self._rare)
 
+    def count(self, word):
+        """How many times a word occurs in Tanakh (0 when never), from its weight."""
+        return round(math.exp(self._rare - self.weights[word])) if word in self.weights else 0
+
     def has_pair(self, first, second):
         return all(self._pairs[slot >> 3] >> (slot & 7) & 1 for slot in _pair_slots(first, second))
+
+    def verses_with_word(self, word):
+        """verses_with(" word "), remembered for the most recent words."""
+        found = self._with_word.pop(word, None)
+        if found is None:
+            found = tuple(self.verses_with(f" {word} "))
+            if len(self._with_word) >= 1024:
+                del self._with_word[next(iter(self._with_word))]
+        self._with_word[word] = found
+        return found
 
     def verses_with(self, run):
         """(normal, text) of each verse that holds the run whole (" a b "), in corpus order."""
@@ -6386,7 +6429,7 @@ def _quotes_cited_verse_apart(index, verse_text, words, found):
     return False
 
 
-def _quote_contradicts(target, before, after, *, after_ends=False, before_closed=False):
+def _quote_contradicts(target, before, after, *, after_ends=False, before_closed=False, quoted_word=None):
     """Whether a quotation beside a citation pinpoints a verse other than the printed one.
 
     The printed address can itself be a misprint: Mechokekei Yehudah's "(דבר' טו א)
@@ -6416,6 +6459,13 @@ def _quote_contradicts(target, before, after, *, after_ends=False, before_closed
     writer quotes after his addresses (Malbim's "(שמ"א ב יא) וירם קרן משיחו, (תהלים
     ...)", a quotation of 2:10). Without the complete corpus nothing can be ruled
     out, and the citation is not accepted.
+
+    A writer may also leave out a few of the verse's words: Chemdat Yamim's "וישכם
+    שמואל בבקר (שמ"א טז יב)" quotes "וישכם שמואל לקראת שאול בבקר", I Samuel 15:12
+    (see _gapped_quote). And a single word quoted in quotation marks just before
+    the parenthesis, which occurs in one verse of Tanakh only, of the cited book,
+    pinpoints that verse: Mechokekei Yehudah's ""תפאר" (דבר', כז ד)" is 24:20's "לא
+    תפאר אחריך" (``quoted_word``).
     """
     index = _tanakh_skeleton_index()
     if index is None or target.index.title not in index.books:
@@ -6426,24 +6476,135 @@ def _quote_contradicts(target, before, after, *, after_ends=False, before_closed
     sides = [(before, before, _skeleton_runs(index, verse_text, before, from_end=True)),
              (near_after, after, _skeleton_runs(index, verse_text, near_after, from_end=False))]
     next_quotation = after_ends and bool(before) and f" {_skeleton_word(before[-1])} " in verse_text
+    if quoted_word and _quoted_word_contradicts(index, target, verse_text, quoted_word):
+        return True
     for (words, wider, (found, supported)), (_other, _wider, (_found, other_supported)) in zip(sides, sides[::-1]):
         if words is near_after and (next_quotation or before_closed):
             continue
-        if not found or found in verse_text or other_supported >= 2 or index.corpus.count(found) > 3:
-            continue
-        if supported >= 3 and supported >= len(found.split()) - 1:
-            continue
-        if _quotes_cited_verse_apart(index, verse_text, wider, found):
+        if other_supported >= 2:
             continue
         window = {_skeleton_word(word) for word in words}
         own = sum(index.weight(word) for word in window & set(verse_words))
-        # Another book needs four words: shorter runs of it are prose or formulas
-        # ("גם ידי", "וכן הוא אומר", "נערה בתולה" beside Deuteronomy's ketiv "נער").
-        if any(sum(index.weight(word) for word in window & set(text.split())) > own
-               for normal, text in index.verses_with(found)
-               if len(found.split()) >= 4 or normal.rpartition(" ")[0] == target.index.title):
+
+        def explains_better(verses, size):
+            # Another book needs four words: shorter runs of it are prose or formulas
+            # ("גם ידי", "וכן הוא אומר", "נערה בתולה" beside Deuteronomy's ketiv "נער").
+            return any(sum(index.weight(word) for word in window & set(text.split())) > own
+                       for normal, text in verses
+                       if size >= 4 or normal.rpartition(" ")[0] == target.index.title)
+
+        if (found and found not in verse_text and index.corpus.count(found) <= 3
+                and not (supported >= 3 and supported >= len(found.split()) - 1)
+                and not _quotes_cited_verse_apart(index, verse_text, wider, found)
+                and explains_better(index.verses_with(found), len(found.split()))):
+            return True
+        # The same quotation with a few of the verse's words left out (see _gapped_quote).
+        if supported < 3 and not _quotes_cited_verse_apart(index, verse_text, wider, ""):
+            verses, size = _gapped_quote(index, verse_words, words, from_end=words is before)
+            if verses and explains_better(verses, size):
+                return True
+    return False
+
+
+# Verse words a writer may leave out between the words he quotes, in all:
+# "וישכם שמואל בבקר" for "וישכם שמואל לקראת שאול בבקר".
+_QUOTE_GAP = 3
+# A quoted word this common is no evidence for the few verses holding it.
+_GAPPED_KEY_LIMIT = 300
+
+
+# One-letter prefixes a quoter adds or leaves out: "ההר בוער באש" for 5:20's "וההר
+# בער באש", "שש מאות אלף" for Exodus 12:37's "כשש מאות אלף".
+_QUOTED_PREFIXES = "ובכלמהש"
+
+
+@functools.lru_cache(maxsize=4096)
+def _quoted_word_forms(word):
+    """The verse spellings a quoted skeleton word stands for.
+
+    The word itself, with or without one prefix letter, and a "-ת" verb for the
+    verse's plene "-תה" ("והחרמת" for "והחרמתה"). A skeleton of one letter ("היו"
+    is "ה") stands only for itself.
+    """
+    forms = {word}
+    if len(word) >= 2:
+        forms.update(prefix + word for prefix in _QUOTED_PREFIXES)
+        if word[0] in _QUOTED_PREFIXES and len(word) >= 4:
+            forms.add(word[1:])
+    if len(word) >= 4 and word.endswith("ת"):
+        forms.add(word + "ה")
+    return frozenset(forms)
+
+
+def _gapped_match(run, verse_words):
+    """Whether ``run`` occurs in order in ``verse_words``, at most _QUOTE_GAP words left out in all."""
+    run = [_quoted_word_forms(word) for word in run]
+    for first, word in enumerate(verse_words):
+        if word not in run[0]:
+            continue
+        at, skipped = first, 0
+        for forms in run[1:]:
+            # The nearest occurrence leaves out the fewest words for the rest.
+            at_next = next((j for j in range(at + 1, min(len(verse_words), at + 2 + _QUOTE_GAP - skipped))
+                            if verse_words[j] in forms), None)
+            if at_next is None:
+                break
+            skipped += at_next - at - 1
+            at = at_next
+        else:
             return True
     return False
+
+
+def _gapped_quote(index, verse_words, words, *, from_end):
+    """(verses, size): the few verses that alone hold the side's touching words, a few left out.
+
+    Three to six words touching the parenthesis, in order, with at most
+    _QUOTE_GAP verse words left out between them (see _gapped_match), and not so
+    in the cited verse (``verse_words``). Every such verse holds a form of the
+    rarest of the first three words, so only the verses holding one are read. The longest such
+    run is kept; it pinpoints only when at most three verses hold it.
+    """
+    skeleton = [_skeleton_word(word) for word in words][-6:] if from_end else \
+        [_skeleton_word(word) for word in words][:6]
+    if len(skeleton) < 3:
+        return (), 0
+    touching = skeleton[::-1] if from_end else skeleton
+    # Prose is not a quotation: each of the first three words must be a word of Tanakh.
+    occurrences = [sum(index.count(form) for form in _quoted_word_forms(word)) for word in touching[:3]]
+    if not all(occurrences) or min(occurrences) > _GAPPED_KEY_LIMIT:
+        return (), 0
+    key = touching[occurrences.index(min(occurrences))]
+    candidates = list({normal: (normal, text) for form in sorted(_quoted_word_forms(key)) if index.count(form)
+                       for normal, text in index.verses_with_word(form)}.values())
+    best, size = (), 0
+    for length in range(3, len(touching) + 1):
+        run = touching[:length][::-1] if from_end else touching[:length]
+        if _gapped_match(run, verse_words):
+            break  # the cited verse holds it: no contradiction from here on
+        found = [(normal, text) for normal, text in candidates if _gapped_match(run, text.split())]
+        if not found:
+            break
+        best, size = found, length
+    return (tuple(best), size) if 0 < len(best) <= 3 else ((), 0)
+
+
+# A single word in quotation marks just before the parenthesis: ""תפאר" (דבר', כז ד)".
+_QUOTED_WORD_RE = re.compile(r'(?:^|[\s(\[,;:.])["״“”]([א-ת\u0591-\u05c7]+)["״“”]\s*$')
+
+
+def _quoted_word_before(content, open_at):
+    match = _QUOTED_WORD_RE.search(content[max(0, open_at - 80):open_at])
+    return _NIQQUD_RE.sub("", match.group(1)) if match else None
+
+
+def _quoted_word_contradicts(index, target, verse_text, word):
+    """Whether a quoted word absent from the cited verse is found in one other verse of its book only."""
+    word = _skeleton_word(word)
+    if f" {word} " in verse_text or index.count(word) != 1:
+        return False
+    verses = index.verses_with(f" {word} ")
+    return len(verses) == 1 and verses[0][0].rpartition(" ")[0] == target.index.title
 
 
 def _citation_attribution(content, open_at, target, before, after=()):
@@ -6509,6 +6670,128 @@ def _citation_attribution(content, open_at, target, before, after=()):
     return None
 
 
+# A recurring heading names the work of the lines under it: Aspaklaria prints
+# "<h4>רש"י</h4>" and then Rashi's words, each closed by the verse they explain.
+_HEADING_TEXT_RE = re.compile(r"\s*<h([1-6])>(.*?)</h\1>\s*", re.S)
+
+
+def recurring_heading_labels(lines) -> dict:
+    """{line index: heading} for each line whose nearest heading above recurs three times or more in the book."""
+    counts = collections.Counter()
+    under = {}
+    heading = None
+    for line_index, content, _context_ref in lines:
+        match = _HEADING_TEXT_RE.fullmatch(content or "")
+        if match:
+            heading = _alias_text(match.group(2))
+            counts[heading] += 1
+        elif heading:
+            under[line_index] = heading
+    return {line_index: heading for line_index, heading in under.items() if counts[heading] >= 3}
+
+
+@functools.lru_cache(maxsize=128)
+def _commentaries_named(book: str) -> dict:
+    """{Hebrew name: titles} of the commentaries and targumim on exactly this one book of Tanakh."""
+    from sefaria.model import library, Term
+
+    names = collections.defaultdict(set)
+    for dependence in ("Commentary", "Targum"):
+        for index in library.get_dependant_indices(book, dependence_type=dependence, full_records=True):
+            if list(getattr(index, "base_text_titles", None) or ()) != [book]:
+                continue
+            collective = getattr(index, "collective_title", None)
+            term = Term().load({"name": collective}) if collective else None
+            for title in term.get_titles("he") if term else ():
+                names[_alias_text(title)].add(index.title)
+    return {name: tuple(sorted(titles)) for name, titles in names.items()}
+
+
+def _verse_commentary(title, verse, ref_factory):
+    """``title``'s commentary on the verse, when ``title`` comments on exactly the verse's book."""
+    try:
+        commentary = ref_factory(f"{title} {verse.sections[0]}:{verse.sections[1]}")
+    except Exception as error:
+        if not _is_catalog_miss(error):
+            raise
+        return None
+    if (list(getattr(commentary.index, "base_text_titles", None) or ()) != [verse.index.title]
+            or list(commentary.sections) != list(verse.sections)):
+        return None
+    return commentary
+
+
+def _commentary_quote_segment(commentary, words, verse, *, run):
+    """The segment of a verse's commentary holding ``run`` consecutive ``words`` the verse does not hold."""
+    skeleton = [_skeleton_word(word) for word in words]
+    if len(skeleton) < run:
+        return None
+    verse_text = " " + " ".join(_skeleton_word(word) for word in _tanakh_ref_words(verse.normal())) + " "
+    segments = [(segment, " " + " ".join(_skeleton_word(word) for word in _hebrew_ref_words(segment.normal())) + " ")
+                for segment in commentary.all_segment_refs()]
+    for at in range(len(skeleton) - run + 1):
+        piece = " " + " ".join(skeleton[at:at + run]) + " "
+        if piece in verse_text:
+            continue  # the verse's words, which the commentary quotes as its heading
+        for segment, text in segments:
+            if piece in text:
+                return segment
+    return None
+
+
+def labeled_commentary_ref(label, verse, content, open_at, close_end, ref_factory):
+    """A line under a heading naming a commentary on the cited book: that commentary's words.
+
+    Aspaklaria's "<h4>רש"י</h4>" over "פקדו - לשון פקידה, כמו ותפקדנו לבקרים. (שמ"א יד יז)"
+    is Rashi on I Samuel 14:17, and the same address under "<h4>רד"ק</h4>" is Radak's.
+    Only an address closing the line is the heading's. Returns None when the
+    heading names no commentary on that book (the verse stands); the commentary's
+    segment when three consecutive words of the line, not the verse's own, are in
+    it on that verse; else False: the line is the commentator's, and his words
+    cannot be found, so it links nowhere.
+    """
+    if (ref_factory is None or len(getattr(verse, "sections", ())) != 2
+            or re.sub(r"[\s.:;,]", "", _HTML_TAG_RE.sub("", content[close_end:]))):
+        return None
+    titles = _commentaries_named(verse.index.title).get(label, ())
+    if not titles:
+        return None
+    words = hebrew_quote_words(content[max(0, open_at - 2000):open_at])[-60:]
+    for title in titles:
+        commentary = _verse_commentary(title, verse, ref_factory)
+        found = commentary and _commentary_quote_segment(commentary, words, verse, run=3)
+        if found:
+            return found
+    return False
+
+
+def base_commentary_quote_ref(verse, content, open_at, close_end, source_ref, ref_factory):
+    """The commentary a supercommentary explains, when the words beside the citation quote it there.
+
+    Mechokekei Yehudah explains Ibn Ezra: its "וכן (דבר' יד כב) יאמר "ודע אם תחל ממעל
+    הנה האחד ראש"" quotes Ibn Ezra on Deuteronomy 14:22, not the verse. Four
+    consecutive words beside the parenthesis, not the verse's own, must be in a
+    work the source comments on (its base texts), on the cited verse; three words
+    of the verse touching the parenthesis show that the verse itself is cited.
+    """
+    titles = [title for title in getattr(getattr(source_ref, "index", None), "base_text_titles", None) or ()
+              if title != verse.index.title]
+    if ref_factory is None or not titles or len(getattr(verse, "sections", ())) != 2:
+        return None
+    before, after, _lead = _adjoining_words(content, open_at, close_end)
+    if _verse_quote_length(verse, before, after) >= 3:
+        return None  # "כאשר צוך ד' אלהיך" (דבר' ד כג) ושם פי' הח' ז"ל ...": the verse is cited
+    for title in titles:
+        commentary = _verse_commentary(title, verse, ref_factory)
+        if commentary is None:
+            continue
+        for words in (before, after):
+            found = _commentary_quote_segment(commentary, words, verse, run=4)
+            if found is not None:
+                return found
+    return None
+
+
 def tanakh_relative_ref(rr, content, start, end, source_ref, ref_factory):
     """(Ref, direction, verse) of a relative verse citation in a commentary on Tanakh.
 
@@ -6556,6 +6839,7 @@ def tanakh_relative_ref(rr, content, start, end, source_ref, ref_factory):
     # "כמו שפרשתי (לעיל פסוק ג)": his explanation is cited, not a quotation, so the
     # words after it open the next clause (Ramban on Exodus 19:20) and prove nothing.
     self_touches = bool(_SELF_EXPLANATION_RE.fullmatch(_lead_word(lead_words)))
+    quoted_word = _quoted_word_before(content, open_at)
 
     def accept(chapter, verse, *, printed, labeled):
         order = _relative_order(side, chapter, verse, source_chapter, source_verse)
@@ -6563,7 +6847,8 @@ def tanakh_relative_ref(rr, content, start, end, source_ref, ref_factory):
             return None  # decided by the numbers alone, before Sefaria is asked
         target = _tanakh_verse(book, chapter, verse, ref_factory)
         if target is None or not self_touches and _quote_contradicts(
-                target, before, after, after_ends=after_ends, before_closed=before_closed):
+                target, before, after, after_ends=after_ends, before_closed=before_closed,
+                quoted_word=quoted_word):
             return None
         if labeled and order and source_verse is not None and not writer_lead:
             return target

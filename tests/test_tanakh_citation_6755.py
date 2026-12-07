@@ -1114,5 +1114,243 @@ class RecoveredChapterIbidTest(Fixtures, unittest.TestCase):
                                      [('שמ"א יז ג', 'I Samuel 17:3')] + expected)
 
 
+# Verses and commentary of the third review's cases (Chemdat Yamim, Mechokekei
+# Yehudah Karnei Ohr and Yahel Ohr, Aspaklaria), as Sefaria prints them.
+THIRD_REVIEW_VERSES = {
+    'I Samuel 14:17': 'ויאמר שאול לעם אשר אתו פקדו נא וראו מי הלך מעמנו ויפקדו והנה אין יונתן ונשא כליו',
+    'I Samuel 15:3': 'עתה לך והכיתה את עמלק והחרמתם את כל אשר לו ולא תחמל עליו והמתה מאיש עד אשה מעלל ועד יונק '
+                     'משור ועד שה מגמל ועד חמור',
+    'I Samuel 15:12': 'וישכם שמואל לקראת שאול בבקר ויגד לשמואל לאמר בא שאול הכרמלה והנה מציב לו יד ויסב ויעבר וירד '
+                      'הגלגל',
+    'I Samuel 15:18': 'וישלחך יהוה בדרך ויאמר לך והחרמתה את החטאים את עמלק ונלחמת בו עד כלותם אותם',
+    # "את עמלק" alone is common: only "והחרמת" makes the quotation 15:18's.
+    'Exodus 17:13': 'ויחלש יהושע את עמלק ואת עמו לפי חרב',
+    'I Samuel 14:48': 'ויעש חיל ויך את עמלק ויצל את ישראל מיד שסהו',
+    'I Samuel 15:7': 'ויך שאול את עמלק מחוילה בואך שור אשר על פני מצרים',
+    'I Samuel 16:18': 'ויען אחד מהנערים ויאמר הנה ראיתי בן לישי בית הלחמי ידע נגן וגבור חיל ואיש מלחמה ונבון דבר '
+                      'ואיש תאר ויהוה עמו',
+    'II Samuel 17:25': 'ואת עמשא שם אבשלם תחת יואב על הצבא ועמשא בן איש ושמו יתרא הישראלי אשר בא אל אביגל בת נחש '
+                       'אחות צרויה אם יואב',
+    'Deuteronomy 4:11': 'ותקרבון ותעמדון תחת ההר וההר בער באש עד לב השמים חשך ענן וערפל',
+    'Deuteronomy 5:20': 'ויהי כשמעכם את הקול מתוך החשך וההר בער באש ותקרבון אלי כל ראשי שבטיכם וזקניכם',
+    'Deuteronomy 9:15': 'ואפן וארד מן ההר וההר בער באש ושני לוחת הברית על שתי ידי',
+    'Ibn Ezra on Deuteronomy 4:23:3': 'כאשר צוך או מלת צוך שלא לעשות',
+    'Exodus 12:37': 'ויסעו בני ישראל מרעמסס סכתה כשש מאות אלף רגלי הגברים לבד מטף',
+    'Numbers 1:46': 'ויהיו כל הפקדים שש מאות אלף ושלשת אלפים וחמש מאות וחמשים',
+    'Deuteronomy 13:7': 'כי יסיתך אחיך בן אמך או בנך או בתך או אשת חיקך או רעך אשר כנפשך בסתר לאמר נלכה ונעבדה '
+                        'אלהים אחרים אשר לא ידעת אתה ואבתיך',
+    'Deuteronomy 14:22': 'עשר תעשר את כל תבואת זרעך היצא השדה שנה שנה',
+    'Deuteronomy 22:8': 'כי תבנה בית חדש ועשית מעקה לגגך ולא תשים דמים בביתך כי יפל הנפל ממנו',
+    'Deuteronomy 24:20': 'כי תחבט זיתך לא תפאר אחריך לגר ליתום ולאלמנה יהיה',
+    'Deuteronomy 27:4': 'והיה בעברכם את הירדן תקימו את האבנים האלה אשר אנכי מצוה אתכם היום בהר עיבל ושדת אותם בשיד',
+    'Exodus 12:19': 'שבעת ימים שאר לא ימצא בבתיכם כי כל אכל מחמצת ונכרתה הנפש ההוא מעדת ישראל בגר ובאזרח הארץ',
+    'Exodus 21:18': 'וכי יריבן אנשים והכה איש את רעהו באבן או באגרף ולא ימות ונפל למשכב',
+    'Exodus 21:19': 'אם יקום והתהלך בחוץ על משענתו ונקה המכה רק שבתו יתן ורפא ירפא',
+    'Rashi on I Samuel 14:17:1': 'פקדו לשון פקידה כמו ותפקדנו לבקרים איוב ז יח',
+    'Radak on I Samuel 14:17:1': 'פקדו נא כמו פקדתי אתכם והוא ענין זכירה והשגח על הדבר',
+    'Malbim on II Samuel 17:25:1': 'ואת עמשא וספר שאם עמשא ואם יואב היו אחיות שתיהן בנות ישי והיה לעמשא יתרון על יואב '
+                                   'מצד אביו כי יואב נקרא אחר אמו בן צרויה',
+    'Ibn Ezra on Deuteronomy 13:7:1': 'כי יסיתך אחיך הטעם אפי אחיך',
+    'Ibn Ezra on Deuteronomy 13:7:2': 'וטעם בן אמך שהייתם בבטן אחת והאם כגוף והאב כצורה והצורה לא יבינוה כי אם '
+                                      'מתי מעט',
+    'Ibn Ezra on Deuteronomy 14:22:2': 'היוצא השדה שנה שנה אמר רבי יהודה הלוי הספרדי וחז ל אמרו שהוא מעשר שני ודע '
+                                       'אם תחל ממעל הנה האחד ראש ואם ממטה הנה העשירי וזה סוד הבכור והמעשר',
+    'Ibn Ezra on Deuteronomy 22:8:1': 'כי תבנה בית חדש נדבקה זאת הפרשה אחר שנלחמו והם בארץ החל במצות הבית',
+    'Ibn Ezra on Deuteronomy 22:8:3': 'הנופל נקרא על שם סופו וכן יומת המת וכן ובגדי ערומים תפשיט ויתרוצצו הבנים '
+                                      'ומלות רבות לאין מספר נקראו על שם סופם ולא נדע אם כן דרך הלשון',
+}
+
+
+def _commentary(title, base):
+    return (NS(title=title, dependence='Commentary', base_text_titles=[base],
+               categories=['Tanakh', 'Commentary']), _node(['Perek', 'Pasuk', 'Integer'], full_title=title))
+
+
+THIRD_REVIEW_COMMENTARIES = {
+    'Rashi on I Samuel': _commentary('Rashi on I Samuel', 'I Samuel'),
+    'Radak on I Samuel': _commentary('Radak on I Samuel', 'I Samuel'),
+    'Malbim on II Samuel': _commentary('Malbim on II Samuel', 'II Samuel'),
+    'Ibn Ezra on Deuteronomy': _commentary('Ibn Ezra on Deuteronomy', 'Deuteronomy'),
+    'Mechokekei Yehudah; Yahel Ohr, Genesis': (
+        NS(title='Mechokekei Yehudah; Yahel Ohr', dependence='commentary',
+           base_text_titles=['Genesis', 'Exodus', 'Deuteronomy', 'Ibn Ezra on Genesis', 'Ibn Ezra on Deuteronomy'],
+           categories=['Tanakh', 'Acharonim on Tanakh', 'Mechokekei Yehudah']),
+        _node(['Perek', 'Integer', 'Integer'], 'Genesis', _ROOT)),
+}
+NAMED_COMMENTARIES = {
+    'I Samuel': {'רש"י': ('Rashi on I Samuel',), 'רד"ק': ('Radak on I Samuel',)},
+    'II Samuel': {'מלבי"ם': ('Malbim on II Samuel',)},
+}
+
+
+class ThirdReviewTest(Fixtures, unittest.TestCase):
+    """The third review's wrong links, through the guards and through the record path."""
+
+    alias = ReviewedFalsePositivesTest.alias
+    samuel = SecondReviewTest.samuel
+    deut = SecondReviewTest.deut
+
+    def setUp(self):
+        super().setUp()
+        mock.patch.dict(VERSES, {**REVIEW_VERSES, **SECOND_REVIEW_VERSES, **THIRD_REVIEW_VERSES}).start()
+        mock.patch.dict(COMMENTARIES, THIRD_REVIEW_COMMENTARIES).start()
+        mock.patch.object(lb, '_commentaries_named', lambda book: NAMED_COMMENTARIES.get(book, {})).start()
+
+    def records(self, book, lines, citations, **kwargs):
+        by_line = dict(citations)
+        linker = NS(bulk_link=lambda texts, **_k: [NS(resolved_refs=by_line.get(text, [])) for text in texts])
+        records, _ = lb.process_batch(linker, book, lines, lambda _m: None, context_ref_factory=factory, **kwargs)
+        return [(r.line_index, lines[[li for li, *_ in lines].index(r.line_index)][1][r.start:r.end], r.target_ref)
+                for r in records]
+
+    def test_a_quotation_with_words_of_the_verse_left_out(self):
+        # Chemdat Yamim: I Samuel 15:12 and 15:18, printed as chapter 16.
+        text = ('בקרו שליהושע, דכתיב: וישכם יהושע בבקר (יהושע ו יב), סוד מלכו"ת. בקרו שלשמואל הרמתי, דכתיב: '
+                'וישכם שמואל בבקר (שמ"א טז יב), סוד גבור"ה.')
+        self.assertIsNone(self.samuel(text, 'שמ"א טז יב', ('טז', 'יב')))
+        text = ('ויאמר משה אל יהושע וגו\' צא הלחם בעמלק (שם ט). וכן כתוב בימי שמואל, אמר לשאול: והחרמת את '
+                'עמלק (שמ"א טז יח). יהושע ושאול, כנגד שני כוחות')
+        self.assertIsNone(self.samuel(text, 'שמ"א טז יח', ('טז', 'יח')))
+        # The same quotations at their own addresses, and line 917's "אדמוני", stay linked.
+        self.assertEqual(self.samuel('דכתיב: וישכם שמואל בבקר (שמ"א טו יב), סוד גבורה', 'שמ"א טו יב', ('טו', 'יב')),
+                         'I Samuel 15:12')
+        self.assertEqual(self.samuel('אמר לשאול: והחרמת את עמלק (שמ"א טו יח). יהושע', 'שמ"א טו יח', ('טו', 'יח')),
+                         'I Samuel 15:18')
+        self.assertEqual(self.samuel('ולמה כתיב בדוד: אדמוני (שמ"א טז יב), והוא צדיק', 'שמ"א טז יב', ('טז', 'יב')),
+                         'I Samuel 16:12')
+        # Ibn Ezra leaves out the "ו" of 5:20's "וההר בער באש": the "ההר" of 4:11 and 9:15 is no other quotation.
+        text = 'כי זה כמו "שלחו באש מקדשך" (תה\' עד ז), וככה ההר בוער באש (דבר\' ה כ):'
+        self.assertEqual(self.deut(text, "דבר' ה כ", ('ה', 'כ')), 'Deuteronomy 5:20')
+        # Gur Aryeh's "שש מאות אלף" is 12:37's "כשש", and "היו" ("ה") is not Numbers 1:46's "ויהיו".
+        self.assertIn('כשש', lb._quoted_word_forms('שש'))
+        self.assertIn('ההר', lb._quoted_word_forms('וההר'))
+        self.assertEqual(lb._quoted_word_forms(lb._skeleton_word('היו')), {'ה'})
+        self.assertTrue(lb._gapped_match(['שש', 'מאת', 'אלף'], 'וסע בנ ישראל כשש מאת אלף רגל'.split()))
+        text = 'שהרי הזכרים בלבד היו שש מאות אלף (להלן יב, לז), וכנגד הנקיבות גם כן צריך'
+        self.assertEqual(ReviewedFalsePositivesTest.relative(self, text, 'להלן יב, לז', 'Gur Aryeh on Shemot 10:1:1',
+                                                             [('RELATIVE', 'להלן'), ('NUMBERED', 'יב'), ('NUMBERED', 'לז')]),
+                         ('Exodus 12:37', 'below'))
+
+    def test_a_quoted_word_of_one_verse(self):
+        def deut(text, chapter, verse):
+            numbers = (lb._numeral(chapter), lb._numeral(verse))
+            return self.alias(text, f"דבר', {chapter} {verse}", "דבר'", (chapter, verse),
+                              ['Genesis %d:%d' % numbers, 'Deuteronomy %d:%d' % numbers])
+
+        # Mechokekei Yehudah Karnei Ohr: "תפאר" is Deuteronomy 24:20's alone.
+        text = ('כמו "פארות" (יחז\' יז ו) "תפאר" (דבר\', כז ד) "מסעף פארה" (ישעי\' י לג), "בסעיפותיו קננו" '
+                '(יחז\' לא ו), כלומר')
+        self.assertIsNone(deut(text, 'כז', 'ד'))
+        self.assertEqual(deut(text.replace("דבר', כז ד", "דבר', כד כ"), 'כד', 'כ'), 'Deuteronomy 24:20')
+        # Not in quotation marks, it is the writer's own word.
+        self.assertEqual(deut('ולשון תפאר (דבר\', כז ד) והנה', 'כז', 'ד'), 'Deuteronomy 27:4')
+
+    def test_the_commentary_a_supercommentary_explains(self):
+        book = lb.BookKey('Sefaria', 'מחוקקי יהודה יהל אור')
+        context = 'Mechokekei Yehudah; Yahel Ohr, Genesis 25:62:1'
+        cases = [
+            ('וקראם ערומים על שם סופם, וכ"כ הח\' ז"ל (דבר\' כב ח) וסיים וז"ל "ומלות רבות לאין מספר נקראו על שם '
+             'סופן ולא נדע אם כן דרך הלשון":', "דבר' כב ח", 'Ibn Ezra on Deuteronomy 22:8:3'),
+            ('וכן (דבר\' יד כב) יאמר "ודע אם תחל ממעל הנה האחד ראש, ואם ממטה הנה העשירי, וזה סוד הבכור '
+             'והמעשר", פי\' תמצא', "דבר' יד כב", 'Ibn Ezra on Deuteronomy 14:22:2'),
+            ('ורגיל השם צורה אצל הח\' ז"ל, כמו "והצורה לא יבינוה כי אם מתי מעט" (דבר\' יג ז) נשמות צורות אמת',
+             "דבר' יג ז", 'Ibn Ezra on Deuteronomy 13:7:2'),
+            # The verse's own words, which the commentary quotes as its heading, are the verse.
+            ('ככתוב כי תבנה בית חדש (דבר\' כב ח) והנה', "דבר' כב ח", 'Deuteronomy 22:8'),
+            # A quotation of the verse touches the address; Ibn Ezra there is cited next.
+            ('לפי דעת הח\' ז"ל, כאשר צוך ד\' אלהיך" (דבר\' ד כג) ושם פי\' הח\' ז"ל "כאשר צוך, או מלת צוך '
+             'שלא לעשות":', "דבר' ד כג", 'Deuteronomy 4:23'),
+        ]
+        for text, anchor, expected in cases:
+            with self.subTest(expected=expected):
+                name, chapter, verse = anchor.split()
+                numbers = [lb._numeral(chapter), lb._numeral(verse)]
+                rr = citation(text, anchor, [('NAMED', name), ('NUMBERED', chapter), ('NUMBERED', verse)],
+                              refs=[factory(f'Genesis {numbers[0]}:{numbers[1]}'),
+                                    factory(f'Deuteronomy {numbers[0]}:{numbers[1]}')])
+                self.assertEqual(self.records(book, [(5771, text, context)], [(text, [rr])]),
+                                 [(5771, anchor, expected)])
+
+    def test_a_commentators_words_under_his_heading(self):
+        book = lb.BookKey('MoreBooks', 'אספקלריה אותיות נ - ת')
+        rashi = 'פקדו - לשון פקידה, כמו ותפקדנו לבקרים. (שמ"א יד יז)'
+        radak = 'פקדו - לשון זכירה והשגחה. (שמ"א יד יז)'
+        malbim = 'בן איש - היה לעמשא יתרון על יואב שאביו היה גדול בתורה. (שמ"ב יז כה)'
+        lines = [(0, '<h3>פקד</h3>', ''), (1, radak, 'x 2')]
+        for at, heading in enumerate(['רש"י', 'רד"ק', 'מלבי"ם'] * 3):
+            lines.append((10 + at, f'<h4>{heading}</h4>', ''))
+        lines[2:3] = [(10, '<h4>רש"י</h4>', ''), (11, rashi, 'x 11')]
+        lines[4:5] = [(12, '<h4>רד"ק</h4>', ''), (13, radak, 'x 13')]
+        lines[6:7] = [(14, '<h4>מלבי"ם</h4>', ''), (15, malbim, 'x 15')]
+
+        def samuel(text, book_name, numbers):
+            title = 'I Samuel' if book_name == 'שמ"א' else 'II Samuel'
+            refs = [factory(f'{title} {numbers}'), factory(f'{SAMUEL_KINGS[title]} {numbers}')]
+            anchor = text[text.index(book_name):text.rindex(')')]
+            name, chapter, verse = anchor.split()
+            return citation(text, anchor, [('NAMED', name), ('NUMBERED', chapter), ('NUMBERED', verse)], refs=refs)
+
+        citations = [(rashi, [samuel(rashi, 'שמ"א', '14:17')]), (radak, [samuel(radak, 'שמ"א', '14:17')]),
+                     (malbim, [samuel(malbim, 'שמ"ב', '17:25')])]
+        labels = lb.recurring_heading_labels(lines)
+        self.assertNotIn(1, labels)  # "פקד" heads one entry only
+        self.assertEqual(self.records(book, lines, citations, heading_labels=labels), [
+            (1, 'שמ"א יד יז', 'I Samuel 14:17'),  # under no commentator
+            (11, 'שמ"א יד יז', 'Rashi on I Samuel 14:17:1'),
+            # Radak's "זכירה והשגח'" is not the line's wording: his words are not found, so no link.
+            (15, 'שמ"ב יז כה', 'Malbim on II Samuel 17:25:1'),
+        ])
+        # Without the headings the verse stands, as before.
+        self.assertEqual([target for *_x, target in self.records(book, lines, citations)],
+                         ['I Samuel 14:17'] * 3 + ['II Samuel 17:25'])
+
+
+class RecoveredIbidChainTest(Fixtures, unittest.TestCase):
+    """A "שם" this linker corrected after a recovered citation is the one the next "שם" continues."""
+
+    def setUp(self):
+        super().setUp()
+        mock.patch.dict(VERSES, {**REVIEW_VERSES, **THIRD_REVIEW_VERSES}).start()
+        mock.patch.object(lb, '_tanakh_quote_books', return_value=()).start()
+        # "תאכלו מצת עד יום האחד ועשרים" is unique to Exodus 12:18 in the complete corpus.
+        mock.patch.object(lb, '_unique_quote', return_value=True).start()
+
+    LINES = ['שבעת ימים מצות תאכלו (למעלה יב טו) ופירש כי תאכלו מצת עד יום האחד ועשרים (שם שם יח),',
+             'ועיין עוד (שם שם יט) וכתוב']
+
+    def citations(self, third):
+        first, second = self.LINES
+        return {first: [citation(first, 'למעלה יב טו', [('NAMED', 'למעלה'), ('NUMBERED', 'יב'), ('NUMBERED', 'טו')],
+                                 failed=True),
+                        citation(first, 'שם שם יח', [('IBID', 'שם'), ('IBID', 'שם'), ('NUMBERED', 'יח')],
+                                 refs=[factory('Exodus 21:18')])],
+                second: [citation(second, 'שם שם יט', [('IBID', 'שם'), ('IBID', 'שם'), ('NUMBERED', 'יט')],
+                                  refs=[factory(third)])]}
+
+    def run_lines(self, third, *, split):
+        by_line = self.citations(third)
+        linker = NS(bulk_link=lambda texts, **_k: [NS(resolved_refs=by_line[text]) for text in texts])
+        book = lb.BookKey('Sefaria', 'אבן עזרא על שמות')
+        lines = [(1176 + at, text, 'Ibn Ezra on Exodus 16:25:1') for at, text in enumerate(self.LINES)]
+        context = lb.IbidContext()
+        context.resolve = lambda _linker, invoke: invoke()
+        found = []
+        for batch in ([lines[:1], lines[1:]] if split else [lines]):
+            records, _ = lb.process_batch(linker, book, batch, lambda _m: None, context_ref_factory=factory,
+                                          ibid_context=context)
+            found += [(dict((li, text) for li, text, _c in lines)[r.line_index][r.start:r.end], r.target_ref)
+                      for r in records]
+        return found
+
+    def test_the_third_ibid_keeps_the_corrected_chapter(self):
+        for split in (False, True):
+            with self.subTest(split=split):
+                self.assertEqual(self.run_lines('Exodus 21:19', split=split),
+                                 [('למעלה יב טו', 'Exodus 12:15'), ('שם שם יח', 'Exodus 12:18')])
+                self.assertEqual(self.run_lines('Exodus 12:19', split=split),
+                                 [('למעלה יב טו', 'Exodus 12:15'), ('שם שם יח', 'Exodus 12:18'),
+                                  ('שם שם יט', 'Exodus 12:19')])
+
+
 if __name__ == '__main__':
     unittest.main()
