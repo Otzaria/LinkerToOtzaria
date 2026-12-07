@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -16,6 +17,7 @@ from line_baseline import (  # noqa: E402
     line_fingerprints,
     placed_by_daf_headings,
     plan_changed_books,
+    requires_book_context,
     validate_baseline_identity,
 )
 from linker_artifact import (  # noqa: E402
@@ -176,6 +178,50 @@ class LineBaselineTest(unittest.TestCase):
         old = list(zip(range(8), three, [""] * 8))
         delta = compute_line_delta(line_fingerprints(old), [(i, text, "") for i, text in enumerate(three[:5] + ["ד"] + three[6:])])
         self.assertIn((1, 1), delta.reuse)
+
+    def test_a_pointed_ibid_makes_the_book_contextual(self):
+        """The recognizer reads "וְשָׁם (שָׁם ב)" as "שם": a citation inserted before it changes
+        its antecedent, so the plan may not plainly reuse it, from a baseline the new
+        gate wrote (a context probe) or one an older gate wrote (the whole book)."""
+        import line_baseline
+
+        for text in ("שָׁם", "וְשָׁם", "מִשָּׁם־הָלַךְ", "וּמִשָּׁ֣ם", "(שָׁם ב)"):
+            with self.subTest(text=text):
+                self.assertTrue(requires_book_context([(0, text, "")]))
+        self.assertFalse(requires_book_context([(0, "שְׁמָם", "")]))
+        old_lines = ["(בראשית א א)", "א", "וְשָׁם (שָׁם ב)"]
+        new_lines = [old_lines[0], "(שמות ג ד)", *old_lines[1:]]
+
+        def old_gate(rows):  # the gate before pointing was read
+            return any(line_baseline._IBID_TOKEN_RE.search(content or "") for _i, content, _c in rows)
+
+        for stored_by_old_gate in (False, True):
+            with self.subTest(stored_by_old_gate=stored_by_old_gate), tempfile.TemporaryDirectory() as temporary:
+                repo = Path(temporary)
+                (repo / "artifacts").mkdir()
+                old_snapshot, new_snapshot = repo / "old.db", repo / "new.db"
+                snapshot(old_snapshot, [("Source", "ספר", i, text) for i, text in enumerate(old_lines)])
+                snapshot(new_snapshot, [("Source", "ספר", i, text) for i, text in enumerate(new_lines)])
+                hashes = {("Source", "ספר"): "1" * 16}
+                with mock.patch.object(line_baseline, "requires_book_context",
+                                       old_gate if stored_by_old_gate else requires_book_context):
+                    build_line_baseline(
+                        str(old_snapshot), str(repo / "line-baseline"), current_hashes=hashes,
+                        snapshot_sha256="2" * 64, engine_fingerprint="engine-v1",
+                        artifacts_root=str(repo / "artifacts"),
+                        book_state=lambda _book, rows: (["(" in text for _i, text, _c in rows], []),
+                    )
+                plans, _reused, _ner = plan_changed_books(
+                    str(new_snapshot), [self.BOOK], baseline_root=str(repo / "line-baseline"),
+                    baseline_hashes=hashes, baseline_identity_valid=True,
+                    batch_seams=lambda rows: [],
+                )
+                delta = plans[("Source", "ספר")]
+                if stored_by_old_gate:
+                    self.assertEqual(delta.reuse, ())  # the book's context was never recorded
+                else:
+                    # A probe: the producer escalates it to the whole book, for line 1 has an entity.
+                    self.assertEqual(delta.context_ranges, ((0, 4),))
 
     def test_book_placed_by_daf_headings_is_never_reused_by_line(self):
         # Deleting "דף ג:" leaves the citation line unchanged but unplaced.

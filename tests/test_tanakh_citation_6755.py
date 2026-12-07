@@ -83,8 +83,11 @@ class TRef:
         return factory(f'{self.normal()}:{number}')
 
 
-def _node(address_types, title=None, parent=None, full_title=None):
-    return NS(addressTypes=address_types, parent=parent,
+def _node(address_types, title=None, parent=None, full_title=None, section_names=None):
+    # Sefaria's own section names: "Pasuk" is a verse; Mechokekei Yehudah's Integer is a note.
+    names = section_names or (['Chapter', 'Verse', 'Comment'] if address_types[1:2] == ['Pasuk']
+                              else ['Chapter', 'Comment', 'Paragraph'])
+    return NS(addressTypes=address_types, parent=parent, sectionNames=names,
               get_primary_title=lambda lang: title, full_title=lambda lang: full_title)
 
 
@@ -128,7 +131,8 @@ COMMENTARIES = {
         NS(title='Siftei Chakhamim', dependence='Commentary',
            base_text_titles=['Rashi on Genesis', 'Rashi on Exodus'],
            categories=['Tanakh', 'Acharonim on Tanakh', 'Siftei Chakhamim']),
-        _node(['Perek', 'Integer', 'Integer'], 'Genesis', _ROOT)),
+        _node(['Perek', 'Integer', 'Integer'], 'Genesis', _ROOT, 'Siftei Chakhamim, Genesis',
+              ['Chapter', 'Verse', 'Comment'])),
 }
 
 
@@ -1188,7 +1192,7 @@ THIRD_REVIEW_COMMENTARIES = {
         NS(title='Mechokekei Yehudah; Yahel Ohr', dependence='commentary',
            base_text_titles=['Genesis', 'Exodus', 'Deuteronomy', 'Ibn Ezra on Genesis', 'Ibn Ezra on Deuteronomy'],
            categories=['Tanakh', 'Acharonim on Tanakh', 'Mechokekei Yehudah']),
-        _node(['Perek', 'Integer', 'Integer'], 'Genesis', _ROOT)),
+        _node(['Perek', 'Integer', 'Integer'], 'Genesis', _ROOT, 'Mechokekei Yehudah; Yahel Ohr, Genesis')),
 }
 NAMED_COMMENTARIES = {
     'I Samuel': {'רש"י': ('Rashi on I Samuel',), 'רד"ק': ('Radak on I Samuel',)},
@@ -1377,6 +1381,19 @@ class RecoveredIbidChainTest(Fixtures, unittest.TestCase):
                                   ('שם שם יט', 'Exodus 12:19')])
 
 
+def _units_from_verses(title):
+    """_commentary_units over this module's commentary texts, among forty verses of common words."""
+    common = {lb._skeleton_word(word) for word in ('ולא', 'כמו', 'הטעם', 'טעם', 'לשון', 'כתיב', 'אבל', 'הוא', 'וזה',
+                                                     'השם', 'אמר', 'כאשר', 'ועוד', 'אחר', 'שנים')}
+    units = {(900, n): frozenset(common) for n in range(1, 41)}
+    for key, text in VERSES.items():
+        if key.startswith(title + ' '):
+            chapter, verse = map(int, key[len(title) + 1:].split(':')[:2])
+            words = {lb._skeleton_word(word) for word in lb.hebrew_quote_words(lb._commentary_body(text))}
+            units[(chapter, verse)] = units.get((chapter, verse), frozenset()) | words
+    return units
+
+
 FIFTH_REVIEW_VERSES = {
     'I Samuel 9:20': 'ולאתנות האבדות לך היום שלשת הימים אל תשם את לבך להם כי נמצאו ולמי כל חמדת ישראל הלוא לך '
                      'ולכל בית אביך',
@@ -1393,8 +1410,10 @@ FIFTH_REVIEW_VERSES = {
     'Rashi on Genesis 6:12': 'כי השחית כל בשר אפלו בהמה חיה ועוף נזקקין לשאינן מינן',
     'Rashi on Genesis 5:32': 'את שם את חם ואת יפת והלא יפת הגדול הוא',
     'Rashi on Genesis 42:2': 'רדו שמה ולא אמר לכו רמז למאתים ועשר שנים',
-    'Ibn Ezra on Exodus 33:20': 'ופי וחי כמו ויחיה',
-    'Ibn Ezra on Deuteronomy 5:26': 'מי יתן אין הכתוב או מי יתן לי',
+    'Ibn Ezra on Exodus 33:20': 'ופי\' וחי. כמו ויחיה, כי מיד ימות, כי מנוח אמר בעבור שיראה המלאך מות נמות כי '
+                                'אלהים ראינו, ואף כי השם הנכבד',
+    'Ibn Ezra on Deuteronomy 5:26': 'מי יתן. אין הכתוב או\' מי יתן לי רק מי יתן להם וזה טעם ויחזק ה\' את לב פרעה '
+                                    'ובמקום אחר ויכבד לבו הוא ועבדיו על כן אומר ידעתי ה\' כי לא לאדם דרכו',
     'Ibn Ezra on Deuteronomy 11:30:3': 'בארץ הכנעני היושב בערבה כי יש כנעני יושב בהר',
     'Ibn Ezra on Deuteronomy 11:30:6': 'אלוני מורה הוא הנזכר בימי אברהם והברכה והקללה עוד יפרשם',
 }
@@ -1415,6 +1434,7 @@ class FifthReviewTest(Fixtures, unittest.TestCase):
             {'Rashi on Genesis': {'רש"י'}, 'Ibn Ezra on Deuteronomy': {'אבן עזרא'}}.get(title, ()))).start()
         mock.patch.object(lb, '_sibling_commentaries', lambda _authors, _collective, book: (
             ('Ibn Ezra on Deuteronomy',) if book == 'Deuteronomy' else ())).start()
+        mock.patch.object(lb, '_commentary_units', _units_from_verses).start()
 
     def relative(self, text, anchor, context):
         name, *numbers = anchor.split()
@@ -1434,10 +1454,10 @@ class FifthReviewTest(Fixtures, unittest.TestCase):
                 'דהא חם הוא הפחות שבכלם')
         self.assertEqual(self.relative(text, 'לעיל ה לב', 'Siftei Chakhamim, Genesis 9:24:1'),
                          ('Rashi on Genesis 5:32', 'Genesis 5:32'))
-        # The bare "as he explained" of a supercommentary on Rashi.
+        # The bare "as he explained" of a supercommentary on Rashi is Rashi's only with his words
+        # (sixth review): Rashi on 42:2 reads "ולא אמר לכו" as a hint at 210 years, not "ירידה".
         text = ('ולא כתיב לשון הליכה כדפריש\' על רדו שמה (לעיל מב ב) עיי"ש ואף על גב דדברה תורה')
-        self.assertEqual(self.relative(text, 'לעיל מב ב', 'Siftei Chakhamim, Genesis 43:20:1'),
-                         ('Rashi on Genesis 42:2', 'Genesis 42:2'))
+        self.assertIsNone(self.relative(text, 'לעיל מב ב', 'Siftei Chakhamim, Genesis 43:20:1'))
         text = 'איך הורשה לדבר עם אחיו בלה"ק כדפירש"י גבי פי המדבר אליכם (לעיל מה יב). י"ל שהתנה'
         with mock.patch.dict(VERSES, {'Rashi on Genesis 45:12': 'כי פי בלשון הקדש'}):
             self.assertEqual(self.relative(text, 'לעיל מה יב', 'Siftei Chakhamim, Genesis 47:5:1'),
@@ -1543,6 +1563,195 @@ class FifthReviewTest(Fixtures, unittest.TestCase):
         records, _ = lb.process_batch(linker, lb.BookKey('Sefaria', 'ראשית חכמה'), [(4156, text, 'Reshit Chokhmah')],
                                       lambda _m: None, context_ref_factory=factory)
         self.assertEqual([(text[r.start:r.end], r.target_ref) for r in records], [('שמ"א ט, כ', 'I Samuel 9:20')])
+
+
+# Verses and commentary of the sixth review's cases, as Sefaria prints them (shortened).
+SIXTH_REVIEW_VERSES = {
+    'Exodus 33:16': 'ובמה יודע אפוא כי מצאתי חן בעיניך אני ועמך הלוא בלכתך עמנו ונפלינו אני ועמך מכל העם '
+                    'אשר על פני האדמה',
+    'Ibn Ezra on Exodus 33:16': 'ונפלינו. מגזרת והפלה ה\' (לעיל ט ד) מבעלי הה"א',
+    'Exodus 5:3': 'ויאמרו אלהי העברים נקרא עלינו נלכה נא דרך שלשת ימים במדבר ונזבחה ליהוה אלהינו פן יפגענו '
+                  'בדבר או בחרב',
+    'Ibn Ezra on Exodus 5:3': 'ויאמרו. מלת נקרא כמו נקרא נקריתי בהר הגלבוע (ש"ב א ו) והוא כטעם פגיעה, והנה פירש '
+                              'לו למה הם חייבים לחוג פן יבא דבר או חרב',
+    'Genesis 10:21': 'ולשם ילד גם הוא אבי כל בני עבר אחי יפת הגדול',
+    'Rashi on Genesis 10:21': 'אחי יפת הגדול. איני יודע אם יפת הגדול אם שם, כשהוא אומר שם בן מאת שנה וגו\' '
+                              'שנתים אחר המבול, הוי אומר יפת הגדול',
+    'Deuteronomy 33:2': 'ויאמר יהוה מסיני בא וזרח משעיר למו הופיע מהר פארן ואתה מרבבת קדש מימינו אשדת למו',
+    'Ibn Ezra on Deuteronomy 33:2': 'מסיני בא. ויאמר הגאון ז"ל כי הר סיני ושעיר ופארן קרובים',
+    'Deuteronomy 13:3': 'ובא האות והמופת אשר דבר אליך לאמר נלכה אחרי אלהים אחרים אשר לא ידעתם ונעבדם',
+    'I Samuel 9:21': 'ויען שאול ויאמר הלוא בן ימיני אנכי מקטני שבטי ישראל ומשפחתי הצערה מכל משפחות שבטי בנימן '
+                     'ולמה דברת אלי כדבר הזה',
+    'I Kings 9:15': 'וזה דבר המס אשר העלה המלך שלמה לבנות את בית יהוה ואת ביתו',
+    'I Kings 9:20': 'כל העם הנותר מן האמרי החתי הפרזי החוי והיבוסי אשר לא מבני ישראל המה',
+    'I Kings 9:21': 'בניהם אשר נתרו אחריהם בארץ אשר לא יכלו בני ישראל להחרימם',
+    'I Samuel 2:27': 'ויבא איש אלהים אל עלי ויאמר אליו כה אמר יהוה הנגלה נגליתי אל בית אביך בהיותם במצרים '
+                     'לבית פרעה',
+    'Deuteronomy 1:1': 'אלה הדברים אשר דבר משה אל כל ישראל בעבר הירדן במדבר בערבה מול סוף בין פארן ובין תפל '
+                       'ולבן וחצרת ודי זהב',
+}
+
+
+class SixthReviewTest(Fixtures, unittest.TestCase):
+    """The sixth review: a commentary target needs its words, and a split verse is one citation."""
+
+    records = ThirdReviewTest.records
+    relative = FifthReviewTest.relative
+    chapter = staticmethod(FifthReviewTest.chapter)
+
+    def setUp(self):
+        super().setUp()
+        mock.patch.dict(VERSES, {**REVIEW_VERSES, **SECOND_REVIEW_VERSES, **THIRD_REVIEW_VERSES,
+                                 **FIFTH_REVIEW_VERSES, **SIXTH_REVIEW_VERSES}).start()
+        gur_aryeh = COMMENTARIES['Gur Aryeh on Bereishit']
+        mock.patch.dict(COMMENTARIES, {
+            **THIRD_REVIEW_COMMENTARIES, 'Rashi on Genesis': _commentary('Rashi on Genesis', 'Genesis'),
+            'Gur Aryeh on Bereishit': (NS(**{**vars(gur_aryeh[0]), 'collective_title': 'Gur Aryeh'}), gur_aryeh[1]),
+        }).start()
+        mock.patch.object(lb, '_collective_he_names', lambda title: frozenset(
+            {'Rashi on Genesis': {'רש"י'}, 'Ibn Ezra on Deuteronomy': {'אבן עזרא'}}.get(title, ()))).start()
+        mock.patch.object(lb, '_sibling_commentaries', lambda _authors, collective, book: (
+            ('Ibn Ezra on Deuteronomy',) if book == 'Deuteronomy'
+            else ('Rashi on Genesis',) if (collective, book) == ('Rashi', 'Genesis') else ())).start()
+        mock.patch.object(lb, '_commentary_units', _units_from_verses).start()
+        # "בפסוק" asks whether a Bavli chapter is named; none is here.
+        mock.patch.object(lb, '_bavli_chapter_books', return_value=()).start()
+
+    def test_a_promise_is_shown_where_it_is_kept(self):
+        # Ibn Ezra on Exodus 23:26 (1733), on the stars: his note on 33:16 is grammar.
+        text = ('ואין זה הפך חכמת המזלות, כי דבר המזל תלוי בדברים רבים כאשר אפרש בפ\' ונפלינו אני ועמך '
+                '(למטה לג טז) על כן כתוב, הנני יוסיף על ימיך')
+        self.assertEqual(self.relative(text, 'למטה לג טז', 'Ibn Ezra on Exodus 23:26:2'),
+                         ('Exodus 33:16', 'Exodus 33:16'))
+        # Ibn Ezra on Exodus 3:18 (201): the promise says what it explains, and 5:3 explains it.
+        text = 'נקרה עלינו. בה"א גם באל"ף הטעם אחד, כמו נקרא נקריתי (ש"ב א ו) ועוד אפרש טעמו כי הוא "פן יפגענו" (למטה ה ג):'
+        self.assertEqual(self.relative(text, 'למטה ה ג', 'Ibn Ezra on Exodus 3:18:2'),
+                         ('Ibn Ezra on Exodus 5:3', 'Exodus 5:3'))
+        with mock.patch.dict(VERSES, {'Ibn Ezra on Exodus 5:3': 'ויאמרו. אלהי העברים מבעלי הה"א'}):
+            self.assertEqual(self.relative(text, 'למטה ה ג', 'Ibn Ezra on Exodus 3:18:2'), ('Exodus 5:3', 'Exodus 5:3'))
+
+    def test_a_bare_verb_is_the_commentarys_only_with_its_words(self):
+        # Gur Aryeh 5:32 (283): Sefaria lists only Genesis, but it explains Rashi, whose proof is on 10:21.
+        text = 'והלא יפת הוא הגדול. כמו שהוכיח לקמן בפרשת נח גבי "אחי יפת הגדול" (להלן י כא):'
+        self.assertEqual(self.relative(text, 'להלן י כא', 'Gur Aryeh on Bereishit 5:32:2'),
+                         ('Rashi on Genesis 10:21', 'Genesis 10:21'))
+        # His words, not the verse he heads them with: "אחי יפת הגדול." proves nothing.
+        for other in ('אבי כל בני עבר. הנהר היה שם', 'אחי יפת הגדול. ולא אחי חם', '<b>אחי יפת הגדול</b> ולא אחי חם'):
+            with self.subTest(other=other), mock.patch.dict(VERSES, {'Rashi on Genesis 10:21': other}):
+                self.assertIsNone(self.relative(text, 'להלן י כא', 'Gur Aryeh on Bereishit 5:32:2'))
+
+    def test_he_proved_only_where_the_proof_is_placed_at_the_verse(self):
+        # "הוכיח" is also "rebuked": Reshit Chochmah cites the verse (and quotes it after).
+        pick = FifthReviewTest.pick.__get__(self)
+        self.assertEqual(pick('וזה נלמד ממה שהוכיח הקב"ה לעלי על בניו (שמ"א ב, כז) הנגלה נגלתי אל בית אביך',
+                              'שמ"א', 'ב'), 'I Samuel 2:27')
+        self.assertEqual(pick('כמו שהוכיח משה את ישראל (דבר\' א, א) ולא אמר', "דבר'", 'א',
+                              title='Deuteronomy', other='Genesis'), 'Deuteronomy 1:1')
+
+    def test_a_title_hands_the_citation_to_the_explained_commentary(self):
+        # Mechokekei Yehudah 6896: "הח'" is Ibn Ezra, and his words on 33:2 bring the Gaon's.
+        book = lb.BookKey('Sefaria', 'מחוקקי יהודה יהל אור')
+        context = 'Mechokekei Yehudah; Yahel Ohr, Genesis 32:6:1'
+        text = 'וכן הזכיר הח\' ז"ל דברי הגאון (דבר\' לג ב):'
+        rr = citation(text, "דבר' לג ב", [('NAMED', "דבר'"), ('NUMBERED', 'לג'), ('NUMBERED', 'ב')],
+                      refs=[factory('Genesis 33:2'), factory('Deuteronomy 33:2')])
+        self.assertEqual(self.records(book, [(6896, text, context)], [(text, [rr])]),
+                         [(6896, "דבר' לג ב", 'Ibn Ezra on Deuteronomy 33:2')])
+        with mock.patch.dict(VERSES, {'Ibn Ezra on Deuteronomy 33:2': 'מסיני בא. כמו בסיני'}):
+            self.assertEqual(self.records(book, [(6896, text, context)], [(text, [rr])]), [])
+
+    def test_a_promise_is_never_a_note_of_another_book(self):
+        # Mechokekei Yehudah's Genesis numbers chapter and note; its index lists Deuteronomy too.
+        book = lb.BookKey('Sefaria', 'מחוקקי יהודה יהל אור')
+        text = 'כאשר אפרש בפסוק ובא האות והמופת (דבר\' יג ג)'
+        rr = citation(text, "דבר' יג ג", [('NAMED', "דבר'"), ('NUMBERED', 'יג'), ('NUMBERED', 'ג')],
+                      refs=[factory('Genesis 13:3'), factory('Deuteronomy 13:3')])
+        context = 'Mechokekei Yehudah; Yahel Ohr, Genesis 22:13:1'
+        self.assertEqual(self.records(book, [(7, text, context)], [(text, [rr])]),
+                         [(7, "דבר' יג ג", 'Deuteronomy 13:3')])
+        # Even where its chapter 13, note 3 has text, it is no verse's own commentary.
+        with mock.patch.object(lb, 'target_has_text', return_value=True):
+            self.assertIsNone(lb._own_commentary_on(factory(context), factory('Deuteronomy 13:3'), factory))
+            self.assertIsNone(lb._own_commentary_on(factory(context), factory('Genesis 13:3'), factory))
+            self.assertEqual(lb._own_commentary_on(factory('Ibn Ezra on Exodus 3:18:2'), factory('Exodus 5:3'),
+                                                   factory).normal(), 'Ibn Ezra on Exodus 5:3')
+        # "As I explained" there cannot be located: no link, not its note 13:3.
+        text = 'וכבר פירשתי (דבר\' יג ג)'
+        rr = citation(text, "דבר' יג ג", [('NAMED', "דבר'"), ('NUMBERED', 'יג'), ('NUMBERED', 'ג')],
+                      refs=[factory('Genesis 13:3'), factory('Deuteronomy 13:3')])
+        self.assertEqual(self.records(book, [(7, text, context)], [(text, [rr])]), [])
+
+    def test_the_verse_after_lekaman_is_anchored_with_its_chapter(self):
+        import sys
+        text = 'כמבואר לקמן (שמ"א ט, כ) ולמי כל חמדת ישראל הלא לך'
+        rr = citation(text, 'לקמן (שמ"א ט', [('RELATIVE', 'לקמן'), ('NAMED', 'שמ"א'), ('NUMBERED', 'ט')], failed=True)
+        refs = [factory('I Samuel 9'), factory('I Kings 9')]
+
+        def resolve_raw_ref(_context, raw):
+            return NS(is_ambiguous=True, ref=None, context_type=None, raw_entity=raw,
+                      resolved_raw_refs=[NS(ref=r, context_type=None) for r in refs])
+        linker = NS(_ref_resolver=NS(resolve_raw_ref=resolve_raw_ref))
+        ref_part = types.ModuleType('sefaria.model.linker.ref_part')
+        ref_part.RawRef = lambda span, lang, parts: NS(span=span, lang=lang, raw_ref_parts=parts)
+        with mock.patch.dict(sys.modules, {'sefaria.model.linker.ref_part': ref_part}), \
+                mock.patch.object(lb, '_book_chapters', return_value=()):
+            found = lb.parenthesized_address(linker, rr, text, None)
+        self.assertEqual((found[0].normal(), text[slice(*found[1])]), ('I Samuel 9:20', 'שמ"א ט, כ'))
+
+    def test_the_split_off_verse_does_not_break_the_ibid_chain(self):
+        # Sefaria fails the lone "כ" it split off, and the "(שם שם כא)" after it, as the live
+        # resolver does: the "כ" is part of the anchored address, and the "שם" continues 9:20.
+        text = 'כשאמר לו שמואל (שמ"א ט, כ) ולמי כל חמדת ישראל, והשיב (שם שם כא) ולמה דברת אלי כדבר הזה'
+        lone = citation(text, 'כ)', [('NUMBERED', 'כ')], failed=True)
+        lone.raw_entity.span = Span(text, lone.raw_entity.span.range[0], lone.raw_entity.span.range[0] + 1)
+        ibid = citation(text, 'שם שם כא', [('IBID', 'שם'), ('IBID', 'שם'), ('NUMBERED', 'כא')], failed=True)
+        linker = NS(bulk_link=lambda texts, **_k: [NS(resolved_refs=[self.chapter(text, 'שמ"א', 'ט'), lone, ibid])
+                                                   for _t in texts])
+        context = lb.IbidContext()
+        context.resolve = lambda _linker, invoke: invoke()
+        # The live resolver reads the failed "שם" from its antecedent (contextual_ibid_ref).
+        def from_antecedent(_linker, _rr, _content, _start, _end, antecedent, ref_factory, gap=None):
+            return ref_factory('I Samuel 9:21') if antecedent and antecedent.normal() == 'I Samuel 9:20' else None
+        with mock.patch.object(lb, '_tanakh_quote_books', return_value=()), \
+                mock.patch.object(lb, 'contextual_ibid_ref', from_antecedent):
+            records, _ = lb.process_batch(linker, lb.BookKey('Sefaria', 'ראשית חכמה'),
+                                          [(4156, text, 'Reshit Chokhmah')], lambda _m: None,
+                                          context_ref_factory=factory, ibid_context=context)
+        self.assertEqual([(text[r.start:r.end], r.target_ref) for r in records],
+                         [('שמ"א ט, כ', 'I Samuel 9:20'), ('שם שם כא', 'I Samuel 9:21')])
+
+    def test_a_rival_reads_the_printed_verse_within_its_sentence(self):
+        pick = FifthReviewTest.pick.__get__(self)
+        # "וזה דבר" opens I Kings 9:15; the citation is 9:20, and its sentence has ended.
+        self.assertEqual(pick('ועיין עוד (שמ"א ט, כ). וזה דבר אחר שצריך ביאור.', 'שמ"א', 'ט'), 'I Samuel 9:20')
+        self.assertEqual(pick('ועיין עוד (שמ"א ט, כ) וזה דבר אחר שצריך ביאור.', 'שמ"א', 'ט'), 'I Samuel 9:20')
+        # I Kings 9:20 itself quoted in the sentence is still the other reading; in the next, it is
+        # not ("כל העם" opens 9:20, but the sentence has ended). A whole verse quoted there is
+        # still another verse's evidence (_quote_contradicts), and the citation is dropped.
+        self.assertIsNone(pick('ועיין עוד (שמ"א ט, כ) כל העם הנותר מן האמרי החתי', 'שמ"א', 'ט'))
+        self.assertIsNone(pick('ועיין עוד (שמ"א ט, כ) כל העם ידעו זאת', 'שמ"א', 'ט'))
+        self.assertEqual(pick('ועיין עוד (שמ"א ט, כ). כל העם ידעו זאת', 'שמ"א', 'ט'), 'I Samuel 9:20')
+
+    def test_evidence_is_ranked_against_the_whole_commentary(self):
+        commentary = factory('Ibn Ezra on Exodus 5:3')
+        text = 'כמו נקרא נקריתי (ש"ב א ו) ועוד אפרש טעמו (למטה ה ג):'
+        context = (text, text.index('(למטה'), len(text) - 1, factory('Exodus 5:3'))
+        source = factory('Ibn Ezra on Exodus 3:18:2')
+        self.assertTrue(lb._explains(commentary, source, context))
+        # The same words in two of forty other verses' commentary outrank it: no evidence.
+        crowded = dict(_units_from_verses('Ibn Ezra on Exodus'))
+        crowded.update({(900, 1): crowded[(5, 3)], (900, 2): crowded[(5, 3)] | {'נקרא'}, (900, 3): crowded[(5, 3)]})
+        with mock.patch.object(lb, '_commentary_units', lambda _title: crowded):
+            self.assertFalse(lb._explains(commentary, source, context))
+        self.assertFalse(lb._explains(commentary, source, None))
+        # A verse two away holding them three times over is where they are (another numbering).
+        near = dict(_units_from_verses('Ibn Ezra on Exodus'))
+        near[(5, 5)] = near[(5, 3)] | {lb._skeleton_word(w) for w in ('נקרא', 'נקריתי', 'ועוד', 'אפרש', 'טעמו')}
+        near[(5, 3)] = frozenset({lb._skeleton_word('נקריתי')})
+        with mock.patch.object(lb, '_commentary_units', lambda _title: near):
+            self.assertFalse(lb._explains(commentary, source, context))
+            del near[(5, 5)]
+            self.assertTrue(lb._explains(commentary, source, context))
 
 
 if __name__ == '__main__':
