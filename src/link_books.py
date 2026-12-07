@@ -6779,9 +6779,14 @@ def _citation_attribution(content, open_at, target, before, after=(), names=None
     if named and explained:
         attributed.append(max(named + explained))
     if attributed and max(attributed) > scripture:
+        if names is not None:
+            # "פירש"י" names Rashi; a bare "פירש"/"כדפריש'" names the commentator explained.
+            names.extend('רש"י' for at in attributed if re.search(r'ש"י$', words[at]))
         return "other"
     if (not quoted and words and _COMMENTATOR_SPEAKS_RE.fullmatch(words[-1])
             and _verse_quote_length(target, (), after) < 2):
+        if names is not None:
+            names.append("?")  # "וכן כתב (...)": whose words, and where, is not shown
         return "other"
     selves = [at for at, word in enumerate(words) if _SELF_EXPLANATION_RE.fullmatch(word)]
     promise = bool(selves) and bool(_SELF_PROMISE_RE.fullmatch(words[selves[-1]]))

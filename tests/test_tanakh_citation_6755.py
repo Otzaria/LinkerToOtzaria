@@ -984,7 +984,8 @@ class SecondReviewTest(ReviewedFalsePositivesTest):
         # "יאמר" with the verse's own words is the verse.
         self.assertEqual(self.deut('וכן יאמר (דבר\' ה יב) שמור את יום השבת, והטעם', "דבר' ה יב", ('ה', 'יב')),
                          'Deuteronomy 5:12')
-        # Siftei Chakhamim: Rashi's explanation at the verse ("כדפירש"י גבי ...").
+        # Siftei Chakhamim: Rashi's explanation at the verse ("כדפירש"י גבי ..."); without
+        # Rashi's text there it links nowhere (with it, see FifthReviewTest).
         text = 'איך הורשה לדבר עם אחיו בלה"ק כדפירש"י גבי פי המדבר אליכם (לעיל מה יב). י"ל שהתנה'
         parts = [('RELATIVE', 'לעיל'), ('NUMBERED', 'מה'), ('NUMBERED', 'יב')]
         self.assertIsNone(self.relative(text, 'לעיל מה יב', 'Siftei Chakhamim, Genesis 47:5:1', parts))
@@ -1437,6 +1438,24 @@ class FifthReviewTest(Fixtures, unittest.TestCase):
         text = ('ולא כתיב לשון הליכה כדפריש\' על רדו שמה (לעיל מב ב) עיי"ש ואף על גב דדברה תורה')
         self.assertEqual(self.relative(text, 'לעיל מב ב', 'Siftei Chakhamim, Genesis 43:20:1'),
                          ('Rashi on Genesis 42:2', 'Genesis 42:2'))
+        text = 'איך הורשה לדבר עם אחיו בלה"ק כדפירש"י גבי פי המדבר אליכם (לעיל מה יב). י"ל שהתנה'
+        with mock.patch.dict(VERSES, {'Rashi on Genesis 45:12': 'כי פי בלשון הקדש'}):
+            self.assertEqual(self.relative(text, 'לעיל מה יב', 'Siftei Chakhamim, Genesis 47:5:1'),
+                             ('Rashi on Genesis 45:12', 'Genesis 45:12'))
+
+    def test_only_the_explained_commentary_is_named(self):
+        # Mechokekei Yehudah explains Ibn Ezra: "פירש"י" is Rashi's, and a bare "כתב"/"יאמר"
+        # beside the address does not show where Ibn Ezra's words are (lines 5330, 10920, 18698).
+        book = lb.BookKey('Sefaria', 'מחוקקי יהודה יהל אור')
+        context = 'Mechokekei Yehudah; Yahel Ohr, Genesis 22:13:1'
+        for text in ('וכן פירש"י ז"ל (דבר\' יא ל) "כל מקום שנאמר אחרי מופלג הוא", ואם',
+                     'וכן כתב (דבר\' יא ל) עה"פ "שמע ישראל", וכן',
+                     'וכן יאמר (דבר\' יא ל) "אל תשית לב אל המלות כי הם כגופות"'):
+            with self.subTest(text=text):
+                rr = citation(text, "דבר' יא ל", [('NAMED', "דבר'"), ('NUMBERED', 'יא'), ('NUMBERED', 'ל')],
+                              refs=[factory('Genesis 11:30'), factory('Deuteronomy 11:30')])
+                with mock.patch.dict(VERSES, {'Ibn Ezra on Deuteronomy 11:30': 'פירוש'}):
+                    self.assertEqual(self.records(book, [(5330, text, context)], [(text, [rr])]), [])
 
     def test_the_writers_promise_of_an_explanation(self):
         context = 'Ibn Ezra on Exodus 24:11:2'
