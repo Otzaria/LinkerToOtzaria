@@ -13,6 +13,7 @@ from line_baseline import (  # noqa: E402
     compute_line_delta,
     indices_from_ranges,
     line_fingerprint,
+    line_fingerprints,
     placed_by_daf_headings,
     plan_changed_books,
     validate_baseline_identity,
@@ -133,6 +134,48 @@ class LineBaselineTest(unittest.TestCase):
                 baseline_identity_valid=True,
             )
             self.assertEqual((reused, ner), (0, 3))
+
+    def test_a_line_whose_heading_label_changes_is_not_reused(self):
+        """A third "<h4>רש"י</h4>" below a line makes it Rashi's words (and removing one
+        unmakes them): the line is re-resolved like a clean run of the book, both ways."""
+        cited = 'פקדו - לשון פקידה, כמו ותפקדנו לבקרים. (שמ"א יד יז)'
+        two = ["<h4>רש\"י</h4>", cited, "<h4>רד\"ק</h4>", "א", "<h4>רש\"י</h4>", "ב"]
+        three = two + ["<h4>רש\"י</h4>", "ג"]
+        for ibid in (False, True):
+            tail = ["ושם (שם טו)"] if ibid else []
+            for labelled in (True, False):
+                old_lines, new_lines = three + tail, two + ["<h4>מלבי\"ם</h4>", "ג"] + tail
+                if not labelled:
+                    old_lines, new_lines = new_lines, old_lines
+                with self.subTest(ibid=ibid, labelled=labelled):
+                    with tempfile.TemporaryDirectory() as temporary:
+                        repo = Path(temporary)
+                        (repo / "artifacts").mkdir()
+                        old_snapshot, new_snapshot = repo / "old.db", repo / "new.db"
+                        snapshot(old_snapshot, [("Source", "ספר", i, text) for i, text in enumerate(old_lines)])
+                        snapshot(new_snapshot, [("Source", "ספר", i, text) for i, text in enumerate(new_lines)])
+                        hashes = {("Source", "ספר"): "1" * 16}
+                        build_line_baseline(
+                            str(old_snapshot), str(repo / "line-baseline"), current_hashes=hashes,
+                            snapshot_sha256="2" * 64, engine_fingerprint="engine-v1",
+                            artifacts_root=str(repo / "artifacts"),
+                            book_state=lambda _book, rows: (["(" in text for _i, text, _c in rows], []),
+                        )
+                        plans, _reused, _ner = plan_changed_books(
+                            str(new_snapshot), [self.BOOK], baseline_root=str(repo / "line-baseline"),
+                            baseline_hashes=hashes, baseline_identity_valid=True,
+                            batch_seams=lambda rows: [],
+                        )
+                        delta = plans[("Source", "ספר")]
+                        # Without "שם" the other lines are still reused; with it, a re-resolved
+                        # entity line sends the whole book back, as the context probe requires.
+                        self.assertEqual(bool(delta.reuse), not ibid)
+                        self.assertNotIn(1, {new for _old, new in delta.reuse})
+                        self.assertIn(1, indices_from_ranges(delta.ner_ranges))
+        # A line whose label stays the same keeps its reuse.
+        old = list(zip(range(8), three, [""] * 8))
+        delta = compute_line_delta(line_fingerprints(old), [(i, text, "") for i, text in enumerate(three[:5] + ["ד"] + three[6:])])
+        self.assertIn((1, 1), delta.reuse)
 
     def test_book_placed_by_daf_headings_is_never_reused_by_line(self):
         # Deleting "דף ג:" leaves the citation line unchanged but unplaced.
