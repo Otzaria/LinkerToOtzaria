@@ -472,5 +472,51 @@ class ChapterDafRecoveryTest(unittest.TestCase):
             self.assertEqual([r.target_ref for r in rows], ['Shevuot 26a'])
 
 
+    def test_own_chapters_before_the_relative_word_link_the_printed_address(self):
+        # Otzaria/otzaria#6778: Rashi Yevamot 26a 'ובפרקין דלעיל (דף יז:)', quoted in
+        # Reshimot Shiurim. "פירקין דלעיל" is this or an earlier chapter.
+        source = 'Rashi on Shevuot 36b:6:2'
+        for before, anchor, target in (
+            ('ז"ל ובגיטין פליגי בה איכא למ"ד זקוקתו כאשתו ואיכא למ"ד אין זיקה ',
+             'ובפרקין דלעיל (דף כא:', 'Shevuot 21b'),
+            ('כדאמרינן ', 'בפירקין דלעיל (דף כא.', 'Shevuot 21a'),
+            ('ומיהו ', 'בסוף פירקין דלעיל (דף לה.', 'Shevuot 35a'),
+            ('', 'ובפ"ג דלעיל (דף כא.', 'Shevuot 21a'),
+        ):
+            with self.subTest(anchor=anchor):
+                lead, address = anchor.split(' (')
+                rows = self.records(before + anchor + ') איפליגו בה', anchor,
+                                    [('NAMED', lead), ('NUMBERED', address)], source=source)
+                self.assertEqual([r.target_ref for r in rows], [target])
+
+    def test_own_chapters_before_the_relative_word_keep_every_guard(self):
+        source = 'Rashi on Shevuot 36b:6:2'
+        # Only the recovery under test; Sefaria's own chapter-led retry is not stubbed here.
+        mock.patch.object(lb, 'chapter_led_citation', return_value=None).start()
+        for before, anchor in (
+            ('', 'ובפרקין דלעיל (דף נ.'),  # below the citing amud
+            ('', 'ובפרקין דלקמן (דף כא.'),  # 'לקמן' to an earlier amud
+            ('', 'לקמן בפירקין דלעיל (דף כא.'),  # two relative words
+            ('', 'ובפ"ב דלעיל (דף כא.'),  # a named chapter without the address
+            ('', 'באידך פירקין דלעיל (דף כא.'),
+            ('ז"ל בגיטין ', 'ובפרקין דלעיל (דף כא.'),  # another tractate right before it
+            ('ופירש רש"י דאיכא למ"ד אין זיקה ', 'ובפרקין דלעיל (דף כא.'),
+        ):
+            with self.subTest(anchor=anchor, before=before):
+                lead, address = anchor.split(' (')
+                rows = self.records(before + anchor + ')', anchor,
+                                    [('NAMED', lead), ('NUMBERED', address)], source=source)
+                self.assertEqual([r.target_ref for r in rows if r.target_ref.startswith('Shevuot ')], [])
+        anchor = 'בפירקין דלעיל (דף כא.'  # the writer's own explanation stays his
+        rows = self.records('כדפרישנא ' + anchor + ')', anchor,
+                            [('NAMED', 'בפירקין דלעיל'), ('NUMBERED', 'דף כא.')], source=source)
+        self.assertEqual([r.target_ref for r in rows], ['Rashi on Shevuot 21a'])
+        # Without the ד, a resolved own commentary keeps its target (Rashbam BB 84b).
+        anchor = 'בפירקין לעיל (דף כא:'
+        rows = self.records(anchor + ') פרישית לה', anchor, [('RELATIVE', 'בפירקין'),
+                            ('RELATIVE', 'לעיל'), ('NUMBERED', 'דף כא:')],
+                            refs=['Rashi on Shevuot 21b'], source=source, context_type='CURRENT_BOOK')
+        self.assertEqual([r.target_ref for r in rows], ['Rashi on Shevuot 21b'])
+
 if __name__ == '__main__':
     unittest.main()
