@@ -103,13 +103,26 @@ be one relative word (`לעיל`, `לקמן`, `להלן`, `למעלה`, `למט�
   Chadash's `דכתיב (להלן פסוק כב) "ויודע הדבר למרדכי"` stayed unlinked). A level
   named otherwise is never a verse: Mechokekei Yehudah's second level is `Comment`,
   a note number, and its numbers run past the verses of 46 chapters of Genesis.
-  Numbers that run past a chapter's verses under the name Verse (Pardes Yosef,
-  Bekhor Shor on Deuteronomy, Netinah LaGer on Genesis) are something else too,
-  and so are numbers with no gaps that stop short of the chapters' ends (notes 1,
-  2, 3): every node of the library that numbers the verses either skips more than
-  one number in ten, the verses it is silent on, or reaches 85% of the verses of
-  the chapters it comments on. The writer's own commentary on a verse is looked
-  up only in a section whose numbers pass the same test.
+  Numbers with no gaps that stop short of the chapters' ends (notes 1, 2, 3) are
+  something else: every node of the library that numbers the verses either skips
+  more than one number in ten, the verses it is silent on, or reaches 85% of the
+  verses of the chapters it comments on. The test is per chapter
+  (`_verse_numbering`): a chapter whose numbers run past its verses, or that the
+  book lacks, is set aside alone while such chapters are at most one in ten of
+  those the node comments on, and the rest is tested without it. Netinah LaGer on
+  Genesis files notes past the verses of chapters 13, 34 and 37, and earlier
+  versions therefore read no verse anywhere in it; the openings of its other
+  chapters that quote a single verse of Genesis quote the verse they are filed at
+  (255 of 270), and its `יצחק אמר (לקמן פסוק ל"ז) "ואת כל אחיו נתתי לו לעבדים"` (in
+  27:29) is Genesis 27:37 now. Ten nodes of the library have such chapters; the
+  same check of their openings agrees with their numbering (Bekhor Shor on Exodus
+  504 of 518, Tur HaArokh on Leviticus 252 of 259, Birkat Asher 470 of 484), and
+  of them only Netinah LaGer and Bekhor Shor print relative citations. Bekhor
+  Shor on Deuteronomy numbers its verses too (625 of 664 openings): earlier
+  versions counted its empty chapter 44 as a chapter past the book's end and
+  described it as numbering something else. Pardes Yosef, whose numbers run past
+  the verses of its only chapter, still has no verse. The writer's own commentary
+  on a verse is looked up only in a chapter whose numbers pass the same test.
 - **Address.** The recognizer may take words before the parenthesis into the
   citation: Ibn Ezra's `ועוד אפרשנו בפ' לא תבערו אש (למטה לה ג)` is one entity from
   `בפ'`, and Or Chadash's `כמו שנאמר באסתר (להלן ב, טז)` one from `באסתר`. When an
@@ -140,7 +153,13 @@ be one relative word (`לעיל`, `לקמן`, `להלן`, `למעלה`, `למט�
   73, and `פ״ט` is 89 or `פרק ט`; each reading needs the same three-word proof and
   exactly one may succeed.
 - **Contradiction.** A quotation that pinpoints another verse rejects the
-  address, as in rule 1, except right after the writer's own first-person
+  address, as in rule 1, and as in rule 1 the words after the parenthesis are
+  read only to the end of its sentence (`_sentence_words`): Hoffmann's `שמשכיר את
+  עצמו שנה שנה (עיין לעיל פסוק מ).` followed by a quotation of Genesis 1:1 in the
+  next sentence stays Leviticus 25:40, where earlier versions dropped it. Words
+  before the parenthesis are not cut: in Hoffmann's `אמר לא מאסתים ולא געלתים".
+  (לקמן פסוק מד).` the period closes the quotation the address cites. A quotation
+  rejects nothing right after the writer's own first-person
   explanation: in Ramban's `לקראת מקום הכבוד, כמו שפרשתי (לעיל פסוק ג), והזהיר פן
   יהרסו` his explanation is cited, and the words after it open the next clause.
 - **Target.** The cited verse. When the writer's own first-person explanation
@@ -149,8 +168,14 @@ be one relative word (`לעיל`, `לקמן`, `להלן`, `למעלה`, `למט�
   verse's own words, his commentary on that verse is meant: it is the target when
   it has text there, and otherwise nothing is linked. Ibn Ezra's `זהו שהזכרתי
   שתחלת ספר הברית, אתם ראיתם (למעלה כ יט)` cites the verse: his first-person word
-  is about an earlier remark. The verse remains the ibid
-  antecedent. Another writer's explanation is never guessed (see *Attribution*).
+  is about an earlier remark. His promise right after the address, closing its
+  clause, is the same: Ibn Ezra's short commentary's `הזכיר לא תבשל גדי (למטה כג
+  יט) ועוד אבארנהו` and `וענית ואמרת (דבר' כו ה) ובמקומו אפרשנו` (see *Attribution*).
+  Aramaic words beside the address that its Targum holds there send the reader to
+  the Targum (see *Commentary targets*); they also prove a printed address the
+  verse's own words do not (Netinah LaGer's `ות"א בעמא טפשא (לקמן פסוק כ"א)`).
+  The verse remains the ibid antecedent. Another writer's explanation is never
+  guessed (see *Attribution*).
 
 ## Shared guards
 
@@ -259,7 +284,9 @@ the writer's way, the clause before the locator is read: `כמו שכתב רש"�
 gives the verse as his reason, and links Deuteronomy 19:17. A Targum named before
 the address (`תרגום`, `מתרגם`, `אונקלוס`) hands it to the Targum even without a verb:
 Ohr Chadash's `וכך מוכח בתרגום שלנו, שאמר (להלן פסוק טז) "ויאמר ממוכן", "הוא המן"`
-discusses the Targum's words, and nothing is linked. `ובפסוק` (also `ובפ'`,
+discusses the Targum's words, and nothing is linked unless those words are found
+in a Targum on the verse (see *Commentary targets*: here they are, and the link is
+the Aramaic Targum to Esther 1:16). `ובפסוק` (also `ובפ'`,
 `ובפרשת`, `וגבי`, `ואצל`) right after another relative citation, with nothing
 between but that citation's quotation, goes on with its writer when the first
 citation itself stands right after its locator (`כתב בפסוק (...)`), so that its
@@ -336,6 +363,16 @@ section around the verse, and needs the evidence. His
 the verse: his words on 33:16 are a grammatical note (the discussion is at
 33:21). A promise may say what it explains in up to three words (`ועוד אפרש
 טעמו כי הוא "פן יפגענו" (למטה ה ג)`, which Ibn Ezra on Exodus 5:3 explains).
+The promise may also follow the address, as the whole of its clause, when the
+clause before it hands the citation to nobody (`_promises_after`): the short
+commentary's `הזכיר לא תבשל גדי (למטה כג יט) ועוד אבארנהו` is its own 23:19, its
+`וענית ואמרת (דבר' כו ה) ובמקומו אפרשנו` Ibn Ezra on Deuteronomy 26:5 (which explains
+`וענית` and returns to `ויען איוב`), and his commentary's `כי שמי בקרבו (למטה כג כא)
+ושם אפרשנו` his words on 23:21; each with the same evidence. One placing word may
+come first (`ובמקומו`, `ושם`, `ועוד`); anything after the verb in the clause
+(`ואבארנו בפרשת בהר`, `ואפרש עתה הטעם`) is no promise of his words at the verse,
+nor is one after the sentence ends, and another writer named before the address
+keeps it (`כמו שפירש רש"י ... (למטה כג יט) ועוד אבארנהו` is not linked).
 Followed by other words a past first-person verb is not a reference: Or
 LaShamayim's `ובזה פירשנו הפסוק (שמ"א ג, ג) ושמואל שוכב` names the verse it
 explained. These targets are sections (the commentary on the verse), not a
@@ -421,7 +458,32 @@ close another writer's words rather than cite the verse:
   only rule 1's), and so is the source's own book when its index leaves out the
   commentary it explains (see *Attribution*).
 
-In both, the verse stays the antecedent of a following `שם`.
+- **The Targum quoted beside the address** (`targum_quote_ref`). Netinah LaGer
+  explains Onkelos, and Siftei Chakhamim, Mechokekei Yehudah and Ramban quote it:
+  `צ"ע על הת"א שת' (לקמן כ"ג י"ד) "וקלי וכרמל, וקלי ופירוכן"`, `ובזה ניחא מה שת' "ולא
+  יזח החשן" (לעיל פסוק כ"ח) "דלא יתפרק חושנא"` and `ושפטו השני (להלן פסוק כו) מתרגם
+  ודיינין` are Onkelos on Leviticus 23:14, Exodus 28:28 and 18:26, not the Hebrew
+  verses earlier versions linked. The words of the citing sentence, ten on each
+  side, are read against each Targum Sefaria lists on exactly that book (Onkelos
+  and Targum Jonathan on the Torah, Targum Jonathan on the Prophets, the Aramaic
+  Targum on the Writings), at the verse. Evidence is a run of two words or more of
+  the Targum there that Hebrew Tanakh nowhere holds, with a word the verse lacks
+  (`יתפרק חושנא`, `לית בר`), or, quoted (in quotation marks, or right after the
+  word naming the Targum), one such word of three letters or more that Hebrew
+  Tanakh holds at most three times (`ודיינין`, `"פליתי"`). Without a word naming a
+  Targum in the sentence (`ת"א`, `שת'`, `תרגם`, `מתרגם`, `תרגומו`, `אונקלוס`, or a bare
+  `ת'` before a quotation or `ע"פ`) single words do not count, and the run must
+  touch the parenthesis and hold a word of three letters or more that Hebrew
+  Tanakh never has: Minei Targuma's `בגוי נבל (לקמן פסוק כ"א) בעמא טפשא` is Onkelos,
+  while Siftei Chakhamim's `כמו ומקצת אחיו (להלן מז ב)`, the verse in its own spelling
+  (Hebrew `ומקצה`, Targum Jonathan `ומקצת`), and its abbreviated `והי' אם` (Onkelos's
+  `ויהי אם`) are not. A bare `ת'` is also four hundred (`ת' איש`), `בכת"י` a manuscript
+  and `יונתן` alone Saul's son. Of several Targumim holding the words Onkelos is
+  chosen, unless `ת"י` or `תרגום יונתן` names Targum Jonathan; otherwise exactly one
+  must hold them. The Hebrew verse quoted alone (Netinah LaGer's `כמ"ש (לקמן פסוק
+  י"ז) "ויסר מעלי רק את המות הזה"`) stays the verse.
+
+In all three, the verse stays the antecedent of a following `שם`.
 
 ### Ibid after a recovered citation (`continues_recovered_citation`)
 
@@ -467,16 +529,16 @@ HTML tag removal, never from attributes, and not across another parenthesis.
 
 ### Unit tests
 
-`tests/test_tanakh_citation_6755.py` (116 tests, 129 subtests) uses controlled NER
+`tests/test_tanakh_citation_6755.py` (134 tests, 140 subtests) uses controlled NER
 parts and resolver candidates. It covers the reported line through
 `process_batch`, the ambiguous-relative path and `parenthesized_address`, plus
-every guard above with its negative case, including each error class the seven
+every guard above with its negative case, including each error class the eight
 reviews below found, in the books' own wording; each guard's test was confirmed
-to fail with the guard disabled (for the eighth version's 40 new guards, each
-removed in turn). `tests/test_line_baseline.py` checks that a changed heading label sends
+to fail with the guard disabled (for the eighth version's 40 new guards and the
+ninth's 28, each removed in turn). `tests/test_line_baseline.py` checks that a changed heading label sends
 the line back to resolution, in both directions and with `שם`, and that a
 pointed `שָׁם` makes the book need its `שם` history, from a baseline of either
-gate. The complete suite passes locally (1,017 passed, 24 skipped).
+gate. The complete suite passes locally (1,035 passed, 24 skipped).
 
 ### Paired complete-book replay with the real model and resolver
 
@@ -487,7 +549,7 @@ resolver (`sefaria_patch=5eeed603b3102c66`, Mongo `sefaria`). Every record of th
 two runs was compared by `(line, start, end)`.
 
 Engine identities: baseline `link_books.py` SHA-256 prefix `e355a469c7b298ac`
-(`origin/main`), candidate `e68bbcc2c43a96dd` (this branch's final commit, from
+(`origin/main`), candidate `88c4c62edc4b7a71` (this branch's final commit, from
 `git archive`), the same in all 78 books. The replay script reuses an earlier
 output only when its baseline, candidate and recorded-NER digests all match, so
 every book below ran on exactly this code. The first 35 books are the affected
@@ -505,15 +567,15 @@ and Talmud, Musar and philosophy controls.
 | גור אריה על בראשית | 2,251 | 1,225 | 1,380 | 0 | 155 | 0 | 0 |
 | גור אריה על שמות | 1,548 | 1,348 | 1,421 | 0 | 73 | 0 | 0 |
 | גור אריה על ויקרא | 1,360 | 1,064 | 1,118 | 0 | 54 | 0 | 0 |
-| גור אריה על במדבר | 1,334 | 811 | 846 | 0 | 35 | 0 | 0 |
-| שפתי חכמים | 9,028 | 1,140 | 1,290 | 0 | 150 | 0 | 0 |
-| מחוקקי יהודה יהל אור | 28,304 | 2,345 | 2,704 | 141 | 216 | 2 | 0 |
-| מחוקקי יהודה קרני אור | 5,439 | 1,791 | 1,955 | 61 | 102 | 1 | 0 |
-| אור חדש | 1,131 | 1,174 | 1,298 | 0 | 124 | 0 | 0 |
+| גור אריה על במדבר | 1,334 | 811 | 847 | 0 | 36 | 0 | 0 |
+| שפתי חכמים | 9,028 | 1,140 | 1,291 | 0 | 151 | 0 | 0 |
+| מחוקקי יהודה יהל אור | 28,304 | 2,345 | 2,706 | 141 | 218 | 2 | 0 |
+| מחוקקי יהודה קרני אור | 5,439 | 1,791 | 1,958 | 61 | 105 | 1 | 0 |
+| אור חדש | 1,131 | 1,174 | 1,300 | 0 | 126 | 0 | 0 |
 | מצודת ציון על ישעיהו | 3,957 | 953 | 1,052 | 0 | 99 | 0 | 0 |
 | מצודת ציון על איוב | 2,132 | 584 | 647 | 0 | 63 | 0 | 0 |
 | רמב"ן על בראשית | 1,316 | 2,058 | 2,062 | 0 | 4 | 0 | 0 |
-| רמב"ן על שמות | 960 | 2,214 | 2,223 | 0 | 8 | 1 | 0 |
+| רמב"ן על שמות | 960 | 2,214 | 2,224 | 0 | 9 | 1 | 0 |
 | רש"י על בראשית | 3,141 | 774 | 774 | 0 | 0 | 0 | 0 |
 | אור החיים על בראשית | 2,204 | 1,129 | 1,129 | 0 | 0 | 0 | 0 |
 | מלבי"ם על בראשית | 2,301 | 84 | 87 | 0 | 3 | 0 | 0 |
@@ -531,12 +593,12 @@ and Talmud, Musar and philosophy controls.
 | מצודת ציון על תהילים | 3,490 | 616 | 669 | 0 | 53 | 0 | 0 |
 | רמב"ן על דברים | 743 | 1,204 | 1,206 | 0 | 2 | 0 | 0 |
 | שפת אמת | 8,941 | 220 | 220 | 0 | 0 | 0 | 0 |
-| **Total (35 books)** | 122,993 | 56,523 | 58,538 | 629 | 1,374 | 12 | 0 |
+| **Total (35 books)** | 122,993 | 56,523 | 58,548 | 629 | 1,384 | 12 | 0 |
 
 "Following ibid" counts `שם` citations that now have a validated antecedent
 (for example `(שם שם ו)` after a recovered `(למטה יז א)`); they pass the existing
-ibid rules unchanged. Fifty-nine additions target a commentary rather than the
-verse: the writer's own commentary (first person, or Ohr Chadash's passive
+ibid rules unchanged. Sixty-two additions target a commentary rather than the
+verse, and twenty-three a Targum (see *Commentary targets*): the writer's own commentary (first person, or Ohr Chadash's passive
 `שהתבאר`/`יתבאר בפסוק`), the Rashi a supercommentary names (Siftei Chakhamim, Gur
 Aryeh, including `ובפסוק` continuing `דרש"י כתב בפסוק`), Siftei Chakhamim's `הרב`,
 and the Ibn Ezra that Mechokekei Yehudah quotes or names (see *Commentary
@@ -574,8 +636,8 @@ and others; 69,285 lines), chosen by scanning every schema node of the library.
 | רמב"ן על במדבר | 555 | 993 | 995 | 0 | 2 | 0 | 0 |
 | רמב"ן על ויקרא | 555 | 1,441 | 1,442 | 0 | 1 | 0 | 0 |
 | שפתי חכמים על שיר השירים | 113 | 3 | 3 | 0 | 0 | 0 | 0 |
-| הכתב והקבלה | 5,153 | 3,955 | 4,014 | 0 | 59 | 0 | 0 |
-| נתינה לגר | 3,336 | 1,028 | 1,064 | 0 | 36 | 0 | 0 |
+| הכתב והקבלה | 5,153 | 3,955 | 4,015 | 0 | 60 | 0 | 0 |
+| נתינה לגר | 3,336 | 1,028 | 1,082 | 0 | 54 | 0 | 0 |
 | רד"ק על דברי הימים א׳ | 782 | 381 | 384 | 0 | 3 | 0 | 0 |
 | רד"ק על דברי הימים ב' | 588 | 218 | 220 | 0 | 2 | 0 | 0 |
 | פירושי רד"צ הופמן על ויקרא | 4,264 | 3,244 | 3,253 | 0 | 9 | 0 | 0 |
@@ -597,12 +659,17 @@ and others; 69,285 lines), chosen by scanning every schema node of the library.
 | אדרת אליהו | 4,952 | 701 | 701 | 0 | 0 | 0 | 0 |
 | נחל קדומים על תורה | 1,460 | 106 | 106 | 0 | 0 | 0 | 0 |
 | צפנת פענח על התורה | 2,811 | 4,280 | 4,280 | 0 | 0 | 0 | 0 |
-| **Total (43 books)** | 105,300 | 41,195 | 41,429 | 11 | 223 | 0 | 0 |
+| **Total (43 books)** | 105,300 | 41,195 | 41,448 | 11 | 242 | 0 | 0 |
 
 No existing link changed in any of the 78 books. Every addition was read
-against its target's text: the 2,015 of the 35 books over the eight reviews, and
-the 234 of the other 43 books in this round (one is a commentary target, Gur
-Aryeh's named Rashi on Deuteronomy 31:29). Pardes Yosef, whose sections fail
+against its target's text: the 2,025 of the 35 books over the nine reviews, and
+the 253 of the other 43 books (one is a commentary target, Gur Aryeh's named
+Rashi on Deuteronomy 31:29, and thirty-three a Targum, thirty-one of them in
+Netinah LaGer). Against the eighth version, 35 links moved from the verse to a
+Targum or a commentary and 29 were added, none removed; all 64 were read
+against the Targum's or commentary's text, as were the 46 lines of the rest of
+the library where a Targum word stands near a relative address (none of which
+changed). Pardes Yosef, whose sections fail
 `_verse_numbering_fits`, gains nothing. The evidence test decided nothing in the twenty sample books
 (Sefaria's Ibn Ezra outside the Torah prints almost no parenthesized addresses:
 17 links in 6,554 lines of Psalms); in the 35 books it decides 27 citations, all
@@ -610,30 +677,41 @@ read in the reviews below, so its reach is these books.
 
 **Writers named beside a verse link.** Every addition in the 78 books whose
 target is a verse, with a commentator's name or title within six words before
-the parenthesis, was listed by script and read (33): 32 introduce Scripture
-(`כתיב`, `שנאמר`), quote the verse beside the address or name the Targum *of* the
-verse; the one that cited Rashi's words (HaKtav VeHaKabalah's `וכ"כ רש"י (לקמן
-כ"ד)`) is no longer linked.
+the parenthesis, was listed by script and read (33 in the eighth version, 15
+now: the others name a Targum whose words are quoted, and link it): each
+introduces Scripture (`כתיב`, `שנאמר`) or quotes the verse beside the address,
+some to discuss its Targum without quoting the Targum's words (Siftei
+Chakhamim's `ולא שתפרש לתרעך כתרגום על מזוזות ביתך ובשעריך (לעיל ו ט)`); the one
+that cited Rashi's words (HaKtav VeHaKabalah's `וכ"כ רש"י (לקמן כ"ד)`) is no
+longer linked.
 
-**A separate sentence never moves a link** (the eighth review's acceptance test).
-For each of the 2,249 links the branch adds, a separate sentence holding the
-words of the commentary the citation could be handed to (the explained
-commentary or the writer's own on the cited verse, else the verse) was inserted
-before the citing sentence and again after it, and the line was run through the
-live model and resolver. Of 2,244 links with such words (2,241 linked as in
+**A separate sentence never moves a link** (the acceptance test of the eighth
+and ninth reviews). For each of the 2,278 links the branch adds, three lines
+were run through the live model and resolver besides the original: a separate
+sentence holding the words of the commentary the citation could be handed to
+(the explained commentary or the writer's own on the cited verse, else the
+verse) inserted before the citing sentence, the same sentence after it, and a
+quotation of Genesis 1:1 after it, which tests whether a correct link can be
+*rejected* rather than pulled. Of 2,272 links with such words (2,269 linked as in
 the complete run; the other three are `שם` whose antecedent lies on an earlier
-line), every one kept its target with the sentence after it, and all but one
-with the sentence before it: Yahel Ohr's whole line `וכן ושבצת הכתנת שש (למטה פ'
-לט):` behind an added sentence is no longer recognized as a citation by the
-model itself, so no link is made there, and no link moved anywhere.
+line), none moved to another target. All kept their target with the commentary's
+words after the citation. One was lost with the sentence before it: Yahel Ohr's
+whole line `וכן ושבצת הכתנת שש (למטה פ' לט):` is no longer recognized as a
+citation by the model itself. One was lost with Genesis after it: Ibn Ezra's
+`וכן החלותי (דבר' ב לא)` ends its line without a period, so the appended
+quotation joined its sentence and contradicts the address as designed; with a
+period before it, the link stays.
 
 Timing: ten books were also run a second time on the baseline engine in the
 same process, so that noise can be told from cost, and every engine built its
 Tanakh indexes before any book was timed. Over those ten books the baseline
-took 696.8 s (685.4 s in its second pass) and this engine 701.5 s (+0.7%; +2.3%
-against the second pass); eight of them moved between −7.3% and +3.4%. The two
-with the most relative citations per line pay more: Ibn Ezra on Exodus (+14.3%)
-and Metzudat Zion on Isaiah (+17.3%). The evidence test reads a commentary once
+took 711.2 s (698.1 s in its second pass) and this engine 716.2 s (+0.7%; +2.6%
+against the second pass); eight of them moved between −6.1% and +5.1%. The two
+with the most relative citations per line pay more: Ibn Ezra on Exodus (+17.6%,
+against +14.3% in the eighth version) and Metzudat Zion on Isaiah (+16.5%). The
+Targum check reads the Targumim on a verse only when a Targum is named or a word
+beside the address is not in Hebrew Tanakh; without that filter Ibn Ezra on
+Exodus took +21.9%. The evidence test reads a commentary once
 per process (about a second for Ibn Ezra on Deuteronomy) and only for a citation
 handed to a writer; the quotation search reads a whole commentary once, only for
 a citation in a supercommentary whose own words were not found otherwise.
@@ -946,6 +1024,48 @@ alias rule's library-wide decisions are 856 of 940: the one change is Yahel Ohr'
 `וכ"כ הח' ז"ל (דבר' כב ח)`, which the replay without its book cannot place (in the
 book it is Ibn Ezra on Deuteronomy 22:8).
 
+### Review of the eighth version of this PR
+
+A ninth review found explicit references to Onkelos that opened the Hebrew
+verse, a sentence after the address that could still drop a correct link, two
+promises of Ibn Ezra's after the address, and a numbering check that gave up a
+whole node for two stray chapters; each is now tested in the books' own wording
+or the review's controlled lines:
+
+- **The Targum quoted.** Netinah LaGer's `שת' (לקמן כ"ג י"ד) "וקלי וכרמל, וקלי
+  ופירוכן"`, `מה שת' "ולא יזח החשן" (לעיל פסוק כ"ח) "דלא יתפרק חושנא"`, `כאשר ת' ע"פ
+  "מי כמכה" (לקמן ט"ו י"א)` (after `"לית בר מני"`) and `וכמו שת' "בערתי הקדש" [לקמן
+  כ"ו י"ג] "פליתי"`, Minei Targuma's `בגוי נבל (לקמן פסוק כ״א) בעמא טפשא` and Siftei
+  Chakhamim's `ושפטו השני (להלן פסוק כו) מתרגם ודיינין` open Onkelos on the verse
+  (`targum_quote_ref`, see *Commentary targets*); the review's control, Netinah
+  LaGer's `כמ"ש (לקמן פסוק י"ז) "ויסר מעלי רק את המות הזה"`, stays Exodus 10:17. The
+  same evidence links Ohr Chadash's `בתרגום שלנו, שאמר (להלן פסוק טז) "ויאמר
+  ממוכן", "הוא המן"`, the eighth review's control, to the Aramaic Targum to Esther
+  1:16, which holds those words; it was unlinked.
+- **A separate sentence.** Rule 2 read the words after the parenthesis past the
+  sentence's end, and Hoffmann's `שנה שנה (עיין לעיל פסוק מ).` followed by a
+  quotation of Genesis 1:1 was dropped as contradicted; it now reads the citing
+  sentence, as rule 1 does, and the review's control `געלתים". (לקמן פסוק מד).`
+  still reads the quotation before it. The acceptance test now adds this second
+  kind of sentence as well (see *Paired complete-book replay*).
+- **His promise after the address.** The short commentary's `וענית ואמרת (דבר' כו
+  ה) ובמקומו אפרשנו` is Ibn Ezra on Deuteronomy 26:5 and its `הזכיר לא תבשל גדי (למטה
+  כג יט) ועוד אבארנהו` its own 23:19 (see *Attribution*).
+- **Stray chapters.** Netinah LaGer on Genesis had no verse positions because
+  three of its chapters file notes past their verses; the check is per chapter
+  now (see *Source position*), and its `(לקמן פסוק ל"ז)` in 27:29 is Genesis 27:37.
+
+An independent review of the change found four errors before the final run, now
+fixed and tested: `בכת"י` (a manuscript) read as Targum Jonathan; a bare `ת'`
+(also four hundred) let one word of the writer's prose count as the Targum's; a
+lone `יונתן` (Saul's son) named a Targum; and a promise after the address
+overrode another writer named before it, or placed elsewhere (`ואבארנו בפרשת
+בהר`). Reading every change of the replay against its target found three more:
+Siftei Chakhamim's `כמו ומקצת אחיו (להלן מז ב)`, the verse in the writer's spelling,
+matched Targum Jonathan, and its abbreviated `והי' אם` Onkelos's `ויהי אם`; without
+a Targum named, evidence now needs a word Hebrew Tanakh never has. The alias
+rule's library-wide decisions are unchanged (856 of 940).
+
 ## Limits
 
 - Non-Sefaria books (Rabbeinu Yonah on Mishlei, Yeitev Lev, Chemdat Yamim) have
@@ -991,9 +1111,18 @@ book it is Ibn Ezra on Deuteronomy 22:8).
   abbreviation such as Radak's `והשגח'`, or a paraphrase) is not linked at all.
 - A quotation shorter than four words of another book does not contradict an
   address, and a quotation interrupted by `...` is read only as its runs.
-- A verse quoted as the heading of another writer's explanation or translation
-  (`שתרגם אונקלוס "..."`, or `כדפירש"י גבי ...` outside a supercommentary on Rashi)
-  is left unlinked with the attribution, although the verse itself is quoted.
+- A verse quoted as the heading of another writer's explanation (`כדפירש"י גבי
+  ...` outside a supercommentary on Rashi) is left unlinked with the attribution,
+  although the verse itself is quoted; so is a translation the Targum on the verse
+  does not hold in the words quoted (Gur Aryeh's `ומה שתרגם אונקלוס "או בנפש אדם
+  אשר ימות" (ר' להלן יט, יג) 'בנפשא דאנשא'` is Onkelos on Numbers 19:13 now).
+- A Targum is recognized only by its words at the cited verse. A translation the
+  writer paraphrases, or quotes without quotation marks and without naming it
+  (Netinah LaGer's `כמו (לקמן ל"ב ל"ב) ויזרח לו ודנח ליה`), stays the verse, and so
+  does a Targum Sefaria lists on several books at once (Targum Neofiti, the
+  Fragment Targum). A full address Sefaria itself resolved keeps its existing
+  verse link (Netinah LaGer's `(דברים י"ז י"ז) ת' "ולא יטעי לבה"`): changing it is a
+  separate decision about existing output.
 - Commentary targets for an attribution or a self reference are the commentary
   on the verse as a whole, not one of its paragraphs.
 - The heading label of an incremental relink is computed from the whole book;
