@@ -141,6 +141,8 @@ InputError = type('InputError', (Exception,), {'__module__': 'sefaria.system.exc
 
 def factory(text):
     for title, (index, node) in COMMENTARIES.items():
+        if text == title:  # the whole commentary
+            return TRef(index, [], node)
         if text.startswith(title + ' '):
             return TRef(index, [int(n) for n in text[len(title) + 1:].split(':')], node)
     title, _, numbers = text.rpartition(' ')
@@ -191,12 +193,21 @@ def _skeleton_index():
     return lb._skeleton_index_from(books)
 
 
+def _whole_commentary(title):
+    """_commentary_skeleton_text over this module's commentary texts."""
+    texts = [text for key, text in sorted(VERSES.items()) if key.startswith(title + ' ')]
+    return ' ' + ' '.join(lb._skeleton_word(word) for text in texts for word in lb.hebrew_quote_words(text)) + ' '
+
+
 class Fixtures:
     def setUp(self):
         self.addCleanup(mock.patch.stopall)
         mock.patch.object(lb, '_hebrew_ref_words', _ref_words).start()
         mock.patch.object(lb, '_tanakh_ref_words', _ref_words).start()
         mock.patch.object(lb, '_tanakh_skeleton_index', _skeleton_index).start()
+        # Siftei Chakhamim numbers the book's verses (Sefaria names the level Verse).
+        mock.patch.object(lb, '_verse_numbering_fits', lambda title, book: True).start()
+        mock.patch.object(lb, '_commentary_skeleton_text', _whole_commentary).start()
         lb._chapter_verse_refs.cache_clear()
         self.addCleanup(lb._chapter_verse_refs.cache_clear)
         lb._TARGET_TEXT_CACHE.clear()  # availability is memoized by normal form
@@ -418,8 +429,12 @@ class TanakhRelativeTest(Fixtures, unittest.TestCase):
         # A named writer may own the address; without the verse words it stays out.
         named = 'וכן פירש רש"י (להלן פסוק כד) לכך'
         self.assertIsNone(self.recover(named, 'להלן פסוק כד', 'Gur Aryeh on Bereishit 1:20:1'))
-        # Siftei Chakhamim's second level is not labeled Pasuk: the side is unknown.
-        self.assertIsNone(self.recover(text, 'להלן פסוק כד', 'Siftei Chakhamim, Genesis 1:20:1'))
+        # Siftei Chakhamim's second level is typed Integer but named Verse, and its numbers
+        # fit Genesis: it is the verse. Numbers that run past a chapter's verses are not.
+        self.assertEqual(self.recover(text, 'להלן פסוק כד', 'Siftei Chakhamim, Genesis 1:20:1'),
+                         ('Genesis 1:24', 'below'))
+        with mock.patch.object(lb, '_verse_numbering_fits', lambda title, book: False):
+            self.assertIsNone(self.recover(text, 'להלן פסוק כד', 'Siftei Chakhamim, Genesis 1:20:1'))
 
     def test_the_writers_own_explanation_of_the_verse(self):
         for lead in ('כמו שפירשתי', 'כְּמוֹ שֶׁפֵּרַשְׁתִּי', 'וכבר ביארנו'):
@@ -1777,8 +1792,9 @@ SEVENTH_REVIEW_VERSES = {
     'Ibn Ezra HaKatzar on Exodus 35:3': 'לא תבערו אש. שניהם נקראו יום, והערב קודם הבקר, והלילה הולך אחר היום',
 }
 
-# The real loader, before any test replaces it with _units_from_verses.
+# The real loaders, before any test replaces them.
 COMMENTARY_UNITS = lb._commentary_units.__wrapped__
+VERSE_NUMBERING_FITS = lb._verse_numbering_fits.__wrapped__
 
 # Sefaria lists no base text for the short commentary and numbers its levels as Integer.
 HAKATZAR = (NS(title='Ibn Ezra HaKatzar on Exodus', dependence='Commentary', base_text_titles=None,
@@ -1940,6 +1956,361 @@ class SeventhReviewTest(Fixtures, unittest.TestCase):
         # A relative word before the parenthesis is the recognizer's own reading: the span stays.
         other = 'וכן לקמן (שמ"א ט כ) אל'
         self.assertEqual(lb.relative_parenthesis_span(other, 4, other.index(')')), (4, other.index(')')))
+
+
+EIGHTH_REVIEW_VERSES = {
+    'Leviticus 13:37': 'ואם בעיניו עמד הנתק ושער שחר צמח בו נרפא הנתק טהור הוא וטהרו הכהן',
+    'Exodus 12:37': 'ויסעו בני ישראל מרעמסס סכתה כשש מאות אלף רגלי הגברים לבד מטף',
+    'Exodus 19:22': 'וגם הכהנים הנגשים אל יהוה יתקדשו פן יפרץ בהם יהוה',
+    'Exodus 24:5': 'וישלח את נערי בני ישראל ויעלו עלת ויזבחו זבחים שלמים ליהוה פרים',
+    'Rashi on Exodus 19:22': 'וגם הכהנים. אף הבכורות שהעבודה בהם',
+    'Rashi on Exodus 24:5': 'את נערי. הבכורות',
+    'Exodus 23:21': 'השמר מפניו ושמע בקלו אל תמר בו כי לא ישא לפשעכם כי שמי בקרבו',
+    'Ibn Ezra on Exodus 23:21:1': 'השמר. כל מלאך עושה דבר השם לא יוסיף ולא יגרע',
+    'Ibn Ezra on Exodus 23:21:4': 'וטעם בקרבו. משל לעגול שהנקודה היא קרובה אל כל מרחק על כן היה כבוד השם בקרב המחנה',
+    'Esther 1:16': 'ויאמר מומכן לפני המלך והשרים לא על המלך לבדו עותה ושתי המלכה',
+    'Esther 2:22': 'ויודע הדבר למרדכי ויגד לאסתר המלכה ותאמר אסתר למלך בשם מרדכי',
+    'Esther 3:6': 'ויבז בעיניו לשלח יד במרדכי לבדו כי הגידו לו את עם מרדכי',
+    'Esther 3:7': 'בחדש הראשון הוא חדש ניסן בשנת שתים עשרה למלך אחשורוש הפיל פור הוא הגורל לפני המן',
+    'Esther 9:30': 'וישלח ספרים אל כל היהודים אל שבע ועשרים ומאה מדינה מלכות אחשורוש דברי שלום ואמת',
+    'Ohr Chadash 3:7': 'הפיל פור. כי הגורל הוא מן השם יתברך',
+    'Ohr Chadash 9:30': 'דברי שלום ואמת. פירושו דברי שלום שהיו מבקשים מהם',
+    'Deuteronomy 19:17': 'ועמדו שני האנשים אשר להם הריב לפני יהוה לפני הכהנים והשפטים',
+    'Rashi on Deuteronomy 19:17': 'ועמדו שני האנשים. בעדים הכתוב מדבר',
+    'Genesis 21:26': 'ויאמר אבימלך לא ידעתי מי עשה את הדבר הזה וגם אתה לא הגדת לי וגם אנכי לא שמעתי בלתי היום',
+    'Genesis 20:13': 'ויהי כאשר התעו אתי אלהים מבית אבי ואמר לה זה חסדך אשר תעשי עמדי אל כל המקום אשר נבוא שמה '
+                     'אמרי לי אחי הוא',
+    'Exodus 14:3': 'ואמר פרעה לבני ישראל נבכים הם בארץ סגר עליהם המדבר',
+    'Ibn Ezra on Genesis 20:13:2': 'אמרי לי. בשבילי וכן ואמר פרעה לבני ישראל',
+    'Genesis 20:1': 'ויסע משם אברהם ארצה הנגב וישב בין קדש ובין שור ויגר בגרר',
+    'Leviticus 13:5': 'וראהו הכהן ביום השביעי והנה הנגע עמד בעיניו לא פשה הנגע בעור',
+}
+
+
+def _root_node(title, section_names, address_types, *, under=None):
+    """A schema node named by a book of Tanakh under a complex index, or its unnamed default node."""
+    return _node(address_types, title, under or _ROOT, title and f'{title}', section_names)
+
+
+EIGHTH_REVIEW_COMMENTARIES = {
+    'Ramban on Leviticus': (NS(title='Ramban on Leviticus', dependence='Commentary', base_text_titles=['Leviticus'],
+                               categories=['Tanakh', 'Rishonim on Tanakh', 'Ramban', 'Torah']),
+                            _node(['Perek', 'Pasuk', 'Integer'], full_title='Ramban on Leviticus')),
+    # Ohr Chadash: an introduction, then a default node of chapter, verse and paragraph, typed Integer.
+    'Ohr Chadash': (NS(title='Ohr Chadash', dependence='Commentary', base_text_titles=['Esther'],
+                       categories=['Tanakh', 'Acharonim on Tanakh']),
+                    _node(['Integer', 'Integer', 'Integer'], None, _ROOT, 'Ohr Chadash',
+                          ['Chapter', 'Verse', 'Paragraph'])),
+    'Divrei David on Rashi, Genesis': (
+        NS(title='Divrei David on Rashi', dependence='Commentary', base_text_titles=['Genesis', 'Rashi on Genesis'],
+           categories=['Tanakh', 'Acharonim on Tanakh', 'Divrei David']),
+        _node(['Integer', 'Integer', 'Integer'], 'Genesis', _ROOT, 'Divrei David on Rashi, Genesis',
+              ['Chapter', 'Verse', 'Paragraph'])),
+    # Pardes Yosef: Sefaria lists Genesis alone, and its Exodus is a section of the same work.
+    'Pardes Yosef, Exodus': (
+        NS(title='Pardes Yosef', dependence='Commentary', base_text_titles=['Genesis'],
+           categories=['Tanakh', 'Acharonim on Tanakh']),
+        _node(['Integer', 'Integer', 'Integer'], 'Exodus', _ROOT, 'Pardes Yosef, Exodus',
+              ['Chapter', 'Verse', 'Paragraph'])),
+    'Gur Aryeh on Devarim': (NS(title='Gur Aryeh on Devarim', dependence='Commentary', base_text_titles=['Deuteronomy'],
+                                categories=['Tanakh', 'Acharonim on Tanakh', 'Gur Aryeh', 'Torah'],
+                                collective_title='Gur Aryeh'),
+                             _node(['Perek', 'Pasuk', 'Integer'], full_title='Gur Aryeh on Devarim')),
+    'Rashi on Deuteronomy': _commentary('Rashi on Deuteronomy', 'Deuteronomy'),
+    'Ibn Ezra on Exodus': _commentary('Ibn Ezra on Exodus', 'Exodus'),
+}
+
+
+class EighthReviewTest(Fixtures, unittest.TestCase):
+    """The eighth review: the work a citation names, the writer it continues, and every verse-numbered commentary."""
+
+    records = ThirdReviewTest.records
+    relative = FifthReviewTest.relative
+
+    def setUp(self):
+        super().setUp()
+        mock.patch.dict(BOOK_CATEGORY, {'Leviticus': 'Torah', 'Esther': 'Writings'}).start()
+        mock.patch.dict(CHAPTER_COUNT, {'Leviticus': 27, 'Esther': 10}).start()
+        mock.patch.dict(VERSES, {**REVIEW_VERSES, **SECOND_REVIEW_VERSES, **THIRD_REVIEW_VERSES,
+                                 **FIFTH_REVIEW_VERSES, **SIXTH_REVIEW_VERSES, **SEVENTH_REVIEW_VERSES,
+                                 **EIGHTH_REVIEW_VERSES}).start()
+        gur_aryeh = COMMENTARIES['Gur Aryeh on Shemot']
+        yahel = COMMENTARIES['Mechokekei Yehudah; Yahel Ohr, Exodus']
+        mock.patch.dict(COMMENTARIES, {
+            **THIRD_REVIEW_COMMENTARIES, **EIGHTH_REVIEW_COMMENTARIES,
+            'Rashi on Genesis': _commentary('Rashi on Genesis', 'Genesis'),
+            'Rashi on Exodus': _commentary('Rashi on Exodus', 'Exodus'),
+            'Ibn Ezra on Genesis': (NS(**{**vars(_commentary('Ibn Ezra on Genesis', 'Genesis')[0]),
+                                          'collective_title': 'Ibn Ezra'}),
+                                    _commentary('Ibn Ezra on Genesis', 'Genesis')[1]),
+            'Gur Aryeh on Shemot': (NS(**{**vars(gur_aryeh[0]), 'collective_title': 'Gur Aryeh'}), gur_aryeh[1]),
+            # Sefaria's Mechokekei Yehudah lists Ibn Ezra on Genesis, not on Exodus.
+            'Mechokekei Yehudah; Yahel Ohr, Exodus': yahel,
+        }).start()
+        rashi = {f'Rashi on {book}': {'רש"י'} for book in ('Genesis', 'Exodus', 'Deuteronomy')}
+        mock.patch.object(lb, '_collective_he_names', lambda title: frozenset(rashi.get(title, ()))).start()
+        siblings = {('Rashi', 'Genesis'): ('Rashi on Genesis',), ('Rashi', 'Exodus'): ('Rashi on Exodus',),
+                    ('Rashi', 'Deuteronomy'): ('Rashi on Deuteronomy',), ('Ibn Ezra', 'Exodus'): ('Ibn Ezra on Exodus',)}
+        mock.patch.object(lb, '_sibling_commentaries',
+                          lambda _authors, collective, book: siblings.get((collective, book), ())).start()
+        mock.patch.object(lb, '_commentary_units', _units_from_verses).start()
+        mock.patch.object(lb, '_bavli_chapter_books', return_value=()).start()
+
+    def test_a_work_named_before_the_address_keeps_it(self):
+        # Ramban on Leviticus 13:5 (236): the address locates the Sifra's words on 13:37.
+        text = ('וכן כעין הקרח הנורא. אבל בתורת כהנים (להלן פסוק לז) שנינו, אין לי אלא בעיני עצמו, בעיני '
+                'תלמידו מנין, תלמוד לומר "ואם בעיניו עמד הנתק"')
+        book = lb.BookKey('Sefaria', 'רמב"ן על ויקרא')
+        rr = citation(text, 'בתורת כהנים (להלן פסוק לז', [('NAMED', 'בתורת כהנים'), ('RELATIVE', 'להלן'),
+                                                          ('NUMBERED', 'פסוק לז')], failed=True)
+        self.assertEqual(self.records(book, [(236, text, 'Ramban on Leviticus 13:5:1')], [(text, [rr])]), [])
+        self.assertTrue(lb.names_another_work('אבל בתורת כהנים (', factory))
+        # Free text the parser trips on names nothing; it never fails the book.
+        def tripping(_name):
+            raise ValueError('not an address')
+        self.assertFalse(lb.names_another_work('כמו שנאמר בזה (', tripping))
+        for words in ("ועוד אפרשנו בפ' לא תבערו אש (", 'כמו שנאמר באסתר (', 'בהך פרשה ('):
+            with self.subTest(words=words):
+                self.assertFalse(lb.names_another_work(words, factory))
+
+    def test_a_continuing_locator_keeps_the_writer(self):
+        # Gur Aryeh on Exodus 30:16 (1325): both verses are where Rashi said it.
+        text = ('ואף על גב דרש"י כתב בפסוק (לעיל יט, כב) "וגם הכהנים הנגשים אל ה\' יתקדשו" ובפסוק (לעיל כד, ה) '
+                '"וישלח את נערי בני ישראל" דהם הבכורות')
+        context = 'Gur Aryeh on Shemot 30:16:1'
+        self.assertEqual(self.relative(text, 'לעיל יט, כב', context), ('Rashi on Exodus 19:22', 'Exodus 19:22'))
+        self.assertEqual(self.relative(text, 'לעיל כד, ה', context), ('Rashi on Exodus 24:5', 'Exodus 24:5'))
+        # The first citation must follow its own locator: after a reason or a bare verb its
+        # clause is not read as the second one's.
+        for first in ('דפירש רש"י משום', 'וכן כתב'):
+            with self.subTest(first=first):
+                other = text.replace('דרש"י כתב בפסוק', first)
+                self.assertEqual(self.relative(other, 'לעיל כד, ה', context), ('Exodus 24:5', 'Exodus 24:5'))
+        # Only another relative address is continued: a printed source note is not.
+        noted = text.replace('(לעיל יט, כב)', '(רש"י שם)')
+        self.assertEqual(self.relative(noted, 'לעיל כד, ה', context), ('Exodus 24:5', 'Exodus 24:5'))
+        # Without a writer before the first, the second is the verse too.
+        plain = text.replace('דרש"י כתב בפסוק', 'דכתיב בפסוק')
+        self.assertEqual(self.relative(plain, 'לעיל כד, ה', context), ('Exodus 24:5', 'Exodus 24:5'))
+
+    def test_the_commentators_words_after_his_quotation_of_the_verse(self):
+        # Yahel Ohr on Exodus 3 (11363): Ibn Ezra quotes "כי שמי בקרבו" and goes on with his parable.
+        text = 'ולזה כל מלאך עושה דבר השם, ואמר בפ\' (למטה כג כא) כי שמי בקרבו, משל לעגול שהנקודה הוא קרובה אל כל מרחק'
+        context = 'Mechokekei Yehudah; Yahel Ohr, Exodus 3:412:1'
+        self.assertEqual(self.relative(text, 'למטה כג כא', context), ('Ibn Ezra on Exodus 23:21:4', 'Exodus 23:21'))
+        # The verse alone, or the writer's own words after it, are the verse.
+        self.assertEqual(self.relative(text.split(',  משל')[0].split(', משל')[0], 'למטה כג כא', context),
+                         ('Exodus 23:21', 'Exodus 23:21'))
+        self.assertEqual(self.relative(text.replace('משל לעגול', 'והנה הדבר ברור לעגול'), 'למטה כג כא', context),
+                         ('Exodus 23:21', 'Exodus 23:21'))
+        # Scripture introduced, or quoted before the address, is the verse whatever follows.
+        for lead in ('ואמר בפ\' כדכתיב', 'וזהו דכתיב כי לא ישא לפשעכם כי שמי בקרבו'):
+            with self.subTest(lead=lead):
+                other = text.replace("ואמר בפ'", lead)
+                if 'בקרבו (' in other:
+                    other = other.replace('(למטה כג כא) כי שמי בקרבו,', '(למטה כג כא)')
+                self.assertEqual(self.relative(other, 'למטה כג כא', context), ('Exodus 23:21', 'Exodus 23:21'))
+        # "וגו'" closing the verse's words before the address does not hide them.
+        closed = 'וזהו כי שמי בקרבו וגו\' (למטה כג כא) משל לעגול שהנקודה הוא קרובה אל כל מרחק'
+        self.assertEqual(self.relative(closed, 'למטה כג כא', context), ('Exodus 23:21', 'Exodus 23:21'))
+        # A phrase the commentary uses on other verses too is not his words on this one.
+        with mock.patch.dict(VERSES, {'Ibn Ezra on Exodus 12:1:1': 'החדש. משל לעגול שהנקודה היא באמצע'}):
+            self.assertEqual(self.relative(text, 'למטה כג כא', context), ('Exodus 23:21', 'Exodus 23:21'))
+        # Without the whole commentary, or the Tanakh to tell Scripture apart, nothing is moved.
+        at = text.index('(')
+        verse, source = factory('Exodus 23:21'), factory(context)
+        self.assertEqual(lb.base_commentary_quote_ref(verse, text, at, text.index(')') + 1, source, factory).normal(),
+                         'Ibn Ezra on Exodus 23:21:4')
+        for missing in ('_commentary_skeleton_text', '_tanakh_skeleton_index'):
+            with self.subTest(missing=missing), mock.patch.object(lb, missing, lambda *_a: None):
+                self.assertIsNone(lb.base_commentary_quote_ref(verse, text, at, text.index(')') + 1, source, factory))
+
+    def test_rashi_called_the_rav_and_a_heading_closed_by_etc(self):
+        # Siftei Chakhamim 428: "הרב" is Rashi, and his words follow the verse's.
+        context = 'Siftei Chakhamim, Genesis 8:1:1'
+        rashi = {'Rashi on Genesis 8:17': 'ושרצו בארץ. מגיד שאף הבהמה וחיה נאסרו בתשמיש',
+                 'Genesis 8:17': 'כל החיה אשר אתך מכל בשר בעוף ובבהמה ובכל הרמש הרמש על הארץ הוצא אתך '
+                                 'ושרצו בארץ ופרו ורבו על הארץ'}
+        text = 'והא דכ\' הרב (להלן פסוק יז) ושרצו בארץ מגיד שאף הבהמה וחיה נאסרו בתשמיש י"ל דמעצמם קבלו'
+        with mock.patch.dict(VERSES, rashi):
+            self.assertEqual(self.relative(text, 'להלן פסוק יז', context), ('Rashi on Genesis 8:17', 'Genesis 8:17'))
+        # "וכ"כ רש"י" names Rashi's words; outside a supercommentary on Rashi nothing is linked
+        # (HaKtav VeHaKabalah 488).
+        verse = factory('Genesis 8:17')
+        for lead, expected in (('וכ"כ רש"י', 'other'), ('וכ"כ', None)):
+            with self.subTest(lead=lead):
+                line = lead + ' (להלן פסוק יז) טרם שאני מכלה'
+                at = line.index('(')
+                before, after, _lead = lb._adjoining_words(line, at, line.index(')') + 1)
+                self.assertEqual(lb._citation_attribution(line, at, verse, before, after, []), expected)
+        # Elsewhere "הרב" is some rabbi: the verse stands, as before.
+        self.assertEqual(self.relative('כמו שכתב הרב (לעיל פסוק ה) "והנה הנגע עמד בעיניו"', 'לעיל פסוק ה',
+                                       'Ramban on Leviticus 13:37:1'), ('Leviticus 13:5', 'Leviticus 13:5'))
+        # Siftei Chakhamim 987: "ויהי כאשר התעו וגו' (לעיל כ יג)" quotes the verse; Rashi's heading
+        # quotes it the same way and is not his words.
+        heading = {'Rashi on Genesis 20:13:1': 'ויהי כאשר התעו וגו\'. אונקלוס תרגם מה שתרגם',
+                   'Genesis 20:13': 'ויהי כאשר התעו אתי אלהים מבית אבי'}
+        line = 'והוא ע"ד ויהי כאשר התעו וגו\' (לעיל כ יג) לפי שתרגם אונקלוס'
+        with mock.patch.dict(VERSES, heading):
+            self.assertEqual(self.relative(line, 'לעיל כ יג', 'Siftei Chakhamim, Genesis 21:14:3'),
+                             ('Genesis 20:13', 'Genesis 20:13'))
+
+    def test_another_verse_quoted_beside_the_address_is_scripture(self):
+        # Yahel Ohr 3195: Ibn Ezra on 20:13 pairs the same two verses; Exodus 14:3 is no word of his.
+        text = 'ופי\' בעבור נפשותיכם, כמו "אמרי לי" (למטה כ יג) ואמר פרעה לבני ישראל" (שמות יד ג):'
+        context = 'Mechokekei Yehudah; Yahel Ohr, Genesis 9:20:1'
+        self.assertEqual(self.relative(text, 'למטה כ יג', context), ('Genesis 20:13', 'Genesis 20:13'))
+        # Ibn Ezra's own word beside it is his.
+        with mock.patch.dict(VERSES, {'Ibn Ezra on Genesis 20:13:2': 'אמרי לי. בשבילי וכן ואמר פרעה לבני ישראל '
+                                                                  'בשבילם כמשפט הלשון'}):
+            own = text.replace('ואמר פרעה לבני ישראל" (שמות יד ג)', 'בשבילי וכן ואמר פרעה')
+            self.assertEqual(self.relative(own, 'למטה כ יג', context), ('Ibn Ezra on Genesis 20:13:2', 'Genesis 20:13'))
+
+    def test_a_separate_sentence_never_moves_the_target(self):
+        context = 'Mechokekei Yehudah; Yahel Ohr, Genesis 22:13:1'
+        cite = 'והטעם כמו שמצינו (דבר\' יד כב).'
+        quote = 'ודע אם תחל ממעל הנה האחד ראש.'
+        source = factory(context)
+        for text in (cite, cite + ' ועתה לענין אחר. ' + quote, quote + ' ' + cite):
+            with self.subTest(text=text):
+                at = text.index('(')
+                verse = factory('Deuteronomy 14:22')
+                self.assertIsNone(lb.base_commentary_quote_ref(verse, text, at, text.index(')') + 1, source, factory))
+        # Words before another citation in the sentence are that citation's.
+        split = 'ודע אם תחל ממעל (שמות יב ב) הנה האחד (דבר\' יד כב).'
+        self.assertIsNone(lb.base_commentary_quote_ref(factory('Deuteronomy 14:22'), split, split.rindex('('),
+                                                       split.rindex(')') + 1, source, factory))
+        # Quoted in the citing sentence, the words are Ibn Ezra's.
+        text = 'וכן (דבר\' יד כב) יאמר "ודע אם תחל ממעל הנה האחד ראש".'
+        found = lb.base_commentary_quote_ref(factory('Deuteronomy 14:22'), text, text.index('('),
+                                             text.index(')') + 1, source, factory)
+        self.assertEqual(found.normal(), 'Ibn Ezra on Deuteronomy 14:22:2')
+
+    def test_only_the_nearest_heading_is_the_citations(self):
+        # Siftei Chakhamim 2015: an earlier heading's "ועשר" is not what this citation explains.
+        context = 'Siftei Chakhamim, Genesis 43:20:1'
+        line = ('<b>ירידה היא לנו כו\'.</b> ולא כתיב לשון הליכה כדפריש\' על רדו שמה (לעיל מב ב) עיי"ש ואף על גב '
+                'דדברה תורה')
+        self.assertIsNone(self.relative('<b>ועשר המכות.</b> רדו שמה ומשם. ' + line, 'לעיל מב ב', context))
+        line_of_two = '<b>א.</b> ב. <b>ג ד.</b> ה ('
+        self.assertEqual(lb._citation_heading(line_of_two, line_of_two.index('(')), 'ג ד.')
+        # Bold inside a sentence is emphasis, not a heading.
+        emphasis = '<b>א.</b> ב <b>ג</b> ה ('
+        self.assertEqual(lb._citation_heading(emphasis, emphasis.index('(')), 'א.')
+        # Its own heading still counts (Gur Aryeh 283's "והלא יפת הוא הגדול").
+        self.assertEqual(self.relative('<b>ועשר שנים.</b> ' + line.split('</b> ')[1], 'לעיל מב ב', context),
+                         ('Rashi on Genesis 42:2', 'Genesis 42:2'))
+
+    def test_a_verse_numbered_level_typed_integer(self):
+        # Ohr Chadash names its levels Chapter, Verse, Paragraph and types them Integer.
+        self.assertEqual(lb._tanakh_source_position(factory('Ohr Chadash 2:21:1'), factory), ('Esther', 2, 21))
+        self.assertEqual(self.relative('דכתיב (להלן פסוק כב) "ויודע הדבר למרדכי", עד כאן.', 'להלן פסוק כב',
+                                       'Ohr Chadash 2:21:1'), ('Esther 2:22', 'Esther 2:22'))
+        self.assertEqual(self.relative('ובזה יתורץ הקושיא במה שאמר הכתוב (להלן פסוק ו) "ויבז המן לשלוח יד במרדכי".',
+                                       'להלן פסוק ו', 'Ohr Chadash 3:2:4'), ('Esther 3:6', 'Esther 3:6'))
+        # Divrei David's Genesis: "בלתי היום (לעיל כ"א כ"ו)".
+        self.assertEqual(self.relative('האחד כמו רק כמ"ש בלתי היום (לעיל כ"א כ"ו) ותרגום שלו', 'לעיל כ"א כ"ו',
+                                       'Divrei David on Rashi, Genesis 43:3:1'), ('Genesis 21:26', 'Genesis 21:26'))
+        # Numbers that run past a chapter's verses are something else.
+        with mock.patch.object(lb, '_verse_numbering_fits', lambda title, book: False):
+            self.assertEqual(lb._tanakh_source_position(factory('Ohr Chadash 2:21:1'), factory), ('Esther', None, None))
+        # A section titled by another book than the one Sefaria lists has no position.
+        self.assertIsNone(lb._tanakh_source_position(factory('Pardes Yosef, Exodus 3:2:1'), factory))
+        # Mechokekei Yehudah names its second level Comment: a note number, however it fits.
+        self.assertEqual(lb._tanakh_source_position(factory('Mechokekei Yehudah; Yahel Ohr, Exodus 17:3:1'), factory),
+                         ('Exodus', 17, None))
+
+    def test_the_numbering_is_checked_against_the_book(self):
+        import sys
+        texts = {'Ohr Chadash': [[], [['א'], [], ['ב']]], 'Esther': [['x'] * 22, ['y'] * 23],
+                 'Pardes Yosef, Genesis': [['a'] * 40]}
+        model = types.ModuleType('sefaria.model')
+        model.Ref = lambda title: NS(index_node=NS(sectionNames=['Chapter', 'Verse', 'Paragraph']),
+                                     text=lambda lang: NS(text=texts[title]))
+        fits = VERSE_NUMBERING_FITS
+        with mock.patch.dict(sys.modules, {'sefaria': types.ModuleType('sefaria'), 'sefaria.model': model}):
+            self.assertTrue(fits('Ohr Chadash', 'Esther'))
+            texts['Genesis'] = [['g'] * 31]
+            self.assertFalse(fits('Pardes Yosef, Genesis', 'Genesis'))
+            # More chapters than the book: Bekhor Shor numbers Deuteronomy otherwise.
+            texts['Bekhor Shor, Deuteronomy'] = [['d']] * 44
+            texts['Deuteronomy'] = [['v'] * 30] * 34
+            self.assertFalse(fits('Bekhor Shor, Deuteronomy', 'Deuteronomy'))
+            # Every chapter fits and is full, but there are more chapters than the book has.
+            texts['Longer, Deuteronomy'] = [['v'] * 30] * 44
+            self.assertFalse(fits('Longer, Deuteronomy', 'Deuteronomy'))
+            # Notes numbered 1, 2, 3 in every chapter: no gaps, and far from the chapters' ends.
+            texts['Notes, Deuteronomy'] = [['a', 'b', 'c']] * 34
+            self.assertFalse(fits('Notes, Deuteronomy', 'Deuteronomy'))
+            # A commentary on nearly every verse reaches the end; a sparse one skips verses.
+            texts['Dense, Deuteronomy'] = [['a'] * 28] * 34
+            texts['Sparse, Deuteronomy'] = [['a', '', '', 'b', '', 'c']] * 34
+            self.assertTrue(fits('Dense, Deuteronomy', 'Deuteronomy'))
+            self.assertTrue(fits('Sparse, Deuteronomy', 'Deuteronomy'))
+
+    def test_the_writers_passive_explanation(self):
+        # Ohr Chadash 1114 and 553: his own words at that verse.
+        self.assertEqual(self.relative('ומצד הזה היה נצוח המן כמו שהתבאר בפסוק (למעלה ג, ז) "הפיל פור הוא הגורל".',
+                                       'למעלה ג, ז', 'Ohr Chadash 9:32:2'), ('Ohr Chadash 3:7', 'Esther 3:7'))
+        self.assertEqual(self.relative('ועוד יתבאר בסוף המגילה בפסוק (להלן ט, ל) "דברי שלום ואמת".', 'להלן ט, ל',
+                                       'Ohr Chadash 3:7:18'), ('Ohr Chadash 9:30', 'Esther 9:30'))
+        # Without his words there, a promise leaves the verse.
+        lb._TARGET_TEXT_CACHE.clear()
+        with mock.patch.dict(VERSES, {'Ohr Chadash 9:30': ''}):
+            del VERSES['Ohr Chadash 9:30']
+            self.assertEqual(self.relative('ועוד יתבאר בסוף המגילה בפסוק (להלן ט, ל) "דברי שלום ואמת".', 'להלן ט, ל',
+                                           'Ohr Chadash 3:7:18'), ('Esther 9:30', 'Esther 9:30'))
+        # Without his words there the passive may be Scripture's statement: the verse, not nothing.
+        lb._TARGET_TEXT_CACHE.clear()
+        self.assertEqual(self.relative('כמו שהתבאר בפסוק (לעיל פסוק ה) "והנה הנגע עמד בעיניו"', 'לעיל פסוק ה',
+                                       'Ramban on Leviticus 13:37:1'), ('Leviticus 13:5', 'Leviticus 13:5'))
+        # "נתפרש" ("stated explicitly"), or a passive placed in a section, is not his.
+        verse = factory('Esther 3:7')
+        for lead in ('כמו שנתפרש בפסוק', 'כמו שנתבאר בפרשת הגורל'):
+            with self.subTest(lead=lead):
+                line = lead + ' (למעלה ג, ז) "הפיל פור"'
+                at = line.index('(')
+                before, after, _lead = lb._adjoining_words(line, at, line.index(')') + 1)
+                self.assertIsNone(lb._citation_attribution(line, at, verse, before, after, []))
+        # His own words are looked up only where the numbers are verses.
+        source = factory('Ohr Chadash 9:32:2')
+        self.assertEqual(lb._own_commentary_verse(source, verse, factory).normal(), 'Ohr Chadash 3:7')
+        with mock.patch.object(lb, '_verse_numbering_fits', lambda title, book: False):
+            self.assertIsNone(lb._own_commentary_verse(source, verse, factory))
+        # In a supercommentary the passive may be Scripture's own statement: the verse, even
+        # where the supercommentary itself has words on that verse.
+        lb._TARGET_TEXT_CACHE.clear()
+        gur_aryeh = COMMENTARIES['Gur Aryeh on Bereishit']
+        with mock.patch.dict(VERSES, {'Gur Aryeh on Bereishit 42:2': 'רדו שמה. ירידה היא לנו'}), \
+                mock.patch.dict(COMMENTARIES, {'Gur Aryeh on Bereishit': (
+                    NS(**{**vars(gur_aryeh[0]), 'collective_title': 'Gur Aryeh'}), gur_aryeh[1])}):
+            text = 'כמו שהתבאר בפסוק (לעיל מב ב) רדו שמה ושברו לנו משם'
+            self.assertEqual(self.relative(text, 'לעיל מב ב', 'Gur Aryeh on Bereishit 43:20:1'),
+                             ('Genesis 42:2', 'Genesis 42:2'))
+            # His own first-person word there is his.
+            self.assertEqual(self.relative(text.replace('שהתבאר', 'שביארתי'), 'לעיל מב ב',
+                                           'Gur Aryeh on Bereishit 43:20:1'), ('Gur Aryeh on Bereishit 42:2', 'Genesis 42:2'))
+
+    def test_the_targum_named_before_the_address(self):
+        # Ohr Chadash 333: "בתרגום שלנו, שאמר (להלן פסוק טז)" cites the Targum's words.
+        text = '<b>וכך מוכח</b> בתרגום שלנו, שאמר (להלן פסוק טז) "ויאמר ממוכן", "הוא המן".'
+        self.assertIsNone(self.relative(text, 'להלן פסוק טז', 'Ohr Chadash 1:13:14'))
+        self.assertEqual(self.relative(text.replace('בתרגום שלנו, שאמר', 'בכתוב שלנו, שאמר'), 'להלן פסוק טז',
+                                       'Ohr Chadash 1:13:14'), ('Esther 1:16', 'Esther 1:16'))
+        # The Targum of the verse whose words adjoin the address: the verse (Gur Aryeh 1145).
+        quoted = 'לפי שתרגום של "בין קדש ובין שור" (לעיל כ, א) בין חגר'
+        self.assertEqual(self.relative(quoted, 'לעיל כ, א', 'Gur Aryeh on Bereishit 24:62:1'),
+                         ('Genesis 20:1', 'Genesis 20:1'))
+
+    def test_a_verse_given_as_the_reason_is_the_verse(self):
+        # Gur Aryeh on Deuteronomy 25:8 (834): Rashi on Yevamot gives the verse as his reason.
+        text = ('ובפרק מצות חליצה קאמר התם \'בתי עמודי\', פירש רש"י דמצוה לעמוד משום "ועמדו שני האנשים" '
+                '(לעיל יט, יז), ואם כן')
+        context = 'Gur Aryeh on Devarim 25:8:1'
+        self.assertEqual(self.relative(text, 'לעיל יט, יז', context), ('Deuteronomy 19:17', 'Deuteronomy 19:17'))
+        # Rashi's words located at the verse are Rashi there.
+        self.assertEqual(self.relative(text.replace('משום', 'אצל'), 'לעיל יט, יז', context),
+                         ('Rashi on Deuteronomy 19:17', 'Deuteronomy 19:17'))
 
 
 if __name__ == '__main__':

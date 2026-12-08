@@ -2312,6 +2312,9 @@ def process_batch(
                     inner = relative_parenthesis_span(content, start, end)
                     tanakh_relative = tanakh_relative_ref(
                         rr, content, *inner, relative_source, context_ref_factory)
+                    if (tanakh_relative is not None and inner[0] != start
+                            and names_another_work(content[start:inner[0]], context_ref_factory)):
+                        tanakh_relative = None  # the address locates that work's words
                     if tanakh_relative is not None:
                         start, end = inner
                     source_relative = tanakh_relative
@@ -3349,6 +3352,36 @@ def _sentence_tail(content, open_at, close_end):
     return tail[start:start + stop.start()] if stop else tail[start:]
 
 
+def _sentence_prefix(content, open_at, *, from_bracket=False):
+    """The text before a parenthesis that belongs to the sentence holding it.
+
+    The sentence begins after the last ".", ":", "?" or "!"; other parentheses inside
+    it (their addresses) are dropped, or, ``from_bracket``, it begins after the last.
+    """
+    prefix = content[max(0, open_at - 2000):open_at]
+    if open_at > 2000 and ">" in prefix and ("<" not in prefix or prefix.index(">") < prefix.index("<")):
+        prefix = prefix[prefix.index(">") + 1:]
+    prefix = re.split(r"[.:?!]", _QUOTE_HTML_TAG_RE.sub(" ", prefix))[-1]
+    if from_bracket:
+        return prefix[max(prefix.rfind(mark) for mark in "()[]") + 1:]
+    return re.sub(r"[(\[][^()\[\]]*[)\]]", " ", prefix)
+
+
+def _citation_heading(content, open_at):
+    """The bold heading the citation stands under: the last "<b>...</b>" closed before it.
+
+    Gur Aryeh's "<b>והלא יפת הוא הגדול.</b> כמו שהוכיח ..." names what the line explains;
+    in a line of several headings (Siftei Chakhamim) only the nearest is the citation's.
+    """
+    heading = ""
+    for found in re.finditer(r"<b>(.*?)</b>", content[:open_at], re.S):
+        # A heading opens the line or follows a sentence's end; bold inside one is emphasis.
+        before = _QUOTE_HTML_TAG_RE.sub(" ", content[:found.start()]).strip()
+        if not before or before[-1] in ".:":
+            heading = found.group(1)
+    return heading
+
+
 def _sentence_words(content, open_at, close_end, after):
     """``after`` (see _adjoining_words) cut where the sentence holding the parenthesis ends."""
     return list(after[:len(hebrew_quote_words(_sentence_tail(content, open_at, close_end)))])
@@ -3370,8 +3403,12 @@ def alias_attributed_ref(verse, content, open_at, close_end, source_ref, ref_fac
     before, after, _lead = _adjoining_words(content, open_at, close_end)
     names = []
     attribution = _citation_attribution(content, open_at, verse, before, after, names)
+    if source_ref is None and names and set(names) <= _SUPERCOMMENTARY_TITLES:
+        return None  # "שכתב הרב" with no source to tell whose: the verse, as before
     if source_ref is None:
-        return None if attribution in (None, "promise") else False
+        # A passive "שהתבאר" says nothing of whose words, where nothing tells the source.
+        return (None if attribution is None or attribution.startswith("promise") or attribution.endswith("-passive")
+                else False)
     return attributed_commentary_ref(attribution, names, verse, source_ref, ref_factory,
                                      context=(content, open_at, close_end, verse))
 
@@ -6131,10 +6168,17 @@ _WRITER_LEAD_RE = re.compile(r"ו?[בכשד]?(?:פי|פירוש|פירש|פרש|
 # אצלי", Ramban's "כאשר אמרנו". ("אמרתי" is too often the speaker of a verse.)
 # Also the promise "כאשר אפרש בפסוק ..." / "אפרשנה בפ' ..." (Ibn Ezra on Exodus).
 _SELF_PROMISE = r"[אנ](?:פרש|באר)(?:נה|נו|הו|ם)?"
-_SELF_PROMISE_RE = re.compile(rf"ו?(?:כ|ש|כש|וש|כאשר)?{_SELF_PROMISE}")
+_SELF_PROMISE_RE = re.compile(rf"ו?(?:כ|ש|כש|וש|כאשר)?(?:{_SELF_PROMISE}|יתבאר)")
 _SELF_EXPLANATION_RE = re.compile(
     r"(?:ו?(?:כ|ש|כש|וש|כאשר)?(?:(?:פירש|פרש|ביאר|באר|כתב|הזכר|הוכח)(?:תי|נו)(?:ו|יו|הו|ה|ם)?|אמרנו"
     rf"|{_SELF_PROMISE})|אצלי)")
+# The passive "it was / will be explained": Maharal's "כמו שהתבאר בפסוק (למעלה ג, ז)" and
+# "ועוד יתבאר בסוף המגילה בפסוק (להלן ט, ל)" in his own Ohr Chadash. In a supercommentary
+# it may be the commentator's explanation or Scripture's own statement (Yahel Ohr's "כמו
+# שהתבאר בפ' ראה, לא תוכל לזבוח את הפסח ... (דבר' טז ה)"): see attributed_commentary_ref.
+# "נתפרש" ("it is stated explicitly") is Scripture's, and a passive placed in a section
+# ("שנתבאר בפרשת ...") is no place of his: neither counts.
+_SELF_PASSIVE_RE = re.compile(r"ו?(?:כ|ש|כש|וש|כאשר)?(?:[הנ]תבאר|יתבאר)")
 # Another writer's explanation cited by the address: "וכן פירש"י ז"ל (דבר' יא ל)",
 # "וכמו שפירש רש"י אצל 'ועלית אתה ואהרן' (להלן יט, כד)", "וכן פי' הח' ז"ל". The reader is
 # sent to his words, which the verse does not hold. A name alone is not enough
@@ -6143,7 +6187,7 @@ _SELF_EXPLANATION_RE = re.compile(
 _ATTRIBUTION_PREFIX = r"ו?(?:כ|ש|כש|ד|כד|ב|מ|כמ|וכ|וש)?"
 _ATTRIBUTION_NAME_RE = re.compile(
     _ATTRIBUTION_PREFIX + r'(?:ה?(?P<name>רש"י|רמב"ן|רמב"ם|ראב"ע|רשב"ם|רד"ק|רלב"ג|רא"ם|מהר"ל|ספורנו|מזרחי'
-    r'|רדי"א|אברבנאל|אברבנל|אונקלוס|אנקלוס|תרגום|מתרגם|חכם|מפרש|מפרשים)|הח)')
+    r'|רדי"א|אברבנאל|אברבנל|אונקלוס|אנקלוס|תרגום|מתרגם|חכם|מפרש|מפרשים)|(?P<title>הח|הרב))')
 _ATTRIBUTION_PHRASE_RE = re.compile(r"אבן\s+עזרא|אור\s+החיים|בעל\s+הטורים|דעת\s+זקנים|שפתי\s+חכמים")
 _ATTRIBUTION_VERB_RE = re.compile(_ATTRIBUTION_PREFIX + r"(?:פירש|פרש|פירשו|פרשו|פי'|כתב|כתבו|הביא|הביאו|ביאר|ביארו"
                                   r"|תרגם|תירגם|הזכיר|הזכירו)")
@@ -6164,9 +6208,21 @@ _ATTRIBUTION_PROOF_RE = re.compile(_ATTRIBUTION_PREFIX + r"הוכיח")
 _ATTRIBUTION_ABBREVIATED_RE = re.compile(r"ו?(?:ד|כד|ש|כש|וכש)פי'")
 # A writer named by title, not name: Mechokekei Yehudah's "הח'" (החכם) is Ibn Ezra, whom
 # it explains. Like a bare verb, the title alone does not say where his words are.
-_GENERIC_WRITERS = frozenset({"הח", "חכם"})
+_GENERIC_WRITERS = frozenset({"הח", "חכם", "הרב"})
+# "הרב" is Siftei Chakhamim's Rashi ("והא דכ' הרב (להלן פסוק יז) ושרצו בארץ מגיד ..."), and
+# many another rabbi elsewhere: only a supercommentary hands it the explained commentary.
+_SUPERCOMMENTARY_TITLES = frozenset({"הרב"})
+# "דכ'"/"שכ'": "that he wrote", abbreviated.
+# "וכ"כ" ("and so wrote"): HaKtav VeHaKabalah's "וכ"כ רש"י (לקמן כ"ד) טרם אכלה לדבר ...".
+_ATTRIBUTION_ABBREVIATED_VERB_RE = re.compile(r"ו?[דש]כ'|ו?כ\"כ")
 # A quoted verse given as an example or a source of a word: it is the citation.
 _EXAMPLE_LEADS = frozenset({"כמו", "וכמו", "וכן", "מלשון", "לשון", "כלשון", "מגזרת"})
+# ... or as the reason for what the writer explained: "פירש רש"י דמצוה לעמוד משום "ועמדו שני
+# האנשים" (לעיל יט, יז)" (Gur Aryeh, of Rashi on Yevamot 106a) cites the verse.
+_REASON_LEADS = frozenset({"משום", "ומשום", "מפני", "ומפני", "דכתיב", "מדכתיב"})
+# Targum named before the address: its words are cited, not the verse's (Ohr Chadash's
+# "בתרגום שלנו, שאמר (להלן פסוק טז) "ויאמר ממוכן", "הוא המן"").
+_TARGUM_NAMES = frozenset({"תרגום", "מתרגם", "אונקלוס", "אנקלוס"})
 # "וז"ל": the writer named before it is quoted verbatim from here on.
 _QUOTE_OPENERS = frozenset({'וז"ל', "וזל", "וזה לשונו", "וזה לשונם"})
 # A supercommentary's "he says"/"he asks"/"he wrote" of the commentator it explains.
@@ -6176,6 +6232,10 @@ _SELF_LOCATORS = frozenset({"אצל", "גבי", "על", "במלת", "במילת"
                             "ובפ", "בפירוש", "למעלה", "לעיל", "למטה", "לקמן", "להלן", "כבר"})
 # "בפ' כי תשא": a section locator may be followed by the section's name.
 _SECTION_LOCATORS = frozenset({"בפ", "ובפ", "בפרשת", "ובפרשת"})
+# "ובפסוק (לעיל כד, ה)" right after another citation and its quotation goes on with the
+# same writer: Gur Aryeh's "דרש"י כתב בפסוק (לעיל יט, כב) "..." ובפסוק (לעיל כד, ה) "..."".
+_VERSE_LOCATORS = frozenset({"בפסוק", "ובפסוק"})
+_CONTINUATION_LOCATORS = frozenset({"ובפסוק", "ובפ", "ובפרשת", "וגבי", "ואצל"})
 # A writer's words located at the verse they explain: "כמו שכתב רש"י גבי ויולד את שם ...".
 _QUOTE_LOCATORS = frozenset({"אצל", "גבי", "על", "בפסוק", "ובפסוק", "בפ", "ובפ"})
 # Scripture introduced after the writer is named: the citation is the verse again.
@@ -6227,21 +6287,71 @@ def _base_titles(index, ref_factory):
     return [book.index.title] if not getattr(book, "sections", None) and _is_tanakh_book(book.index) else bases
 
 
+_NUMBERED_NOTES_FILL = 0.9
+_VERSE_REACH = 0.85
+
+
+@functools.lru_cache(maxsize=256)
+def _verse_numbering_fits(title, book):
+    """Whether every chapter of the commentary node ``title`` numbers no more verses than ``book``'s.
+
+    Sefaria types the levels of Siftei Chakhamim, Mizrachi, Divrei David and Ohr Chadash
+    as plain integers, though it names them Chapter and Verse; their numbers are the
+    book's verses. A node named so whose numbers run past a chapter's verses (Pardes
+    Yosef, Bekhor Shor on Deuteronomy) numbers something else, and so does one whose
+    numbers have no gaps yet stop short of the chapters' ends: notes numbered 1, 2, 3.
+    Every Sefaria node named Chapter and Verse that numbers the verses either skips
+    more than one number in ten (the verses it is silent on) or reaches 85% of the
+    verses of the chapters it comments on.
+    """
+    from sefaria.model import Ref
+
+    try:
+        ref = Ref(title)
+        if getattr(ref.index_node, "sectionNames", None) is None and ref.index_node.has_default_child():
+            ref = ref.default_child_ref()
+        chapters, verses = ref.text("he").text, Ref(book).text("he").text
+    except Exception as error:
+        if not _is_catalog_miss(error):
+            raise
+        return False
+    if not isinstance(chapters, list) or not isinstance(verses, list):
+        return False
+
+    def last_filled(items):
+        return max((at for at, item in enumerate(items, 1) if item), default=0)
+
+    if last_filled(chapters) > len(verses):
+        return False
+    reach = filled = book_verses = 0
+    for at, numbered in enumerate(chapters[:len(verses)]):
+        last = last_filled(numbered) if isinstance(numbered, list) else 0
+        if last > len(verses[at]):
+            return False
+        if last:
+            reach, book_verses = reach + last, book_verses + len(verses[at])
+            filled += sum(1 for item in numbered[:last] if item)
+    # Notes numbered in sequence leave no gaps and stop early in the chapter; a commentary
+    # by verse skips the verses it is silent on, or reaches the chapter's end.
+    return bool(reach) and (filled < _NUMBERED_NOTES_FILL * reach or reach >= _VERSE_REACH * book_verses)
+
+
 def _tanakh_source_position(source_ref, ref_factory):
     """(base book, chapter or None, verse or None) of a line of a Tanakh commentary.
 
     The book is the commentary's only Tanakh base text, or the Tanakh book its
-    own schema node is titled by (Siftei Chakhamim, Mechokekei Yehudah). Chapter
-    and verse come only from address types Sefaria itself labels Perek/Pasuk; an
-    Integer level (a note number in Mechokekei Yehudah) is never read as a verse,
-    except in the one commentary whose book only its title gives (see _base_titles).
+    own schema node is titled by (Siftei Chakhamim, Mechokekei Yehudah); a node
+    titled by another Tanakh book than the only base text (Pardes Yosef's Exodus,
+    listed on Genesis alone) has no position. Chapter and verse come from address
+    types Sefaria labels Perek/Pasuk, or from levels it names Chapter and Verse
+    whose numbers fit the book's verses (_verse_numbering_fits); a level named
+    otherwise (Mechokekei Yehudah's "Comment", a note number) is never a verse.
     """
     index = getattr(source_ref, "index", None)
     if (index is None or ref_factory is None or _top_category(index) != "Tanakh"
             or not getattr(index, "dependence", None) or _is_tanakh_book(index)):
         return None
     bases = _base_titles(index, ref_factory)
-    titled = bases and not getattr(index, "base_text_titles", None)
 
     def tanakh_book(title):
         try:
@@ -6253,23 +6363,27 @@ def _tanakh_source_position(source_ref, ref_factory):
         return (found.index.title if not getattr(found, "sections", None)
                 and _is_tanakh_book(found.index) else None)
 
-    books = set()
-    if len(bases) == 1:
-        books.update(filter(None, [tanakh_book(bases[0])]))
+    books, titled = set(), set()
     node = getattr(source_ref, "index_node", None)
-    if not books:
-        while node is not None and getattr(node, "parent", None) is not None:
-            title = node.get_primary_title("en")
-            book = tanakh_book(title) if title else None
-            if book and (book in bases or any(base.endswith(" on " + book) for base in bases)):
+    while node is not None and getattr(node, "parent", None) is not None:
+        title = node.get_primary_title("en")
+        book = tanakh_book(title) if title else None
+        if book:
+            titled.add(book)
+            if book in bases or any(base.endswith(" on " + book) for base in bases):
                 books.add(book)
-            node = node.parent
-        node = getattr(source_ref, "index_node", None)
-    if len(books) != 1:
+        node = node.parent
+    node = getattr(source_ref, "index_node", None)
+    if len(bases) == 1 and not books:
+        books.update(filter(None, [tanakh_book(bases[0])]))
+    if len(books) != 1 or titled - books:
         return None
+    book = next(iter(books))
     address_types = list(getattr(node, "addressTypes", None) or ())
-    if titled:
-        address_types = ["Perek", "Pasuk"]  # its levels are named so (see _base_titles)
+    if (address_types[:2] != ["Perek", "Pasuk"] and len(address_types) >= 2
+            and list(getattr(node, "sectionNames", None) or ())[:2] in (["Chapter", "Verse"], ["Chapter", "Passuk"])
+            and _verse_numbering_fits(node.full_title("en"), book)):
+        address_types = ["Perek", "Pasuk"]
     sections = list(getattr(source_ref, "sections", None) or ())
     to_sections = list(getattr(source_ref, "toSections", None) or ())
     chapter = verse = None
@@ -6277,7 +6391,7 @@ def _tanakh_source_position(source_ref, ref_factory):
         chapter = sections[0]
         if address_types[1:2] == ["Pasuk"] and len(sections) > 1 and to_sections[1:2] == sections[1:2]:
             verse = sections[1]
-    return books.pop(), chapter, verse
+    return book, chapter, verse
 
 
 def _relative_order(side, chapter, verse, source_chapter, source_verse):
@@ -6803,12 +6917,39 @@ def _quoted_word_contradicts(index, target, verse_text, word):
     return len(verses) == 1 and next(iter(verses)).rpartition(" ")[0] == target.index.title
 
 
-def _citation_attribution(content, open_at, target, before, after=(), names=None):
-    """'other' / 'self' / 'promise' when the clause before a citation hands it to a writer, else None.
+def _continued_attribution(content, open_at, target, names):
+    """The attribution an "ובפסוק" right after another relative citation carries on.
 
-    'promise' is the writer's own explanation still to come ("כאשר אפרש בפסוק ..."), which
-    is at the verse even when it cannot be found. ``names`` receives the writers named
-    in the clause.
+    Gur Aryeh's "דרש"י כתב בפסוק (לעיל יט, כב) "וגם הכהנים ..." ובפסוק (לעיל כד, ה) "וישלח
+    את נערי"": between the two parentheses stand only the first one's quotation and the
+    continuing locator (_CONTINUATION_LOCATORS); the clause before the first is read.
+    """
+    close = max(content.rfind(")", 0, open_at), content.rfind("]", 0, open_at))
+    opening = max(content.rfind("(", 0, close), content.rfind("[", 0, close)) if close > 0 else -1
+    if opening < 0:
+        return None
+    # The first citation must stand right after its own locator ("כתב בפסוק (...)"): then no
+    # quotation precedes it, and its clause is read as it was for it.
+    lead = _NIQQUD_RE.sub("", _plain_quotes(_QUOTE_HTML_TAG_RE.sub(" ", content[max(0, opening - 40):opening]))).split()
+    if not lead or lead[-1].strip("'.,:;\"") not in _QUOTE_LOCATORS:
+        return None
+    between = _NIQQUD_RE.sub("", _plain_quotes(_QUOTE_HTML_TAG_RE.sub(" ", content[close + 1:open_at])))
+    match = re.fullmatch(r'\s*(?:"[^"]*"[\s,]*)?(\S+)\s*', between)
+    address = " ".join(_NIQQUD_RE.sub("", _plain_quotes(content[opening + 1:close])).split())
+    if (match is None or match.group(1).strip("'.,") not in _CONTINUATION_LOCATORS
+            or not _TANAKH_RELATIVE_RE.fullmatch(address)):
+        return None
+    return _citation_attribution(content, opening, target, (), (), names, follow=False)
+
+
+def _citation_attribution(content, open_at, target, before, after=(), names=None, *, follow=True):
+    """'other' / 'self' / 'promise' / 'promise-verse' when the clause before a citation hands it to a writer.
+
+    'promise' is the writer's own explanation still to come ("כאשר אפרש בפ' ..."), which
+    is at the verse even when it cannot be found; 'promise-verse' places it at the verse
+    itself ("בפסוק"). A passive "שהתבאר"/"יתבאר" adds "-passive". None: nobody's. ``names`` receives the writers named
+    in the clause. An "ובפסוק" continuing another citation is that one's
+    (_continued_attribution).
 
     The words quoting ``target`` that touch the parenthesis are set aside first:
     "ובכל אשר אמרתי אליכם (למטה כג יג)" is the verse speaking. The clause ends at
@@ -6824,6 +6965,9 @@ def _citation_attribution(content, open_at, target, before, after=(), names=None
     הברית, אתם ראיתם (למעלה כ יט)" cites the verse; "ובזה פירשנו הפסוק (שמ"א ג, ג)"
     names the verse itself.
     """
+    inherited = _continued_attribution(content, open_at, target, names) if follow else None
+    if inherited is not None:
+        return inherited
     prefix = content[max(0, open_at - 2000):open_at]
     if open_at > 2000 and ">" in prefix and ("<" not in prefix or prefix.index(">") < prefix.index("<")):
         prefix = prefix[prefix.index(">") + 1:]
@@ -6839,7 +6983,7 @@ def _citation_attribution(content, open_at, target, before, after=(), names=None
     left = quoted
     while tokens and left > 0:
         left -= len(hebrew_quote_words(tokens.pop()))
-    if quoted and tokens and tokens[-1].strip('.,:;"-–\'') in _EXAMPLE_LEADS:
+    if quoted and tokens and tokens[-1].strip('.,:;"-–\'') in _EXAMPLE_LEADS | _REASON_LEADS:
         return None  # "וכן פי' רש"י ז"ל מלשון 'עקש ופתלתל' (דבר' לב ה)": the verse is the example
     # "כמו שכתב רש"י גבי ויולד את שם ואת חם ואת יפת (לעיל ה לב)": the verse's words, a few
     # spelled the writer's way, after a locator; the clause before the locator is read.
@@ -6860,11 +7004,17 @@ def _citation_attribution(content, open_at, target, before, after=(), names=None
     scripture = max((at for at, word in enumerate(words) if _SCRIPTURE_WORD_RE.fullmatch(word)), default=-1)
     named = [at for at, word in enumerate(words) if _ATTRIBUTION_NAME_RE.fullmatch(word)]
     named += [at for at in range(len(words)) if _ATTRIBUTION_PHRASE_RE.match(" ".join(words[at:at + 2]))]
+    # Not when the verse's words adjoin the parenthesis: Gur Aryeh's "שתרגום של "בין קדש ובין
+    # שור" (לעיל כ, א)" cites the verse that is translated.
+    targum = [at for at in named if not quoted
+              and (name := _ATTRIBUTION_NAME_RE.fullmatch(words[at])) and name["name"] in _TARGUM_NAMES]
     if names is not None:
         names.extend(" ".join(words[at:at + 2]) if _ATTRIBUTION_PHRASE_RE.match(" ".join(words[at:at + 2]))
-                     else (_ATTRIBUTION_NAME_RE.fullmatch(words[at])["name"] or words[at]) for at in sorted(named))
+                     else (_ATTRIBUTION_NAME_RE.fullmatch(words[at])["name"]
+                           or _ATTRIBUTION_NAME_RE.fullmatch(words[at])["title"] or words[at]) for at in sorted(named))
     explained = [at for at, token in enumerate(window)
                  if _ATTRIBUTION_VERB_RE.fullmatch(token) or _ATTRIBUTION_VERB_RE.fullmatch(words[at])
+                 or _ATTRIBUTION_ABBREVIATED_VERB_RE.fullmatch(token)
                  or _ATTRIBUTION_SAYING_RE.fullmatch(words[at])
                  or quoted < 2 and _ATTRIBUTION_SPEECH_RE.fullmatch(words[at])]
     attributed = [at for at, word in enumerate(words) if _ATTRIBUTION_WORD_RE.fullmatch(word)
@@ -6872,6 +7022,7 @@ def _citation_attribution(content, open_at, target, before, after=(), names=None
                                   or _ATTRIBUTION_ABBREVIATED_RE.fullmatch(window[at]))]
     if named and explained:
         attributed.append(max(named + explained))
+    attributed += targum
     if attributed and max(attributed) > scripture:
         if names is not None:
             # "פירש"י" names Rashi; a bare "פירש"/"כדפריש'" names the commentator explained.
@@ -6882,25 +7033,36 @@ def _citation_attribution(content, open_at, target, before, after=(), names=None
         if names is not None:
             names.append("?")  # "וכן כתב (...)": whose words, and where, is not shown
         return "other"
-    selves = [at for at, word in enumerate(words) if _SELF_EXPLANATION_RE.fullmatch(word)]
+    selves = [at for at, word in enumerate(words)
+              if _SELF_EXPLANATION_RE.fullmatch(word) or _SELF_PASSIVE_RE.fullmatch(word)]
     promise = bool(selves) and bool(_SELF_PROMISE_RE.fullmatch(words[selves[-1]]))
+    passive = "-passive" if selves and _SELF_PASSIVE_RE.fullmatch(words[selves[-1]]) else ""
     if not selves or selves[-1] < scripture:
         return None
     pieces = [piece for word in words[selves[-1] + 1:] for piece in hebrew_quote_words(word) or (word,)]
     named_section = 0
     # A promise may say what it will explain: "ועוד אפרש טעמו כי הוא "פן יפגענו" (למטה ה ג)".
-    # It is shown at the verse only with its words' evidence (_explains), else the verse stands.
+    # It is shown at the verse only with its words' evidence (_explains), else the verse
+    # stands, unless it names the verse itself as the place (_VERSE_LOCATORS).
     topic = 3 if promise else 0
+    locator = None
+    if passive and any(piece in _SECTION_LOCATORS for piece in pieces):
+        return None
     for piece in pieces:
         if piece in _SELF_LOCATORS or _skeleton_word(piece) in verse:
             named_section = 2 if piece in _SECTION_LOCATORS else 0
+            locator = piece if piece in _SELF_LOCATORS else locator
         elif named_section:
             named_section -= 1  # "וזה אפרש בפ' כי תשא ובפסוק מי יתן ..."
         elif topic:
             topic -= 1
         else:
             return None
-    return "promise" if promise else "self"
+    # A promise placed at the verse itself ("ועוד יתבאר בסוף המגילה בפסוק (להלן ט, ל)") is his
+    # words there; "בפ'" may be the section around it ("כאשר אפרש בפ' ונפלינו", at 33:21).
+    if promise and locator in _VERSE_LOCATORS:
+        return "promise-verse" + passive
+    return ("promise" if promise else "self") + passive
 
 
 @functools.lru_cache(maxsize=128)
@@ -6934,21 +7096,33 @@ def _verse_commentary(title, verse, ref_factory):
     return commentary
 
 
-def _commentary_quote_segment(commentary, words, verse, *, run):
-    """The segment of a verse's commentary holding ``run`` consecutive ``words`` the verse does not hold."""
+def _commentary_quote_segment(commentary, words, verse, *, run, anchored=False, scripture=True):
+    """The segment of a verse's commentary holding ``run`` consecutive ``words`` the verse does not hold.
+
+    ``anchored``: only the first ``run`` words are tried. ``scripture=False``: nor any
+    verse of Tanakh: Yahel Ohr's "כמו "אמרי לי" (למטה כ יג) ואמר פרעה לבני ישראל" pairs
+    two verses, as Ibn Ezra on 20:13 does; the second is Exodus 14:3, not his words.
+    """
+    index = None if scripture else _tanakh_skeleton_index()
+    if not scripture and index is None:
+        return None  # Scripture cannot be told apart from his words
     skeleton = [_skeleton_word(word) for word in words]
     if len(skeleton) < run:
         return None
     verse_text = " " + " ".join(_skeleton_word(word) for word in _tanakh_ref_words(verse.normal())) + " "
     segments = [(segment, " " + " ".join(_skeleton_word(word) for word in _hebrew_ref_words(segment.normal())) + " ")
                 for segment in commentary.all_segment_refs()]
-    for at in range(len(skeleton) - run + 1):
+    whole = None if scripture else _commentary_skeleton_text(commentary.index_node.full_title("en"))
+    if not scripture and whole is None:
+        return None
+    for at in range(1 if anchored else len(skeleton) - run + 1):
         piece = " " + " ".join(skeleton[at:at + run]) + " "
-        if piece in verse_text:
+        if (piece in verse_text or index is not None and index.occurrences(piece, 0)
+                or not scripture and any(word in _QUOTE_ELLIPSIS for word in words[at:at + run])):
             continue  # the verse's words, which the commentary quotes as its heading
-        for segment, text in segments:
-            if piece in text:
-                return segment
+        held = [segment for segment, text in segments if piece in text]
+        if held and (whole is None or whole.count(piece) <= sum(text.count(piece) for _segment, text in segments)):
+            return held[0]  # (a phrase it uses elsewhere too, "אין מקרא יוצא מידי פשוטו", is not his words here)
     return None
 
 
@@ -7037,13 +7211,41 @@ def _named_base_commentary(verse, names, source_ref, ref_factory):
     return commentary if target_has_text(commentary) else None
 
 
+def _explained_titles(source_ref, book, ref_factory):
+    """The titles of the works besides ``book`` that the source's index says it explains, on ``book``.
+
+    The index lists them; on the source's own book it may leave one out: Sefaria lists Ibn
+    Ezra on Genesis, Leviticus, Numbers and Deuteronomy for Mechokekei Yehudah, not Ibn
+    Ezra on Exodus, which its Exodus explains alike (Yahel Ohr's "ואמר בפ' (למטה כג כא) כי
+    שמי בקרבו, משל לעגול ..."). There the commentaries on the book with the collective
+    title of one it lists are added.
+    """
+    index = getattr(source_ref, "index", None)
+    titles = [title for title in getattr(index, "base_text_titles", None) or () if title != book]
+    position = _tanakh_source_position(source_ref, ref_factory) if titles else None
+    if position is None or position[0] != book:
+        return titles
+    collectives = []
+    for title in titles:
+        try:
+            collective = getattr(ref_factory(title).index, "collective_title", None)
+        except Exception as error:
+            if not _is_catalog_miss(error):
+                raise
+            continue
+        if collective and collective not in collectives:
+            collectives.append(collective)
+    for collective in collectives:
+        titles += [title for title in _sibling_commentaries((), collective, book) if title not in titles]
+    return titles
+
+
 def _base_commentaries_on(verse, source_ref, ref_factory):
-    """The commentaries on ``verse`` that the source's index says it explains."""
+    """The commentaries on ``verse`` that the source explains by its index (_explained_titles)."""
     index = getattr(source_ref, "index", None)
     if index is None or ref_factory is None or len(getattr(verse, "sections", ())) != 2:
         return []
-    return [commentary for title in getattr(index, "base_text_titles", None) or ()
-            if title != verse.index.title
+    return [commentary for title in _explained_titles(source_ref, verse.index.title, ref_factory)
             for commentary in (_verse_commentary(title, verse, ref_factory),) if commentary is not None]
 
 
@@ -7091,6 +7293,32 @@ def _commentary_body(segment):
     plain = _QUOTE_HTML_TAG_RE.sub(" ", text)
     heading = re.match(r"\s*([^.]{0,80}?)\.\s", plain)
     return plain[heading.end():] if heading and len(heading.group(1).split()) <= 8 else plain
+
+
+@functools.lru_cache(maxsize=32)
+def _commentary_skeleton_text(title):
+    """A whole commentary's words in skeleton spelling, " "-joined, or None when it cannot be read."""
+    from sefaria.model import Ref
+
+    try:
+        ref = Ref(title)
+        if getattr(ref.index_node, "sectionNames", None) is None and ref.index_node.has_default_child():
+            ref = ref.default_child_ref()
+        text = ref.text("he").text
+    except Exception as error:
+        if not _is_catalog_miss(error):
+            raise
+        return None
+
+    def strings(item):
+        if isinstance(item, str):
+            yield item
+        elif isinstance(item, list):
+            for inner in item:
+                yield from strings(inner)
+
+    return " " + " ".join(_skeleton_word(word) for piece in strings(text)
+                          for word in hebrew_quote_words(_QUOTE_HTML_TAG_RE.sub(" ", piece))) + " "
 
 
 @functools.lru_cache(maxsize=32)
@@ -7142,23 +7370,16 @@ def _citation_context_words(content, open_at, close_end, verse):
     The words are the sentence that introduces the parenthesis (at most thirty), the
     one it opens (see _sentence_tail; at most ten) and the line's bold heading, which
     names what the line explains (Gur Aryeh's "<b>והלא יפת הוא הגדול.</b> כמו שהוכיח
-    ..."); of three letters or more, without abbreviations and without other
-    citations' addresses: what the writer says the explanation is about. A sentence
-    that moves on ("ועתה לענין אחר.") says nothing of it.
+    ...", see _citation_heading); of three letters or more, without abbreviations and
+    without other citations' addresses: what the writer says the explanation is about.
+    A sentence that moves on ("ועתה לענין אחר.") says nothing of it.
     """
-    prefix = content[max(0, open_at - 2000):open_at]
-    if open_at > 2000 and ">" in prefix and ("<" not in prefix or prefix.index(">") < prefix.index("<")):
-        prefix = prefix[prefix.index(">") + 1:]
-    prefix = re.split(r"[.:?!]", _QUOTE_HTML_TAG_RE.sub(" ", prefix))[-1]
-    prefix = re.sub(r"[(\[][^()\[\]]*[)\]]", " ", prefix)
-    before = _context_words(prefix)[-_EVIDENCE_BEFORE:]
+    before = _context_words(_sentence_prefix(content, open_at))[-_EVIDENCE_BEFORE:]
     after = _context_words(_sentence_tail(content, open_at, close_end))[:_EVIDENCE_AFTER]
     verse_words = [_divine_word(word) for word in _tanakh_ref_words(verse.normal())]
     before = before[:len(before) - _adjoining_run([_divine_word(w) for w in before], verse_words, from_end=True)]
     after = after[_adjoining_run([_divine_word(w) for w in after], verse_words, from_end=False):]
-    heading = re.match(r"\s*<b>(.*?)</b>", content, re.S)
-    if heading is not None and heading.end() <= open_at:
-        before += _context_words(heading.group(1))
+    before += _context_words(_citation_heading(content, open_at))
     return frozenset(_skeleton_word(word) for word in before + after if len(word) >= 3)
 
 
@@ -7221,16 +7442,51 @@ def attributed_commentary_ref(attribution, names, verse, source_ref, ref_factory
     """
     if attribution is None:
         return None
+    if attribution.endswith("-passive"):
+        if _explains_commentaries(source_ref, ref_factory):
+            return None  # whose explanation, or Scripture's own statement: the verse stands
+        attribution = attribution[:-len("-passive")]
+        if attribution == "self":
+            # "כמו שהתבאר בפסוק" may still be Scripture's statement: without his words there, the verse.
+            return _own_commentary_on(source_ref, verse, ref_factory) if own else None
     if attribution == "self":
         found = _own_commentary_on(source_ref, verse, ref_factory) if own else None
         return found if found is not None else False
     if attribution == "promise":
         found = _own_commentary_on(source_ref, verse, ref_factory) if own else None
         return found if found is not None and _explains(found, source_ref, context) else None
+    if attribution == "promise-verse":
+        # "ועוד יתבאר ... בפסוק (להלן ט, ל)": his words at that verse, where they exist.
+        return _own_commentary_on(source_ref, verse, ref_factory) if own else None
     if any(name not in _GENERIC_WRITERS for name in names):
         return _named_base_commentary(verse, names, source_ref, ref_factory) or False
+    if names and set(names) <= _SUPERCOMMENTARY_TITLES and not _explains_commentaries(source_ref, ref_factory):
+        return None  # "שכתב הרב": some rabbi, and the verse stands as before
     found = _explained_commentary(verse, source_ref, ref_factory)
-    return found if found is not None and _explains(found, source_ref, context) else False
+    if found is not None and _explains(found, source_ref, context):
+        return found
+    # His words quoted beside the address are the strongest evidence of all: Yahel Ohr's "וכ"כ
+    # הח' ז"ל (דבר' כב ח) וסיים וז"ל "ומלות רבות ..."" is Ibn Ezra on Deuteronomy 22:8:3.
+    quoted = base_commentary_quote_ref(verse, *context[:3], source_ref, ref_factory) if context else None
+    return quoted if quoted is not None else False
+
+
+def _explains_commentaries(source_ref, ref_factory):
+    """Whether the source is a supercommentary: its index lists a base text that is not
+    a book of Tanakh (Siftei Chakhamim: Rashi), or _EXPLAINED_COLLECTIVES names one."""
+    index = getattr(source_ref, "index", None)
+    if index is None or getattr(index, "collective_title", None) in _EXPLAINED_COLLECTIVES:
+        return index is not None
+    for title in getattr(index, "base_text_titles", None) or ():
+        try:
+            base = ref_factory(title).index
+        except Exception as error:
+            if not _is_catalog_miss(error):
+                raise
+            continue
+        if not _is_tanakh_book(base):
+            return True
+    return False
 
 
 _SEE_ALSO_RE = re.compile(r"ו?(?:עיין|עיי|עי|ע|ראה|רא)")
@@ -7241,37 +7497,93 @@ def base_commentary_quote_ref(verse, content, open_at, close_end, source_ref, re
 
     Mechokekei Yehudah explains Ibn Ezra: its "וכן (דבר' יד כב) יאמר "ודע אם תחל ממעל
     הנה האחד ראש"" quotes Ibn Ezra on Deuteronomy 14:22, not the verse. Four
-    consecutive words beside the parenthesis, not the verse's own, must be in a
-    work the source comments on (its base texts), on the cited verse; three words
-    of the verse touching the parenthesis show that the verse itself is cited.
+    consecutive words of the sentence holding the parenthesis (_sentence_prefix,
+    _sentence_tail), not the verse's own, must be in a work the source comments on
+    (_explained_titles), on the cited verse. Three words of the verse touching the
+    parenthesis show that the verse itself is cited, unless the commentary's words
+    go on right after them: Yahel Ohr's "ואמר בפ' (למטה כג כא) כי שמי בקרבו, משל
+    לעגול שהנקודה ..." quotes Ibn Ezra, who quotes the verse and explains it.
     """
-    titles = [title for title in getattr(getattr(source_ref, "index", None), "base_text_titles", None) or ()
-              if title != verse.index.title]
-    if ref_factory is None or not titles or len(getattr(verse, "sections", ())) != 2:
+    if ref_factory is None or len(getattr(verse, "sections", ())) != 2:
         return None
-    before, after, _lead = _adjoining_words(content, open_at, close_end)
-    if _verse_quote_length(verse, before, after) >= 3:
-        return None  # "כאשר צוך ד' אלהיך" (דבר' ד כג) ושם פי' הח' ז"ל ...": the verse is cited
+    titles = _explained_titles(source_ref, verse.index.title, ref_factory)
+    if not titles:
+        return None
+    before = list(hebrew_quote_words(_sentence_prefix(content, open_at, from_bracket=True))[-10:])
+    while before and before[-1] in _QUOTE_ELLIPSIS:
+        before.pop()  # "ויהי כאשר התעו וגו' (לעיל כ יג)": the verse's words touch the parenthesis
+    after = hebrew_quote_words(_sentence_tail(content, open_at, close_end))[:12]
     # "והוא כנעני (דבר' יא ל) ועיין שם בפי' הח' ז"ל שכתב על 'אלוני מורה' ...": what
     # follows "see" is another reference, and the citation is the verse's.
     cut = next((at for at, word in enumerate(after) if _SEE_ALSO_RE.fullmatch(word)), len(after))
     after = after[:cut]
+    verse_words = [_divine_word(word) for word in _tanakh_ref_words(verse.normal())]
+    quoted_before = _adjoining_run([_divine_word(word) for word in before], verse_words, from_end=True)
+    quoted_after = _adjoining_run([_divine_word(word) for word in after], verse_words, from_end=False)
+    lead = before[len(before) - quoted_before - 1] if len(before) > quoted_before else ""
+    if quoted_before >= 3 or _SCRIPTURE_WORD_RE.fullmatch(lead):
+        # "כאשר צוך ד' אלהיך" (דבר' ד כג) ושם פי' הח' ז"ל ...", "כדכתיב (...)": the verse is cited.
+        return None
+    if quoted_after >= 3:
+        # The commentator quoting the verse after the address: his words must follow at once.
+        searches, anchored = [after[quoted_after:]], True
+    else:
+        searches, anchored = [before, after], False
     for title in titles:
         commentary = _verse_commentary(title, verse, ref_factory)
         if commentary is None:
             continue
-        for words in (before, after):
-            found = _commentary_quote_segment(commentary, words, verse, run=4)
+        for words in searches:
+            found = _commentary_quote_segment(commentary, words, verse, run=4, anchored=anchored, scripture=False)
             if found is not None:
                 return found
     return None
+
+
+# Works the recognizer may take into a citation before its parenthesis that Sefaria's
+# catalog does not resolve by name alone ("ספרי" and "מכילתא" are several books).
+_NON_SCRIPTURE_WORKS = frozenset({
+    "ספרי", "מכילתא", "ספרא", "תורת כהנים", "מדרש", "המדרש", "מדרשו", "מדרשם", "גמרא", "הגמרא", "תלמוד",
+    "התלמוד", "ירושלמי", "הירושלמי", "תוספתא", "התוספתא", "ברייתא", "הברייתא", "משנה", "המשנה", "זוהר",
+    "הזוהר", "תרגום", "התרגום", "רבה", "תנחומא", "ילקוט", "פסיקתא", "הפסיקתא", "אגדה", "האגדה"})
+
+
+def names_another_work(text, ref_factory):
+    """Whether the words a recognized citation holds before its parenthesis name a work besides Scripture.
+
+    Ramban's "אבל בתורת כהנים (להלן פסוק לז) שנינו" cites the Sifra on that verse: its
+    address is not the verse's link (see relative_parenthesis_span). Each run of up to
+    four words, with or without a prefix letter, is read as a title.
+    """
+    words = [word.strip(".,:;'\"") for word in _NIQQUD_RE.sub("", _plain_quotes(text)).split()]
+    words = [word for word in words if word]
+    for at in range(len(words)):
+        for size in range(1, min(4, len(words) - at) + 1):
+            run = " ".join(words[at:at + size])
+            for name in [run, *_prefix_stripped_names(run)]:
+                if name in _NON_SCRIPTURE_WORKS:
+                    return True
+                if ref_factory is None:
+                    continue
+                try:
+                    index = ref_factory(name).index
+                except (ValueError, IndexError, KeyError, AttributeError, TypeError):
+                    continue  # free text the parser trips on names nothing
+                except Exception as error:
+                    if not _is_catalog_miss(error):
+                        raise
+                    continue
+                if _top_category(index) != "Tanakh":
+                    return True
+    return False
 
 
 def relative_parenthesis_span(content, start, end):
     """The address inside the one parenthesis a citation span ends in, when words precede it.
 
     The recognizer takes Ibn Ezra's "ועוד אפרשנו בפ' לא תבערו אש (למטה לה ג)" as one
-    citation from "בפ'": the address is "למטה לה ג", and so is the link.
+    citation from "בפ'": the address is "למטה לה ג", and so is the link, unless the
+    words before it name another work (names_another_work).
     """
     opening = max(content.rfind("(", start, end), content.rfind("[", start, end))
     if (opening <= start or content.count("(", start, end) + content.count("[", start, end) != 1
@@ -7393,6 +7705,8 @@ def tanakh_relative_ref(rr, content, start, end, source_ref, ref_factory):
                                       context=(content, open_at, closing.end(), found))
     if shown is False:
         return None  # an explanation is meant, and it cannot be located
+    if shown is None:
+        shown = base_commentary_quote_ref(found, content, open_at, closing.end(), source_ref, ref_factory)
     return shown or found, side, found
 
 
@@ -7432,6 +7746,9 @@ def _own_commentary_verse(source_ref, verse, ref_factory):
     if names[:2] != ["Chapter", "Verse"] or (
             bases != [verse.index.title] and node.get_primary_title("en") != verse.index.title):
         return None
+    if (list(getattr(node, "addressTypes", None) or ())[:2] != ["Perek", "Pasuk"]
+            and not _verse_numbering_fits(node.full_title("en"), verse.index.title)):
+        return None  # its second level is not the book's verses (see _verse_numbering_fits)
     try:
         own = ref_factory(f"{node.full_title('en')} {verse.sections[0]}:{verse.sections[1]}")
     except Exception as error:
