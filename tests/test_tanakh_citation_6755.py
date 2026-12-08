@@ -2416,10 +2416,18 @@ class NinthReviewTest(Fixtures, unittest.TestCase):
         with mock.patch.dict(TARGUMIM, {'Exodus': ()}):
             self.assertEqual(self.relative(text, 'לעיל פסוק כ"ח', 'Gur Aryeh on Shemot 28:32:1'),
                              ('Exodus 28:28', 'Exodus 28:28'))
+        # "מה שת' "ולא יזח החשן" (...)" names the Targum of the verse at the address, as "תרגום של" does
+        # (the tenth review): its words there are not needed. Unnamed, the verse.
         self.assertEqual(self.relative(text.replace('"דלא יתפרק חושנא"', 'ועוד'), 'לעיל פסוק כ"ח',
-                                       'Gur Aryeh on Shemot 28:32:1'), ('Exodus 28:28', 'Exodus 28:28'))
-        # The Targum's words in the next sentence are not this citation's.
-        self.assertEqual(self.relative(text.replace(') "דלא', '). "דלא'), 'לעיל פסוק כ"ח',
+                                       'Gur Aryeh on Shemot 28:32:1'), ('Onkelos Exodus 28:28', 'Exodus 28:28'))
+        self.assertEqual(self.relative(text.replace('"דלא יתפרק חושנא"', 'ועוד').replace("מה שת'", 'מה שכתוב'),
+                                       'לעיל פסוק כ"ח', 'Gur Aryeh on Shemot 28:32:1'), ('Exodus 28:28', 'Exodus 28:28'))
+        # Unnamed, its words touching the address are the Targum's; in the next sentence they are not
+        # this citation's.
+        unnamed = text.replace("מה שת'", 'מה שכתוב').replace('"דלא יתפרק', '"יתפרק')
+        self.assertEqual(self.relative(unnamed, 'לעיל פסוק כ"ח', 'Gur Aryeh on Shemot 28:32:1'),
+                         ('Onkelos Exodus 28:28', 'Exodus 28:28'))
+        self.assertEqual(self.relative(unnamed.replace(') "יתפרק', '). "יתפרק'), 'לעיל פסוק כ"ח',
                                        'Gur Aryeh on Shemot 28:32:1'), ('Exodus 28:28', 'Exodus 28:28'))
 
     def test_one_aramaic_word_needs_the_targum_named(self):
@@ -2469,7 +2477,13 @@ class NinthReviewTest(Fixtures, unittest.TestCase):
             line, "דבר' כו יג", [('NAMED', "דבר'"), ('NUMBERED', 'כו'), ('NUMBERED', 'יג')],
             refs=[factory('Genesis 26:13'), verse]), line, factory('Gur Aryeh on Devarim 24:20:1'), factory)
         self.assertEqual(pick(text).normal(), 'Deuteronomy 26:13')
-        self.assertIsNone(pick(text.replace('"פליתי"', 'ועוד')))
+        # Named as the work at the address, Onkelos is shown there even without his words (the
+        # tenth review); named only as a writer further back, nothing is.
+        self.assertEqual(pick(text.replace('"פליתי"', 'ועוד')).normal(), 'Deuteronomy 26:13')
+        at = text.index('(')
+        self.assertEqual(lb.targum_quote_ref(verse, text.replace('"פליתי"', 'ועוד'), at, text.index(')') + 1,
+                                             factory).normal(), 'Onkelos Deuteronomy 26:13')
+        self.assertIsNone(pick(text.replace('"פליתי"', 'ועוד').replace('אונקלוס (', 'אונקלוס כמו שאמר (')))
 
     def test_his_promise_after_the_address(self):
         # Ibn Ezra on Exodus 21:1 (879): "(למטה כג יט) ועוד אבארנהו" is his words there.
@@ -2652,7 +2666,8 @@ class NinthReviewTest(Fixtures, unittest.TestCase):
                                        'Gur Aryeh on Shemot 10:1:1'), ('Onkelos Exodus 10:17', 'Exodus 10:17'))
 
     def test_a_word_right_after_a_bare_targum_mark(self):
-        # Netinah LaGer 165: "וכן על קדמת אשור (לעיל ב' י"ד) ת' מדינחא", unquoted.
+        # The rule behind Netinah LaGer 165 ("ת' מדינחא", unquoted), on another verse; the line
+        # itself is TenthReviewTest's.
         context = 'Gur Aryeh on Shemot 18:22:1'
         self.assertEqual(self.relative('אבל ושפטו השני (להלן פסוק כו) ת\' ודיינין ולא אחר', 'להלן פסוק כו', context),
                          ('Onkelos Exodus 18:26', 'Exodus 18:26'))
@@ -2660,6 +2675,305 @@ class NinthReviewTest(Fixtures, unittest.TestCase):
         with mock.patch.object(lb, '_TARGUM_WORD_TANAKH_MAX', -1):
             self.assertEqual(self.relative('אבל ושפטו השני (להלן פסוק כו) ת\' ודיינין ולא אחר', 'להלן פסוק כו',
                                            context), ('Exodus 18:26', 'Exodus 18:26'))
+
+
+TENTH_REVIEW_VERSES = {
+    'Genesis 2:14': 'ושם הנהר השלישי חדקל הוא ההלך קדמת אשור והנהר הרביעי הוא פרת',
+    'Onkelos Genesis 2:14': 'ושום נהרא תליתאה דיגלת הוא מהלך למדינחא דאתור ונהרא רביעאה הוא פרת',
+    'Targum Jonathan on Genesis 2:14': 'ושום נהרא תליתאה דיגלת הוא דמהליך למידנח אתור ונהרא רביעאה הוא פרת',
+    'Deuteronomy 21:19': 'ותפשו בו אביו ואמו והוציאו אותו אל זקני עירו ואל שער מקמו',
+    'Onkelos Deuteronomy 21:19': 'ויחדון ביה אבוהי ואמיה ויפקון יתיה לקדם סבי קרתיה ולתרע בית דין אתריה',
+    'Targum Jonathan on Deuteronomy 21:19': 'ויחדון ביה אבוי ואמיה ויפקון יתיה לקדם חכימי קרתא לתרע בי דינא דבאתריה',
+    'II Samuel 17:25': 'ואת עמשא שם אבשלם תחת יואב על הצבא ועמשא בן איש ושמו יתרא הישראלי',
+    'Targum Jonathan on II Samuel 17:25': 'וית עמשא מני אבשלום חלף יואב על חילא ועמשא בר גברא ושמיה יתרא ישראלא',
+    # "חלף" is Hebrew too, five times (Hebrew Tanakh's count).
+    'Isaiah 66:5': 'חלף חלף חלף חלף חלף',
+    'Genesis 24:59': 'וישלחו את רבקה אחתם ואת מנקתה ואת עבד אברהם ואת אנשיו',
+    'Onkelos Genesis 24:59': 'ושלחו ית רבקה אחתהון וית מנקתה וית עבדא דאברהם וית גברוהי',
+    'Targum Jonathan on Genesis 24:59': 'ואלויו ית רבקה אחתהום וית פדגוותה וית עבדא דאברהם וית גוברוי',
+    'Genesis 27:18': 'ויבא אל אביו ויאמר אבי ויאמר הנני מי אתה בני',
+    'Onkelos Genesis 27:18': 'ועל לות אבוהי ואמר אבא ואמר הא אנא מן את ברי',
+    'Targum Jonathan on Genesis 27:18': 'ואעיל לות אבוי ואמר אבא ואמר האנא מן אנת ברי',
+    'Genesis 20:1': 'ויסע משם אברהם ארצה הנגב וישב בין קדש ובין שור ויגר בגרר',
+    'Onkelos Genesis 20:1': 'ונטל מתמן אברהם לארעא דרומא ויתב בין רקם ובין חגרא ואתותב בגרר',
+    'Targum Jonathan on Genesis 20:1': 'ונטל מתמן אברהם לארעא דרומא ויתיב ביני רקם וביני חגרא ואתנתיב בגרר',
+    'Genesis 16:14': 'על כן קרא לבאר באר לחי ראי הנה בין קדש ובין ברד',
+    'Onkelos Genesis 16:14': 'על כן קרא לבארא בארא דמלאך קימא אתחזי עלה הא היא בין רקם ובין חגרא',
+    'Targum Jonathan on Genesis 16:14': 'בגין כן קרא לבירא בירא דאתגלי עלה חי וקים והא היא יהיבא בין רקם ובין חלוצה',
+    'Genesis 17:22': 'ויכל לדבר אתו ויעל אלהים מעל אברהם',
+    'Onkelos Genesis 17:22': 'ושיצי למללא עמיה ואסתלק יקרא דיי מעלווהי דאברהם',
+    'Targum Jonathan on Genesis 17:22': 'ופסיק מלמללא עמיה ואסתלק יקרא דיי מעלוי אברהם',
+    'Genesis 18:33': 'וילך יהוה כאשר כלה לדבר אל אברהם ואברהם שב למקמו',
+    'Genesis 2:2': 'ויכל אלהים ביום השביעי מלאכתו אשר עשה',
+    'Exodus 22:2': 'אם זרחה השמש עליו דמים לו שלם ישלם אם אין לו ונמכר בגנבתו',
+    'Ibn Ezra on Exodus 22:2': 'אם זרחה השמש שלם ישלם שב אל הכתוב למעלה כמו לעם נכרי כי הוא שב אל הפסוק',
+    'Deuteronomy 32:8': 'בהנחל עליון גוים בהפרידו בני אדם יצב גבלת עמים למספר בני ישראל',
+    # Its "אשר חלק" shares the line's heading "אשר הכינתי": the only evidence the real line has
+    # besides "כאשר".
+    'Ibn Ezra on Deuteronomy 32:8': 'בהנחל עליון גוים אמרו המפרשים על דור הפלגה שנפצה כל הארץ והטעם כמו אשר '
+                                    'חלק ה אלהיך',
+    'Genesis 42:2': 'ויאמר הנה שמעתי כי יש שבר במצרים רדו שמה ושברו לנו משם ונחיה ולא נמות',
+    'Rashi on Genesis 42:2': 'רדו שמה ולא אמר לכו רמז למאתים ועשר שנים שנשתעבדו למצרים כמנין רדו',
+    'Deuteronomy 6:3': 'ושמעת ישראל ושמרת לעשות אשר ייטב לך ואשר תרבון מאד',
+    'Genesis 6:3': 'ויאמר יהוה לא ידון רוחי באדם לעלם',
+}
+
+
+class TenthReviewTest(Fixtures, unittest.TestCase):
+    """The tenth review: the Targum the writer names, addresses listed together, "כאשר אפרש", the sentence's end."""
+
+    relative = FifthReviewTest.relative
+    records = ThirdReviewTest.records
+
+    def setUp(self):
+        super().setUp()
+        _eighth_review_fixtures()
+        mock.patch.dict(VERSES, {**NINTH_REVIEW_VERSES, **TENTH_REVIEW_VERSES}).start()
+        ibn_ezra = _commentary('Ibn Ezra on Exodus', 'Exodus')
+        mock.patch.dict(COMMENTARIES, {
+            **{title: _commentary(title, title.split()[-1]) for title in (
+                'Onkelos Genesis', 'Onkelos Exodus', 'Onkelos Deuteronomy')},
+            **{f'Targum Jonathan on {book}': _commentary(f'Targum Jonathan on {book}', book) for book in (
+                'Genesis', 'Exodus', 'Deuteronomy', 'II Samuel')},
+            'Rashi on Genesis': (NS(title='Rashi on Genesis', dependence='Commentary', base_text_titles=['Genesis'],
+                                    categories=['Tanakh', 'Rishonim on Tanakh', 'Rashi', 'Torah'],
+                                    collective_title='Rashi'),
+                                 _node(['Perek', 'Pasuk', 'Integer'], full_title='Rashi on Genesis')),
+            'Ibn Ezra on Exodus': (NS(**{**vars(ibn_ezra[0]), 'collective_title': 'Ibn Ezra'}), ibn_ezra[1]),
+            'Ibn Ezra on Deuteronomy': (NS(**{**vars(_commentary('Ibn Ezra on Deuteronomy', 'Deuteronomy')[0]),
+                                            'collective_title': 'Ibn Ezra'}),
+                                        _commentary('Ibn Ezra on Deuteronomy', 'Deuteronomy')[1]),
+        }).start()
+        mock.patch.dict(TARGUMIM, {'Genesis': ('Onkelos Genesis', 'Targum Jonathan on Genesis'),
+                                   'Exodus': ('Onkelos Exodus', 'Targum Jonathan on Exodus'),
+                                   'Deuteronomy': ('Onkelos Deuteronomy', 'Targum Jonathan on Deuteronomy'),
+                                   'II Samuel': ('Targum Jonathan on II Samuel',)}).start()
+        siblings = {('Ibn Ezra', 'Deuteronomy'): ('Ibn Ezra on Deuteronomy',), ('Rashi', 'Genesis'): ('Rashi on Genesis',)}
+        mock.patch.object(lb, '_sibling_commentaries',
+                          lambda _authors, collective, book: siblings.get((collective, book), ())).start()
+
+    def at(self, text, anchor, context, occurrence=0):
+        name, *numbers = anchor.split()
+        rr = citation(text, anchor, [('RELATIVE', name)] + [('NUMBERED', n) for n in numbers], failed=True,
+                      occurrence=occurrence)
+        found = lb.tanakh_relative_ref(rr, text, *rr.raw_entity.span.range, factory(context), factory)
+        return None if found is None else (found[0].normal(), found[2].normal())
+
+    def targum(self, text, verse):
+        at = text.index('(')
+        found = lb.targum_quote_ref(factory(verse), text, at, text.index(')', at) + 1, factory)
+        return None if found is None else found.normal()
+
+    def test_the_targums_word_with_a_prefix_letter(self):
+        # Netinah LaGer 165, the line itself: Onkelos has "למדינחא", the writer "ת' מדינחא".
+        text = ('<b>מקדם, מקדמיתא.</b> ולא ת\' ממדינתא כמ"ש רש"י, יפן כי אררט היה מצפון לבבל, וכן על קדמת אשור '
+                '(לעיל ב\' י"ד) ת\' מדינחא, ועל קדמת עדן (שם ד\' ט"ז) ת\' דמלקדמין, וכן בכמה מקומות שנה מפני הלחץ.')
+        context = 'Gur Aryeh on Bereishit 11:2:1'
+        self.assertEqual(self.relative(text, 'לעיל ב\' י"ד', context), ('Onkelos Genesis 2:14', 'Genesis 2:14'))
+        # A letter the writer adds is no difference either ("ולמדינחא"); "אונקלס" names Onkelos too.
+        for lead in ("ת' ולמדינחא", 'אונקלס מדינחא'):
+            with self.subTest(lead=lead):
+                self.assertEqual(self.relative(text.replace("ת' מדינחא", lead), 'לעיל ב\' י"ד', context),
+                                 ('Onkelos Genesis 2:14', 'Genesis 2:14'))
+        # One letter exchanged ("ומדינחא"), a word neither Targum has, or no name: the verse.
+        for lead in ("ת' ומדינחא", "ת' מערבא", 'מדינחא'):
+            with self.subTest(lead=lead):
+                self.assertEqual(self.relative(text.replace("ת' מדינחא", lead), 'לעיל ב\' י"ד', context),
+                                 ('Genesis 2:14', 'Genesis 2:14'))
+
+    def test_jonathan_by_his_initials(self):
+        # Yahel Ohr 20058: "ותיוב"ע" and the words Jonathan has there.
+        text = 'כמש"כ, והוציאו אותו אל זקני עירו ואל שער מקומו (דבר\' כא יט) ותיוב"ע "לִתְרַע בֵית דִינא דִבְאַתְרֵיה":'
+        for name in ('ותיוב"ע', 'ויוב"ע', 'תיב"ע', 'בתיב"ע', 'וכתיב"ע', 'ות"י', 'יב"ע', 'ותרגום יונתן'):
+            with self.subTest(name=name):
+                self.assertEqual(self.targum(text.replace('ותיוב"ע', name), 'Deuteronomy 21:19'),
+                                 'Targum Jonathan on Deuteronomy 21:19')
+        # Unnamed, the Targum holding more of the quotation: Onkelos has only "לתרע".
+        self.assertEqual(self.targum(text.replace('ותיוב"ע', 'ותרגום'), 'Deuteronomy 21:19'),
+                         'Targum Jonathan on Deuteronomy 21:19')
+        self.assertEqual(self.targum(text.replace('ותיוב"ע', 'ותרגום').replace(' דִינא דִבְאַתְרֵיה', ''),
+                                     'Deuteronomy 21:19'), 'Onkelos Deuteronomy 21:19')
+        # Not initials: "הראב"ע" is Ibn Ezra, "בכת"י" a manuscript.
+        for word in ('הראב"ע', 'שב"ע', 'בכת"י'):
+            with self.subTest(word=word):
+                self.assertIsNone(lb._JONATHAN_TARGUM_RE.fullmatch(word))
+        self.assertIsNone(self.targum(text.replace('ותיוב"ע', 'הראב"ע'), 'Deuteronomy 21:19'))
+
+    def test_a_common_word_quoted_as_the_targums(self):
+        # Karnei Ohr 696: "בתרגום "חלף"", a word Hebrew Tanakh has five times.
+        text = 'וכן ואת עמשא שם אבשלום תחת יואב (שמ"ב יז כה) בתרגום "חלף", ומזה תבין'
+        self.assertEqual(self.targum(text, 'II Samuel 17:25'), 'Targum Jonathan on II Samuel 17:25')
+        # Quoted, but not as the Targum's: the name further than three words, or no name.
+        self.assertIsNone(self.targum(text.replace('בתרגום "חלף"', 'בתרגום יש מלה אחרת "חלף"'), 'II Samuel 17:25'))
+        self.assertIsNone(self.targum(text.replace('בתרגום "חלף"', 'ואמר "חלף"'), 'II Samuel 17:25'))
+        # While the address is still to be proven, a common word proves nothing.
+        at = text.index('(')
+        self.assertIsNone(lb.targum_quote_ref(factory('II Samuel 17:25'), text, at, text.index(')') + 1, factory,
+                                              address_proven=False))
+        # Two letters ("ית", Jonathan's "וית" with a prefix) tell nothing, quoted as the Targum's or not.
+        self.assertIsNone(self.targum(text.replace('"חלף"', '"ית"'), 'II Samuel 17:25'))
+
+    def test_the_targums_spelling_is_not_the_verses(self):
+        # Karnei Ohr 1256: Onkelos's "ושלחו" against the verse's "וישלחו" (one skeleton).
+        text = ('פה ת"א "ואלויאו", ואצל רבקה "וישלחו את רבקה" (למטה כד נט) תרגם עפ"י הפשוט "ושלחו" נראה כי '
+                'הכא הוא מוכרח')
+        context = 'Gur Aryeh on Bereishit 12:20:1'
+        self.assertEqual(self.relative(text, 'למטה כד נט', context), ('Onkelos Genesis 24:59', 'Genesis 24:59'))
+        # The verse's own spelling quoted is the verse.
+        self.assertEqual(self.relative(text.replace('"ושלחו"', '"וישלחו"'), 'למטה כד נט', context),
+                         ('Genesis 24:59', 'Genesis 24:59'))
+
+    def test_identical_targumim_and_the_name_that_chooses(self):
+        # Netinah LaGer 743: both Targumim read "ואמר אבא".
+        text = 'כמו "ויאמר אבי" (לעיל כ"ז י"ח) ת\' "ואמר אבא" יקום אבי'
+        context = 'Gur Aryeh on Bereishit 41:51:1'
+        self.assertEqual(self.relative(text, 'לעיל כ"ז י"ח', context), ('Onkelos Genesis 27:18', 'Genesis 27:18'))
+        for name in ('תרגום יונתן', 'תרגום יוב"ע', 'ותיוב"ע', 'ת"י'):
+            with self.subTest(name=name):
+                self.assertEqual(self.relative(text.replace("ת' \"ואמר", f'{name} "ואמר'), 'לעיל כ"ז י"ח', context),
+                                 ('Targum Jonathan on Genesis 27:18', 'Genesis 27:18'))
+        # The Jerusalem Targum is not linked, and its words are not Onkelos's: the verse.
+        self.assertEqual(self.relative(text.replace("ת' \"ואמר", 'תרגום ירושלמי "ואמר'), 'לעיל כ"ז י"ח', context),
+                         ('Genesis 27:18', 'Genesis 27:18'))
+
+    def test_four_addresses_of_one_line(self):
+        # Gur Aryeh on Genesis 24:62 (1145): two "תרגום של", then two "כתיב".
+        text = ('<b>ושם היה אותו הבאר וכו\'.</b> לפי שתרגום של "בין קדש ובין שור" (לעיל כ, א) ותרגום של "בין קדש '
+                'ובין ברד" (לעיל טז, יד) בשניהם \'בין חגר ובין רקם\', ובאחד מהם כתיב (לעיל כ, א) "ארצה הנגב בין קדש '
+                'ובין שור", ובמקום אחר כתיב (לעיל טז, יד) "הנה בין קדש ובין ברד", שהבאר היה בין קדש ובין ברד')
+        context = 'Gur Aryeh on Bereishit 24:62:1'
+        self.assertEqual([self.at(text, 'לעיל כ, א', context), self.at(text, 'לעיל טז, יד', context),
+                          self.at(text, 'לעיל כ, א', context, 1), self.at(text, 'לעיל טז, יד', context, 1)],
+                         [('Onkelos Genesis 20:1', 'Genesis 20:1'), ('Onkelos Genesis 16:14', 'Genesis 16:14'),
+                          ('Genesis 20:1', 'Genesis 20:1'), ('Genesis 16:14', 'Genesis 16:14')])
+        # Jonathan named: his.
+        self.assertEqual(self.at(text.replace('לפי שתרגום של', 'לפי שת"י של'), 'לעיל כ, א', context),
+                         ('Targum Jonathan on Genesis 20:1', 'Genesis 20:1'))
+        # The name must govern the address: "תרגום" with a word of prose between is not the address's.
+        self.assertEqual(self.at(text.replace('לפי שתרגום של', 'לפי שתרגום אמר'), 'לעיל כ, א', context),
+                         ('Genesis 20:1', 'Genesis 20:1'))
+        # Named alone, without words of the verse or of the Targum, it proves no address.
+        self.assertIsNone(self.at('ותרגום של (לעיל כ, א) ועוד', 'לעיל כ, א', context))
+        # No Targum is the work at the address after "ת'" alone (four hundred) or a lone "יונתן".
+        for lead in ("והיו ת'", 'ויאמר יונתן'):
+            with self.subTest(lead=lead):
+                self.assertIsNone(self.targum(f'{lead} (לעיל כ, א) ועוד', 'Genesis 20:1'))
+        self.assertEqual(self.targum('ות"א של (לעיל כ, א) ועוד', 'Genesis 20:1'), 'Onkelos Genesis 20:1')
+        # A quotation longer than the words read for a name still leaves the name governing the address.
+        long = 'ותרגום של "ויסע משם אברהם ארצה הנגב וישב בין קדש ובין שור ויגר בגרר" (לעיל כ, א) ועוד'
+        self.assertEqual(self.targum(long, 'Genesis 20:1'), 'Onkelos Genesis 20:1')
+
+    def test_two_addresses_listed_then_their_targumim(self):
+        # Netinah LaGer 371: two verses, then both Targumim in order.
+        text = ('וכן "ויכל לדבר אתו" (לעיל י"ז כ"ב) "כאשר כלה לדבר" (שם י"ח ל"ג) ת\' "ושיצי למללא, כד שיצי '
+                'למללא" יען כי')
+        context = 'Gur Aryeh on Bereishit 24:19:1'
+        self.assertEqual(self.relative(text, 'לעיל י"ז כ"ב', context), ('Onkelos Genesis 17:22', 'Genesis 17:22'))
+        # Every word beside the first address Hebrew Tanakh has: the listed words alone decide.
+        self.assertEqual(self.relative(text.replace('וכן "ויכל', '"ויכל'), 'לעיל י"ז כ"ב', context),
+                         ('Onkelos Genesis 17:22', 'Genesis 17:22'))
+        # Without a Targum named, with more than a quotation between the addresses (a word that is
+        # no Targum's name before "של"), or after the second address's sentence ends: the verse.
+        for listed in (text.replace("ת' \"ושיצי", "ח' \"ושיצי"),
+                       text.replace('"כאשר כלה לדבר" (שם', '"כאשר כלה לדבר" ועוד דבר (שם'),
+                       text.replace('"כאשר כלה לדבר" (שם', 'ופירוש של "כאשר כלה לדבר" (שם'),
+                       text.replace('ל"ג) ת\'', 'ל"ג). ת\'')):
+            with self.subTest(listed=listed):
+                self.assertEqual(self.relative(listed, 'לעיל י"ז כ"ב', context), ('Genesis 17:22', 'Genesis 17:22'))
+        # The line itself: "מתורגם" earlier in the sentence names the Targum.
+        line = ('ולכן "ויכל אלהים ביום השביעי" מתורגם "ושיצי" וכן "ויכל לדבר אתו" (לעיל י"ז כ"ב) "כאשר כלה לדבר" '
+                '(שם י"ח ל"ג) ח\' "ושיצי למללא, כד שיצי למללא" וכן')
+        self.assertEqual(self.relative(line, 'לעיל י"ז כ"ב', context), ('Onkelos Genesis 17:22', 'Genesis 17:22'))
+
+    def test_the_name_that_governs_decides(self):
+        # The independent review of this round. Onkelos named: his, whatever the prose shares with
+        # Jonathan ("חכמי" / "חכימי"); unnamed, the quotation alone is compared.
+        for lead in ('ות"א "ויפקון יתיה"', 'ותרגום "ויפקון יתיה"'):
+            with self.subTest(lead=lead):
+                self.assertEqual(self.targum(f"{lead} כלומר לפני חכמי העיר (דבר' כא יט) ועוד", 'Deuteronomy 21:19'),
+                                 'Onkelos Deuteronomy 21:19')
+        # A bare "ת'" (four hundred) or a general "מתרגמים"/"המתורגם" names no Targum at the address.
+        context = 'Gur Aryeh on Bereishit 24:62:1'
+        for lead in ("והיו עמו ת'", 'ויש מתרגמים', 'בספר הכוזרי המתורגם על'):
+            with self.subTest(lead=lead):
+                self.assertEqual(self.at(f'{lead} "ויסע משם אברהם ארצה הנגב" (לעיל כ, א) ולא יותר', 'לעיל כ, א',
+                                         context), ('Genesis 20:1', 'Genesis 20:1'))
+        # A word quoted as the Targum's before the address may be of another verse: only after it counts.
+        with mock.patch.dict(VERSES, {'Isaiah 66:6': 'ואמר ואמר ואמר ואמר ואמר'}):
+            self.assertEqual(self.at('ת"א "ואמר" ולא "ומליל", שאינו כמו "ויאמר אבי ויאמר הנני" (לעיל כ"ז י"ח) שהוא '
+                                     'דיבור', 'לעיל כ"ז י"ח', 'Gur Aryeh on Bereishit 41:51:1'),
+                             ('Genesis 27:18', 'Genesis 27:18'))
+        # The Jerusalem Targum compared, further from the address than Onkelos: Onkelos.
+        for text in ('ותרגום ירושלמי מפרש בענין אחר, אבל ת"א "ונטל מתמן אברהם" (לעיל כ, א) כפשוטו',
+                     'ויסע משם אברהם (לעיל כ, א) ת"א ונטל, ותרגום ירושלמי אחרת'):
+            with self.subTest(text=text):
+                self.assertEqual(self.at(text, 'לעיל כ, א', context), ('Onkelos Genesis 20:1', 'Genesis 20:1'))
+
+    def test_the_name_that_governs_decides_more(self):
+        context = 'Gur Aryeh on Bereishit 24:62:1'
+        # Onkelos named, and only Jonathan holds the words: no Targum is shown.
+        self.assertIsNone(self.targum('ות"א "חכימי קרתא" (דבר\' כא יט) ועוד', 'Deuteronomy 21:19'))
+        # "ירושלמי" after a word that names no Targum ("בגמרא") designates nothing.
+        self.assertEqual(self.at('בגמרא ירושלמי "ויסע משם אברהם" (לעיל כ, א) ות\' "ונטל מתמן" ועוד', 'לעיל כ, א',
+                                 context), ('Onkelos Genesis 20:1', 'Genesis 20:1'))
+        # Jonathan named at the address before a quotation longer than the words read for names.
+        long = 'ות"י של "ויסע משם אברהם ארצה הנגב וישב בין קדש ובין שור ויגר בגרר" (לעיל כ, א) ועוד'
+        self.assertEqual(self.targum(long, 'Genesis 20:1'), 'Targum Jonathan on Genesis 20:1')
+        # A name five words after the address does not make the next quotation the Targum's.
+        self.assertIsNone(self.targum('תחת יואב (שמ"ב יז כה) ועוד דבר אחר כאן בתרגום "חלף"', 'II Samuel 17:25'))
+
+    def test_a_run_of_the_verses_own_words_is_no_targum(self):
+        # Onkelos's "אלהים מלאכתו" joins two words of the verse; Hebrew Tanakh never has them side by side.
+        with mock.patch.dict(VERSES, {'Onkelos Genesis 2:2': 'ושיצי אלהים מלאכתו ביום שביעאה'}):
+            self.assertIsNone(self.relative('ות"א כמו שכתוב (לעיל ב, ב) אלהים מלאכתו ועוד', 'לעיל ב, ב',
+                                            'Gur Aryeh on Bereishit 24:19:1'))
+
+    def test_his_promise_as_a_comparison(self):
+        # Ibn Ezra on Exodus 21:8 (1513): "(למטה כב ב) כאשר אפרש".
+        text = 'ואל תתמה בעבור מרחק לעם נכרי מזה הפסוק כי כמוהו שלם ישלם (למטה כב ב) כאשר אפרש, אמר הגאון'
+        context = 'Ibn Ezra on Exodus 21:8:1'
+        for promise in ('כאשר אפרש', 'כמו שאפרש', 'וכאשר אבארנו'):
+            with self.subTest(promise=promise):
+                self.assertEqual(self.relative(text.replace('כאשר אפרש', promise), 'למטה כב ב', context),
+                                 ('Ibn Ezra on Exodus 22:2', 'Exodus 22:2'))
+        for other in ('כאשר אמר', 'כאשר אפרש בפרשת משפטים', 'כמו אפרש'):
+            with self.subTest(other=other):
+                self.assertEqual(self.relative(text.replace('כאשר אפרש', other), 'למטה כב ב', context),
+                                 ('Exodus 22:2', 'Exodus 22:2'))
+        # Ibn Ezra on Exodus 23:20 (1716), a full address: his promise, and his Deuteronomy.
+        text = '<b>אשר הכינתי.</b> לך כדרך בהנחל עליון גוים (דבר\' לב ח) כאשר אפרש:'
+        at = text.index('(')
+        verse = factory('Deuteronomy 32:8')
+        before, after, _lead = lb._adjoining_words(text, at, text.index(')') + 1)
+        self.assertEqual(lb._citation_attribution(text, at, verse, before, after, [], close_end=text.index(')') + 1),
+                         'promise')
+        shown = lb.alias_attributed_ref(factory('Deuteronomy 32:8'), text, at, text.index(')') + 1,
+                                        factory('Ibn Ezra on Exodus 23:20:4'), factory)
+        self.assertEqual(shown.normal(), 'Ibn Ezra on Deuteronomy 32:8')
+
+    def test_a_sentence_ends_at_a_question_or_an_exclamation(self):
+        # Siftei Chakhamim 2015: "כדפריש' על רדו שמה (לעיל מב ב) עיי"ש" shows Rashi only with his words.
+        text = 'דייק מדכתיב ל\' ירידה ולא כתיב לשון הליכה כדפריש\' על רדו שמה (לעיל מב ב) עיי"ש ואף על גב'
+        context = 'Siftei Chakhamim, Genesis 43:20:1'
+        self.assertIsNone(self.relative(text, 'לעיל מב ב', context))
+        self.assertEqual(self.relative(text.replace(') עיי"ש', ') ועשר שנים'), 'לעיל מב ב', context),
+                         ('Rashi on Genesis 42:2', 'Genesis 42:2'))
+        for mark in ('?', '!', '.'):
+            with self.subTest(mark=mark):
+                self.assertIsNone(self.relative(text.replace(') עיי"ש', f'){mark} ועשר שנים'), 'לעיל מב ב', context))
+
+    def test_the_alias_paths_words_end_with_the_sentence(self):
+        # "וכן כתב (דבר' ו ג)." hands the verse to a writer; the next sentence's quotation does not undo it.
+        pick = lambda line: lb.exact_alias_ref(citation(
+            line, "דבר' ו ג", [('NAMED', "דבר'"), ('NUMBERED', 'ו'), ('NUMBERED', 'ג')],
+            refs=[factory('Genesis 6:3'), factory('Deuteronomy 6:3')]), line, factory('Gur Aryeh on Devarim 1:1:1'),
+            factory)
+        self.assertIsNone(pick("וכן כתב (דבר' ו ג). ועוד דבר."))
+        self.assertIsNone(pick("וכן כתב (דבר' ו ג). ושמעת ישראל ושמרת לעשות."))
+        self.assertEqual(pick("וכן כתב (דבר' ו ג) ושמעת ישראל ושמרת לעשות.").normal(), 'Deuteronomy 6:3')
+        # A colon opens the quotation, as before.
+        self.assertEqual(pick("וכן כתב (דבר' ו ג): ושמעת ישראל ושמרת לעשות.").normal(), 'Deuteronomy 6:3')
+
 
 
 if __name__ == '__main__':

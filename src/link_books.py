@@ -3333,13 +3333,14 @@ def _alias_full_address(ref, content, start, end):
     return verse if target_has_text(verse) else None
 
 
-def _sentence_tail(content, open_at, close_end):
+def _sentence_tail(content, open_at, close_end, *, colon_opens=False):
     """The text after a parenthesis that still belongs to the sentence holding it.
 
-    The sentence ends at ".", ":" or another bracket. A colon right after the
+    The sentence ends at ".", ":", "?", "!" or another bracket. A colon right after the
     parenthesis opens the quotation the citation introduces instead, when the word
     before it announces Scripture ("משום דכתיב (שמ"ב כג ה): ערוכה בכל ושמורה",
-    Kushiyot) or a quotation mark follows it ("כמו שנאמר (...): "כל העם הנותר"").
+    Kushiyot) or a quotation mark follows it ("כמו שנאמר (...): "כל העם הנותר""), or
+    always, ``colon_opens``.
     """
     tail = content[close_end:close_end + 400]
     if tail.rfind("<") > tail.rfind(">"):
@@ -3349,9 +3350,10 @@ def _sentence_tail(content, open_at, close_end):
     colon = re.match(r"\s*:\s*", tail)
     if colon is not None:
         lead = hebrew_quote_words(_QUOTE_HTML_TAG_RE.sub(" ", content[max(0, open_at - 200):open_at]))
-        if (lead and _SCRIPTURE_WORD_RE.fullmatch(lead[-1])) or tail[colon.end():colon.end() + 1] in "\"'״׳“”„":
+        if (colon_opens or (lead and _SCRIPTURE_WORD_RE.fullmatch(lead[-1]))
+                or tail[colon.end():colon.end() + 1] in "\"'״׳“”„"):
             start = colon.end()
-    stop = re.search(r"[.:()\[\]]", tail[start:])
+    stop = re.search(r"[.:?!()\[\]]", tail[start:])
     return tail[start:start + stop.start()] if stop else tail[start:]
 
 
@@ -3385,9 +3387,10 @@ def _citation_heading(content, open_at):
     return heading
 
 
-def _sentence_words(content, open_at, close_end, after):
+def _sentence_words(content, open_at, close_end, after, *, colon_opens=False):
     """``after`` (see _adjoining_words) cut where the sentence holding the parenthesis ends."""
-    return list(after[:len(hebrew_quote_words(_sentence_tail(content, open_at, close_end)))])
+    return list(after[:len(hebrew_quote_words(_sentence_tail(content, open_at, close_end,
+                                                             colon_opens=colon_opens)))])
 
 
 def alias_address_end(rr, content, ref):
@@ -3404,6 +3407,9 @@ def alias_address_end(rr, content, ref):
 def alias_attributed_ref(verse, content, open_at, close_end, source_ref, ref_factory):
     """:func:`attributed_commentary_ref` for an :func:`exact_alias_ref` citation (no source: never located)."""
     before, after, _lead = _adjoining_words(content, open_at, close_end)
+    # The sentence's words only, as in exact_alias_ref: "וכן כתב (דבר' ו ג)." hands the verse to
+    # a writer whatever the next sentence quotes; "וכן כתב (דבר' ו ג): ושמעת ישראל" quotes it.
+    after = _sentence_words(content, open_at, close_end, after, colon_opens=True)
     names = []
     attribution = _citation_attribution(content, open_at, verse, before, after, names, close_end=close_end)
     if source_ref is None and names and set(names) <= _SUPERCOMMENTARY_TITLES:
@@ -6187,6 +6193,8 @@ _SELF_PASSIVE_RE = re.compile(r"ו?(?:כ|ש|כש|וש|כאשר)?(?:[הנ]תבא�
 # come first.
 _TRAILING_PROMISE_RE = re.compile(rf"ו?{_SELF_PROMISE}")
 _TRAILING_PROMISE_PLACES = frozenset({"ובמקומו", "במקומו", "ובמקומה", "במקומה", "ושם", "ועוד", "עוד"})
+# "כאשר אפרש", "כמו שאפרש": the promise as a comparison.
+_TRAILING_PROMISE_AS = frozenset({"כאשר", "וכאשר", "כמו", "וכמו"})
 # Another writer's explanation cited by the address: "וכן פירש"י ז"ל (דבר' יא ל)",
 # "וכמו שפירש רש"י אצל 'ועלית אתה ואהרן' (להלן יט, כד)", "וכן פי' הח' ז"ל". The reader is
 # sent to his words, which the verse does not hold. A name alone is not enough
@@ -7109,13 +7117,19 @@ def _promises_after(content, open_at, close_end):
     """Whether the clause after the parenthesis is the writer's promise alone (_TRAILING_PROMISE_RE).
 
     Nothing may follow the verb in the clause: "ואבארנו בפרשת בהר" places it elsewhere, and
-    "ואפרש עתה הטעם" explains it here.
+    "ואפרש עתה הטעם" explains it here. "כאשר"/"כמו ש" may lead it (_TRAILING_PROMISE_AS).
     """
     clause = _NIQQUD_RE.sub("", _plain_quotes(_sentence_tail(content, open_at, close_end))).split(",")[0]
     words = [word.strip(";'\"-–") for word in clause.split()]
     words = [word for word in words if word]
     if words and words[0] in _TRAILING_PROMISE_PLACES:
         words = words[1:]
+    if len(words) == 2 and words[0] in _TRAILING_PROMISE_AS:
+        # Ibn Ezra's "כי כמוהו שלם ישלם (למטה כב ב) כאשר אפרש"; "כמו" needs its "ש".
+        if words[0].endswith("כמו"):
+            words = [words[1][1:]] if words[1].startswith("ש") else words
+        else:
+            words = words[1:]
     return len(words) == 1 and bool(_TRAILING_PROMISE_RE.fullmatch(words[0]))
 
 
@@ -7594,21 +7608,40 @@ def base_commentary_quote_ref(verse, content, open_at, close_end, source_ref, re
     return None
 
 
+# Targum Jonathan by his initials (Jonathan ben Uziel), alone or fused with "ת'": "ת"י", "יב"ע",
+# "יוב"ע", "ותיוב"ע", "בתיב"ע", "וכתיב"ע" (_JONATHAN_TARGUM_RE); "יונתן" only right after a Targum
+# word ("תרגום יונתן"), since a lone "יונתן" is Saul's son. No "כ"/"ד" before "ת"י" ("בכת"י" is a
+# manuscript).
+_JONATHAN_TARGUM_RE = re.compile(r"""[ושהבל]{0,2}ת"י|[ושהבלכד]{0,3}ת?"?יו?ב"ע""")
+_JONATHAN_NAMES = frozenset({"יונתן"})
+# The Jerusalem Targum, which spans several books and is not linked (_targum_titles).
+_JERUSALEM_TARGUM_NAMES = frozenset({"ירושלמי", "הירושלמי", "ירושלמית", "ירוש'"})
 # A word naming a Targum beside a citation (niqqud and quotation marks plain): "שת'", "הת"א",
-# "מתרגם", "תרגומו", "אונקלוס". A bare "ת'" is also four hundred ("ת' איש"): it counts only before
-# a quotation or "ע"פ" (_BARE_TARGUM_FOLLOWERS). No "כ"/"ד" before "ת"י" ("בכת"י" is a manuscript) or
-# "ת'" ("דכת'" is "דכתיב").
+# "מתרגם", "מתורגם", "תרגומו", "אונקלוס", "אונקלס", or Jonathan's initials. A bare "ת'" is also
+# four hundred ("ת' איש"): it counts only before a quotation or "ע"פ" (_BARE_TARGUM_FOLLOWERS). No
+# "כ"/"ד" before "ת'" ("דכת'" is "דכתיב").
 _TARGUM_SIGNAL_RE = re.compile(
-    r"""(?:ו?ש|ה)ת'|[ושהבל]{0,2}ת"[אי]|ה?מת'|[ושהבלכד]{0,3}(?:תרגם|תירגם|תרגמו|תרגומו|תרגומא|תרגום"""
-    r"""|תרגומים|תרגמינן|מתרגם|מתרגמינן|אונקלוס|אנקלוס)""")
-# Targum Jonathan: "ת"י", or "יונתן"/"יב"ע" right after a Targum word ("תרגום יונתן"); a lone
-# "יונתן" is Saul's son.
+    r"""(?:ו?ש|ה)ת'|[ושהבל]{0,2}ת"א|ה?מת'|[ושהבלכד]{0,3}(?:תרגם|תירגם|תרגמו|תרגומו|תרגומא|תרגום"""
+    r"""|תרגומים|תרגמינן|מתרגם|מתרגמינן|מתרגמין|מתרגמים|מתורגם|מתורגמים|תורגם|יתורגם|אונקלוס|אונקלס"""
+    r"""|אנקלוס)|""" + _JONATHAN_TARGUM_RE.pattern)
 _BARE_TARGUM_RE = re.compile(r"ו?ת'")
 _BARE_TARGUM_FOLLOWERS = frozenset({'ע"פ', "על", "בפסוק"})
-_JONATHAN_TARGUM_RE = re.compile(r"""[ושהבל]{0,2}ת"י""")
-_JONATHAN_NAMES = frozenset({"יונתן", 'יב"ע'})
-# A single Aramaic word proves its Targum only when Hebrew Tanakh holds it this rarely.
+# What may stand between a Targum's name and the address it names: "תרגום של "בין קדש ובין שור" (...)".
+_TARGUM_ADDRESS_LINKS = frozenset({"של", "על", 'ע"פ', "בפסוק"})
+# The names that make a Targum the work at the address: not a bare "ת'" (four hundred), nor "יש
+# מתרגמים", "המתורגם" (any translation).
+_TARGUM_ADDRESS_NAME_RE = re.compile(
+    r"""(?:ו?ש|ה)ת'|[ושהבל]{0,2}ת"א|ה?מת'|[ושהבלכד]{0,3}(?:תרגם|תירגם|תרגמו|תרגומו|תרגומא|תרגום|תרגמינן"""
+    r"""|מתרגם|מתרגמינן|אונקלוס|אונקלס|אנקלוס)|""" + _JONATHAN_TARGUM_RE.pattern)
+# A name saying which Targum: Onkelos ("ת"א", "אונקלוס"); Jonathan and the Jerusalem Targum are
+# _JONATHAN_TARGUM_RE, or _JONATHAN_NAMES / _JERUSALEM_TARGUM_NAMES after a Targum word.
+_ONKELOS_NAME_RE = re.compile(r"""[ושהבל]{0,2}ת"א|[ושהבלכד]{0,3}(?:אונקלוס|אונקלס|אנקלוס)""")
+# A single Aramaic word proves its Targum only when Hebrew Tanakh holds it this rarely, unless the
+# writer quotes it as the Targum's (_explicit_targum_words).
 _TARGUM_WORD_TANAKH_MAX = 3
+# A letter the writer may add to, or drop from, the Targum's word he quotes: "ת' מדינחא" for
+# Onkelos's "למדינחא".
+_TARGUM_PREFIX_LETTERS = "ובדהכלמש"
 
 
 @functools.lru_cache(maxsize=64)
@@ -7630,7 +7663,7 @@ def _targum_words(normal):
 
 
 def _targum_texts(verse, ref_factory):
-    """{title: (Ref, skeleton text)} of the Targumim on exactly the verse's book, at the verse."""
+    """{title: (Ref, skeleton text, words)} of the Targumim on exactly the verse's book, at the verse."""
     found = {}
     try:
         titles = _targum_titles(verse.index.title)
@@ -7650,8 +7683,14 @@ def _targum_texts(verse, ref_factory):
             continue
         words = _targum_words(targum.normal())
         if words:
-            found[title] = (targum, " " + " ".join(_skeleton_word(word) for word in words) + " ")
+            found[title] = (targum, " " + " ".join(_skeleton_word(word) for word in words) + " ", frozenset(words))
     return found
+
+
+def _prefixed_in(word, words):
+    """Whether ``word`` is one of ``words``, or one with a letter of _TARGUM_PREFIX_LETTERS added or dropped."""
+    return (word in words or any(letter + word in words for letter in _TARGUM_PREFIX_LETTERS)
+            or len(word) > 3 and word[0] in _TARGUM_PREFIX_LETTERS and word[1:] in words)
 
 
 def _quotes_targum(words, text, verse_words, index, *, single, touching_end=None):
@@ -7660,29 +7699,153 @@ def _quotes_targum(words, text, verse_words, index, *, single, touching_end=None
     Two words or more: the run is nowhere in Hebrew Tanakh and holds a word the verse
     lacks ("יתפרק חושנא", "לית בר"). One word, when ``single``: not the verse's, of three
     letters or more, and in Hebrew Tanakh at most _TARGUM_WORD_TANAKH_MAX times
-    ("ודיינין"). ``touching_end``: the run must touch the parenthesis on that side, and
+    ("ודיינין"); a prefix letter may differ (_prefixed_in: "מדינחא" for "למדינחא").
+    ``touching_end``: the run must touch the parenthesis on that side, and
     hold a word of three letters or more that Hebrew Tanakh never has ("טפשא"): a verse
     quoted in the writer's spelling may match a Targum's (Siftei Chakhamim's "ומקצת אחיו"
     for "ומקצה אחיו" is Targum Jonathan's, its abbreviated "והי' אם" Onkelos's "ויהי אם").
     """
     skeleton = [_skeleton_word(word) for word in words]
+    text_words = None
     for size in range(min(4, len(skeleton)), 0, -1):
         for at in range(len(skeleton) - size + 1):
             if touching_end == "end" and at + size != len(skeleton) or touching_end == "start" and at:
                 continue
             run = skeleton[at:at + size]
+            if size == 1:
+                if not single or len(run[0]) < 3 or index.count(run[0]) > _TARGUM_WORD_TANAKH_MAX:
+                    continue
+                text_words = set(text.split()) if text_words is None else text_words
+                if _prefixed_in(run[0], text_words) and not _prefixed_in(run[0], verse_words):
+                    return True
+                continue
             joined = " " + " ".join(run) + " "
             if joined not in text or all(word in verse_words for word in run):
                 continue
-            if size >= 2 and not index.occurrences(joined, 0) and (touching_end is None or any(
+            if not index.occurrences(joined, 0) and (touching_end is None or any(
                     len(word) >= 3 and not index.count(word) for word in run)):
-                return True
-            if size == 1 and single and len(run[0]) >= 3 and index.count(run[0]) <= _TARGUM_WORD_TANAKH_MAX:
                 return True
     return False
 
 
-def targum_quote_ref(verse, content, open_at, close_end, ref_factory):
+def _names_targum_word(word, words, text, verse_plain, verse_words):
+    """Whether a word the writer quotes as the Targum's is the Targum's, there, and not the verse's.
+
+    Its spelling decides first: Karnei Ohr's "תרגם עפ"י הפשוט "ושלחו"" is Onkelos's
+    "ושלחו", not the verse's "וישלחו", though their skeletons are one. However often
+    Hebrew Tanakh holds it ("בתרגום "חלף""), a prefix letter may differ (_prefixed_in).
+    """
+    if len(word) < 3:
+        return False
+    if _prefixed_in(word, words) and not _prefixed_in(word, verse_plain):
+        return True
+    skeleton = _skeleton_word(word)
+    return (len(skeleton) >= 3 and _prefixed_in(skeleton, set(text.split()))
+            and not _prefixed_in(skeleton, verse_words))
+
+
+def _targum_named(tokens):
+    """For each token (stripped of punctuation), whether it names a Targum (_TARGUM_SIGNAL_RE, or a bare
+    "ת'" before a quotation or one of _BARE_TARGUM_FOLLOWERS)."""
+    words = [token.strip('"') for token in tokens]
+    return [_TARGUM_SIGNAL_RE.fullmatch(word) is not None
+            or _BARE_TARGUM_RE.fullmatch(word) is not None and at + 1 < len(tokens)
+            and (tokens[at + 1].startswith('"') or tokens[at + 1] in _BARE_TARGUM_FOLLOWERS)
+            for at, word in enumerate(words)]
+
+
+def _explicit_targum_words(tokens, named):
+    """The first word of each quotation among the three words after a Targum's name, in the
+    first four words after the address (``tokens``).
+
+    "(שמ"ב יז כה) בתרגום "חלף"", "(למטה כד נט) תרגם עפ"י הפשוט "ושלחו"": the writer gives
+    these as that verse's Targum's words (_names_targum_word). A name before the address
+    may govern another verse ("ת"א "ואמר" ... כמו "ויאמר אבי" (...)").
+    """
+    found = []
+    for at, naming in enumerate(named[:4]):
+        if naming:
+            for token in tokens[at + 1:at + 4]:
+                if token.startswith('"'):
+                    found.extend(hebrew_quote_words(token)[:1])
+    return found
+
+
+def _targum_named_at(content, open_at):
+    """The words right before the parenthesis that name a Targum as the work at its address, or ().
+
+    Gur Aryeh's "שתרגום של "בין קדש ובין שור" (לעיל כ, א)", Netinah LaGer's "ת' ע"פ "בגוי
+    נבל" (לקמן פסוק כ"א)", "וכן תרגם אונקלוס (דבר' כו יג)": a Targum's name, then at most
+    one of _TARGUM_ADDRESS_LINKS and one quotation of the verse it translates. A bare
+    "ת'" (four hundred: "היו עמו ת' "איש עמו" (...)") and the general "מתרגמים",
+    "המתורגם" do not count (_TARGUM_ADDRESS_NAME_RE).
+    """
+    text = _NIQQUD_RE.sub("", _plain_quotes(_QUOTE_HTML_TAG_RE.sub(" ", content[max(0, open_at - 300):open_at])))
+    quoted = re.search(r'"[^"()\[\]]{1,120}"\s*$', text)
+    tokens = (text[:quoted.start()] if quoted else text).split()
+    if tokens and tokens[-1] in _TARGUM_ADDRESS_LINKS:
+        tokens.pop()
+    names = []
+    while tokens and (tokens[-1] in _JONATHAN_NAMES or tokens[-1] in _JERUSALEM_TARGUM_NAMES
+                      or tokens[-1] in ("בן", "עוזיאל") or _TARGUM_SIGNAL_RE.fullmatch(tokens[-1])):
+        names.append(tokens.pop())
+    if not any(_TARGUM_ADDRESS_NAME_RE.fullmatch(name) for name in names):
+        return ()
+    return tuple(reversed(names))
+
+
+_LISTED_QUOTE_RE = re.compile(
+    r'\s*(?:(?:ו|וכן)\s+)?(?:(?P<name>[^\s"()\[\]]+)\s+(?:של|על)\s+)?"[^"()\[\]]{1,120}"\s*(?=[(\[])')
+
+
+def _targum_designated(tokens, named, split):
+    """'onkelos' / 'jonathan' / 'jerusalem' / None: which Targum the name nearest the parenthesis says.
+
+    ``tokens`` are the words before the parenthesis (the first ``split``) and after it;
+    ``named`` marks the words naming a Targum. A name says which Targum when it is
+    Onkelos's or Jonathan's own ("ת"א", "אונקלוס", "תיוב"ע"), or a Targum word
+    followed by "יונתן" or "ירושלמי". "ותרגום ירושלמי מפרש בענין אחר, אבל ת"א "ונטל
+    מתמן אברהם" (לעיל כ, א)" is Onkelos's; "ובתרגום יונתן ... (...) מתרגם ודיינין" Jonathan's.
+    """
+    found = []
+    for at, word in enumerate(tokens):
+        word = word.strip('"')
+        following = tokens[at + 1].strip('"') if at + 1 < len(tokens) else ""
+        if _ONKELOS_NAME_RE.fullmatch(word):
+            kind = "onkelos"
+        elif _JONATHAN_TARGUM_RE.fullmatch(word) or named[at] and following in _JONATHAN_NAMES:
+            kind = "jonathan"
+        elif named[at] and following in _JERUSALEM_TARGUM_NAMES:
+            kind = "jerusalem"
+        else:
+            continue
+        found.append((split - at if at < split else at - split + 1, kind))
+    return min(found)[1] if found else None
+
+
+def _listed_tail(content, close_end):
+    """(words, tokens) of the sentence after the next parenthesis, when only a quotation stands between.
+
+    Netinah LaGer's ""ויכל לדבר אתו" (לעיל י"ז כ"ב) "כאשר כלה לדבר" (שם י"ח ל"ג) ח'
+    "ושיצי למללא, כד שיצי למללא"" lists two verses, then both their Targumim in order;
+    so do Gur Aryeh's two "תרגום של "..." (...)". Else ((), ()).
+    """
+    tail = _plain_quotes(_QUOTE_HTML_TAG_RE.sub(" ", content[close_end:close_end + 400]))
+    listed = _LISTED_QUOTE_RE.match(" " + tail)
+    if listed is None or listed["name"] is not None and not _TARGUM_SIGNAL_RE.fullmatch(
+            _NIQQUD_RE.sub("", listed["name"])):
+        return (), ()
+    address = re.match(r"[(\[][^()\[\]]{1,40}[)\]]", tail[listed.end() - 1:])
+    if address is None:
+        return (), ()
+    rest = tail[listed.end() - 1 + address.end():]
+    stop = re.search(r"[.:?!()\[\]]", rest)
+    rest = rest[:stop.start()] if stop else rest
+    return (list(hebrew_quote_words(rest)[:10]),
+            [word.strip(".,:;!?-–()[]") for word in _NIQQUD_RE.sub("", rest).split()[:4]])
+
+
+def targum_quote_ref(verse, content, open_at, close_end, ref_factory, *, address_proven=True):
     """The Targum on a cited verse, when the words beside the citation quote it there.
 
     Netinah LaGer's "צ"ע על הת"א שת' (לקמן כ"ג י"ד) "וקלי וכרמל, וקלי ופירוכן"" and
@@ -7691,11 +7854,18 @@ def targum_quote_ref(verse, content, open_at, close_end, ref_factory):
     parenthesis (_sentence_prefix, _sentence_tail), ten words on each side, read
     against each Targum on exactly that book (_quotes_targum). When a word of the
     sentence names a Targum (_TARGUM_SIGNAL_RE), one rare word quoted (in quotation
-    marks, or right after that word) is enough; otherwise
+    marks, or right after that word) is enough, and a quotation among the three words
+    after the name is enough however common (_names_targum_word); otherwise
     two words touching the parenthesis are needed (Minei Targuma's "בגוי נבל (לקמן
-    פסוק כ"א) בעמא טפשא"). A quotation of the Hebrew verse alone ("כמ"ש (לקמן פסוק
-    י"ז) "ויסר מעלי רק את המות הזה"") proves nothing. Of several Targumim holding
-    the words, Onkelos, unless another is named; otherwise exactly one.
+    פסוק כ"א) בעמא טפשא"). Two addresses listed together share the words after the
+    second (_listed_tail). A quotation of the Hebrew verse alone ("כמ"ש (לקמן פסוק
+    י"ז) "ויסר מעלי רק את המות הזה"") proves nothing. A Targum named as the work at
+    the address (_targum_named_at) is shown even without its words. The Targum the name
+    nearest the parenthesis designates (_targum_designated: no Jerusalem Targum is
+    linked); else, of several, the one holding more of the words quoted, else Onkelos;
+    otherwise exactly one. While the address
+    itself is still to be proven (``address_proven`` false), neither the name nor a
+    common word counts: Aramaic "קדם" stands in the Targum of every "לפני ה'".
     """
     if ref_factory is None or len(getattr(verse, "sections", ())) != 2:
         return None
@@ -7705,44 +7875,71 @@ def targum_quote_ref(verse, content, open_at, close_end, ref_factory):
     lead = _NIQQUD_RE.sub("", _plain_quotes(_sentence_prefix(content, open_at))).split()[-12:]
     tail = _NIQQUD_RE.sub("", _plain_quotes(_sentence_tail(content, open_at, close_end))).split()[:4]
     tokens = [word.strip(".,:;!?-–()[]") for word in lead + tail]
-    signals = [word.strip('"') for word in tokens]
-    named = [_TARGUM_SIGNAL_RE.fullmatch(word) is not None
-             or _BARE_TARGUM_RE.fullmatch(word) is not None and at + 1 < len(tokens)
-             and (tokens[at + 1].startswith('"') or tokens[at + 1] in _BARE_TARGUM_FOLLOWERS)
-             for at, word in enumerate(signals)]
+    named = _targum_named(tokens)
+    bound = _targum_named_at(content, open_at) if address_proven else ()
     signal = any(named)
-    other = any(_JONATHAN_TARGUM_RE.fullmatch(word)
-                or word in _JONATHAN_NAMES and at and named[at - 1] for at, word in enumerate(signals))
+    designated = (bound and _targum_designated(list(bound), _targum_named(list(bound)), len(bound))
+                  or _targum_designated(tokens, named, len(lead)))
+    if designated == "jerusalem":
+        return None  # the Jerusalem Targum is not linked; Onkelos's words are not his
     before = list(hebrew_quote_words(_sentence_prefix(content, open_at, from_bracket=True))[-10:])
     after = list(hebrew_quote_words(_sentence_tail(content, open_at, close_end))[:10])
+    listed, listed_tokens = _listed_tail(content, close_end)
+    listed_signal = signal or any(_targum_named(listed_tokens))
     # One word proves a Targum only as a quotation of it: in quotation marks when the sentence
     # names a Targum, or right after the word naming it ("מתרגם ודיינין", Netinah LaGer's bare
     # "ת' מדינחא"), never in the prose ("שהיו דנין בכל עת").
     singles = []
-    sentence = (_NIQQUD_RE.sub("", _plain_quotes(_sentence_prefix(content, open_at))).split()[-10:]
-                + _NIQQUD_RE.sub("", _plain_quotes(_sentence_tail(content, open_at, close_end))).split()[:10])
+    sentence = [token.strip(".,:;!?-–()[]") for token in (
+        _NIQQUD_RE.sub("", _plain_quotes(_sentence_prefix(content, open_at))).split()[-10:]
+        + _NIQQUD_RE.sub("", _plain_quotes(_sentence_tail(content, open_at, close_end))).split()[:10])]
     for at, token in enumerate(sentence):
-        stripped = token.strip(".,:;!?-–()[]")
-        previous = sentence[at - 1].strip(".,:;!?-–()[]").strip('"') if at else ""
-        if (signal and stripped.startswith('"') or _TARGUM_SIGNAL_RE.fullmatch(previous)
+        previous = sentence[at - 1].strip('"') if at else ""
+        if (signal and token.startswith('"') or _TARGUM_SIGNAL_RE.fullmatch(previous)
                 or _BARE_TARGUM_RE.fullmatch(previous)):
-            singles.extend(hebrew_quote_words(stripped)[:1])
-    if not signal and not singles and not any(
+            singles.extend(hebrew_quote_words(token)[:1])
+    after_tokens = [token.strip(".,:;!?-–()[]") for token in _NIQQUD_RE.sub(
+        "", _plain_quotes(_sentence_tail(content, open_at, close_end))).split()[:10]]
+    explicit = _explicit_targum_words(after_tokens, _targum_named(after_tokens)) if address_proven else []
+    if not signal and not bound and not singles and not listed and not any(
             len(word) >= 3 and not index.count(word)
             for word in map(_skeleton_word, before[-4:] + after[:4])):
         return None  # no run touching the parenthesis could hold a word Hebrew Tanakh lacks
-    verse_words = {_skeleton_word(word) for word in _tanakh_ref_words(verse.normal())}
+    verse_plain = set(_tanakh_ref_words(verse.normal()))
+    verse_words = {_skeleton_word(word) for word in verse_plain}
+    texts = _targum_texts(verse, ref_factory)
     quoting = []
-    for title, (targum, text) in _targum_texts(verse, ref_factory).items():
-        if any(_quotes_targum(words, text, verse_words, index, single=False,
+    for title, (targum, text, words) in texts.items():
+        if any(_quotes_targum(run, text, verse_words, index, single=False,
                               touching_end=None if signal else side)
-               for words, side in ((before, "end"), (after, "start"))) or any(
-                _quotes_targum([word], text, verse_words, index, single=True) for word in singles):
+               for run, side in ((before, "end"), (after, "start"))) or listed and _quotes_targum(
+                listed, text, verse_words, index, single=False,
+                touching_end=None if listed_signal else "start") or any(
+                _quotes_targum([word], text, verse_words, index, single=True) for word in singles) or any(
+                _names_targum_word(word, words, text, verse_plain, verse_words) for word in explicit):
             quoting.append(targum)
-    if other:
-        quoting = [targum for targum in quoting if not targum.index.title.startswith("Onkelos ")]
-    elif len(quoting) > 1:
-        quoting = [targum for targum in quoting if targum.index.title.startswith("Onkelos ")]
+    if not quoting and bound:
+        quoting = [targum for targum, _text, _words in texts.values()]
+    if designated is not None:
+        quoting = [targum for targum in quoting
+                   if targum.index.title.startswith("Onkelos ") == (designated == "onkelos")]
+    if len(quoting) > 1:
+        # The one holding more of the words quoted (Yahel Ohr's "לתרע בית דינא דבאתריה" is
+        # Jonathan's), else Onkelos (Netinah LaGer's "ואמר אבא" is both's). The writer's
+        # prose is no quotation ("לפני חכמי העיר" is not Jonathan's "חכימי").
+        quoted, inside = [], False
+        for token in sentence:
+            inside = inside or token.startswith('"')
+            if inside:
+                quoted.extend(hebrew_quote_words(token))
+            inside = inside and not (token.endswith('"') and len(token) > 1 and token != '"')
+        evidence = {_skeleton_word(word) for word in quoted + list(listed) + singles + explicit}
+        evidence = {word for word in evidence if len(word) >= 3 and not _prefixed_in(word, verse_words)}
+        shares = {targum.index.title: sum(_prefixed_in(word, set(texts[targum.index.title][1].split()))
+                                          for word in evidence) for targum in quoting}
+        best = [targum for targum in quoting if shares[targum.index.title] == max(shares.values())]
+        quoting = best if len(best) == 1 else [
+            targum for targum in best if targum.index.title.startswith("Onkelos ")]
     if len(quoting) != 1 or not target_has_text(quoting[0]):
         return None
     return quoting[0]
@@ -7871,7 +8068,8 @@ def tanakh_relative_ref(rr, content, start, end, source_ref, ref_factory):
             return target
         # The verse's Targum quoted beside the address proves it as well (Netinah LaGer's
         # "ות"א בעמא טפשא (לקמן פסוק כ"א)").
-        return target if printed and targum_quote_ref(target, content, open_at, closing.end(), ref_factory) else None
+        return target if printed and targum_quote_ref(target, content, open_at, closing.end(), ref_factory,
+                                                      address_proven=False) else None
 
     if match["labeled_chapter"]:
         numbers = [_tanakh_number(match["labeled_chapter"]), _tanakh_number(match["labeled_verse"])]
