@@ -4610,6 +4610,7 @@ _RELATIVE_DISCOURSE_ABBREVIATIONS = frozenset({
     'וה"ל', 'והל"ל', 'הל"ל', 'דהל"ל', 'ע"י', 'ע"כ', 'א"ל', 'כ"ע', 'לכ"ע', 'דכ"ע',
     'י"ס', 'ס"ד', 'א"נ', 'מ"מ', 'מ"ל', 'נ"מ', 'ה"נ', 'כ"ש', 'א"א', 'כדפ"ל',
     'ת"ל', 'כר"ע', 'ר"ע', 'דל"ל', 'דה"נ', 'ה"מ', 'בד"א', 'אע"פ', 'כה"ג', 'ב"ד', 'ס"ל', 'לענ"ד',
+    'למ"ד', 'דלמ"ד',
 })
 _NATIVE_CITATION_VERB_RE = re.compile(
     r'(?P<prefix>ו?[דכבשמ]{0,2})(?:אמרינן|אמרו|אמר|קאמר|פריך|תנא|תנן|תניא|משמע|מוכח|מייתי|איתא|גרסינן|אשכחן|מפורש|מפרשינן|קתני|מצינו|פוסק|מסיק|מסקינן|פסלינן|קיי["״]ל)')
@@ -5389,6 +5390,15 @@ def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target
             nearby = [w for w in nearby if not is_self_writing(w)]
         if at is not None and not clause_names_elsewhere(linker, nearby, target, target.index.title):
             words = words[at:]
+    # 'ובמס' נדרים (...) פליגי ... ובפרקין דלעיל (דף יז:)': a coordinated own-tractate
+    # locator opens a new item (Otzaria/otzaria#6778); writers and adjacent names still veto.
+    own_chapters = re.match(
+        rf'({_OWN_CHAPTERS_BEFORE_RELATIVE_RE.pattern})\s+ד(?:לעיל|לקמן|להלן)(?![א-ת])', anchor)
+    if (own_chapters and own_chapters[1].startswith('ו') and words
+            and not any(is_self_writing(w) or _CITED_WRITING_RE.fullmatch(w) for w in words)
+            and not clause_names_elsewhere(linker, words[-3:], target, target.index.title,
+                                           allow_discourse=True)):
+        words = []
     if located:
         words = chapter_quotation_clause(linker, words, target)
     self_writing = any(is_self_writing(word) for word in words)
@@ -5529,7 +5539,11 @@ def explicit_relative_address(anchor, source_ref, ref_factory):
             return None
         lead = anchor[:at.start()].strip()
         recovered = untitled_relative_ref(anchor[at.start():], source_ref, ref_factory)
-        if recovered is None or not _chapter_marker(lead) or not any(
+        if recovered is None:
+            return None
+        if at.group().startswith('ד') and _OWN_CHAPTERS_BEFORE_RELATIVE_RE.fullmatch(lead):
+            return recovered  # "ובפרקין דלעיל (דף יז:)" (Otzaria/otzaria#6778)
+        if not _chapter_marker(lead) or not any(
                 chapter.overlaps(recovered[0]) for chapter in named_chapters(lead, recovered[0])):
             return None
     return recovered
@@ -8362,6 +8376,10 @@ _CHAPTER_RELATIVE_RE = re.compile(
     rf"(?P<before>{_RELATIVE_WORD})?(?P<chapter>[^()]+?)\s*\(\s*(?P<inside>{_RELATIVE_WORD})?{_DAF_ADDRESS}")
 # "בפירקין": the chapter the citing line is in.
 _OWN_CHAPTER_RE = re.compile(r"ו?[בד]?(?:פירקין|פרקין)")
+# "בפירקין דלעיל", "בסוף פירקין דלעיל": Rashi and Tosafot mean this or any
+# earlier chapter of the tractate, so only the address places it.
+_OWN_CHAPTERS_BEFORE_RELATIVE_RE = re.compile(
+    r"ו?(?:[בד]?(?:סוף|שילהי|שלהי|ריש)\s+)?[בד]?(?:פירקין|פרקין)")
 
 
 def chapter_located_relative_ref(anchor_text: str, source_ref, ref_factory):

@@ -383,6 +383,35 @@ class ChapterLocatedRelativeRefTest(unittest.TestCase):
             with self.subTest(anchor=anchor):
                 self.assertIsNone(self.recover(anchor, source))
 
+    def test_own_chapters_before_the_relative_word_place_only_the_address(self):
+        # "בפירקין דלעיל" is this or an earlier chapter (Otzaria/otzaria#6778).
+        def recover(anchor, source):
+            with mock.patch.object(link_books, "_book_chapters", lambda _title: _SHABBAT_CHAPTERS):
+                found = link_books.explicit_relative_address(anchor, TalmudRef(source), TalmudRef)
+            return None if found is None else (found[0].normal(), found[1])
+        for anchor, source, expected in [
+            ("ובפרקין דלעיל (דף ה.", "Tosafot on Shabbat 40a:1:1", ("Shabbat 5a", "above")),
+            ("בפירקין דלעיל (דף לח:", "Tosafot on Shabbat 40a:1:1", ("Shabbat 38b", "above")),
+            ("בסוף פירקין דלעיל (דף כא:", "Tosafot on Shabbat 40a:1:1", ("Shabbat 21b", "above")),
+            ("בפ\"ב דלעיל (דף כא:", "Tosafot on Shabbat 45a:1:1", ("Shabbat 21b", "above")),
+            ("בפירקין דלקמן (דף מ.", "Tosafot on Shabbat 3a:1:1", ("Shabbat 40a", "below")),
+        ]:
+            with self.subTest(anchor=anchor):
+                self.assertEqual(recover(anchor, source), expected)
+        for anchor, source in [
+            ("ובפרקין דלעיל (דף מ.", "Tosafot on Shabbat 9a:1:1"),
+            ("בפ\"ב דלעיל (דף מ.", "Tosafot on Shabbat 45a:1:1"),
+            ("לקמן בפירקין דלעיל (דף ה.", "Tosafot on Shabbat 40a:1:1"),
+            ("בפירקין דלעיל (לעיל דף ה.", "Tosafot on Shabbat 40a:1:1"),
+            ("באידך פירקין דלעיל (דף ה.", "Tosafot on Shabbat 40a:1:1"),
+            ("בגמרא דלעיל (דף ה.", "Tosafot on Shabbat 40a:1:1"),
+            ("ובפרקין דלעיל (דף ה.", "Rif Gittin 3a:1"),
+            ("בפירקין לעיל (דף ה.", "Tosafot on Shabbat 40a:1:1"),  # Sefaria's own reading stays
+        ]:
+            with self.subTest(anchor=anchor):
+                self.assertIsNone(recover(anchor, source))
+                self.assertIsNone(self.recover(anchor, source))
+
     def test_the_own_chapter_needs_a_source_on_one_amud(self):
         source = TalmudRef("Tosafot on Shabbat 3a:1:1")
         source.toSections = [source.sections[0] + 1]
