@@ -18,7 +18,7 @@ import os
 import re
 import shutil
 import sqlite3
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -38,6 +38,10 @@ _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 # deliberately broad: a needless full-book pass costs time; a stale ibid target is
 # a silent wrong link.  The linker is still free to reject ordinary uses of the word.
 _IBID_TOKEN_RE = re.compile(r"(?<![א-ת])ו?[בכלמש]?שם(?![א-ת])")
+# The recognizer reads a pointed "שָׁם" as "שם": the gate reads the letters alone.
+# Maqaf, paseq, sof pasuq and nun hafukha separate words; other marks only point them.
+_IBID_SEPARATOR_MARKS = str.maketrans({mark: " " for mark in "\u05be\u05c0\u05c3\u05c6"})
+_IBID_POINTING_RE = re.compile(r"[\u0591-\u05c7]")
 # Canonical Hebrew Bavli tractate titles; the planner must not import Sefaria.
 # The resolver shares this gate and still validates the actual index metadata.
 _BAVLI_HE_TITLES = frozenset({
@@ -75,13 +79,58 @@ class LineDelta:
         return sum(end - start for start, end in self.ner_ranges)
 
 
-def line_fingerprint(content: str, context_ref: str) -> str:
-    """128-bit exact identity for output-affecting source-line inputs."""
+def line_fingerprint(content: str, context_ref: str, heading: str | None = None) -> str:
+    """128-bit exact identity for output-affecting source-line inputs.
+
+    ``heading`` is the line's label from :func:`recurring_heading_labels`, which the
+    linker reads as the work a citation on the line quotes.  It is omitted from the
+    digest when absent, so an unlabelled line keeps its earlier fingerprint.
+    """
     digest = hashlib.blake2b(digest_size=16)
     digest.update((content or "").encode("utf-8"))
     digest.update(b"\0")
     digest.update((context_ref or "").encode("utf-8"))
+    if heading is not None:
+        digest.update(b"\0")
+        digest.update(heading.encode("utf-8"))
     return digest.hexdigest()
+
+
+# A recurring heading names the work of the lines under it: Aspaklaria prints
+# "<h4>רש"י</h4>" and then Rashi's words, each closed by the verse they explain.
+_HEADING_TEXT_RE = re.compile(r"\s*<h([1-6])>(.*?)</h\1>\s*", re.S)
+_HEADING_TAG_RE = re.compile(r"<[^>]*>")
+_HEADING_NIQQUD_RE = re.compile(r"[\u0591-\u05c7]")
+
+
+def recurring_heading_labels(lines) -> dict:
+    """{line index: heading} for each line whose nearest heading above recurs three times or more in the book.
+
+    A heading anywhere in the book can make or unmake every label, so the planner
+    folds each line's label into its fingerprint: the line is then re-resolved
+    whenever its label changes, as a clean run of the whole book would see it.
+    """
+    counts = Counter()
+    under = {}
+    heading = None
+    for line_index, content, _context_ref in lines:
+        match = _HEADING_TEXT_RE.fullmatch(content or "")
+        if match:
+            heading = (_HEADING_NIQQUD_RE.sub("", _HEADING_TAG_RE.sub("", match.group(2)))
+                       .replace("\u05f3", "'").replace("\u05f4", '"').strip())
+            counts[heading] += 1
+        elif heading:
+            under[line_index] = heading
+    return {line_index: heading for line_index, heading in under.items() if counts[heading] >= 3}
+
+
+def line_fingerprints(rows) -> list[tuple[int, str]]:
+    """``(line index, fingerprint)`` for each ``(line index, content, context)`` row of one whole book."""
+    labels = recurring_heading_labels(rows)
+    return [
+        (line_index, line_fingerprint(content, context_ref, labels.get(line_index)))
+        for line_index, content, context_ref in rows
+    ]
 
 
 def _book_id(book: BookKey) -> str:
@@ -277,8 +326,8 @@ def build_line_baseline(
                     "book_context": requires_book_context(rows),
                     "ibid_seams": seams,
                     "lines": [
-                        [line_index, line_fingerprint(content, context_ref), flag]
-                        for (line_index, content, context_ref), flag in zip(rows, flags)
+                        [line_index, fingerprint, flag]
+                        for (line_index, fingerprint), flag in zip(line_fingerprints(rows), flags)
                     ],
                 },
             )
@@ -532,9 +581,13 @@ def requires_book_context(current_rows: list[tuple[int, str, str]]) -> bool:
     Sefaria's ibid resolver carries the last references across inputs.  A line plan
     that sends only changed rows would omit that history, and reusing an unchanged
     ibid line would preserve a target selected from obsolete history.  The Hebrew
-    token is intentionally a conservative, cheap pre-NER gate.
+    token is intentionally a conservative, cheap pre-NER gate, read without pointing:
+    a pointed "שָׁם" is the same ibid to the recognizer.  A baseline stored by an older
+    gate holds ``book_context`` false for such a book, so its next plan is a whole-book
+    pass (see _context_probe_delta) and the new gate decides from then on.
     """
-    return any(_IBID_TOKEN_RE.search(content or "") for _, content, _ in current_rows)
+    return any(_IBID_TOKEN_RE.search(_IBID_POINTING_RE.sub("", (content or "").translate(_IBID_SEPARATOR_MARKS)))
+               for _, content, _ in current_rows)
 
 
 def compute_line_delta(
@@ -601,10 +654,7 @@ def _context_probe_delta(
 
 def _match_lines(old_rows, current_rows) -> tuple[list[tuple[int, int]], list[int]]:
     old_by_index = dict(old_rows)
-    current = [
-        (line_index, line_fingerprint(content, context_ref))
-        for line_index, content, context_ref in current_rows
-    ]
+    current = line_fingerprints(current_rows)
     used_old = set()
     reuse = []
     unmatched_current = []
