@@ -201,6 +201,8 @@ def _whole_commentary(title):
 
 # The Targumim on a book, by title (lb._targum_titles); none unless a test lists them.
 TARGUMIM = {}
+# The bold headings of a commentary on a verse (lb._commentary_headings), by its normal form.
+HEADINGS = {'Ibn Ezra on Deuteronomy 32:8': ('בהנחל עליון גוים',)}
 
 
 class Fixtures:
@@ -214,6 +216,8 @@ class Fixtures:
         mock.patch.object(lb, '_commentary_skeleton_text', _whole_commentary).start()
         mock.patch.object(lb, '_targum_titles', lambda book: TARGUMIM.get(book, ())).start()
         mock.patch.object(lb, '_targum_words', _ref_words).start()
+        mock.patch.object(lb, '_commentary_headings', lambda normal: tuple(
+            tuple(lb._skeleton_word(word) for word in heading.split()) for heading in HEADINGS.get(normal, ()))).start()
         lb._chapter_verse_refs.cache_clear()
         self.addCleanup(lb._chapter_verse_refs.cache_clear)
         lb._TARGET_TEXT_CACHE.clear()  # availability is memoized by normal form
@@ -1405,13 +1409,15 @@ class RecoveredIbidChainTest(Fixtures, unittest.TestCase):
 
 def _units_from_verses(title):
     """_commentary_units over this module's commentary texts, among forty verses of common words."""
-    common = {lb._skeleton_word(word) for word in ('ולא', 'כמו', 'הטעם', 'טעם', 'לשון', 'כתיב', 'אבל', 'הוא', 'וזה',
-                                                     'השם', 'אמר', 'כאשר', 'ועוד', 'אחר', 'שנים')}
+    common = {lb._evidence_form(lb._skeleton_word(word))
+              for word in ('ולא', 'כמו', 'הטעם', 'טעם', 'לשון', 'כתיב', 'אבל', 'הוא', 'וזה', 'השם', 'אמר', 'כאשר',
+                           'ועוד', 'אחר', 'שנים')}
     units = {(900, n): frozenset(common) for n in range(1, 41)}
     for key, text in VERSES.items():
         if key.startswith(title + ' '):
             chapter, verse = map(int, key[len(title) + 1:].split(':')[:2])
-            words = {lb._skeleton_word(word) for word in lb.hebrew_quote_words(lb._commentary_body(text))}
+            words = {lb._evidence_form(lb._skeleton_word(word))
+                     for word in lb.hebrew_quote_words(lb._commentary_body(text))}
             units[(chapter, verse)] = units.get((chapter, verse), frozenset()) | words
     return units
 
@@ -1800,6 +1806,7 @@ SEVENTH_REVIEW_VERSES = {
 
 # The real loaders, before any test replaces them.
 COMMENTARY_UNITS = lb._commentary_units.__wrapped__
+TARGUM_TITLES = lb._targum_titles.__wrapped__
 VERSE_NUMBERING = lb._verse_numbering.__wrapped__
 VERSE_NUMBERING_FITS = lb._verse_numbering_fits
 
@@ -1933,7 +1940,8 @@ class SeventhReviewTest(Fixtures, unittest.TestCase):
         model.Ref = lambda title: {'Ibn Ezra on Genesis': root, 'Mechokekei Yehudah; Yahel Ohr, Genesis': notes}[title]
         with mock.patch.dict(sys.modules, {'sefaria': types.ModuleType('sefaria'), 'sefaria.model': model}):
             units = COMMENTARY_UNITS('Ibn Ezra on Genesis')
-            self.assertEqual(units, {(2, 1): frozenset(lb._skeleton_word(w) for w in ('ותמים', 'תאר', 'השם'))})
+            # Each word in its base form: "ותמים" is "תמם" (_evidence_form).
+            self.assertEqual(units, {(2, 1): frozenset({'תמם', 'תאר', 'השם'})})
             # A section numbered by chapter and note is never read as verses.
             self.assertEqual(COMMENTARY_UNITS('Mechokekei Yehudah; Yahel Ohr, Genesis'), {})
 
@@ -2660,8 +2668,11 @@ class NinthReviewTest(Fixtures, unittest.TestCase):
     def test_the_word_hebrew_tanakh_lacks_has_three_letters(self):
         # "ית" is no Hebrew word, but two letters are too few to tell Aramaic from a skeleton.
         with mock.patch.dict(VERSES, {'Isaiah 66:4': 'מתא מתא'}):
-            self.assertEqual(self.relative('כמו שכתוב (לקמן פסוק י"ז) ית מותא ועוד', 'לקמן פסוק י"ז',
-                                           'Gur Aryeh on Shemot 10:1:1'), ('Exodus 10:17', 'Exodus 10:17'))
+            # "הלשון", a word Hebrew Tanakh lacks before the parenthesis, lets the runs be read.
+            for lead in ('כמו שכתוב', 'כמו הלשון'):
+                with self.subTest(lead=lead):
+                    self.assertEqual(self.relative(f'{lead} (לקמן פסוק י"ז) ית מותא ועוד', 'לקמן פסוק י"ז',
+                                                   'Gur Aryeh on Shemot 10:1:1'), ('Exodus 10:17', 'Exodus 10:17'))
         self.assertEqual(self.relative('כמו שכתוב (לקמן פסוק י"ז) ית מותא ועוד', 'לקמן פסוק י"ז',
                                        'Gur Aryeh on Shemot 10:1:1'), ('Onkelos Exodus 10:17', 'Exodus 10:17'))
 
@@ -2708,8 +2719,8 @@ TENTH_REVIEW_VERSES = {
     'Exodus 22:2': 'אם זרחה השמש עליו דמים לו שלם ישלם אם אין לו ונמכר בגנבתו',
     'Ibn Ezra on Exodus 22:2': 'אם זרחה השמש שלם ישלם שב אל הכתוב למעלה כמו לעם נכרי כי הוא שב אל הפסוק',
     'Deuteronomy 32:8': 'בהנחל עליון גוים בהפרידו בני אדם יצב גבלת עמים למספר בני ישראל',
-    # Its "אשר חלק" shares the line's heading "אשר הכינתי": the only evidence the real line has
-    # besides "כאשר".
+    # The real line shares only "אשר" (its heading "אשר הכינתי") and "כאשר" with it: function words,
+    # no evidence (_FUNCTION_WORDS).
     'Ibn Ezra on Deuteronomy 32:8': 'בהנחל עליון גוים אמרו המפרשים על דור הפלגה שנפצה כל הארץ והטעם כמו אשר '
                                     'חלק ה אלהיך',
     'Genesis 42:2': 'ויאמר הנה שמעתי כי יש שבר במצרים רדו שמה ושברו לנו משם ונחיה ולא נמות',
@@ -2717,6 +2728,33 @@ TENTH_REVIEW_VERSES = {
     'Deuteronomy 6:3': 'ושמעת ישראל ושמרת לעשות אשר ייטב לך ואשר תרבון מאד',
     'Genesis 6:3': 'ויאמר יהוה לא ידון רוחי באדם לעלם',
 }
+
+
+def _tenth_review_fixtures():
+    _eighth_review_fixtures()
+    mock.patch.dict(VERSES, {**NINTH_REVIEW_VERSES, **TENTH_REVIEW_VERSES}).start()
+    ibn_ezra = _commentary('Ibn Ezra on Exodus', 'Exodus')
+    mock.patch.dict(COMMENTARIES, {
+        **{title: _commentary(title, title.split()[-1]) for title in (
+            'Onkelos Genesis', 'Onkelos Exodus', 'Onkelos Deuteronomy')},
+        **{f'Targum Jonathan on {book}': _commentary(f'Targum Jonathan on {book}', book) for book in (
+            'Genesis', 'Exodus', 'Deuteronomy', 'II Samuel')},
+        'Rashi on Genesis': (NS(title='Rashi on Genesis', dependence='Commentary', base_text_titles=['Genesis'],
+                                categories=['Tanakh', 'Rishonim on Tanakh', 'Rashi', 'Torah'],
+                                collective_title='Rashi'),
+                             _node(['Perek', 'Pasuk', 'Integer'], full_title='Rashi on Genesis')),
+        'Ibn Ezra on Exodus': (NS(**{**vars(ibn_ezra[0]), 'collective_title': 'Ibn Ezra'}), ibn_ezra[1]),
+        'Ibn Ezra on Deuteronomy': (NS(**{**vars(_commentary('Ibn Ezra on Deuteronomy', 'Deuteronomy')[0]),
+                                        'collective_title': 'Ibn Ezra'}),
+                                    _commentary('Ibn Ezra on Deuteronomy', 'Deuteronomy')[1]),
+    }).start()
+    mock.patch.dict(TARGUMIM, {'Genesis': ('Onkelos Genesis', 'Targum Jonathan on Genesis'),
+                               'Exodus': ('Onkelos Exodus', 'Targum Jonathan on Exodus'),
+                               'Deuteronomy': ('Onkelos Deuteronomy', 'Targum Jonathan on Deuteronomy'),
+                               'II Samuel': ('Targum Jonathan on II Samuel',)}).start()
+    siblings = {('Ibn Ezra', 'Deuteronomy'): ('Ibn Ezra on Deuteronomy',), ('Rashi', 'Genesis'): ('Rashi on Genesis',)}
+    mock.patch.object(lb, '_sibling_commentaries',
+                      lambda _authors, collective, book: siblings.get((collective, book), ())).start()
 
 
 class TenthReviewTest(Fixtures, unittest.TestCase):
@@ -2727,30 +2765,7 @@ class TenthReviewTest(Fixtures, unittest.TestCase):
 
     def setUp(self):
         super().setUp()
-        _eighth_review_fixtures()
-        mock.patch.dict(VERSES, {**NINTH_REVIEW_VERSES, **TENTH_REVIEW_VERSES}).start()
-        ibn_ezra = _commentary('Ibn Ezra on Exodus', 'Exodus')
-        mock.patch.dict(COMMENTARIES, {
-            **{title: _commentary(title, title.split()[-1]) for title in (
-                'Onkelos Genesis', 'Onkelos Exodus', 'Onkelos Deuteronomy')},
-            **{f'Targum Jonathan on {book}': _commentary(f'Targum Jonathan on {book}', book) for book in (
-                'Genesis', 'Exodus', 'Deuteronomy', 'II Samuel')},
-            'Rashi on Genesis': (NS(title='Rashi on Genesis', dependence='Commentary', base_text_titles=['Genesis'],
-                                    categories=['Tanakh', 'Rishonim on Tanakh', 'Rashi', 'Torah'],
-                                    collective_title='Rashi'),
-                                 _node(['Perek', 'Pasuk', 'Integer'], full_title='Rashi on Genesis')),
-            'Ibn Ezra on Exodus': (NS(**{**vars(ibn_ezra[0]), 'collective_title': 'Ibn Ezra'}), ibn_ezra[1]),
-            'Ibn Ezra on Deuteronomy': (NS(**{**vars(_commentary('Ibn Ezra on Deuteronomy', 'Deuteronomy')[0]),
-                                            'collective_title': 'Ibn Ezra'}),
-                                        _commentary('Ibn Ezra on Deuteronomy', 'Deuteronomy')[1]),
-        }).start()
-        mock.patch.dict(TARGUMIM, {'Genesis': ('Onkelos Genesis', 'Targum Jonathan on Genesis'),
-                                   'Exodus': ('Onkelos Exodus', 'Targum Jonathan on Exodus'),
-                                   'Deuteronomy': ('Onkelos Deuteronomy', 'Targum Jonathan on Deuteronomy'),
-                                   'II Samuel': ('Targum Jonathan on II Samuel',)}).start()
-        siblings = {('Ibn Ezra', 'Deuteronomy'): ('Ibn Ezra on Deuteronomy',), ('Rashi', 'Genesis'): ('Rashi on Genesis',)}
-        mock.patch.object(lb, '_sibling_commentaries',
-                          lambda _authors, collective, book: siblings.get((collective, book), ())).start()
+        _tenth_review_fixtures()
 
     def at(self, text, anchor, context, occurrence=0):
         name, *numbers = anchor.split()
@@ -2940,13 +2955,14 @@ class TenthReviewTest(Fixtures, unittest.TestCase):
             with self.subTest(other=other):
                 self.assertEqual(self.relative(text.replace('כאשר אפרש', other), 'למטה כב ב', context),
                                  ('Exodus 22:2', 'Exodus 22:2'))
-        # Ibn Ezra on Exodus 23:20 (1716), a full address: his promise, and his Deuteronomy.
+        # Ibn Ezra on Exodus 23:20 (1716), a full address: his promise after the words he quotes,
+        # and his commentary there opens with them (see EleventhReviewTest).
         text = '<b>אשר הכינתי.</b> לך כדרך בהנחל עליון גוים (דבר\' לב ח) כאשר אפרש:'
         at = text.index('(')
         verse = factory('Deuteronomy 32:8')
         before, after, _lead = lb._adjoining_words(text, at, text.index(')') + 1)
         self.assertEqual(lb._citation_attribution(text, at, verse, before, after, [], close_end=text.index(')') + 1),
-                         'promise')
+                         'promise-after')
         shown = lb.alias_attributed_ref(factory('Deuteronomy 32:8'), text, at, text.index(')') + 1,
                                         factory('Ibn Ezra on Exodus 23:20:4'), factory)
         self.assertEqual(shown.normal(), 'Ibn Ezra on Deuteronomy 32:8')
@@ -2974,6 +2990,249 @@ class TenthReviewTest(Fixtures, unittest.TestCase):
         # A colon opens the quotation, as before.
         self.assertEqual(pick("וכן כתב (דבר' ו ג): ושמעת ישראל ושמרת לעשות.").normal(), 'Deuteronomy 6:3')
 
+
+
+ELEVENTH_REVIEW_VERSES = {
+    'Esther 1:16': 'ויאמר ממוכן לפני המלך והשרים לא על המלך לבדו עותה ושתי המלכה',
+    'Aramaic Targum to Esther 1:16': 'ואמר ממוכן הוא המן בר בריה דאגג רשיעא קדם מלכא ורברבניא',
+    'Targum Sheni on Esther 1:16': 'ואמר ממוכן דהוא דניאל ולמה מיתקרי שמיה ממוכן',
+    'Genesis 21:26': 'ויאמר אבימלך לא ידעתי מי עשה את הדבר הזה וגם אתה לא הגדת לי וגם אנכי לא שמעתי בלתי היום',
+    'Onkelos Genesis 21:26': 'ואמר אבימלך לא ידעית מאן עבד ית פתגמא הדין ואף את לא חוית לי ואף אנא לא שמעית '
+                             'אלהין יומא דין',
+    'Deuteronomy 16:22': 'ולא תקים לך מצבה אשר שנא יהוה אלהיך',
+    'Ibn Ezra on Deuteronomy 16:22': 'ולא תקים לך מצבה לעבודה זרה והעד אשר שנא רק מצבה שלא לעבודה זרה איננה אסורה '
+                                     'והעד הנאמן בפרשת וישלח יעקב',
+    'Deuteronomy 14:21': 'לא תאכלו כל נבלה לגר אשר בשעריך תתננה ואכלה או מכר לנכרי כי עם קדוש אתה ליהוה אלהיך '
+                         'לא תבשל גדי בחלב אמו',
+    'Ibn Ezra on Deuteronomy 14:21': 'לא תאכלו כל נבילה מהעוף ומהבהמה לגר אשר בשעריך דאינו מתיהד כאשר פירשתי או מכור '
+                                     'לנכרי שאיננו דר בארצך וטעם הסמך לא תבשל גדי כי הוא בשר וכבר פירשתיו',
+}
+
+
+class EleventhReviewTest(Fixtures, unittest.TestCase):
+    """The eleventh review: Targum Sheni, a Targum named between two addresses, the words of a promise."""
+
+    relative = FifthReviewTest.relative
+    at = TenthReviewTest.at
+    targum = TenthReviewTest.targum
+
+    def setUp(self):
+        super().setUp()
+        _tenth_review_fixtures()
+        mock.patch.dict(VERSES, ELEVENTH_REVIEW_VERSES).start()
+        mock.patch.dict(BOOK_CATEGORY, {'Esther': 'Writings'}).start()
+        mock.patch.dict(CHAPTER_COUNT, {'Esther': 10}).start()
+        mock.patch.dict(COMMENTARIES, {title: _commentary(title, 'Esther') for title in (
+            'Aramaic Targum to Esther', 'Targum Sheni on Esther')}).start()
+        mock.patch.dict(TARGUMIM, {'Esther': ('Aramaic Targum to Esther', 'Targum Sheni on Esther')}).start()
+
+    def shown(self, text, anchor, verse, source):
+        at = text.index(anchor) - 1
+        found = lb.alias_attributed_ref(factory(verse), text, at, at + len(anchor) + 2, factory(source), factory)
+        return None if found is None else found.normal()
+
+    def test_targum_sheni_when_named_or_alone_quoted(self):
+        # Ohr Chadash 333: "בתרגום שלנו ... "ויאמר ממוכן", "הוא המן"" is the Targum beside the verse.
+        line = 'וכך מוכח בתרגום שלנו, שאמר (להלן פסוק טז) "ויאמר ממוכן", "הוא המן". ותרגם אחר כך'
+        self.assertEqual(self.targum(line, 'Esther 1:16'), 'Aramaic Targum to Esther 1:16')
+        # The review's line: "בתרגום שני" quoting Daniel is Targum Sheni, though "ואמר" is both's.
+        daniel = 'ויאמר ממוכן (להלן פסוק טז) בתרגום שני "ואמר ממוכן דהוא דניאל".'
+        self.assertEqual(self.targum(daniel, 'Esther 1:16'), 'Targum Sheni on Esther 1:16')
+        # Unnamed, the Targum holding more of the quotation; named, never the other's words.
+        self.assertEqual(self.targum(daniel.replace('בתרגום שני', 'בתרגום'), 'Esther 1:16'),
+                         'Targum Sheni on Esther 1:16')
+        self.assertIsNone(self.targum(daniel.replace('ואמר ממוכן דהוא דניאל', 'ממוכן הוא המן'), 'Esther 1:16'))
+        # Named as the work at the address, without words: Targum Sheni; "תרגום" alone, the first.
+        self.assertEqual(self.targum('ותרגום שני על "ויאמר ממוכן" (להלן פסוק טז) מאריך', 'Esther 1:16'),
+                         'Targum Sheni on Esther 1:16')
+        self.assertEqual(self.targum('ותרגום על "ויאמר ממוכן" (להלן פסוק טז) מאריך', 'Esther 1:16'),
+                         'Aramaic Targum to Esther 1:16')
+
+    def test_second_is_targum_sheni_only_where_there_is_one(self):
+        # "ותרגם השני", "תרגום שני המקראות": the second verse, two verses; Genesis has no Targum Sheni.
+        context = 'Gur Aryeh on Bereishit 24:62:1'
+        for text in ('וכן הראשון תרגם "ונטל", ותרגם השני (לעיל כ, א) "ונטל מתמן אברהם" ועוד',
+                     'ותרגום שני המקראות "בין רקם ובין חגרא" (לעיל כ, א) ועוד',
+                     'ותרגום שני הפסוקים שוה (לעיל כ, א) "בין רקם ובין חגרא" ועוד'):
+            with self.subTest(text=text):
+                self.assertEqual(self.at(text, 'לעיל כ, א', context), ('Onkelos Genesis 20:1', 'Genesis 20:1'))
+
+    def test_the_catalog_tags_targum_sheni_in_lower_case(self):
+        import sys
+        indices = {
+            'Targum': [NS(title='Aramaic Targum to Esther', base_text_titles=['Esther']),
+                       NS(title='Targum Neofiti', base_text_titles=['Genesis', 'Esther'])],
+            'targum': [NS(title='Targum Sheni on Esther', base_text_titles=['Esther'])]}
+        model = types.ModuleType('sefaria.model')
+        model.library = NS(get_dependant_indices=lambda book, dependence_type, full_records: indices[dependence_type])
+        model.Term = lambda: NS(load=lambda query: NS(get_titles=lambda lang: {
+            'Aramaic Targum': ['תרגום'], 'Targum Sheni': ['תרגום שני']}[query['name']]))
+        indices['Commentary'] = []
+        for index in indices['Targum'] + indices['targum']:
+            index.collective_title = 'Targum Sheni' if 'Sheni' in index.title else 'Aramaic Targum'
+        with mock.patch.dict(sys.modules, {'sefaria': types.ModuleType('sefaria'), 'sefaria.model': model}):
+            self.assertEqual(TARGUM_TITLES('Esther'),
+                             ('Aramaic Targum to Esther', 'Targum Sheni on Esther'))
+            # Its name names it in the alias path too ("וכן כתב תרגום שני (...)").
+            self.assertEqual(lb._commentaries_named.__wrapped__('Esther'),
+                             {'תרגום': ('Aramaic Targum to Esther',), 'תרגום שני': ('Targum Sheni on Esther',)})
+
+    def test_a_targum_named_before_the_second_address_is_the_seconds(self):
+        # Gur Aryeh 1145, the first attributed to Scripture: the Targum is only the second address's.
+        context = 'Gur Aryeh on Bereishit 24:62:1'
+        line = ('במקרא כתוב "בין קדש ובין שור" (לעיל כ, א) ותרגום של "בין קדש ובין ברד" (לעיל טז, יד) תרגומו "בין '
+                'רקם ובין חגרא", ובאחד מהם כתיב (לעיל כ, א) "ארצה הנגב בין קדש ובין שור"')
+        self.assertEqual([self.at(line, 'לעיל כ, א', context), self.at(line, 'לעיל טז, יד', context),
+                          self.at(line, 'לעיל כ, א', context, 1)],
+                         [('Genesis 20:1', 'Genesis 20:1'), ('Onkelos Genesis 16:14', 'Genesis 16:14'),
+                          ('Genesis 20:1', 'Genesis 20:1')])
+        # "בשניהם": the writer gives the words to both (the line itself, both named: see TenthReviewTest).
+        both = line.replace('במקרא כתוב', 'ותרגום של').replace('תרגומו "בין', 'בשניהם "בין')
+        self.assertEqual(self.at(both, 'לעיל כ, א', context), ('Onkelos Genesis 20:1', 'Genesis 20:1'))
+        self.assertEqual(lb._listed_tail(both, both.index(')') + 1)[0][:5], ['בשניהם', 'בין', 'רקם', 'ובין', 'חגרא'])
+        self.assertEqual(lb._listed_tail(line, line.index(')') + 1), ((), ()))
+        # Two quotations after the second, matched in order, though a Targum is named before it; not
+        # for an address the writer gives to Scripture ("במקרא כתוב").
+        two = line.replace('תרגומו "בין רקם ובין חגרא"', 'תרגומו "בין רקם ובין חגרא, הא היא בין רקם ובין חגרא"')
+        self.assertEqual(self.at(two, 'לעיל כ, א', context), ('Genesis 20:1', 'Genesis 20:1'))
+        listed = two.replace('במקרא כתוב "בין', 'ועל "בין')
+        self.assertEqual(self.at(listed, 'לעיל כ, א', context), ('Onkelos Genesis 20:1', 'Genesis 20:1'))
+
+    def test_a_quotation_listed_after_two_addresses_goes_in_order(self):
+        context = 'Gur Aryeh on Bereishit 24:19:1'
+        text = ('וכן "ויכל לדבר אתו" (לעיל י"ז כ"ב) "כאשר כלה לדבר" (שם י"ח ל"ג) ת\' "ושיצי למללא, כד שיצי '
+                'למללא" יען כי')
+        self.assertEqual(lb._listed_tail(text, text.index(')') + 1)[0], ['ת', 'ושיצי', 'למללא'])
+        # Two quotations in a row are matched in order too.
+        for pair in ('"ושיצי למללא" "כד שיצי למללא"', '"ושיצי למללא" ו"כד שיצי למללא"',
+                     '"ושיצי למללא" וכן "כד שיצי למללא"'):
+            with self.subTest(pair=pair):
+                listed = text.replace('"ושיצי למללא, כד שיצי למללא"', pair)
+                self.assertEqual(self.relative(listed, 'לעיל י"ז כ"ב', context),
+                                 ('Onkelos Genesis 17:22', 'Genesis 17:22'))
+                self.assertEqual(lb._listed_tail(listed, listed.index(')') + 1)[0], ['ת', 'ושיצי', 'למללא'])
+        # "בשניהם" after the Targum's name too.
+        for both in ('ת"א בשניהם', 'ות"א בשניהם', 'ות"א בשתיהן'):
+            with self.subTest(both=both):
+                line = f'וכן "בין קדש ובין שור" (לעיל כ, א) "בין קדש ובין ברד" (לעיל טז, יד) {both} "בין רקם ובין חגרא"'
+                self.assertEqual(self.at(line, 'לעיל כ, א', 'Gur Aryeh on Bereishit 24:62:1'),
+                                 ('Onkelos Genesis 20:1', 'Genesis 20:1'))
+        # One quotation after the second address is the second's alone, even in the first's words.
+        for quote in ('"כד שיצי למללא"', '"ושיצי למללא עמיה"'):
+            with self.subTest(quote=quote):
+                one = text.replace('"ושיצי למללא, כד שיצי למללא"', quote)
+                self.assertEqual(self.relative(one, 'לעיל י"ז כ"ב', context), ('Genesis 17:22', 'Genesis 17:22'))
+
+    def test_scripture_set_against_the_targum_before_it(self):
+        context = 'Gur Aryeh on Bereishit 24:62:1'
+        # "ובמקרא כתוב" ends what was said of the Targum: the verse.
+        for text in ('ותרגומו "חגרא", ובמקרא כתוב "בין קדש ובין ברד" (לעיל טז, יד) ועוד',
+                     'ותרגום של "בין קדש ובין שור" (לעיל כ, א) "בין רקם ובין חגרא", ובמקרא כתוב "הנה בין קדש ובין '
+                     'ברד" (לעיל טז, יד) ועוד',
+                     'ות"א "חגרא" (לעיל כ, א) ועוד "בין קדש ובין ברד" (לעיל טז, יד) ועוד'):
+            with self.subTest(text=text):
+                self.assertEqual(self.at(text, 'לעיל טז, יד', context), ('Genesis 16:14', 'Genesis 16:14'))
+        # Nor does a Targum named before it make a quotation after the address the Targum's.
+        self.assertEqual(self.at('ותרגומו "רקם", ובמקרא כתוב "בין קדש ובין ברד" (לעיל טז, יד) "חגרא"', 'לעיל טז, יד',
+                                 context), ('Genesis 16:14', 'Genesis 16:14'))
+        # Without it, the Targum's word quoted in the sentence is this address's.
+        self.assertEqual(self.at('ותרגומו "חגרא", "בין קדש ובין ברד" (לעיל טז, יד) ועוד', 'לעיל טז, יד', context),
+                         ('Onkelos Genesis 16:14', 'Genesis 16:14'))
+        # "שכתוב" ends the Targum's words before it, not its name: "ותרגם על מה שכתוב" and the words after.
+        self.assertEqual(self.targum('ותרגם על מה שכתוב "בין קדש ובין ברד" (לעיל טז, יד) "בין רקם ובין חגרא"',
+                                     'Genesis 16:14'), 'Onkelos Genesis 16:14')
+        self.assertEqual(lb._after_scripture_contrast('ת"א "חגרא" ובמקרא כתוב "בין"'), 'כתוב "בין"')
+        self.assertEqual(lb._after_scripture_contrast('ת"א "חגרא", ובאחד כתיב "בין"', scripture=True), 'ובאחד כתיב "בין"')
+        self.assertEqual(lb._after_scripture_contrast('ת"א "חגרא", ובאחד כתיב "בין"'), 'ת"א "חגרא", ובאחד כתיב "בין"')
+        # With no break between, Scripture's word is what the Targum renders: Onkelos, as before;
+        # nor is "שבמקרא" ("that is in Scripture") set against it.
+        for text, verse in (('ות"א "ונטל מתמן" על מה שכתוב (לעיל כ, א) ועוד', 'Genesis 20:1'),
+                            ('ות"א "ונטל מתמן" על מה שכתוב "ויסע משם" (לעיל כ, א) ועוד', 'Genesis 20:1'),
+                            ('ות"א "בארא דמלאך קימא" על מה שקרא לבאר באר (לעיל טז, יד) ועוד', 'Genesis 16:14'),
+                            ('ותרגם אונקלוס "ויסע" שבמקרא (לעיל כ, א) "ונטל" ועוד', 'Genesis 20:1')):
+            with self.subTest(text=text):
+                anchor = 'לעיל כ, א' if verse == 'Genesis 20:1' else 'לעיל טז, יד'
+                self.assertEqual(self.at(text, anchor, context), ('Onkelos ' + verse, verse))
+
+    def test_the_word_after_his_targum(self):
+        # Divrei David on Rashi 829: "ותרגום שלו אלהין", the Targum's word unquoted.
+        text = 'האחד כמו רק כמ"ש בלתי היום (לעיל כ"א כ"ו) ותרגום שלו אלהין. והשני'
+        context = 'Gur Aryeh on Bereishit 43:3:1'
+        self.assertEqual(self.relative(text, 'לעיל כ"א כ"ו', context), ('Onkelos Genesis 21:26', 'Genesis 21:26'))
+        # Not a Targum's name before "שלו", or a word the Targum lacks: the verse.
+        for other in ('ופירוש שלו אלהין', 'ותרגום שלו אחרים', 'ותרגום אינו אלהין'):
+            with self.subTest(other=other):
+                self.assertEqual(self.relative(text.replace('ותרגום שלו אלהין', other), 'לעיל כ"א כ"ו', context),
+                                 ('Genesis 21:26', 'Genesis 21:26'))
+
+    def test_a_promise_needs_a_word_of_what_it_promises(self):
+        # Ibn Ezra on Exodus 1716: he promises to explain the words he quotes, and his commentary on
+        # Deuteronomy 32:8 opens with them; in any wording of the promise.
+        line = '<b>אשר הכינתי.</b> לך כדרך בהנחל עליון גוים (דבר\' לב ח) כאשר אפרש:'
+        source = 'Ibn Ezra on Exodus 23:20:4'
+        for text in (line, line.replace('כאשר אפרש', 'ובמקומו אפרשנו'), line.replace('כאשר אפרש', 'ושם אפרשנו')):
+            with self.subTest(text=text):
+                self.assertEqual(self.shown(text, "דבר' לב ח", 'Deuteronomy 32:8', source),
+                                 'Ibn Ezra on Deuteronomy 32:8')
+        # "אשר"/"כאשר" alone decide nothing: without the quotation, with another subject, the verse;
+        # and so with the quotation where no heading of his opens with it.
+        hooks = '<b>אשר הכינתי.</b> מספר הקרסים אשר ביריעות המשכן (דבר\' לב ח) כאשר אפרש:'
+        self.assertIsNone(self.shown(hooks, "דבר' לב ח", 'Deuteronomy 32:8', source))
+        with mock.patch.dict(HEADINGS, {'Ibn Ezra on Deuteronomy 32:8': ('יצב',)}):
+            self.assertIsNone(self.shown(line, "דבר' לב ח", 'Deuteronomy 32:8', source))
+            # A word of the subject is evidence.
+            self.assertEqual(self.shown(line.replace('לך כדרך', 'לך, כי גזר על דור הפלגה, כדרך'), "דבר' לב ח",
+                                        'Deuteronomy 32:8', source), 'Ibn Ezra on Deuteronomy 32:8')
+        # A heading longer than the quotation, or the quotation closed by "וגו'", is the same; one word
+        # of the verse is no quotation of it.
+        with mock.patch.dict(HEADINGS, {'Ibn Ezra on Deuteronomy 32:8': ('בהנחל עליון גוים בהפרידו',)}):
+            self.assertEqual(self.shown(line, "דבר' לב ח", 'Deuteronomy 32:8', source),
+                             'Ibn Ezra on Deuteronomy 32:8')
+        self.assertEqual(self.shown(line.replace("גוים (דבר'", "גוים וגו' (דבר'"), "דבר' לב ח", 'Deuteronomy 32:8',
+                                    source), 'Ibn Ezra on Deuteronomy 32:8')
+        with mock.patch.dict(HEADINGS, {'Ibn Ezra on Deuteronomy 32:8': ('גוים',)}):
+            self.assertIsNone(self.shown(line.replace('בהנחל עליון גוים', 'כמו גוים'), "דבר' לב ח",
+                                         'Deuteronomy 32:8', source))
+        # Only after the address: a promise before it ("כאשר אפרש בפ' ...") needs the evidence.
+        before = '<b>אשר הכינתי.</b> לך כאשר אפרש בפ\' בהנחל עליון גוים (דבר\' לב ח):'
+        self.assertIsNone(self.shown(before, "דבר' לב ח", 'Deuteronomy 32:8', source))
+        for word in ('אשר', 'כאשר', 'וכאשר', 'אפרשנו', 'ובמקומו', 'ובגעתי', 'מקומו', 'שפירשתי'):
+            with self.subTest(word=word):
+                self.assertTrue(lb._says_nothing_of_topic(word))
+        for word in ('מצבה', 'הבשר', 'גדי', 'הפלגה', 'אשור', 'היום', 'היכל'):
+            with self.subTest(word=word):
+                self.assertFalse(lb._says_nothing_of_topic(word))
+
+    def test_a_promise_after_a_comma_and_on_reaching_its_place(self):
+        # Ibn Ezra on Genesis 1239: ""לא תקים לך מצבה אשר שנא" (דבר' טז כב), ובגעתי אל מקומו אפרשנו".
+        line = ('ורבים יתמהו איך הקים יעקב מצבה והנה שכחו כי י"ב מצבות הקים משה והכתוב לא אסר לשום מצבה לשם, רק אמר '
+                '"לא תקים לך מצבה אשר שנא" (דבר\' טז כב), ובגעתי אל מקומו אפרשנו:')
+        source = 'Ibn Ezra on Genesis 28:17:1'
+        for text in (line, line.replace('), ובגעתי', ') ובגעתי')):
+            with self.subTest(text=text):
+                self.assertEqual(self.shown(text, "דבר' טז כב", 'Deuteronomy 16:22', source),
+                                 'Ibn Ezra on Deuteronomy 16:22')
+        # Its subject replaced: the verse.
+        other = line.replace('ורבים יתמהו איך הקים יעקב מצבה והנה שכחו כי י"ב מצבות הקים משה והכתוב לא אסר לשום '
+                             'מצבה לשם', 'ורבים יתמהו על מספר הקרסים ביריעות')
+        self.assertIsNone(self.shown(other, "דבר' טז כב", 'Deuteronomy 16:22', source))
+        at = line.index('(')
+        self.assertTrue(lb._promises_after(line, at, line.index(')') + 1))
+        for tail in ('), ובגעתי אל מקומו נלך:', '), ובגעתי אל ביתו אפרשנו:'):
+            with self.subTest(tail=tail):
+                text = line.replace('), ובגעתי אל מקומו אפרשנו:', tail)
+                self.assertFalse(lb._promises_after(text, at, text.index(')') + 1))
+
+    def test_a_word_in_its_base_form(self):
+        # Ibn Ezra's short commentary 1094: "עם הבשר" against his "כי הוא בשר" on Deuteronomy 14:21.
+        line = ('וכל זה למה הוצרכה בעבור שהוא דבק עם ראשית בכורי אדמתך, והלא קראו במשנה תורה שהוא דבק עם הבשר, '
+                'בפ\' לא תאכלו כל נבלה (דבר\' יד כא) ובמקומו אפרשנו:')
+        source = 'Ibn Ezra on Exodus 23:19:1'
+        self.assertEqual(self.shown(line, "דבר' יד כא", 'Deuteronomy 14:21', source), 'Ibn Ezra on Deuteronomy 14:21')
+        self.assertIsNone(self.shown(line.replace('עם הבשר', 'עם הכבש'), "דבר' יד כא", 'Deuteronomy 14:21', source))
+        for word, form in (('הבשר', 'בשר'), ('והבשר', 'בשר'), ('הנה', 'הנה'), ('בשר', 'בשר')):
+            with self.subTest(word=word):
+                self.assertEqual(lb._evidence_form(lb._skeleton_word(word)), form)
 
 
 if __name__ == '__main__':

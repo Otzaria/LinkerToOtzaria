@@ -6193,6 +6193,8 @@ _SELF_PASSIVE_RE = re.compile(r"ו?(?:כ|ש|כש|וש|כאשר)?(?:[הנ]תבא�
 # come first.
 _TRAILING_PROMISE_RE = re.compile(rf"ו?{_SELF_PROMISE}")
 _TRAILING_PROMISE_PLACES = frozenset({"ובמקומו", "במקומו", "ובמקומה", "במקומה", "ושם", "ועוד", "עוד"})
+# "ובגעתי אל מקומו אפרשנו": when he reaches its place.
+_TRAILING_PROMISE_REACH_RE = re.compile(r"ו?(?:ב|כש)(?:געתי|הגיעי|אגיע|נגיע)\s+(?:אל|עד|על)\s+(?:מקומו|מקומה)")
 # "כאשר אפרש", "כמו שאפרש": the promise as a comparison.
 _TRAILING_PROMISE_AS = frozenset({"כאשר", "וכאשר", "כמו", "וכמו"})
 # Another writer's explanation cited by the address: "וכן פירש"י ז"ל (דבר' יא ל)",
@@ -7007,7 +7009,7 @@ def _citation_attribution(content, open_at, target, before, after=(), names=None
     """
     found = _clause_attribution(content, open_at, target, before, after, names, follow=follow)
     if found is None and close_end is not None and _promises_after(content, open_at, close_end):
-        return "promise"
+        return "promise-after"
     return found
 
 
@@ -7119,11 +7121,15 @@ def _promises_after(content, open_at, close_end):
     Nothing may follow the verb in the clause: "ואבארנו בפרשת בהר" places it elsewhere, and
     "ואפרש עתה הטעם" explains it here. "כאשר"/"כמו ש" may lead it (_TRAILING_PROMISE_AS).
     """
-    clause = _NIQQUD_RE.sub("", _plain_quotes(_sentence_tail(content, open_at, close_end))).split(",")[0]
-    words = [word.strip(";'\"-–") for word in clause.split()]
+    # A comma may part it from the parenthesis: Ibn Ezra's ""לא תקים לך מצבה" (דבר' טז כב),
+    # ובגעתי אל מקומו אפרשנו".
+    tail = _NIQQUD_RE.sub("", _plain_quotes(_sentence_tail(content, open_at, close_end))).lstrip(" ,")
+    words = [word.strip(";'\"-–") for word in tail.split(",")[0].split()]
     words = [word for word in words if word]
     if words and words[0] in _TRAILING_PROMISE_PLACES:
         words = words[1:]
+    elif len(words) > 3 and _TRAILING_PROMISE_REACH_RE.fullmatch(" ".join(words[:3])):
+        words = words[3:]
     if len(words) == 2 and words[0] in _TRAILING_PROMISE_AS:
         # Ibn Ezra's "כי כמוהו שלם ישלם (למטה כב ב) כאשר אפרש"; "כמו" needs its "ש".
         if words[0].endswith("כמו"):
@@ -7133,13 +7139,17 @@ def _promises_after(content, open_at, close_end):
     return len(words) == 1 and bool(_TRAILING_PROMISE_RE.fullmatch(words[0]))
 
 
+# The catalog's dependence tags of a Targum: Targum Sheni on Esther alone is "targum".
+_TARGUM_DEPENDENCES = ("Targum", "targum")
+
+
 @functools.lru_cache(maxsize=128)
 def _commentaries_named(book: str) -> dict:
     """{Hebrew name: titles} of the commentaries and targumim on exactly this one book of Tanakh."""
     from sefaria.model import library, Term
 
     names = collections.defaultdict(set)
-    for dependence in ("Commentary", "Targum"):
+    for dependence in ("Commentary",) + _TARGUM_DEPENDENCES:
         for index in library.get_dependant_indices(book, dependence_type=dependence, full_records=True):
             if list(getattr(index, "base_text_titles", None) or ()) != [book]:
                 continue
@@ -7411,11 +7421,40 @@ def _commentary_units(title):
     for chapter, verses in enumerate(chapters if isinstance(chapters, list) else (), 1):
         for verse, segments in enumerate(verses if isinstance(verses, list) else (), 1):
             segments = segments if isinstance(segments, list) else [segments]
-            words = frozenset(_skeleton_word(word) for segment in segments if isinstance(segment, str)
-                              for word in hebrew_quote_words(_commentary_body(segment)))
+            words = frozenset(_evidence_form(_skeleton_word(word)) for segment in segments
+                              if isinstance(segment, str) for word in hebrew_quote_words(_commentary_body(segment)))
             if words:
                 units[(chapter, verse)] = words
     return units
+
+
+# Words that say nothing of what an explanation is about: particles, pronouns, the copula, as
+# written (their skeletons are content words too: "אשור", "היום"). Ibn Ezra's "כאשר" stands in an
+# eighth of his verses.
+_FUNCTION_WORDS = frozenset("""
+    אשר כאשר באשר לאשר מאשר שאשר ואשר וכאשר כמו וכמו כמוהו הוא היא הם הן הנה הנם והוא והיא והם והן
+    והנה שהוא שהיא שהם שהן זאת זהו הזה הזאת הזו האלה אלה אלו וזה וזאת שזה מזה בזה לזה כזה כזאת
+    ככה וככה וכך וכן לכן ולכן אכן ואל ועל ואת ועם וגם ורק ואך ואם אין ואין ויש ולא שלא ושלא וכי
+    וכל בכל לכל מכל הכל עוד ועוד ואף ומה למה ולמה היה היו תהיה להיות והיה ואחר אחרי לפני לפי ולפי
+    כמה ועד ומן אבל אלא ואלא בעבור ובעבור בעבר אותו אותה אותם להם להן בהם ממנו ממנה מהם
+    כמוהו כמהו הזאת הזה הלא והלא שהיה שהיו אחר""".split())
+
+
+def _says_nothing_of_topic(word):
+    """Whether a word around a citation is a function word (_FUNCTION_WORDS) or the writer's
+    promise or explanation itself ("אפרשנו", "ובמקומו", "ובגעתי", "שפירשתי")."""
+    return (word in _FUNCTION_WORDS or word in _TRAILING_PROMISE_PLACES
+            or word in ("מקומו", "מקומה") or _SELF_EXPLANATION_RE.fullmatch(word) is not None
+            or _SELF_PASSIVE_RE.fullmatch(word) is not None
+            or re.fullmatch(r"ו?(?:ב|כש)(?:געתי|הגיעי|אגיע|נגיע)", word) is not None)
+
+
+def _evidence_form(skeleton):
+    """A word's skeleton without a leading "ו" and article "ה", when three letters stay: "הבשר" is "בשר"."""
+    for letter in "וה":
+        if len(skeleton) > 3 and skeleton[0] == letter:
+            skeleton = skeleton[1:]
+    return skeleton
 
 
 # An abbreviation: a quotation mark between letters ("עיי"ש", "הקב"ה"), or a geresh
@@ -7440,7 +7479,10 @@ def _citation_context_words(content, open_at, close_end, verse):
     names what the line explains (Gur Aryeh's "<b>והלא יפת הוא הגדול.</b> כמו שהוכיח
     ...", see _citation_heading); of three letters or more, without abbreviations and
     without other citations' addresses: what the writer says the explanation is about.
-    A sentence that moves on ("ועתה לענין אחר.") says nothing of it.
+    A sentence that moves on ("ועתה לענין אחר.") says nothing of it, and neither do its
+    function words nor the promise itself (_says_nothing_of_topic): "אשר הכינתי ...
+    (דבר' לב ח) כאשר אפרש" holds no word of what is promised. Each word is read in its
+    base form (_evidence_form): "הבשר" is "בשר".
     """
     before = _context_words(_sentence_prefix(content, open_at))[-_EVIDENCE_BEFORE:]
     after = _context_words(_sentence_tail(content, open_at, close_end))[:_EVIDENCE_AFTER]
@@ -7448,7 +7490,57 @@ def _citation_context_words(content, open_at, close_end, verse):
     before = before[:len(before) - _adjoining_run([_divine_word(w) for w in before], verse_words, from_end=True)]
     after = after[_adjoining_run([_divine_word(w) for w in after], verse_words, from_end=False):]
     before += _context_words(_citation_heading(content, open_at))
-    return frozenset(_skeleton_word(word) for word in before + after if len(word) >= 3)
+    return frozenset(_evidence_form(_skeleton_word(word)) for word in before + after
+                     if len(word) >= 3 and not _says_nothing_of_topic(word))
+
+
+@functools.lru_cache(maxsize=1024)
+def _commentary_headings(normal):
+    """Skeletons of the bold headings that open the segments of a commentary on a verse."""
+    from sefaria.model import Ref
+
+    try:
+        text = Ref(normal).text("he").text
+    except Exception as error:
+        if not _is_catalog_miss(error):
+            raise
+        return ()
+    def strings(item):
+        if isinstance(item, str):
+            yield item
+        elif isinstance(item, list):
+            for inner in item:
+                yield from strings(inner)
+
+    headings = []
+    for piece in strings(text):
+        opened = re.match(r"\s*<b>(.*?)</b>", piece, re.S)
+        if opened:
+            words = hebrew_quote_words(_QUOTE_HTML_TAG_RE.sub(" ", opened.group(1)))
+            headings.append(tuple(_skeleton_word(word) for word in words))
+    return tuple(headings)
+
+
+def _opens_with_quotation(commentary, context):
+    """Whether the words of the verse touching the parenthesis, two or more, are a heading of
+    ``commentary`` there (_commentary_headings), or it theirs: Ibn Ezra's "בהנחל עליון גוים
+    (דבר' לב ח) כאשר אפרש" and his "<b>בהנחל עליון גוים.</b>" on Deuteronomy 32:8."""
+    if context is None:
+        return False
+    content, open_at, _close_end, verse = context
+    before = list(hebrew_quote_words(_sentence_prefix(content, open_at, from_bracket=True))[-10:])
+    while before and before[-1] in _QUOTE_ELLIPSIS:
+        before.pop()
+    verse_words = [_divine_word(word) for word in _tanakh_ref_words(verse.normal())]
+    run = _adjoining_run([_divine_word(word) for word in before], verse_words, from_end=True)
+    if run < 2:
+        return False
+    quoted = " " + " ".join(_skeleton_word(word) for word in before[len(before) - run:]) + " "
+    for heading in _commentary_headings(commentary.normal()):
+        joined = " " + " ".join(heading) + " "
+        if len(heading) >= 2 and joined in quoted or quoted in joined:
+            return True
+    return False
 
 
 def _explains(commentary, source_ref, context):
@@ -7520,9 +7612,15 @@ def attributed_commentary_ref(attribution, names, verse, source_ref, ref_factory
     if attribution == "self":
         found = _own_commentary_on(source_ref, verse, ref_factory) if own else None
         return found if found is not None else False
-    if attribution == "promise":
+    if attribution in ("promise", "promise-after"):
         found = _own_commentary_on(source_ref, verse, ref_factory) if own else None
-        return found if found is not None and _explains(found, source_ref, context) else None
+        if found is None:
+            return None
+        if _explains(found, source_ref, context):
+            return found
+        # "בהנחל עליון גוים (דבר' לב ח) כאשר אפרש": he promises to explain the words he quotes,
+        # and his commentary there opens with them.
+        return found if attribution == "promise-after" and _opens_with_quotation(found, context) else None
     if attribution == "promise-verse":
         # "ועוד יתבאר ... בפסוק (להלן ט, ל)": his words at that verse, where they exist.
         return _own_commentary_on(source_ref, verse, ref_factory) if own else None
@@ -7616,6 +7714,8 @@ _JONATHAN_TARGUM_RE = re.compile(r"""[ושהבל]{0,2}ת"י|[ושהבלכד]{0,3
 _JONATHAN_NAMES = frozenset({"יונתן"})
 # The Jerusalem Targum, which spans several books and is not linked (_targum_titles).
 _JERUSALEM_TARGUM_NAMES = frozenset({"ירושלמי", "הירושלמי", "ירושלמית", "ירוש'"})
+# "תרגום שני": Targum Sheni on Esther (_is_second_targum), not the Targum printed beside the verse.
+_SECOND_TARGUM_NAMES = frozenset({"שני", "השני"})
 # A word naming a Targum beside a citation (niqqud and quotation marks plain): "שת'", "הת"א",
 # "מתרגם", "מתורגם", "תרגומו", "אונקלוס", "אונקלס", or Jonathan's initials. A bare "ת'" is also
 # four hundred ("ת' איש"): it counts only before a quotation or "ע"פ" (_BARE_TARGUM_FOLLOWERS). No
@@ -7646,12 +7746,23 @@ _TARGUM_PREFIX_LETTERS = "ובדהכלמש"
 
 @functools.lru_cache(maxsize=64)
 def _targum_titles(book):
-    """The Targumim on exactly ``book``: Onkelos Genesis and Targum Jonathan on Genesis, not Targum Neofiti."""
+    """The Targumim on exactly ``book``: Onkelos Genesis and Targum Jonathan on Genesis, not Targum Neofiti.
+
+    The catalog tags Targum Sheni on Esther "targum", every other Targum "Targum"
+    (_TARGUM_DEPENDENCES).
+    """
     from sefaria.model import library
 
-    return tuple(index.title for index in library.get_dependant_indices(book, dependence_type="Targum",
-                                                                         full_records=True)
-                 if list(getattr(index, "base_text_titles", None) or ()) == [book])
+    return tuple(dict.fromkeys(
+        index.title for dependence in _TARGUM_DEPENDENCES
+        for index in library.get_dependant_indices(book, dependence_type=dependence, full_records=True)
+        if list(getattr(index, "base_text_titles", None) or ()) == [book]))
+
+
+def _is_second_targum(title):
+    """Whether ``title`` is a second Targum on its book (Targum Sheni on Esther): chosen when named, or
+    when it alone holds the most words quoted, never on a tie (targum_quote_ref)."""
+    return title.startswith("Targum Sheni ")
 
 
 @functools.lru_cache(maxsize=1024)
@@ -7759,8 +7870,9 @@ def _explicit_targum_words(tokens, named):
     first four words after the address (``tokens``).
 
     "(שמ"ב יז כה) בתרגום "חלף"", "(למטה כד נט) תרגם עפ"י הפשוט "ושלחו"": the writer gives
-    these as that verse's Targum's words (_names_targum_word). A name before the address
-    may govern another verse ("ת"א "ואמר" ... כמו "ויאמר אבי" (...)").
+    these as that verse's Targum's words (_names_targum_word); so is the word right after
+    "שלו" (Divrei David's "בלתי היום (לעיל כ"א כ"ו) ותרגום שלו אלהין"). A name before
+    the address may govern another verse ("ת"א "ואמר" ... כמו "ויאמר אבי" (...)").
     """
     found = []
     for at, naming in enumerate(named[:4]):
@@ -7768,6 +7880,8 @@ def _explicit_targum_words(tokens, named):
             for token in tokens[at + 1:at + 4]:
                 if token.startswith('"'):
                     found.extend(hebrew_quote_words(token)[:1])
+            if tokens[at + 1:at + 2] in (["שלו"], ["שלה"]) and at + 2 < len(tokens):
+                found.extend(hebrew_quote_words(tokens[at + 2])[:1])
     return found
 
 
@@ -7787,6 +7901,7 @@ def _targum_named_at(content, open_at):
         tokens.pop()
     names = []
     while tokens and (tokens[-1] in _JONATHAN_NAMES or tokens[-1] in _JERUSALEM_TARGUM_NAMES
+                      or tokens[-1] in _SECOND_TARGUM_NAMES
                       or tokens[-1] in ("בן", "עוזיאל") or _TARGUM_SIGNAL_RE.fullmatch(tokens[-1])):
         names.append(tokens.pop())
     if not any(_TARGUM_ADDRESS_NAME_RE.fullmatch(name) for name in names):
@@ -7794,18 +7909,47 @@ def _targum_named_at(content, open_at):
     return tuple(reversed(names))
 
 
+# "ובמקרא כתוב "בין קדש ובין ברד" (לעיל טז, יד)": Scripture's words, set against the Targum's
+# before them. Not "כתוב"/"שנאמר" alone: "ותרגם על מה שכתוב "..." (...)" is the Targum's.
+_SCRIPTURE_CONTRAST_RE = re.compile(r"ו?ב(?:מקרא|קרא|כתוב)")
+
+
+def _after_scripture_contrast(text, *, scripture=False):
+    """``text`` after its last word setting Scripture against the Targum (_SCRIPTURE_CONTRAST_RE), else all.
+
+    ``scripture``: also after the clause break before a word introducing Scripture
+    (_SCRIPTURE_WORD_RE), as for the Targum's words: "תרגומו "בין רקם ובין חגרא", ובאחד
+    מהם כתיב (ר' לעיל כ, א)" cites the verse, while "ות"א "ונטל מתמן" על מה שכתוב (...)"
+    and "... על מה שקרא לבאר" are the Targum's rendering of it.
+    """
+    tokens = text.split()
+    for at in range(len(tokens) - 1, -1, -1):
+        word = _NIQQUD_RE.sub("", tokens[at]).strip(".,:;!?-–'\"")
+        if _SCRIPTURE_CONTRAST_RE.fullmatch(word):
+            return " ".join(tokens[at + 1:])
+        if scripture and _SCRIPTURE_WORD_RE.fullmatch(word):
+            for brk in range(at - 1, -1, -1):
+                if tokens[brk].rstrip("\"'״׳").endswith((",", ";")):
+                    return " ".join(tokens[brk + 1:])
+            scripture = False
+    return text
+
+
 _LISTED_QUOTE_RE = re.compile(
     r'\s*(?:(?:ו|וכן)\s+)?(?:(?P<name>[^\s"()\[\]]+)\s+(?:של|על)\s+)?"[^"()\[\]]{1,120}"\s*(?=[(\[])')
+# "בשניהם 'בין חגר ובין רקם'": the words after the second address are both addresses' (_listed_tail).
+_SHARED_BY_BOTH_RE = re.compile(r"ו?[בל]?(?:שניהם|שתיהם|שניהן|שתיהן)")
 
 
 def _targum_designated(tokens, named, split):
-    """'onkelos' / 'jonathan' / 'jerusalem' / None: which Targum the name nearest the parenthesis says.
+    """'onkelos' / 'jonathan' / 'jerusalem' / 'second' / None: which Targum the name nearest the parenthesis says.
 
     ``tokens`` are the words before the parenthesis (the first ``split``) and after it;
     ``named`` marks the words naming a Targum. A name says which Targum when it is
     Onkelos's or Jonathan's own ("ת"א", "אונקלוס", "תיוב"ע"), or a Targum word
-    followed by "יונתן" or "ירושלמי". "ותרגום ירושלמי מפרש בענין אחר, אבל ת"א "ונטל
-    מתמן אברהם" (לעיל כ, א)" is Onkelos's; "ובתרגום יונתן ... (...) מתרגם ודיינין" Jonathan's.
+    followed by "יונתן", "ירושלמי" or "שני". "ותרגום ירושלמי מפרש בענין אחר, אבל ת"א "ונטל
+    מתמן אברהם" (לעיל כ, א)" is Onkelos's; "ובתרגום יונתן ... (...) מתרגם ודיינין" Jonathan's;
+    "ויאמר ממוכן (להלן פסוק טז) בתרגום שני "ואמר ממוכן דהוא דניאל"" Targum Sheni's.
     """
     found = []
     for at, word in enumerate(tokens):
@@ -7817,6 +7961,8 @@ def _targum_designated(tokens, named, split):
             kind = "jonathan"
         elif named[at] and following in _JERUSALEM_TARGUM_NAMES:
             kind = "jerusalem"
+        elif named[at] and following in _SECOND_TARGUM_NAMES:
+            kind = "second"
         else:
             continue
         found.append((split - at if at < split else at - split + 1, kind))
@@ -7826,9 +7972,14 @@ def _targum_designated(tokens, named, split):
 def _listed_tail(content, close_end):
     """(words, tokens) of the sentence after the next parenthesis, when only a quotation stands between.
 
-    Netinah LaGer's ""ויכל לדבר אתו" (לעיל י"ז כ"ב) "כאשר כלה לדבר" (שם י"ח ל"ג) ח'
-    "ושיצי למללא, כד שיצי למללא"" lists two verses, then both their Targumim in order;
-    so do Gur Aryeh's two "תרגום של "..." (...)". Else ((), ()).
+    Only what the writer gives to both: Netinah LaGer's ""ויכל לדבר אתו" (לעיל י"ז כ"ב)
+    "כאשר כלה לדבר" (שם י"ח ל"ג) ח' "ושיצי למללא, כד שיצי למללא"" lists two verses,
+    then their Targumim in order, and the first gets the first ("ושיצי למללא"), as from
+    two quotations in a row ("ושיצי למללא" ו"כד שיצי למללא"); Gur Aryeh's two "תרגום של
+    "..." (...)" go on "בשניהם" (_SHARED_BY_BOTH_RE, among the first three words: "ת"א
+    בשניהם"), and the first gets all. One quotation is the second address's alone: in "במקרא כתוב "בין
+    קדש ובין שור" (לעיל כ, א) ותרגום של "בין קדש ובין ברד" (לעיל טז, יד) תרגומו "בין
+    רקם ובין חגרא"" the first is the verse. Else ((), ()).
     """
     tail = _plain_quotes(_QUOTE_HTML_TAG_RE.sub(" ", content[close_end:close_end + 400]))
     listed = _LISTED_QUOTE_RE.match(" " + tail)
@@ -7841,6 +7992,16 @@ def _listed_tail(content, close_end):
     rest = tail[listed.end() - 1 + address.end():]
     stop = re.search(r"[.:?!()\[\]]", rest)
     rest = rest[:stop.start()] if stop else rest
+    opening = [word.strip(".,:;!?-–'\"") for word in _NIQQUD_RE.sub("", rest).split()[:3]]
+    if not any(_SHARED_BY_BOTH_RE.fullmatch(word) for word in opening):
+        quotes = list(re.finditer(r'"([^"]{1,200})"', rest))
+        pieces = quotes[0][1].split(",") if quotes else ()
+        if len(pieces) >= 2:
+            rest = rest[:quotes[0].start()] + '"' + pieces[0] + '"'
+        elif len(quotes) >= 2 and re.fullmatch(r"\s*(?:ו|וכן\s*)?", rest[quotes[0].end():quotes[1].start()]):
+            rest = rest[:quotes[0].end()]  # "ושיצי למללא" ו"כד שיצי למללא": the first is the first's
+        else:
+            return (), ()
     return (list(hebrew_quote_words(rest)[:10]),
             [word.strip(".,:;!?-–()[]") for word in _NIQQUD_RE.sub("", rest).split()[:4]])
 
@@ -7872,7 +8033,11 @@ def targum_quote_ref(verse, content, open_at, close_end, ref_factory, *, address
     index = _tanakh_skeleton_index()
     if index is None:
         return None
-    lead = _NIQQUD_RE.sub("", _plain_quotes(_sentence_prefix(content, open_at))).split()[-12:]
+    # What the writer said before "ובמקרא כתוב" is not of this address (_after_scripture_contrast),
+    # nor are the words before another address in the sentence (from_bracket), but its names are.
+    prefix = _after_scripture_contrast(_sentence_prefix(content, open_at))
+    own_prefix = _after_scripture_contrast(_sentence_prefix(content, open_at, from_bracket=True), scripture=True)
+    lead = _NIQQUD_RE.sub("", _plain_quotes(prefix)).split()[-12:]
     tail = _NIQQUD_RE.sub("", _plain_quotes(_sentence_tail(content, open_at, close_end))).split()[:4]
     tokens = [word.strip(".,:;!?-–()[]") for word in lead + tail]
     named = _targum_named(tokens)
@@ -7882,16 +8047,21 @@ def targum_quote_ref(verse, content, open_at, close_end, ref_factory, *, address
                   or _targum_designated(tokens, named, len(lead)))
     if designated == "jerusalem":
         return None  # the Jerusalem Targum is not linked; Onkelos's words are not his
-    before = list(hebrew_quote_words(_sentence_prefix(content, open_at, from_bracket=True))[-10:])
+    before = list(hebrew_quote_words(own_prefix)[-10:])
     after = list(hebrew_quote_words(_sentence_tail(content, open_at, close_end))[:10])
-    listed, listed_tokens = _listed_tail(content, close_end)
+    # Words after a second address are not borrowed for one the writer gives to Scripture
+    # ("במקרא כתוב "..." (...) ותרגום של "..." (...) ..."), whatever they list.
+    own_text = _sentence_prefix(content, open_at, from_bracket=True)
+    listed, listed_tokens = (_listed_tail(content, close_end) if _after_scripture_contrast(own_text) == own_text
+                             else ((), ()))
     listed_signal = signal or any(_targum_named(listed_tokens))
     # One word proves a Targum only as a quotation of it: in quotation marks when the sentence
     # names a Targum, or right after the word naming it ("מתרגם ודיינין", Netinah LaGer's bare
-    # "ת' מדינחא"), never in the prose ("שהיו דנין בכל עת").
+    # "ת' מדינחא"), never in the prose ("שהיו דנין בכל עת"); a quotation given to the
+    # address before ("ת"א "חגרא" (...) ... (לעיל טז, יד)") is that address's.
     singles = []
     sentence = [token.strip(".,:;!?-–()[]") for token in (
-        _NIQQUD_RE.sub("", _plain_quotes(_sentence_prefix(content, open_at))).split()[-10:]
+        _NIQQUD_RE.sub("", _plain_quotes(own_prefix)).split()[-10:]
         + _NIQQUD_RE.sub("", _plain_quotes(_sentence_tail(content, open_at, close_end))).split()[:10])]
     for at, token in enumerate(sentence):
         previous = sentence[at - 1].strip('"') if at else ""
@@ -7920,7 +8090,11 @@ def targum_quote_ref(verse, content, open_at, close_end, ref_factory, *, address
             quoting.append(targum)
     if not quoting and bound:
         quoting = [targum for targum, _text, _words in texts.values()]
-    if designated is not None:
+    if designated == "second" and not any(_is_second_targum(title) for title in texts):
+        designated = None  # "ותרגם השני", "תרגום שני המקראות": the second verse, two verses
+    if designated == "second":
+        quoting = [targum for targum in quoting if _is_second_targum(targum.index.title)]
+    elif designated is not None:
         quoting = [targum for targum in quoting
                    if targum.index.title.startswith("Onkelos ") == (designated == "onkelos")]
     if len(quoting) > 1:
@@ -7938,8 +8112,11 @@ def targum_quote_ref(verse, content, open_at, close_end, ref_factory, *, address
         shares = {targum.index.title: sum(_prefixed_in(word, set(texts[targum.index.title][1].split()))
                                           for word in evidence) for targum in quoting}
         best = [targum for targum in quoting if shares[targum.index.title] == max(shares.values())]
+        # A tie is Onkelos's; on a book without him, the Targum printed beside the verse, not
+        # Targum Sheni ("בתרגום שלנו ... "ויאמר ממוכן", "הוא המן"" is Targum Esther's).
         quoting = best if len(best) == 1 else [
-            targum for targum in best if targum.index.title.startswith("Onkelos ")]
+            targum for targum in best if targum.index.title.startswith("Onkelos ")] or [
+            targum for targum in best if not _is_second_targum(targum.index.title)]
     if len(quoting) != 1 or not target_has_text(quoting[0]):
         return None
     return quoting[0]
