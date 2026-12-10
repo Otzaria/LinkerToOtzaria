@@ -2448,7 +2448,7 @@ def process_batch(
                         # Validate it before changing the work to its commentary.
                         own = own_commentary_self_ref(rr, ref, content, start, end,
                                                      relative_source, context_ref_factory,
-                                                     work_antecedent=antecedent)
+                                                     work_antecedent=antecedent, linker=linker)
                         if own is not None:
                             self_commentary_ref = own
                             ownership_fallback = False
@@ -2585,7 +2585,7 @@ def process_batch(
                     # base address, without adding a new history antecedent.
                     self_commentary_ref = own_commentary_self_ref(
                         rr, ref, content, start, end, relative_source,
-                        context_ref_factory, work_antecedent=antecedent)
+                        context_ref_factory, work_antecedent=antecedent, linker=linker)
                 corrected_dh = (editorial_commentary_dh_ref(
                     ref, content, start, end, relative_source, context_ref_factory)
                     if display_base else None)
@@ -4610,8 +4610,8 @@ _RELATIVE_DISCOURSE_ABBREVIATIONS = frozenset({
     'וה"ל', 'והל"ל', 'הל"ל', 'דהל"ל', 'ע"י', 'ע"כ', 'א"ל', 'כ"ע', 'לכ"ע', 'דכ"ע',
     'י"ס', 'ס"ד', 'א"נ', 'מ"מ', 'מ"ל', 'נ"מ', 'ה"נ', 'כ"ש', 'א"א', 'כדפ"ל',
     'ת"ל', 'כר"ע', 'ר"ע', 'דל"ל', 'דה"נ', 'ה"מ', 'בד"א', 'אע"פ', 'כה"ג', 'ב"ד', 'ס"ל', 'לענ"ד',
-    'למ"ד', 'דלמ"ד',
 })
+_OWN_CHAPTERS_DISCOURSE_ABBREVIATIONS = frozenset({'למ"ד', 'דלמ"ד'})
 _NATIVE_CITATION_VERB_RE = re.compile(
     r'(?P<prefix>ו?[דכבשמ]{0,2})(?:אמרינן|אמרו|אמר|קאמר|פריך|תנא|תנן|תניא|משמע|מוכח|מייתי|איתא|גרסינן|אשכחן|מפורש|מפרשינן|קתני|מצינו|פוסק|מסיק|מסקינן|פסלינן|קיי["״]ל)')
 _CITED_WRITING_RE = re.compile(
@@ -4716,6 +4716,21 @@ def postfix_self_writing(words):
         _POSTFIX_SELF_WRITING_RE.fullmatch(words[0]) and words[1] in ('שם', 'התם')
         or words[0] in ('נרחיב', 'ונרחיב') and words[1] == 'בה'
         or words[0] in ('שם', 'ושם', 'התם') and _POSTFIX_SELF_WRITING_RE.fullmatch(words[1])))
+
+
+def own_chapters_postfix_self_writing(anchor, words):
+    """An immediate retrospective explanation owns this construct locator.
+
+    'בסוף פירקין דלעיל (...) פירשתי דלא ...' needs no additional שם.
+    Keep this extension local to the new locator: subordinate, comparative,
+    coordinated and prospective predicates do not establish its ownership.
+    """
+    if not words or not re.fullmatch(
+            r'פירשתי|פירשנו|ביארתי|ביארנו|בארתי|בארנו|כתבתי|כתבנו|פרישית|פרישנא', words[0]):
+        return False
+    anchor = _NIQQUD_RE.sub('', _plain_quotes(_bare_anchor(
+        _QUOTE_HTML_TAG_RE.sub(' ', anchor))))
+    return bool(_OWN_CHAPTERS_RELATIVE_RE.match(anchor))
 
 
 def citation_postfix_words(content, start, end):
@@ -4832,7 +4847,8 @@ def citation_local_attribution(content, start, end, *, target=None):
             return 'other'
         if not after[0].startswith('ו') and _EXTERNAL_ATTRIBUTION_RE.fullmatch(after[0]):
             postfix_ambiguous = not negative_writer
-        if postfix_self_writing(after):
+        if (postfix_self_writing(after)
+                or own_chapters_postfix_self_writing(content[start:end], after)):
             return 'self'
 
     if citation_prefix_commentary(content, start, end, target=target) is not None:
@@ -5120,7 +5136,7 @@ def existing_base_address_agrees(target, anchor, ref_factory, *, prefix='', foll
 
 
 def own_commentary_self_ref(rr, target, content, start, end, source_ref, ref_factory, *, printed_ref=None,
-                           work_antecedent=None):
+                           work_antecedent=None, linker=None):
     """Retarget a locally explicit self-citation to the same author's printed daf.
 
     Do not copy Gemara segment numbers into a commentary, infer a page for a
@@ -5131,6 +5147,12 @@ def own_commentary_self_ref(rr, target, content, start, end, source_ref, ref_fac
             or not _bavli_tractate_itself(target.index)
             or len(_commented_tractates(source_ref, ref_factory)) != 1):
         return None
+    after, _ = citation_postfix_words(content, start, end)
+    if (own_chapters_postfix_self_writing(content[start:end], after)
+            and not postfix_self_writing(after)
+            and (linker is None or not relative_clause_is_clear(
+                linker, rr, content, start, end, source_ref, target, allow_self=True))):
+        return None  # the new postfix proof must retain the complete work scope
     anchor = _NIQQUD_RE.sub('', _plain_quotes(_bare_anchor(
         _QUOTE_HTML_TAG_RE.sub(' ', content[start:end]))))
     matches = list(re.finditer(rf'(?<![א-ת]){_DAF_ADDRESS}', anchor))
@@ -5338,6 +5360,37 @@ def _sage_argument_abbreviation(word, previous_word):
                 and previous_word in ('טעמא', 'אליבא', 'סברי', 'דברי'))
 
 
+def completed_tractate_discussion_clause(words):
+    """Retain all scope except a coordinated tractate's completed discussion.
+
+    This is used only before a coordinated own-chapter locator followed by a
+    new discussion predicate. No author, unknown book or intervening locator
+    is removed. The caller bounds the clause and checks the remaining words.
+    """
+    aliases = {_plain_quotes(alias) for _, names, _ in _bavli_chapter_books() for alias in names}
+    kept = []
+    at = 1 if words[:1] == ['ז"ל'] else 0
+    while at < len(words):
+        skipped = 0
+        if words[at].startswith('ו'):
+            for size in (1, 2, 3):
+                if at + size >= len(words):
+                    break
+                phrase = ' '.join(words[at:at + size])[1:]
+                predicate = words[at + size]
+                native = _NATIVE_CITATION_VERB_RE.fullmatch(predicate)
+                discussion = predicate in ('פליגי', 'איפליגו', 'איפלגו') or native and not native['prefix']
+                if discussion and (phrase in aliases or phrase[:1] in 'במדל' and phrase[1:] in aliases):
+                    skipped = size
+                    break
+        if skipped:
+            at += skipped
+        else:
+            kept.append(words[at])
+            at += 1
+    return kept
+
+
 def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target, *,
                              allow_self=False, chapter_proof=()):
     """A scoped relative address may quote a discussion, not the earlier writer.
@@ -5353,14 +5406,21 @@ def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target
     if (commentary_qualifier_after(content, end) or has_raw_part_type(rr, "DH")
             or attribution and not (allow_self and attribution == 'self')):
         return False
-    words = [word for word in clause_before(content, start) if not is_self_writing(word)]
+    anchor = _NIQQUD_RE.sub('', _plain_quotes(content[start:end]))
+    own_chapters = _OWN_CHAPTERS_RELATIVE_RE.match(_bare_anchor(_QUOTE_HTML_TAG_RE.sub(' ', anchor)))
+    prefix_words = clause_before(content, start)
+    if own_chapters:
+        visible_prefix = _QUOTE_HTML_TAG_RE.sub(' ', content[:start])
+        prefix_words = _attribution_tokens(' '.join(clause_before(visible_prefix, len(visible_prefix))))
+        if not allow_self and any(is_self_writing(word) for word in prefix_words):
+            return False
+    words = [word for word in prefix_words if not is_self_writing(word)]
     def located_chapters(lead):
         exact = named_chapters(lead, target)
         return exact or (_unique_short_chapter(chapter_lead_names(lead),
                          _book_chapters(target.index.title)) if chapter_proof else ())
     # Discourse can narrow the governing clause only after an independently
     # verified chapter contains the address. Bare relatives keep the full clause.
-    anchor = _NIQQUD_RE.sub('', _plain_quotes(content[start:end]))
     chapter_lead = anchor.split('(', 1)[0].strip()
     located = any(chapter.overlaps(target) for chapter in chapter_proof) or (
         _chapter_marker(chapter_lead) and any(
@@ -5390,19 +5450,25 @@ def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target
             nearby = [w for w in nearby if not is_self_writing(w)]
         if at is not None and not clause_names_elsewhere(linker, nearby, target, target.index.title):
             words = words[at:]
-    # 'ובמס' נדרים (...) פליגי ... ובפרקין דלעיל (דף יז:)': a coordinated own-tractate
-    # locator opens a new item (Otzaria/otzaria#6778); writers and adjacent names still veto.
-    own_chapters = re.match(
-        rf'({_OWN_CHAPTERS_BEFORE_RELATIVE_RE.pattern})\s+ד(?:לעיל|לקמן|להלן)(?![א-ת])', anchor)
     if (own_chapters and own_chapters[1].startswith('ו') and words
-            and not any(is_self_writing(w) or _CITED_WRITING_RE.fullmatch(w) for w in words)
-            and not clause_names_elsewhere(linker, words[-3:], target, target.index.title,
-                                           allow_discourse=True)):
-        words = []
+            and (after_native or after and re.fullmatch(r'איפליגו|איפלגו|פליגי', after[0]))):
+        # A new, explicitly quoted discussion can follow a completed Gemara
+        # clause ('ובגיטין פליגי ... ובפרקין דלעיל (...) איפליגו'). Inspect the
+        # WHOLE prefix, including self predicates filtered out above. Only a
+        # coordinated tractate immediately governing an earlier discussion
+        # may be left behind; distance alone never detaches a writer/work.
+        scope = prefix_words
+        if len(scope) <= 64:
+            prior = completed_tractate_discussion_clause(scope)
+            if (not any(is_self_writing(w) or _CITED_WRITING_RE.fullmatch(w) for w in scope)
+                    and not clause_names_elsewhere(linker, prior, target, target.index.title,
+                        allow_discourse=True, extra_discourse=_OWN_CHAPTERS_DISCOURSE_ABBREVIATIONS)):
+                words = []
     if located:
         words = chapter_quotation_clause(linker, words, target)
     self_writing = any(is_self_writing(word) for word in words)
-    cited_writing = (not has_raw_part_type(rr, 'RELATIVE') and any(
+    cited_writing = (bool(own_chapters) and any(_CITED_WRITING_RE.fullmatch(word) for word in words)
+        or not has_raw_part_type(rr, 'RELATIVE') and any(
         _CITED_WRITING_RE.fullmatch(_NIQQUD_RE.sub('', word).strip('(),;:.'))
         and len(words) - i <= 7 and self_locator_gap_is_clear(words[i + 1:])
         for i, word in enumerate(words)))
@@ -5445,7 +5511,9 @@ def relative_clause_is_clear(linker, rr, content, start, end, source_ref, target
                     if n == 0 or re.fullmatch(r'[ובכלמדשה]{1,2}', word[:n])}
         sage_argument = (tosafot and not governed
                          and _sage_argument_abbreviation(word, words[i - 1] if i else None))
-        common = (bool(variants & _RELATIVE_DISCOURSE_ABBREVIATIONS) or sage_argument) and not governed
+        discourse = (_RELATIVE_DISCOURSE_ABBREVIATIONS | _OWN_CHAPTERS_DISCOURSE_ABBREVIATIONS
+                     if own_chapters else _RELATIVE_DISCOURSE_ABBREVIATIONS)
+        common = (bool(variants & discourse) or sage_argument) and not governed
         rt = bool(re.fullmatch(r'ו?[בכלמד]?ר"ת', word))
         rashi = bool(re.fullmatch(r'ו?[בכלמד]?רש"י', word))
         kuntres = bool(re.fullmatch(r'ו?[בכלמה]?(?:קונטרס|קונט\')', word))
@@ -5572,14 +5640,22 @@ def explicit_own_relative_ref(linker, rr, content, start, end, source_ref, ref_f
     target, direction = recovered
     if any(not _in_tractate(candidate, target.index.title) for candidate in candidate_refs(rr)):
         return None
-    chapter_evidence = _chapter_relative_evidence(content[start:end], source_ref, ref_factory)
+    construct_locator = _OWN_CHAPTERS_RELATIVE_RE.match(_NIQQUD_RE.sub('', _plain_quotes(
+        _bare_anchor(_QUOTE_HTML_TAG_RE.sub(' ', content[start:end])))))
     attribution = citation_local_attribution(content, start, end)
+    current = None if getattr(rr, 'resolution_failed', False) or rr.is_ambiguous else _pick_ref(rr)
+    if (construct_locator and attribution != 'self'
+            and not getattr(rr, 'text_rebuilt', False) and current is not None
+            and current.index.title != target.index.title
+            and current.sections[:1] == target.sections and current.toSections[:1] == target.toSections):
+        return None  # address proof alone cannot replace an established commentary
+    chapter_evidence = _chapter_relative_evidence(content[start:end], source_ref, ref_factory)
     if (attribution and chapter_evidence is not None and chapter_evidence[2]
             and (getattr(rr, 'resolution_failed', False) or rr.is_ambiguous
                  or getattr(rr, 'text_rebuilt', False) or _pick_ref(rr) is None)):
         return None  # a new shortened-chapter guess has no legacy ownership exception
     if attribution == 'self':
-        own = own_commentary_self_ref(rr, target, content, start, end, source_ref, ref_factory)
+        own = own_commentary_self_ref(rr, target, content, start, end, source_ref, ref_factory, linker=linker)
         if own is not None:
             current = _pick_ref(rr)
             return (own if current is not None and own.normal() == current.normal()
@@ -5651,7 +5727,7 @@ def explicit_own_relative_ref(linker, rr, content, start, end, source_ref, ref_f
                                     chapter_proof=chapter_proof):
         return None
     current = _pick_ref(rr)
-    if (chapter_evidence is not None and chapter_evidence[2]
+    if ((chapter_evidence is not None and chapter_evidence[2] or construct_locator)
             and not getattr(rr, 'resolution_failed', False) and not rr.is_ambiguous
             and not getattr(rr, 'text_rebuilt', False) and current is not None
             and current.index.title == target.index.title
@@ -5844,7 +5920,8 @@ def own_relative_dh_ref(linker, rr, content, start, end, source_ref, target, dir
     return (found[0], direction) if len(found) == 1 else None
 
 
-def clause_names_elsewhere(linker, words: list[str], target, tractate: str, *, allow_discourse=False) -> bool:
+def clause_names_elsewhere(linker, words: list[str], target, tractate: str, *, allow_discourse=False,
+                          extra_discourse=frozenset()) -> bool:
     """Whether these words, ending just before target's address, may place it elsewhere.
 
     They do when they name another tractate, or a chapter that does not contain target:
@@ -5886,7 +5963,7 @@ def clause_names_elsewhere(linker, words: list[str], target, tractate: str, *, a
                         governed = i > 0 and re.fullmatch(
                             r'ו?(?:עיין|ראה|כתב|פירש|ספר|הרב|הגאון|רבנו|רבינו)', words[i - 1])
                         if not (allow_discourse and not governed
-                                and variants & _RELATIVE_DISCOURSE_ABBREVIATIONS):
+                                and variants & (_RELATIVE_DISCOURSE_ABBREVIATIONS | extra_discourse)):
                             return True
                 continue
             if LEAF_TRIE_ENTRY not in titles:
@@ -8380,6 +8457,8 @@ _OWN_CHAPTER_RE = re.compile(r"ו?[בד]?(?:פירקין|פרקין)")
 # earlier chapter of the tractate, so only the address places it.
 _OWN_CHAPTERS_BEFORE_RELATIVE_RE = re.compile(
     r"ו?(?:[בד]?(?:סוף|שילהי|שלהי|ריש)\s+)?[בד]?(?:פירקין|פרקין)")
+_OWN_CHAPTERS_RELATIVE_RE = re.compile(
+    rf'({_OWN_CHAPTERS_BEFORE_RELATIVE_RE.pattern})\s+ד(?:לעיל|לקמן|להלן)(?![א-ת])')
 
 
 def chapter_located_relative_ref(anchor_text: str, source_ref, ref_factory):
@@ -9136,7 +9215,8 @@ def explicit_chapter_dapim(linker, rr, content, source_ref, ref_factory):
         return ()
     elif attribution == 'self':
         own_targets = [own_commentary_self_ref(rr, target, content, start, end,
-                                              source_ref, ref_factory, printed_ref=target) for target in targets]
+                                              source_ref, ref_factory, printed_ref=target,
+                                              linker=linker) for target in targets]
         if any(target is None for target in own_targets):
             return ()
         targets = own_targets
