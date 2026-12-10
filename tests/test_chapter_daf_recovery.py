@@ -12,6 +12,7 @@ class Ref:
     BASES = {
         'Tosafot on Shevuot': ['Shevuot'],
         'Rashi on Shevuot': ['Shevuot'],
+        'Tosafot on Zevachim': ['Zevachim'],
         'Rashba on Shabbat': ['Shabbat'],
         'Ran on Shevuot': ['Rif Shevuot'],
         'Rif Shevuot': [],
@@ -20,7 +21,7 @@ class Ref:
     def __init__(self, text):
         title, daf, amud, segment = re.fullmatch(
             r'(.+?)(?: (\d+)([ab])?(?::([\d:]+))?)?', text).groups()
-        if title not in {'Shevuot', 'Sukkah', 'Shabbat', 'Gittin', *self.BASES}:
+        if title not in {'Shevuot', 'Sukkah', 'Shabbat', 'Gittin', 'Zevachim', *self.BASES}:
             raise ValueError(text)
         base = self.BASES.get(title, [])
         self.index = NS(title=title, base_text_titles=base,
