@@ -3539,25 +3539,63 @@ def _tanakh_quote_books() -> tuple:
 
 _QUOTE_OCCURRENCE_CORPUS = None
 _QUOTE_OCCURRENCE_CACHE = collections.OrderedDict()
+_QUOTE_WORD_BOOKS = None
+_QUOTE_INDEX_MIN_QUERIES = 32
+
+
+def _quote_candidate_books(quote, books):
+    """A superset of books containing an exact space-delimited quotation.
+
+    One bit per book keeps the index proportional to the immutable vocabulary,
+    rather than the number of queries. It proves only that all words occur in
+    a book; the original substring scan still decides order and multiplicity.
+    Noncanonical strings retain the full scan, including partial-word queries.
+    """
+    global _QUOTE_WORD_BOOKS
+    words = quote.split(' ')
+    if len(words) < 3 or words[0] or words[-1] or not all(words[1:-1]):
+        return (1 << len(books)) - 1
+    if _QUOTE_WORD_BOOKS is None:
+        # A tiny working set is already served by the LRU; avoid charging it
+        # for an index that would never amortize its construction.
+        if len(_QUOTE_OCCURRENCE_CACHE) < _QUOTE_INDEX_MIN_QUERIES:
+            return (1 << len(books)) - 1
+        index = {}
+        for ordinal, (_title, corpus) in enumerate(books):
+            bit = 1 << ordinal
+            for word in set(corpus.split(' ')):
+                if word:
+                    index[word] = index.get(word, 0) | bit
+        _QUOTE_WORD_BOOKS = index
+    candidates = (1 << len(books)) - 1
+    for word in words[1:-1]:
+        candidates &= _QUOTE_WORD_BOOKS.get(word, 0)
+        if not candidates:
+            break
+    return candidates
 
 
 def _tanakh_quote_occurrences(quote):
-    """Exact bounded memoization of the old complete-corpus uniqueness scan.
+    """Exact indexed and bounded memoization of the complete-corpus scan.
 
     Duplicate occurrences within one book deliberately appear twice. Corpus
     identity is checked on each call, including after reloads and test fixtures;
     no final resolution or citation-history-dependent decision is cached.
     """
-    global _QUOTE_OCCURRENCE_CORPUS
+    global _QUOTE_OCCURRENCE_CORPUS, _QUOTE_WORD_BOOKS
     books = _tanakh_quote_books()
     if books is not _QUOTE_OCCURRENCE_CORPUS:
         _QUOTE_OCCURRENCE_CACHE.clear()
+        _QUOTE_WORD_BOOKS = None
         _QUOTE_OCCURRENCE_CORPUS = books
     if quote in _QUOTE_OCCURRENCE_CACHE:
         _QUOTE_OCCURRENCE_CACHE.move_to_end(quote)
         return _QUOTE_OCCURRENCE_CACHE[quote]
     found = []
-    for title, corpus in books:
+    candidates = _quote_candidate_books(quote, books)
+    for ordinal, (title, corpus) in enumerate(books):
+        if not (candidates & (1 << ordinal)):
+            continue
         at = corpus.find(quote)
         if at >= 0:
             found.append(title)
@@ -6169,13 +6207,7 @@ def abbreviated_biblical_ibid_ref(linker, rr, content, start, end, ref_factory):
     found = {}
     for variant in variants:
         phrase = ' ' + ' '.join(variant) + ' '
-        hits = []
-        for title, corpus in _tanakh_quote_books():
-            at = corpus.find(phrase)
-            if at >= 0:
-                hits.append(title)
-                if corpus.find(phrase, at + 1) >= 0:
-                    hits.append(title)
+        hits = _tanakh_quote_occurrences(phrase)
         if len(hits) != 1:
             continue
         for ref in refs:
