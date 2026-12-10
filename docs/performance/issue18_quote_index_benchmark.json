@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "scope": "quote lookup only; no inference or full resolver replay",
+  "python": "3.12.13 (main, Apr 14 2026, 14:33:40) [Clang 22.1.3 ]",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "seed": 18,
+  "inputs": {
+    "books_sha256": "076cd597587b22574467cdf269ecd9930439eec55e8991cbe52e216bfc982c16",
+    "provenance": {
+      "kind": "read-only local SeforimLibrary seforim.db; 39 base Tanakh books, verse rows in line order, opening verse markers removed, production hebrew_quote_words normalization"
+    },
+    "baseline_engine_sha256": "4dee66eddc1acbf0c6580b3799045e4270246f15579e789eed0a201ff53d9c96",
+    "candidate_engine_sha256": "77027847448676e9d4af6049c190afa757c53be27e03bc8abfaebde7ab37ecb5",
+    "fixtures": {
+      "issue18_complete_books_v41.json.gz": "4bff763a9bca9a575b8c7258c9921573a4a9ae4da7090d66e70245cecd0cd7de",
+      "citation_cases_v41.json.gz": "8d8bb60d79ca654828a13a8dd4464e6d4094806bf3de82d2933d1864fc905054",
+      "citation_cases_v41_review2.json.gz": "76629537b94fa06d0287bea7ca74a1ff00f19f5a6120baf873264b05aec22e47"
+    }
+  },
+  "book_count": 39,
+  "corpus_words": 310803,
+  "workloads": {
+    "sampled_tanakh": {
+      "queries": 3000,
+      "distinct_queries": 2943,
+      "query_sha256": "0b2ca586570227c20417081ab8ab6da8c98c11ccaf2fa43938f888d9c0c9d676",
+      "equal": true,
+      "result_sha256": "4057283bd40166e7961fff1314e87c428163c1b2aeefa3b06b06d0276f3262ac",
+      "substring_find_calls": {
+        "baseline": 117909,
+        "candidate": 15429
+      },
+      "samples": {
+        "baseline": [
+          {
+            "cold": {
+              "wall_seconds": 3.5074624579865485,
+              "cpu_seconds": 2.3885300000000003
+            },
+            "warm_index": {
+              "wall_seconds": 3.015802582958713,
+              "cpu_seconds": 2.508367
+            }
+          },
+          {
+            "cold": {
+              "wall_seconds": 2.824180250056088,
+              "cpu_seconds": 2.4597500000000005
+            },
+            "warm_index": {
+              "wall_seconds": 2.5744749170262367,
+              "cpu_seconds": 2.373792
+            }
+          },
+          {
+            "cold": {
+              "wall_seconds": 2.584108875016682,
+              "cpu_seconds": 2.375456
+            },
+            "warm_index": {
+              "wall_seconds": 3.0280495409388095,
+              "cpu_seconds": 2.3981559999999984
+            }
+          }
+        ],
+        "candidate": [
+          {
+            "cold": {
+              "wall_seconds": 0.6214734580134973,
+              "cpu_seconds": 0.46684700000000046
+            },
+            "warm_index": {
+              "wall_seconds": 0.5223590419627726,
+              "cpu_seconds": 0.39749000000000034
+            }
+          },
+          {
+            "cold": {
+              "wall_seconds": 0.5812153749866411,
+              "cpu_seconds": 0.4567990000000002
+            },
+            "warm_index": {
+              "wall_seconds": 0.5782253340585157,
+              "cpu_seconds": 0.40977899999999945
+            }
+          },
+          {
+            "cold": {
+              "wall_seconds": 0.6485879579558969,
+              "cpu_seconds": 0.4448459999999983
+            },
+            "warm_index": {
+              "wall_seconds": 0.45252691698260605,
+              "cpu_seconds": 0.3685989999999997
+            }
+          }
+        ]
+      },
+      "median_cold_wall_seconds": {
+        "baseline": 2.824180250056088,
+        "candidate": 0.6214734580134973
+      }
+    },
+    "source_windows": {
+      "queries": 3000,
+      "distinct_queries": 3000,
+      "query_sha256": "02eada9ac86241bfed88393b9fcc64716393b0aeb31eb34aefd578022f528605",
+      "equal": true,
+      "result_sha256": "eac7ae1ebc4cea6fa08e991a8ae2e9b701efdd53d7753cae8c05400cc641fee6",
+      "substring_find_calls": {
+        "baseline": 117001,
+        "candidate": 1659
+      },
+      "samples": {
+        "baseline": [
+          {
+            "cold": {
+              "wall_seconds": 2.7752701659919694,
+              "cpu_seconds": 2.4016279999999988
+            },
+            "warm_index": {
+              "wall_seconds": 2.7099220829550177,
+              "cpu_seconds": 2.3875080000000004
+            }
+          },
+          {
+            "cold": {
+              "wall_seconds": 2.5249892089050263,
+              "cpu_seconds": 2.379237
+            },
+            "warm_index": {
+              "wall_seconds": 3.0370630000252277,
+              "cpu_seconds": 2.4647150000000018
+            }
+          },
+          {
+            "cold": {
+              "wall_seconds": 2.8582068330142647,
+              "cpu_seconds": 2.391219999999997
+            },
+            "warm_index": {
+              "wall_seconds": 2.3746609579538926,
+              "cpu_seconds": 2.247201000000004
+            }
+          }
+        ],
+        "candidate": [
+          {
+            "cold": {
+              "wall_seconds": 0.1067335419356823,
+              "cpu_seconds": 0.09883599999999859
+            },
+            "warm_index": {
+              "wall_seconds": 0.024756958009675145,
+              "cpu_seconds": 0.023731999999998976
+            }
+          },
+          {
+            "cold": {
+              "wall_seconds": 0.07657962501980364,
+              "cpu_seconds": 0.07569099999999906
+            },
+            "warm_index": {
+              "wall_seconds": 0.022329999948851764,
+              "cpu_seconds": 0.02194499999999877
+            }
+          },
+          {
+            "cold": {
+              "wall_seconds": 0.08520295901689678,
+              "cpu_seconds": 0.08223199999999764
+            },
+            "warm_index": {
+              "wall_seconds": 0.024391209008172154,
+              "cpu_seconds": 0.020839000000002272
+            }
+          }
+        ]
+      },
+      "median_cold_wall_seconds": {
+        "baseline": 2.7752701659919694,
+        "candidate": 0.08520295901689678
+      }
+    },
+    "cache_hits": {
+      "queries": 3000,
+      "distinct_queries": 16,
+      "query_sha256": "1d14931265bb3c9aed67f134df3b1b4ded080918980c85a63770f2786b82959a",
+      "equal": true,
+      "result_sha256": "0665a5f81540093022ea3c6eb52058390452f62fccd263779336df3e14d42ad6",
+      "substring_find_calls": {
+        "baseline": 643,
+        "candidate": 643
+      },
+      "samples": {
+        "baseline": [
+          {
+            "cold": {
+              "wall_seconds": 0.011590917012654245,
+              "cpu_seconds": 0.011486999999995362
+            },
+            "warm_index": {
+              "wall_seconds": 0.013291082927025855,
+              "cpu_seconds": 0.013140999999997405
+            }
+          },
+          {
+            "cold": {
+              "wall_seconds": 0.0177302910014987,
+              "cpu_seconds": 0.014110000000002287
+            },
+            "warm_index": {
+              "wall_seconds": 0.02634666603989899,
+              "cpu_seconds": 0.013898000000004629
+            }
+          },
+          {
+            "cold": {
+              "wall_seconds": 0.014559041941538453,
+              "cpu_seconds": 0.01381200000000149
+            },
+            "warm_index": {
+              "wall_seconds": 0.017940999940037727,
+              "cpu_seconds": 0.015949999999996578
+            }
+          }
+        ],
+        "candidate": [
+          {
+            "cold": {
+              "wall_seconds": 0.011636749957688153,
+              "cpu_seconds": 0.011552000000001783
+            },
+            "warm_index": {
+              "wall_seconds": 0.011270416085608304,
+              "cpu_seconds": 0.011271000000000697
+            }
+          },
+          {
+            "cold": {
+              "wall_seconds": 0.015466499957256019,
+              "cpu_seconds": 0.01515799999999956
+            },
+            "warm_index": {
+              "wall_seconds": 0.013223374960944057,
+              "cpu_seconds": 0.012986999999995419
+            }
+          },
+          {
+            "cold": {
+              "wall_seconds": 0.014708500006236136,
+              "cpu_seconds": 0.01429300000000211
+            },
+            "warm_index": {
+              "wall_seconds": 0.012275833985768259,
+              "cpu_seconds": 0.012070000000001357
+            }
+          }
+        ]
+      },
+      "median_cold_wall_seconds": {
+        "baseline": 0.014559041941538453,
+        "candidate": 0.014708500006236136
+      }
+    }
+  },
+  "index_memory": {
+    "traced_retained_bytes": 4709604,
+    "traced_peak_bytes": 5822901,
+    "vocabulary_entries": 39973,
+    "scope": "index activation allocations after admission warmup, including one cache entry; excludes already-loaded books, engine and queries; not process RSS/PSS"
+  }
+}
