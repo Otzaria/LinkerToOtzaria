@@ -31,6 +31,11 @@ class AbbreviatedIbidTest(QuoteFixtures, unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(self.recover(text, number, (target, 'Proverbs 19:13')), target)
 
+    def test_short_quote_uses_the_shared_exact_occurrence_lookup(self):
+        with mock.patch.object(lb, '_tanakh_quote_occurrences', wraps=lb._tanakh_quote_occurrences) as lookup:
+            self.assertEqual(self.recover("ועתה שני בניך וגו' (שם שם ה)"), 'Genesis 48:5')
+            lookup.assert_called_once_with(' ועתה שני בניך ')
+
     def test_no_invented_chapter_or_changed_verse(self):
         text = "ועתה שני בניך וגו' (שם שם ה)"
         for refs in ((), ('Genesis 1:5',), ('Proverbs 19:13',)):

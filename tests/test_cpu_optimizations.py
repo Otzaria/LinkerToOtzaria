@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import re
+import random
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -14,6 +15,65 @@ from linker_artifact import LinkRecord, read_artifact, write_artifact
 
 
 class MappingMetadataCacheTest(unittest.TestCase):
+    @staticmethod
+    def scan(books, quote):
+        found = []
+        for title, corpus in books:
+            at = corpus.find(quote)
+            if at >= 0:
+                found.append(title)
+                if corpus.find(quote, at + 1) >= 0:
+                    found.append(title)
+        return tuple(found)
+
+    def test_quote_index_matches_full_scan_for_random_queries_and_boundaries(self):
+        rng = random.Random(18)
+        vocabulary = ('א', 'אב', 'ב', 'גד', '😀', 'ד\tה', 'ו\nז')
+        books = tuple((f'Book {i}', ' ' + ' '.join(rng.choices(vocabulary, k=35)) + ' ')
+                      for i in range(70))  # masks must not truncate after 32/64 books
+        queries = ['', ' ', '  ', ' א', 'א ', ' א  אב ', ' ד\tה ', ' ו\nז ', ' 😀 ']
+        for _ in range(1000):
+            words = rng.choices(vocabulary + ('missing',), k=rng.randint(1, 8))
+            queries.append(' ' + ' '.join(words) + ' ')
+        with mock.patch.object(lb, '_tanakh_quote_books', return_value=books):
+            for quote in queries:
+                self.assertEqual(lb._tanakh_quote_occurrences(quote), self.scan(books, quote), quote)
+
+    def test_quote_index_only_filters_candidates_and_preserves_corpus_order(self):
+        scanned = []
+
+        class Counted(str):
+            def find(self, *args):
+                scanned.append(str(self))
+                return super().find(*args)
+
+        books = tuple((title, Counted(text)) for title, text in (
+            ('Unrelated', ' ה ו ז ח '),
+            ('Wrong order', ' ד ג ב א '),
+            ('Repeated', ' א ב א ב א ב '),
+            ('Single', ' א ב ')))
+        with mock.patch.object(lb, '_tanakh_quote_books', return_value=books):
+            for i in range(lb._QUOTE_INDEX_MIN_QUERIES):
+                lb._tanakh_quote_occurrences(f' warm{i} ')
+            scanned.clear()
+            self.assertEqual(lb._tanakh_quote_occurrences(' א ב '), ('Repeated', 'Repeated', 'Single'))
+            self.assertNotIn(books[0][1], scanned)
+            self.assertIn(books[1][1], scanned)  # presence alone cannot prove a phrase
+            index = lb._QUOTE_WORD_BOOKS
+            for i in range(5000):
+                self.assertEqual(lb._tanakh_quote_occurrences(f' absent{i} '), ())
+            self.assertIs(lb._QUOTE_WORD_BOOKS, index)
+            self.assertEqual(set(index), {'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח'})
+
+    def test_quote_index_is_invalidated_even_for_reordered_corpus(self):
+        books = (('One', ' א ב '), ('Two', ' ג ד '))
+        for corpus in (books, tuple(reversed(books)), (('Replacement', ' א ב '),), ()):
+            with mock.patch.object(lb, '_tanakh_quote_books', return_value=corpus):
+                for i in range(lb._QUOTE_INDEX_MIN_QUERIES):
+                    lb._tanakh_quote_occurrences(f' warm{i} ')
+                self.assertEqual(lb._tanakh_quote_occurrences(' א ב '), self.scan(corpus, ' א ב '))
+                self.assertEqual(lb._tanakh_quote_occurrences(' ג ד '), self.scan(corpus, ' ג ד '))
+
     def test_regex_cache_is_equivalent_for_alias_quotes_markup_and_punctuation(self):
         aliases = ('גיטין', 'ב"ק', 'ב״ק', 'ברכות', 'אב.+', '<b>שַׁבָּת</b>')
         scopes = ['פרק שני דגיטין', 'במסכת ב"ק', 'ובברכות (ב א)', 'ברכותינו',
@@ -70,6 +130,7 @@ class MappingMetadataCacheTest(unittest.TestCase):
             for _ in range(100):
                 self.assertEqual(lb._tanakh_quote_occurrences(' א ב ג ד '), first)
             self.assertEqual(len(scans), count)
+            self.assertIsNone(lb._QUOTE_WORD_BOOKS)
 
 
 class HistoricalScheduleTest(unittest.TestCase):
