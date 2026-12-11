@@ -41,7 +41,7 @@ BOOKS = (('Niddah', ('נדה', 'נידה'), ()), ('Ketubot', ('כתובות',), 
 
 class Ref:
     def __init__(self, text):
-        match = re.fullmatch(r'(.+?) (\d+[ab]|\d+:\d+)(?::(\d+))?(?::(\d+))?', text)
+        match = re.fullmatch(r'(.+?) (\d+:\d+|\d+[ab]?)(?::(\d+))?(?::(\d+))?', text)
         if match is None:
             raise ValueError(text)
         title, container, first, second = match.groups()
@@ -53,6 +53,10 @@ class Ref:
         if ':' in container:
             self.sections = [int(n) for n in container.split(':')]
             self.segment = int(first) if first else None
+        elif container.isdigit():  # a whole daf
+            self.sections, self.segment = [2 * int(container) - 1], None
+            self.toSections, self.value = [2 * int(container)], text
+            return
         else:
             self.sections = [2 * int(container[:-1]) - (container[-1] == 'a')]
             self.segment = int(first) if first else None
@@ -65,6 +69,9 @@ class Ref:
         return self.value
 
     def segments(self):
+        title, place = self.container.rsplit(' ', 1)
+        if place.isdigit():
+            return SEGMENTS.get(f'{title} {place}a', []) + SEGMENTS.get(f'{title} {place}b', [])
         return SEGMENTS.get(self.container, [])
 
     def all_segment_refs(self):
@@ -230,6 +237,44 @@ class CommentaryDhTest(unittest.TestCase):
             rows = self.records(text, anchor, [('NAMED', 'נדה'), ('NUMBERED', 'דף י"ח ע"א'),
                                                ('DH', 'ד"ה שליא')])
         self.assertEqual(rows, [('Niddah 18a', address + ') ')])
+
+    def utf16_rows(self, text, anchor, parts, emitted_ref, address):
+        rr = citation(text, anchor, parts, [], failed=True)
+        linker = NS(bulk_link=lambda *_a, **_k: [NS(resolved_refs=[rr])],
+                    _ref_resolver=NS(get_ref_part_title_trie=lambda: NS(
+                        get_continuations=lambda *_a, **_k: (None, None))))
+        at = text.index(address)
+        with mock.patch.object(lb, 'parenthesized_address', return_value=(
+                Ref(emitted_ref), (at, at + len(address)), (), False)):
+            rows = lb.process_batch(linker, lb.BookKey('DictaToOtzaria', 'ספר'), [(0, text, 'ספר 1')],
+                                    self.fail, context_ref_factory=Ref)[0]
+        units = text.encode('utf-16-le')
+        return [(r.target_ref, units[2 * r.start:2 * r.end].decode('utf-16-le')) for r in rows]
+
+    def test_a_dh_part_after_an_astral_character_keeps_utf16_offsets(self):
+        anchor = 'בפ"ב דנדה (דף י"ח ע"א) בתוס\' ד"ה שליא'
+        parts = [('NAMED', 'בפ"ב'), ('NAMED', 'דנדה'), ('NUMBERED', 'דף י"ח ע"א'), ('DH', 'ד"ה שליא')]
+        address = 'בפ"ב דנדה (דף י"ח ע"א'
+        for prefix in ('', '𝔸𝔸𝔸 '):
+            text = prefix + 'ועיין בפ"ב דנדה (דף י"ח ע"א) בתוס\' ד"ה שליא בבית ודו"ק'
+            self.assertEqual(self.utf16_rows(text, anchor, parts, 'Niddah 18a', address),
+                             [('Niddah 18a', address),
+                              ('Tosafot on Niddah 18a:2:1', 'בתוס\' ד"ה שליא בבית')], prefix)
+
+    def test_an_emitted_link_to_the_same_tosafot_amud_is_narrowed_not_duplicated(self):
+        anchor = 'בפ"ב דנדה (דף י"ח ע"א) בתוס\' ד"ה שליא'
+        parts = [('NAMED', 'בפ"ב'), ('NAMED', 'דנדה'), ('NUMBERED', 'דף י"ח ע"א'), ('DH', 'ד"ה שליא')]
+        address = 'בפ"ב דנדה (דף י"ח ע"א'
+        for prefix in ('', '𝔸𝔸𝔸 '):
+            text = prefix + 'ועיין בפ"ב דנדה (דף י"ח ע"א) בתוס\' ד"ה שליא בבית ודו"ק'
+            for emitted in ('Tosafot on Niddah 18a', 'Tosafot on Niddah 18'):
+                self.assertEqual(self.utf16_rows(text, anchor, parts, emitted, address),
+                                 [('Tosafot on Niddah 18a:2:1', address + ') בתוס\' ד"ה שליא בבית')],
+                                 (prefix, emitted))
+            # Another amud of that Tosafot does not hold the segment: keep both, unchanged.
+            self.assertEqual(self.utf16_rows(text, anchor, parts, 'Tosafot on Niddah 18b', address),
+                             [('Tosafot on Niddah 18b', address),
+                              ('Tosafot on Niddah 18a:2:1', 'בתוס\' ד"ה שליא בבית')], prefix)
 
     def test_a_resolved_citation_is_never_changed(self):
         text = 'ועיין תוס\' נדה דף י"ח ע"א ד"ה שליא'

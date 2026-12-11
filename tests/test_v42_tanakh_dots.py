@@ -77,6 +77,7 @@ CHAPTER_VERSE = ['Chapter', 'Verse']
 TITLES = {'במדבר': ('Numbers', ['Tanakh', 'Torah'], ['Perek', 'Pasuk'], CHAPTER_VERSE),
           'בראשית': ('Genesis', ['Tanakh', 'Torah'], ['Perek', 'Pasuk'], CHAPTER_VERSE),
           'שמות': ('Exodus', ['Tanakh', 'Torah'], ['Perek', 'Pasuk'], CHAPTER_VERSE),
+          'דברים': ('Deuteronomy', ['Tanakh', 'Torah'], ['Perek', 'Pasuk'], CHAPTER_VERSE),
           'ויקרא': ('Leviticus', ['Tanakh', 'Torah'], ['Perek', 'Pasuk'], CHAPTER_VERSE),
           'ישעיה': ('Isaiah', ['Tanakh', 'Prophets'], ['Perek', 'Pasuk'], CHAPTER_VERSE),
           'מלכים א': ('I Kings', ['Tanakh', 'Prophets'], ['Perek', 'Pasuk'], CHAPTER_VERSE),
@@ -87,7 +88,7 @@ COMMENTARIES = {'הרמב"ן': ('Ramban on {}', ['Perek', 'Pasuk', 'Integer']),
                 'רש"י': ('Rashi on {}', ['Perek', 'Pasuk', 'Integer']),
                 'בהעמק דבר': ('Haamek Davar on {}', ['Perek', 'Integer', 'Integer'])}
 NUMERALS = {'א': 1, 'ב': 2, 'ג': 3, 'ה': 5, 'ו': 6, 'ח': 8, 'י': 10, 'כ': 20, 'יא': 11, 'יג': 13,
-            'יט': 19, 'כא': 21, 'מ': 40, 'מג': 43}
+            'יט': 19, 'כא': 21, 'מ': 40, 'מג': 43, 'י"ט': 19, 'טו': 15, 'פ"א': 1}
 # Commentary lines with no text in the stand-in library.
 EMPTY = {'Rashi on Numbers 5:20'}
 
@@ -137,17 +138,25 @@ class Resolver:
         return NS(raw_entity=raw_ref, resolution_failed=False, is_ambiguous=True,
                   resolved_raw_refs=[found, NS(ref=self.also, context_type=None)])
 
-    def bulk_resolve(self, raw_refs, book_context_ref=None, *_args, **_kwargs):
+    def bulk_resolve(self, raw_refs, book_context_ref=None, thoroughness=None, reset_ibids=True):
+        self.bulk_calls = getattr(self, 'bulk_calls', []) + [(len(raw_refs), reset_ibids)]
+        if reset_ibids:
+            self.history = []
         out = []
         for raw_ref in raw_refs:
-            resolved = self.resolve_raw_ref(None, raw_ref)
-            if resolved is None:
-                self.history = []
-                out.append(NS(raw_entity=raw_ref, resolution_failed=True, ref=None, is_ambiguous=False))
-            else:
-                self.history.append(resolved.ref.normal())
-                out.append(resolved)
+            resolved = self.resolve_raw_ref(book_context_ref, raw_ref)
+            self._update_ibid_history(raw_ref, resolved)
+            out.append(resolved if resolved is not None else
+                       NS(raw_entity=raw_ref, resolution_failed=True, ref=None, is_ambiguous=False))
         return out
+
+    def _update_ibid_history(self, raw_ref, resolved):
+        """Sefaria's: a failure resets the history, every reading joins it."""
+        if resolved is None:
+            self.history = []
+        else:
+            readings = resolved.resolved_raw_refs if resolved.is_ambiguous else [resolved]
+            self.history += [reading.ref.normal() for reading in readings]
 
 
 def ref_part_module():
@@ -449,6 +458,170 @@ class TorahQualifierTest(unittest.TestCase):
             self.bulk('רש"י בפירושו על התורה כתב (ויקרא יא, מג)',
                       ('רש"י בפירושו על התורה', [('NAMED', 'רש"י'), ('NAMED', 'התורה')]), address),
             [('רש"י בפירושו על התורה', None), ('ויקרא יא, מג', 'Leviticus 11:43')])
+
+
+class ContextResolver(Resolver):
+    """A commentary reading that depends on the book context or the ibid history.
+
+    Under ``book_context_ref`` the commentator's reading counts as taken from
+    that context; once the history holds a reference, it is ambiguous with the
+    verse. Sefaria's resolver can do both, which a context-free trial misses.
+    """
+
+    def __init__(self, by_context=False, by_history=False):
+        super().__init__()
+        self.by_context, self.by_history = by_context, by_history
+
+    def resolve_raw_ref(self, book_context_ref, raw_ref):
+        found = super().resolve_raw_ref(book_context_ref, raw_ref)
+        if found is None or ' on ' not in found.ref.normal():
+            return found
+        if self.by_context and book_context_ref is not None:
+            return NS(**dict(vars(found), context_type=NS(name='CURRENT_BOOK')))
+        if self.by_history and self.history:
+            verse = ref('Leviticus', ['Tanakh', 'Torah'], ['Perek', 'Pasuk'], found.ref.sections)
+            return NS(raw_entity=raw_ref, resolution_failed=False, is_ambiguous=True,
+                      resolved_raw_refs=[found, NS(ref=verse, context_type=None)])
+        return found
+
+
+class SplitCommentaryContextTest(unittest.TestCase):
+    """The joined "רש"י בפירושו על התורה" + "(ויקרא יא, מג)" is decided by the real resolution."""
+
+    SPLIT = ('רש"י בפירושו על התורה', [('NAMED', 'רש"י'), ('NAMED', 'התורה')])
+    ADDRESS = ('ויקרא יא, מג', [('NAMED', 'ויקרא'), ('NUMBERED', 'יא'), ('NUMBERED', 'מג')])
+
+    def setUp(self):
+        patcher = ref_part_module()
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        patcher = mock.patch.object(lb, 'target_has_text', lambda r: r.normal() not in EMPTY)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def bulk(self, resolver, content, *citations, **kwargs):
+        linker = NS(_ref_resolver=resolver)
+        with lb.dotted_tanakh_addresses(linker):
+            out = resolver.bulk_resolve(raws(content, *citations), **kwargs)
+        return [(r.raw_entity.text, None if r.resolution_failed else
+                 r.ref.normal() if not r.is_ambiguous else 'AMB') for r in out]
+
+    def test_book_context_rejecting_the_commentary_keeps_main_verse(self):
+        content = 'וכתב רש"י בפירושו על התורה (ויקרא יא, מג) כתב'
+        self.assertEqual(self.bulk(ContextResolver(by_context=True), content, self.SPLIT, self.ADDRESS),
+                         [('רש"י בפירושו על התורה [ויקרא יא, מג'.replace('[', '('), 'Rashi on Leviticus 11:43')])
+        self.assertEqual(
+            self.bulk(ContextResolver(by_context=True), content, self.SPLIT, self.ADDRESS, book_context_ref='ctx'),
+            [('רש"י בפירושו על התורה', None), ('ויקרא יא, מג', 'Leviticus 11:43')])
+
+    def test_the_pair_sees_the_history_left_at_its_position(self):
+        content = '(במדבר ה, יג) ועוד ריב"א (ויקרא יא, מג) וכתב רש"י בפירושו על התורה (ויקרא יא, מג) כתב'
+        verse = ('במדבר ה, יג', [('NAMED', 'במדבר'), ('NUMBERED', 'ה'), ('NUMBERED', 'יג')])
+        failed = ('ריב"א (ויקרא יא, מג', [('NAMED', 'ריב"א'), ('NAMED', 'ויקרא'), ('NUMBERED', 'יא'),
+                                          ('NUMBERED', 'מג')])
+        # A resolved citation before it leaves history: the reading is ambiguous, keep main.
+        self.assertEqual(self.bulk(ContextResolver(by_history=True), content, verse, self.SPLIT, self.ADDRESS),
+                         [('במדבר ה, יג', 'Numbers 5:13'), ('רש"י בפירושו על התורה', None),
+                          ('ויקרא יא, מג', 'Leviticus 11:43')])
+        # A failed citation before it resets the history: the commentary is exact.
+        resolver = ContextResolver(by_history=True)
+        self.assertEqual(self.bulk(resolver, content, verse, failed, self.SPLIT, self.ADDRESS),
+                         [('במדבר ה, יג', 'Numbers 5:13'), ('ריב"א (ויקרא יא, מג', None),
+                          ('רש"י בפירושו על התורה (ויקרא יא, מג', 'Rashi on Leviticus 11:43')])
+        # Only the first of the split calls may reset the history.
+        self.assertEqual(resolver.bulk_calls, [(2, True), (1, False), (0, False)])
+        resolver = ContextResolver(by_history=True)
+        self.bulk(resolver, content, verse, failed, self.SPLIT, self.ADDRESS, reset_ibids=False)
+        self.assertEqual([reset for _, reset in resolver.bulk_calls], [False, False, False])
+
+
+class SwapResolver(Resolver):
+    """Sefaria reads "פט"ו" as "פרק ט"ו" and so trades the verse for the chapter."""
+
+    def resolve_raw_ref(self, book_context_ref, raw_ref):
+        numbers = [p.text for p in raw_ref.raw_ref_parts if p.type.name == 'NUMBERED']
+        if numbers == ['י"ט', 'פט"ו']:
+            named = [p.text for p in raw_ref.raw_ref_parts if p.type.name == 'NAMED']
+            if len(named) == 2 and commentator(named[0]) and named[1] == 'דברים':
+                return NS(raw_entity=raw_ref, resolution_failed=False, is_ambiguous=False, context_type=None,
+                          ref=ref('Rashi on Deuteronomy', ['Tanakh', 'Rishonim on Tanakh'],
+                                  ['Perek', 'Pasuk', 'Integer'], [15, 19], bases=('Deuteronomy',)))
+        return super().resolve_raw_ref(book_context_ref, raw_ref)
+
+
+class QualifierOrderAndHistoryTest(unittest.TestCase):
+    """QA of v42 tanakh-dots: printed order (T_106) and the "שם" history (T_93, T_1)."""
+
+    def setUp(self):
+        patcher = ref_part_module()
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        patcher = mock.patch.object(lb, 'target_has_text', lambda r: r.normal() not in EMPTY)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def resolve(self, resolver, content, anchor, parts):
+        linker = NS(_ref_resolver=resolver)
+        with lb.dotted_tanakh_addresses(linker):
+            resolved = resolver.resolve_raw_ref(None, raw(content, anchor, parts))
+        return None if resolved is None else resolved.ref.normal()
+
+    def test_a_verse_token_is_never_traded_for_the_chapter(self):
+        # "פט"ו" is "פסוק ט"ו": Deuteronomy 19:15, which Sefaria reads as 15:19.
+        self.assertIsNone(self.resolve(SwapResolver(), 'רש"י עה"ת (דברים י"ט פט"ו)', 'רש"י עה"ת (דברים י"ט פט"ו',
+                                       [('NAMED', 'רש"י'), ('NAMED', 'עה"ת'), ('NAMED', 'דברים'),
+                                        ('NUMBERED', 'י"ט'), ('NUMBERED', 'פט"ו')]))
+        # "פ"א" before the verse is "פרק א": the chapter keeps its place.
+        self.assertEqual(self.resolve(Resolver(), 'רש"י עה"ת במדבר פ"א ג', 'רש"י עה"ת במדבר פ"א ג',
+                                      [('NAMED', 'רש"י'), ('NAMED', 'עה"ת'), ('NAMED', 'במדבר'),
+                                       ('NUMBERED', 'פ"א'), ('NUMBERED', 'ג')]), 'Rashi on Numbers 1:3')
+
+    def test_printed_section_values(self):
+        self.assertEqual(lb._printed_section_values('פ"א', True), {81, 1})
+        self.assertEqual(lb._printed_section_values('פ"א', False), {81})
+        self.assertEqual(lb._printed_section_values('פט"ו', False), set())
+        self.assertEqual(lb._printed_section_values('י"ט.', False), {19})
+        # Named sections, as in "(שמות פרק כא פסוק ט)" and "דברים י"ב פסוק ח'".
+        self.assertEqual(lb._printed_section_values('פרק כא', True), {21})
+        self.assertEqual(lb._printed_section_values("פ' כא", True), {21})
+        self.assertEqual(lb._printed_section_values('פסוק ט', False), {9})
+        self.assertEqual(lb._printed_section_values("פסוק ח'", False), {8})
+        self.assertEqual(lb._printed_section_values('פסוק ט', True), set())
+        self.assertEqual(lb._printed_section_values('פרק ט', False), set())
+
+    def bulk(self, resolver, content, *citations):
+        linker = NS(_ref_resolver=resolver)
+        with lb.dotted_tanakh_addresses(linker):
+            out = resolver.bulk_resolve(raws(content, *citations))
+        return [None if r.resolution_failed else r.ref.normal() for r in out]
+
+    def test_a_completed_commentary_leaves_main_history(self):
+        verse = ('בראשית א, א', [('NAMED', 'בראשית'), ('NUMBERED', 'א'), ('NUMBERED', 'א')])
+        rashi = ('רש"י עה"ת (במדבר ה, יג', [('NAMED', 'רש"י'), ('NAMED', 'עה"ת'), ('NAMED', 'במדבר'),
+                                          ('NUMBERED', 'ה'), ('NUMBERED', 'יג')])
+        resolver = Resolver()
+        content = '(בראשית א, א) ורש"י עה"ת (במדבר ה, יג)'
+        self.assertEqual(self.bulk(resolver, content, verse, rashi), ['Genesis 1:1', 'Rashi on Numbers 5:13'])
+        # As main's failed citation: no older reference point survives, and the
+        # commentary is not one either.
+        self.assertEqual(resolver.history, [])
+        # A period-marked citation is not a completed commentary: it is history.
+        resolver = Resolver()
+        dotted = ('במדבר ה. יג.', [('NAMED', 'במדבר'), ('NUMBERED', 'ה'), ('NUMBERED', 'יג.')])
+        self.assertEqual(self.bulk(resolver, '(בראשית א, א) (במדבר ה. יג.)', verse, dotted),
+                         ['Genesis 1:1', 'Numbers 5:13'])
+        self.assertEqual(resolver.history, ['Genesis 1:1', 'Numbers 5:13'])
+
+    def test_a_joined_pair_leaves_the_address_as_history(self):
+        """T_1: main's split address was the "שם" reference point: so it stays."""
+        resolver = Resolver()
+        content = '(בראשית א, א) רש"י בפירושו על התורה (ויקרא יא, מג)'
+        verse = ('בראשית א, א', [('NAMED', 'בראשית'), ('NUMBERED', 'א'), ('NUMBERED', 'א')])
+        split = ('רש"י בפירושו על התורה', [('NAMED', 'רש"י'), ('NAMED', 'התורה')])
+        address = ('ויקרא יא, מג', [('NAMED', 'ויקרא'), ('NUMBERED', 'יא'), ('NUMBERED', 'מג')])
+        self.assertEqual(self.bulk(resolver, content, verse, split, address),
+                         ['Genesis 1:1', 'Rashi on Leviticus 11:43'])
+        self.assertEqual(resolver.history, ['Leviticus 11:43'])
 
 
 if __name__ == '__main__':

@@ -56,6 +56,11 @@ def after(content, citation):
 
 
 class QuoteTokensTest(unittest.TestCase):
+    def setUp(self):
+        verse = mock.patch.object(lb, "_tanakh_quote_occurrences", side_effect=lambda quote: ())
+        verse.start()
+        self.addCleanup(verse.stop)
+
     def test_abbreviations_and_connectors_are_gaps_not_evidence(self):
         tokens = lb.quote_evidence_tokens("ז\"ל כל ימי האשה וכו' גבי פת")
         self.assertIsNone(tokens[0])
@@ -222,6 +227,9 @@ class QuoteInheritsWorkTest(unittest.TestCase):
 
 class LemmaNarrowingTest(unittest.TestCase):
     def setUp(self):
+        verse = mock.patch.object(lb, "_tanakh_quote_occurrences", side_effect=lambda quote: ())
+        verse.start()
+        self.addCleanup(verse.stop)
         patcher = mock.patch.object(lb, "_qe_target", side_effect=lambda ref: target(BERAKHOT_38A))
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -250,18 +258,83 @@ class LemmaNarrowingTest(unittest.TestCase):
 class SegmentNarrowingTest(unittest.TestCase):
     def test_a_unique_quotation_narrows_and_a_repeated_one_does_not(self):
         factory = lambda normal: types.SimpleNamespace(normal=lambda: normal, all_segment_refs=lambda: [1])
-        amud = _fake_ref("Sukkah 14b", "Sukkah", [28], contains={"Sukkah 14b:11"})
-        match = lb.quote_match(after(QuoteMatchTest.QUOTE, "ע\"ב"), target(SUKKAH_14B))
+        amud = _fake_ref("Sukkah 14b", "Sukkah", [28], contains={"Sukkah 14b:11", "Sukkah 14b:11-14b:12"})
+        content = "בדף י\"ד ע\"ב איתמר הפכן על צידיהן רב הונא אמר פסולה ורב חסדא אמרי כשרה"
+        match = lb.quote_match(after(content, "ע\"ב"), target(SUKKAH_14B[:2]))
         self.assertEqual(lb.quote_narrowed_ref(match, amud, factory).normal(), "Sukkah 14b:11")
-        # Without the writer's gloss "רב הונא אמר" also continues the run in 14b:12
-        # ("... מהו? אמר להו: פסולה"): the margin is too small to narrow.
-        content = "בדף י\"ד ע\"ב איתמר הפכן על צידיהן רב הונא אמר פסולה"
-        match = lb.quote_match(after(content, "ע\"ב"), target(SUKKAH_14B))
+        # The same words quoted in 14b:12 too ("הפכן על צידיהן ... פסולה"), wherever
+        # in the quotation they start: no single segment holds it.
+        match = lb.quote_match(after(QuoteMatchTest.QUOTE, "ע\"ב"), target(SUKKAH_14B))
         self.assertIsNone(lb.quote_narrowed_ref(match, amud, factory))
-        # "הפכן על צידיהן ... פסולה" alone is in both 14b:11 and 14b:12: no single segment.
         content = "בדף י\"ד ע\"ב הפכן על צידיהן פסולה"
         match = lb.quote_match(after(content, "ע\"ב"), target(SUKKAH_14B))
         self.assertIsNone(lb.quote_narrowed_ref(match, amud, factory))
+
+    def test_a_quoted_number_meets_its_spelled_out_form_and_its_neighbour_abstains(self):
+        # Chagigah 12b: R. Yose's "על העמודים" (12b:2) and the Sages' "על שנים עשר
+        # עמודים" (12b:3). The writer's "הארץ עומדת על י"ב עמודים" is not proven in 12b:2.
+        chagigah = target([("Chagigah 12b:2", "רבי יוסי אומר הארץ על מה עומדת על העמודים שנאמר המרגיז ארץ"),
+                           ("Chagigah 12b:3", "וחכמים אומרים על שנים עשר עמודים עומדת שנאמר יצב גבולות")])
+        self.assertTrue(lb._qe_target_forms("שני") & {"#2"})
+        self.assertFalse(lb._qe_forms("אחת") & {"#1"})  # the quotation keeps its spelling
+        self.assertEqual(lb._qe_merge_numerals("על שנים עשר עמודים".split()), ["על", "#12", "עמודים"])
+        content = "וחכמים אומרים על י\"ב עמודים (חגיגה יב:). ביאור זה כי הארץ עומדת על י\"ב עמודים"
+        match = lb.quote_match(after(content, "יב:"), chagigah)
+        factory = lambda normal: types.SimpleNamespace(normal=lambda: normal, all_segment_refs=lambda: [1])
+        amud = _fake_ref("Chagigah 12b", "Chagigah", [24], contains={"Chagigah 12b:2", "Chagigah 12b:3"})
+        self.assertIsNone(lb.quote_narrowed_ref(match, amud, factory))
+        content = "(חגיגה יב:) וחכמים אומרים על י\"ב עמודים עומדת"
+        match = lb.quote_match(after(content, "יב:"), chagigah)
+        self.assertEqual(lb.quote_narrowed_ref(match, amud, factory).normal(), "Chagigah 12b:3")
+
+    def test_the_aramaic_future_with_nun_meets_the_one_with_lamed(self):
+        # "ליחוש" in the writer's quotation, "ניחוש" in the Vilna text (Bava Metzia 19a:11).
+        self.assertTrue(lb._qe_forms("ליחוש") & lb._qe_target_forms("ניחוש"))
+        self.assertTrue(lb._qe_forms("לימא") & lb._qe_target_forms("נימא"))
+
+    def test_a_quotation_continuing_into_the_next_segment_spans_both(self):
+        gittin = target([("Gittin 64a:4", "מתיב רבי אבא הודאת בעל דין כמאה עדים דמי ושליש נאמן משניהם"),
+                         ("Gittin 64a:5", "שאני ממון דאיתיהיב למחילה")])
+        content = "בגיטין דף ס\"ד מתיב ר' אבא הודאת בע\"ד כמאה עדים דמי וכו' שאני ממון דאיתיהיב למחילה"
+        match = lb.quote_match(after(content, "ס\"ד"), gittin)
+        self.assertEqual((match.first, match.last), ("Gittin 64a:4", "Gittin 64a:5"))
+
+
+class NeighbourAmudTest(unittest.TestCase):
+    """A narrowing gives way when the amud before or after holds the quotation too."""
+
+    PAGES = {
+        "Avodah Zarah 26b": [("Avodah Zarah 26b:11", "אמר רב יהודה אמר רב"),
+                             ("Avodah Zarah 26b:12", "רבי יהודה אומר מנין למילה בגוי שהיא פסולה שנאמר ואתה את בריתי תשמר")],
+        "Avodah Zarah 27a": [("Avodah Zarah 27a:8", "איתמר מנין למילה בכותי שהיא פסולה דרו בר פפא משמיה דרב אמר "
+                                                    "ואתה את בריתי תשמור ורבי יוחנן אמר המול ימול"),
+                             ("Avodah Zarah 27a:9", "מאי בינייהו ערבי מהול איכא בינייהו")],
+        "Avodah Zarah 26a": [("Avodah Zarah 26a:1", "אין מילדין")],
+    }
+
+    def ref(self, normal, prev=None, nxt=None):
+        ref = mock.Mock()
+        ref.normal.return_value = normal
+        ref.is_range.return_value = False
+        ref.prev_section_ref.return_value = prev
+        ref.next_section_ref.return_value = nxt
+        return ref
+
+    def test_quote_on_the_next_amud_cancels_the_narrowing(self):
+        previous, following = self.ref("Avodah Zarah 26a"), self.ref("Avodah Zarah 27a")
+        amud = self.ref("Avodah Zarah 26b", previous, following)
+        with mock.patch.object(lb, "quote_target_segments",
+                               side_effect=lambda ref: [(n, lb.hebrew_quote_words(t)) for n, t in self.PAGES[ref.normal()]]), \
+                mock.patch.object(lb, "_qe_target", side_effect=lambda ref: target(self.PAGES[ref.normal()])):
+            content = 'בע"ז (דף כ"ו) אתמר מנין למילה בכותי שהיא פסולה דרו בר פפא משמיה דרב'
+            tokens = after(content, 'כ"ו)')
+            match = lb.quote_evidence(tokens, amud)
+            self.assertEqual(match.first, "Avodah Zarah 26b:12")
+            self.assertTrue(lb._qe_neighbours_compete(tokens, match, amud))
+            amud_alone = self.ref("Avodah Zarah 26b", previous, None)
+            content = 'בע"ז (דף כ"ו) רבי יהודה אומר מנין למילה בגוי שהיא פסולה'
+            tokens = after(content, 'כ"ו)')
+            self.assertFalse(lb._qe_neighbours_compete(tokens, lb.quote_evidence(tokens, amud_alone), amud_alone))
 
 
 class ChapterContradictedDafTest(unittest.TestCase):
@@ -333,7 +406,20 @@ class MishnahChapterAsBavliTest(unittest.TestCase):
     def test_a_parenthesized_chapter_after_a_named_work_is_that_works(self):
         self.ref.index.title = "Mishnah Pesachim"
         self.assertIsNone(self.run_rule("וציין שגם השיירי קרבן (פ\"ק דפסחים) נקט", "פ\"ק דפסחים"))
-        self.assertEqual(self.run_rule("כדתנן (פ\"ק דפסחים) אור", "פ\"ק דפסחים").normal(), "Pesachim 2a:1-21a:7")
+        self.assertEqual(self.run_rule("כדאיתא (פ\"ק דפסחים) אור", "פ\"ק דפסחים").normal(), "Pesachim 2a:1-21a:7")
+        self.assertIsNone(self.run_rule("כדתנן (פ\"ק דפסחים) אור", "פ\"ק דפסחים"))
+
+    def test_a_chapter_in_a_yerushalmi_clause_is_the_yerushalmis(self):
+        # Final QA 3 #179, #261: "בירושלמי פ"ב דפיאה ופ"א דחגיגה", "בירושלמי (פ"ק דפאה ופ"ק דחגיגה)".
+        self.assertIsNone(self.run_rule("וכן איתא בירושלמי פ\"ב דפיאה ופ\"ק דפסחים אר\"ז", "ופ\"ק דפסחים"))
+        self.assertIsNone(self.run_rule("בירוש' פ\"ק דפסחים דאופין", "פ\"ק דפסחים"))
+        start = len("ופ\"ק דפאה ")
+        content = "ופ\"ק דפאה ופ\"ק דפסחים דאופין"
+        self.assertIsNone(lb.mishnah_chapter_as_bavli(self.ref, content, start, len(content) - len(" דאופין"),
+                                                      None, "מהרי\"ל", self.factory, after_yerushalmi=True))
+        # A sentence before ends the Yerushalmi's clause.
+        self.assertEqual(self.run_rule("כמבואר בירושלמי שם. ומשמע בפ\"ק דפסחים דאופין", "בפ\"ק דפסחים").normal(),
+                         "Pesachim 2a:1-21a:7")
 
     def test_a_tractate_first_or_numbered_mishnah_is_not_this_idiom(self):
         self.assertIsNone(self.run_rule("בפסחים פ\"ק", "בפסחים פ\"ק"))

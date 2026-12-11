@@ -272,5 +272,77 @@ class WorkGovernedParashaTest(unittest.TestCase):
         self.assertIs(self.owner("משפט ראשון. כנזכר בספר הזוהר פרשת שמות ויש בידו. ועוד", "פרשת שמות", factory), False)
 
 
+class SectionlessTargetTest(unittest.TestCase):
+    """A portion name resolved to a whole book has no scope to transfer (review of v42/fp-guards)."""
+
+    EXODUS_BOOK = Ref(EXODUS, [], "Exodus")
+
+    def factory(self):
+        return catalog(**{"גור אריה על שמות": Ref(GUR_ARYEH, [], "Gur Aryeh on Shemot")})
+
+    def test_whole_book_keeps_the_resolver_link(self):
+        content = "וכבר בארנו זה בחבור גור אריה באריכות בפרשת שמות. ומפני כך"
+        with mock.patch.object(link_books, "target_has_text", return_value=True):
+            self.assertIsNone(link_books.work_governed_parasha_ref(
+                entity(("NAMED", "בפרשת שמות")), self.EXODUS_BOOK, content, *at(content, "בפרשת שמות"),
+                self.factory()))
+
+    def test_other_guards_tolerate_a_sectionless_ref(self):
+        content = 'וה<b>חזו"א</b> (אה"ע) הק\' דא"כ'
+        whole_code = Ref(SA_EH, [], "Shulchan Arukh, Even HaEzer")
+        # No siman to map or judge: the resolver's link stays, as before these guards.
+        self.assertIsNone(link_books.parenthesis_owner_ref(
+            entity(("NUMBERED", 'אה"ע')), whole_code, content, *at(content, 'אה"ע'), catalog()))
+        self.assertFalse(link_books.definite_parasha_misread(
+            entity(("NAMED", "פרשת הדברים")), types.SimpleNamespace(index=DEUTERONOMY),
+            "פרשת הדברים שאירעו", 0, len("פרשת הדברים")))
+        self.assertFalse(link_books.is_discourse_abbreviation_daf(
+            types.SimpleNamespace(index=None), 'ובגמרא מ"ט אמר', 0, len('ובגמרא מ"ט')))
+
+    def test_process_batch_links_a_whole_book_portion_instead_of_failing_the_book(self):
+        content = "וכבר בארנו זה בחבור גור אריה באריכות בפרשת שמות. ומפני כך"
+        start, end = at(content, "בפרשת שמות")
+        rr = types.SimpleNamespace(
+            is_ambiguous=False, ref=self.EXODUS_BOOK, resolution_failed=False, context_type=None,
+            resolved_raw_refs=[], raw_entity=types.SimpleNamespace(
+                span=types.SimpleNamespace(range=(start, end)),
+                raw_ref_parts=[types.SimpleNamespace(type=types.SimpleNamespace(name="NAMED"), text="בפרשת שמות")]))
+        linker = types.SimpleNamespace(bulk_link=lambda *_a, **_k: [types.SimpleNamespace(resolved_refs=[rr])])
+        with mock.patch.object(link_books, "target_has_text", return_value=True), \
+                mock.patch.object(link_books, "_chapter_alias_works", lambda *_a: {}), \
+                mock.patch.object(link_books, "_bavli_chapter_books", lambda: ()):
+            records, _ = link_books.process_batch(
+                linker, link_books.BookKey("MoreBooks", "חידושי אגדות"), [(4, content, "חידושי אגדות 5")],
+                lambda _line: None, context_ref_factory=self.factory())
+        self.assertEqual([(r.line_index, r.target_ref, content[r.start:r.end]) for r in records],
+                         [(4, "Exodus", "בפרשת שמות")])
+
+
+class BoldListTopicTest(unittest.TestCase):
+    """Dor HaMelaktim's "N. <b>topic</b> (location) – sources" heads a source list with a topic."""
+
+    PARTS = [("NAMED", 'או"ח'), ("NUMBERED", "סי' רכ\"ט"), ("NUMBERED", "סעי' א'")]
+    SA_OC = Ref(Index("Shulchan Arukh, Orach Chayim", ["Halakhah"]), [229, 1], "Shulchan Arukh, Orach Chayim 229:1")
+
+    def owner(self, content):
+        anchor = 'או"ח סי\' רכ"ט סעי\' א\''
+        return link_books.parenthesis_owner_ref(
+            entity(*self.PARTS), self.SA_OC, content, *at(content, anchor), catalog())
+
+    def test_bold_topic_heading_of_a_source_list_keeps_the_code(self):
+        self.assertIsNone(self.owner('2. <b>הרואה קשת</b> (או"ח סי\' רכ"ט סעי\' א\') – <u>ערוך</u> (ערך קשת)'))
+        self.assertIsNone(self.owner('<i>ג)</i> <b>אדם רשע</b> (או"ח סי\' רכ"ט סעי\' א\') — <u>מג"א</u>'))
+        # The linker's input line (lines_snapshot) starts at the bold heading itself.
+        self.assertIsNone(self.owner('<b>הרואה קשת</b> (או"ח סי\' רכ"ט סעי\' א\') – <u>ערוך</u> (ערך קשת)'))
+
+    def test_bold_names_in_prose_or_with_a_predicate_still_own_the_address(self):
+        for content in ['עז) <b>ובבאר הגולה</b> <small>(או"ח סי\' רכ"ט סעי\' א\')</small> תירץ דכיון',
+                        'ונראה. 2. <b>הרואה קשת</b> (או"ח סי\' רכ"ט סעי\' א\') – <u>ערוך</u>',
+                        '2. <b>הרואה קשת</b> (או"ח סי\' רכ"ט סעי\' א\') כתב שאסור',
+                        '<b>ובמרחשת</b> <small>(או"ח סי\' רכ"ט סעי\' א\')</small> כ\' אף שהכותל']:
+            with self.subTest(content=content):
+                self.assertIs(self.owner(content), False)
+
+
 if __name__ == "__main__":
     unittest.main()
