@@ -2578,6 +2578,16 @@ def process_batch(
                     target_ref = ref.normal()
                     if is_implausible_citation_target(target_ref, anchor_text):
                         continue
+                    if (is_discourse_abbreviation_daf(ref, content, start, end)
+                            or definite_parasha_misread(rr, ref, content, start, end)):
+                        continue
+                    owner = parenthesis_owner_ref(rr, ref, content, start, end, context_ref_factory)
+                    if owner is None:
+                        owner = work_governed_parasha_ref(rr, ref, content, start, end, context_ref_factory)
+                    if owner is False:
+                        continue
+                    if owner is not None and display_ref is None:
+                        display_ref = owner  # the named work's place; the address stays the antecedent
                     if relative and talmud_address_contradicts(target_ref, anchor_text):
                         corrected = spelled_talmud_ref(target_ref, anchor_text, context_ref_factory)
                         if corrected is None:
@@ -9581,6 +9591,322 @@ def has_unproven_code_number(rr, ref) -> bool:
                and _NIQQUD_RE.sub("", _plain_quotes(getattr(part, "text", ""))).strip()
                in {"לא", "כ'", 'מה"נ'}
                for part in getattr(rr.raw_entity, "raw_ref_parts", ()))
+
+
+# --- Prose and foreign-work readings of an otherwise resolvable citation ---------------
+# (link reports v42: B.12, B.14, B.15, B.17, B.19)
+
+def _fp_plain(text: str) -> str:
+    return _NIQQUD_RE.sub("", _plain_quotes(_QUOTE_HTML_TAG_RE.sub(" ", text)))
+
+
+def _fp_prefixless(word: str) -> list[str]:
+    """The word and its forms without up to three leading prefix letters (ו, ה, ב, ...)."""
+    forms = [word]
+    while len(forms) < 4 and len(forms[-1]) > 2 and forms[-1][0] in "והבדשכלמ":
+        forms.append(forms[-1][1:])
+    return forms
+
+
+def _fp_parts(rr):
+    return [(getattr(getattr(part, "type", None), "name", None), getattr(part, "text", ""))
+            for part in getattr(getattr(rr, "raw_entity", None), "raw_ref_parts", ())]
+
+
+_DEFINITE_PARASHA_RE = re.compile(r"^[ובלמכשד]{0,3}(?:פרשת|פר'|פ')\s*ה(?P<name>[א-ת]+)$")
+# The opening tag of the bold/heading element that may hold a whole section heading.
+_FP_OPEN_TAG_RE = re.compile(r"<(?P<tag>b|strong|h[1-6])(?:\s[^>]*)?>\s*$", re.I)
+
+
+def definite_parasha_misread(rr, ref, content: str, start: int, end: int) -> bool:
+    """"פרשת הדברים שאירעו" is "the account of the events", not Parashat Devarim.
+
+    Sefaria's resolver strips a definite article after "פרשת", so a common noun
+    phrase can resolve to a weekly portion. The article is a real way to name
+    several portions ("פרשת המשפטים", "בפרשת השמיני"), so only two shapes are
+    rejected: the definite name followed at once by a relative clause ("ש..."),
+    which modifies the noun, not the portion; and the definite form of a
+    portion named like its own book ("הדברים", "השמות"), which is the plain
+    plural noun. A whole bold heading ("<b>פרשת הדברים:</b>") still names the
+    portion of its own section.
+    """
+    parts = _fp_parts(rr)
+    if not parts or any(kind != "NAMED" for kind, _ in parts):
+        return False
+    index = getattr(ref, "index", None)
+    if _top_category(index) != "Tanakh" or not ref.is_range():
+        return False
+    anchor = _fp_plain(content[start:end]).strip()
+    match = _DEFINITE_PARASHA_RE.match(anchor)
+    if match is None or "ה" + match["name"] == "האזינו":
+        return False
+    following = _fp_plain(content[end:end + 40])
+    if re.match(r"ש[א-ת]{2,}", following) and not re.match(r"(?:שם|של|שלו|שלה)(?![א-ת])", following):
+        return True
+    try:
+        book = index.get_title("he")
+    except Exception:
+        return False
+    if match["name"] != book:
+        return False
+    opened = _FP_OPEN_TAG_RE.search(content[:start])
+    if opened is not None:
+        closing = re.match(rf"\s*[:.]?\s*</{opened['tag']}\s*>", content[end:], re.I)
+        if closing is not None:
+            return False  # the section heading names its own portion
+    return True
+
+
+# A code section or a volume ("חלק א") read as the title of the whole citation.
+_PART_DESIGNATOR_RE = re.compile(
+    r'(?:או"ח|א"ח|אה"ע|אבה"ע|אהע"ז|יו"ד|חו"מ|ח"מ|אורח\s+חיים|אבן\s+העזר|יורה\s+דעה|חושן\s+משפט'
+    r'|(?P<volume>ח"[א-ט]))$')
+# The subject of "X (address) כתב": the address locates X's words.
+_OWNER_PREDICATE_RE = re.compile(
+    r'(?:ו?(?:ד|ש|וש)?(?:כ\'|כת\'|כתב|כתבו|כותב|הק\'|הקשה|הקשו|מקשה|תי\'|תירץ|תירצו|מתרץ|ביאר|ביארו|מבאר'
+    r'|הביא|הביאו|מביא|הסתפק|מסתפק|דן|דנו|נקט|נקטו|האריך|מחדש|חידש|פסק|פסקו|השיג|העיר|הוכיח|העלה'
+    r'|צידד|החמיר|הקיל|התיר|אסר|הכריע|דחה|תמה|השיב|ס"ל|כ"כ|חילק|מבואר|הו"ד))$')
+# The code itself, its glosses and the generic "the decisors": the address is theirs.
+_CODE_OWNERS = frozenset({'מחבר', 'שו"ע', 'ש"ע', 'שלחן', 'שולחן', 'רמ"א', 'מרן', 'הגה', 'הגהה', 'הגהות',
+                          'פוסקים', 'אחרונים', 'פוסק', 'קיי"ל', 'קי"ל', 'פסקינן'})
+_VOLUME_OWNERS = frozenset({'חיי'})
+# Prose words that introduce a topic rather than name a work.
+_OWNER_TOPIC_WORDS = frozenset({'גבי', 'לגבי', 'בענין', 'לענין', 'בדין', 'לדין', 'ואילו', 'כגון'})
+_SA_PART_TITLES = ("Orach Chayim", "Even HaEzer", "Yoreh De'ah", "Choshen Mishpat")
+
+
+def _paren_owner_words(content: str, start: int):
+    """(prefix before "(", bold owner words or None) for an entity opening a parenthesis."""
+    before = content[:start]
+    stripped = re.sub(r"(?:\s|<(?:small|span|i|font)(?:\s[^>]*)?>)+$", "", before, flags=re.I)
+    if not stripped.endswith("("):
+        return None, None
+    before = stripped[:-1]
+    stripped = re.sub(r"(?:\s|<(?:small|span|i|font)(?:\s[^>]*)?>)+$", "", before, flags=re.I)
+    bold = None
+    closing = re.search(r"</(?:b|strong)\s*>$", stripped, re.I)
+    if closing is not None:
+        opened = max(stripped.rfind("<b>"), stripped.rfind("<b "), stripped.rfind("<strong"))
+        if opened >= 0:
+            # Prefix letters printed before the bold name belong to it ("וה<b>חזו"א</b>").
+            lead = re.search(r"[א-ת]{0,3}$", _QUOTE_HTML_TAG_RE.sub(" ", stripped[:opened]))
+            bold = _fp_plain((lead.group(0) if lead else "") + stripped[opened:]).split()
+    return before, bold
+
+
+def _paren_predicate(content: str, end: int) -> bool:
+    tail = _fp_plain(content[end:end + 120])
+    close = re.match(r"[^()]{0,60}?\)\s*(?P<word>\S+)", tail)
+    if close is None:
+        return False
+    return bool(_OWNER_PREDICATE_RE.fullmatch(close["word"].strip(",.:;")))
+
+
+def _named_owner_ref(words, ref, ref_factory):
+    """The named work's own siman, when the owner is a code work in the catalog."""
+    if ref_factory is None or not ref.sections:
+        return None
+    title = ref.index.title
+    part = title.split(", ", 1)[1] if title.startswith("Shulchan Arukh, ") else None
+    names = []
+    for at in range(len(words)):
+        phrase = words[at:]
+        if len(phrase) > 3:
+            continue
+        for first in _fp_prefixless(phrase[0]):
+            names.append(" ".join([first, *phrase[1:]]))
+    for name in names:
+        try:
+            index = ref_factory(name).index
+        except Exception as error:
+            if isinstance(error, (ValueError, IndexError, KeyError, AttributeError, TypeError)) or _is_catalog_miss(error):
+                continue
+            raise
+        if index.title == title:
+            return ref  # the parenthesis is the named code's own address
+        if _top_category(index) != "Halakhah":
+            continue
+        for address in ([f"{index.title}, {part} {ref.sections[0]}"] if part else []) + [
+                f"{index.title} {ref.sections[0]}"]:
+            try:
+                candidate = ref_factory(address)
+            except Exception as error:
+                if isinstance(error, (ValueError, IndexError, KeyError, AttributeError, TypeError)) or _is_catalog_miss(error):
+                    continue
+                raise
+            if (candidate.index.title == index.title and list(candidate.sections) == [ref.sections[0]]
+                    and target_has_text(candidate)):
+                return candidate
+        return False
+    return False
+
+
+def parenthesis_owner_ref(rr, ref, content: str, start: int, end: int, ref_factory):
+    """Whose address is "<b>בגשר החיים</b> (ח"א כט, ה)" / "וה<b>חזו"א</b> (אה"ע עג)"?
+
+    A parenthesis holding only a code section or a volume number ("או"ח רמב",
+    "ח"א כט") resolves to the Shulchan Arukh or Chayei Adam by that designator
+    alone. When it directly follows a named work or authority, it is that work's
+    address. The owner is proven only by its printed shape: a bold name right
+    before the parenthesis, or a writing predicate right after it ("X (...) כתב"),
+    and for a volume ("ח"א") also any word it is attached to. The code and its
+    glosses (המחבר, השו"ע, הרמ"א) and "the decisors" keep the code's link. Another
+    code work in the catalog gets its own siman (הטור → Tur); an unknown work
+    loses the link (False). None leaves the citation untouched.
+    """
+    title = getattr(getattr(ref, "index", None), "title", "")
+    if not (title.startswith("Shulchan Arukh, ") or title == "Chayyei Adam"):
+        return None
+    parts = _fp_parts(rr)
+    # The resolver may type the designator itself as NAMED ("או"ח"); any other
+    # name in the entity is the resolver's own reading of the owner.
+    if not parts or any(kind == "NAMED" for kind, _ in parts[1:]):
+        return None
+    designator = _PART_DESIGNATOR_RE.match(_fp_plain(parts[0][1]).strip())
+    if designator is None or (title == "Chayyei Adam") != bool(designator["volume"]):
+        return None
+    before, bold = _paren_owner_words(content, start)
+    if before is None:
+        return None
+    if bold:
+        words = bold
+    else:
+        clause = re.split(r"[.:;()\[\],–—\-]", _fp_plain(before))[-1].split()
+        words = clause[-3:]
+        if not words or not re.search(r"[א-ת]", words[-1]):
+            return None
+        if not _paren_predicate(content, end) and not (designator["volume"] and not re.fullmatch(
+                r"ו?(?:עיין|עי'|ע'|ועי'|וע'|ראה|וראה|עיי\"ש|ע\"ש|ז\"ל|שם|ושם|כמבואר|כדאיתא|בו|בה|בהם|בהן|זה|כו'|וכו'|וגו'|וכדומה)", words[-1])
+                and not _OWNER_PREDICATE_RE.fullmatch(words[-1])):
+            return None
+        if any(w in _OWNER_TOPIC_WORDS for w in words):
+            return None
+    owners = _CODE_OWNERS if not designator["volume"] else _VOLUME_OWNERS
+    if any(form in owners for word in words for form in _fp_prefixless(word)):
+        return None
+    if " ".join(words).endswith("שלחן ערוך") or " ".join(words).endswith("שולחן ערוך"):
+        return None
+    owned = _named_owner_ref(words, ref, ref_factory)
+    return None if owned is ref else owned
+
+
+_GENERIC_GEMARA_WORDS = frozenset({
+    "גמ'", "בגמ'", "ובגמ'", "הגמ'", "והגמ'", "דבגמ'", "גמרא", "בגמרא", "ובגמרא", "הגמרא", "והגמרא",
+    'ש"ס', 'בש"ס', 'ובש"ס', 'הש"ס', 'והש"ס', 'מש"ס', 'ומש"ס', 'דהש"ס'})
+_IBID_WORDS = frozenset({"שם", "ושם", "התם", "והתם"})
+# Talmudic discourse abbreviations that also spell a daf: סלקא דעתך, מאי טעמא,
+# מאן דאמר, קל וחומר.
+_DISCOURSE_DAF_ABBREVIATIONS = frozenset({'ס"ד', 'מ"ט', 'מ"ד', 'ק"ו'})
+
+
+def is_discourse_abbreviation_daf(ref, content: str, start: int, end: int) -> bool:
+    """"ובגמרא מ"ט אמר קרא", "ובש"ס שם ס"ד דרב קטינא ס"ל": not a daf.
+
+    The citation names no tractate, only "the Gemara" (and perhaps "שם"), and
+    its whole address is a bare discourse abbreviation with no daf or amud mark,
+    continued by more words of the same sentence. Such a "daf" is the Gemara's
+    own question or assumption.
+    """
+    if not _bavli_tractate_itself(getattr(ref, "index", None)):
+        return False
+    words = _fp_plain(content[start:end]).strip(" ([").split()
+    if len(words) < 2 or words[-1] not in _DISCOURSE_DAF_ABBREVIATIONS:
+        return False
+    lead = words[:-1]
+    if not any(w in _GENERIC_GEMARA_WORDS for w in lead) or not all(
+            w in _GENERIC_GEMARA_WORDS or w in _IBID_WORDS for w in lead):
+        return False
+    following = _QUOTE_HTML_TAG_RE.sub(" ", content[end:end + 40])
+    following = _plain_quotes(following) if following.strip() else ""
+    next_word = re.match(r"\s*([א-ת][^\s]*)", following)
+    if next_word is None or not re.match(r"\s", content[end:end + 1] or "x"):
+        return False
+    return not re.match(r"(?:ע\"[אב]|עמוד|ע'|דף|ד'|סע\"[אב]|רע\"[אב])", next_word.group(1))
+
+
+# "ס'" alone is also the letter samekh; only "בס'" is "in the book".
+_WORK_LEAD_RE = re.compile(r"ו?(?:ב|שב|וב|מ|דב)?(?:חבור|חיבור|ספר|חבורי|חיבורי|חבורנו|חיבורנו|ספרנו)|ו?(?:ב|שב|מ)ס'")
+_WORK_FILLERS = frozenset({"באריכות", "בארוכה", 'ז"ל', 'הנ"ל', "הנזכר", "הקדוש", "על", "התורה"})
+# Words that show "ספר" is Scripture, a count or a scroll ("מספר של מעלה", "בספר א' כתיבת יד",
+# "ספר הברית" read in Mishpatim), or that the title boundary was not found ("ועיין", "שהוא").
+_NOT_A_WORK = frozenset({"התורה", "תורה", "החומש", "חומש", "האחד", "השני", "הראשון", "השלישי", "זה", "הזה",
+                         "ההוא", "שבידו", "קצתם", "ריש", "סוף", "בני", "מספר", "כדאיתא", "כו'", "וכו'", "היינו",
+                         'מ"ש', "שם", "ושם", "של", "את", "שהוא", "שהיא", "הוא", "היא", "אשר", "א'", "אחד", "אחר",
+                         "גדול", "מיוחד", "הברית", "עיין", "ועיין", "ע'", "עי'", "וע'", "ועי'", 'ע"ל', 'וע"ל',
+                         "לעיל", "לקמן", "להלן"})
+_PARASHA_ANCHOR_RE = re.compile(r"^[ובלמכשד]{0,3}(?:פרשת|פר'|פ')\s*[א-ת]")
+
+
+def work_governed_parasha_ref(rr, ref, content: str, start: int, end: int, ref_factory):
+    """"בחבור גור אריה באריכות בפרשת שמות" cites Gur Aryeh, not Exodus.
+
+    A Torah portion named right after "בחבור/בספר <Title>" (only fillers such as
+    "באריכות" between) is that work's place. Its commentary on the book, when
+    the catalog has one, gets the same portion range; otherwise the portion's
+    link is dropped (False). Titles of Scripture itself (התורה, החומש, a book of
+    Tanakh, "the second scroll") are not other works. None keeps the link.
+    """
+    parts = _fp_parts(rr)
+    if not parts or any(kind != "NAMED" for kind, _ in parts) or ref_factory is None:
+        return None
+    if getattr(getattr(ref, "index", None), "title", None) not in _TORAH_TITLES:
+        return None
+    anchor = _fp_plain(content[start:end]).strip()
+    if not _PARASHA_ANCHOR_RE.match(anchor) or "(" in anchor:
+        return None
+    clause = re.split(r"[.:;()\[\],]", _fp_plain(content[:start]))[-1].split()
+    at = len(clause) - 1
+    while at >= 0 and clause[at] in _WORK_FILLERS:
+        at -= 1
+    title = []
+    while at >= 0 and not _WORK_LEAD_RE.fullmatch(clause[at]) and len(title) < 4:
+        title.insert(0, clause[at])
+        at -= 1
+    if at < 0 or not _WORK_LEAD_RE.fullmatch(clause[at]) or not 0 < len(title) <= 3:
+        return None
+    if any(word in _NOT_A_WORK for word in title):
+        return None
+    title = [word.strip('"') for word in title]
+    try:
+        book = ref.index.get_title("he")
+    except Exception:
+        return None
+    names = [" ".join(title)]
+    if title[0].startswith("ה") and len(title[0]) > 2:
+        names.append(" ".join([title[0][1:], *title[1:]]))
+    for name in names:
+        try:
+            named = ref_factory(name).index
+        except Exception as error:
+            if not (isinstance(error, (ValueError, IndexError, KeyError, AttributeError, TypeError))
+                    or _is_catalog_miss(error)):
+                raise
+            named = None
+        if named is not None and _top_category(named) == "Tanakh":
+            return None  # "בספר שמות בפרשת בא" is Scripture itself
+    for name in names:
+        try:
+            index = ref_factory(f"{name} על {book}").index
+        except Exception as error:
+            if isinstance(error, (ValueError, IndexError, KeyError, AttributeError, TypeError)) or _is_catalog_miss(error):
+                continue
+            raise
+        if index.title == ref.index.title or ref.index.title not in (getattr(index, "base_text_titles", None) or ()):
+            continue
+        # The portion's verses, else its chapters: a commentary may skip the last verses.
+        first, last = ref.sections[0], ref.toSections[0]
+        for address in (ref.normal().replace(ref.index.title, index.title, 1),
+                        f"{index.title} {first}" + (f"-{last}" if last != first else "")):
+            try:
+                candidate = ref_factory(address)
+            except Exception as error:
+                if (isinstance(error, (ValueError, IndexError, KeyError, AttributeError, TypeError))
+                        or _is_catalog_miss(error)):
+                    continue
+                raise
+            if candidate.index.title == index.title and target_has_text(candidate):
+                return candidate
+    return False
 
 
 def is_implausible_citation_target(target_ref: str, anchor_text: str) -> bool:
