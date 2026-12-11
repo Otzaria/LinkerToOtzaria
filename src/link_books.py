@@ -2496,6 +2496,10 @@ def process_batch(
     # (line, end) of an anchor extended over the lone verse number Sefaria split off
     # "(שמ"א ט, כ)": that number is part of the citation already linked, not one of its own.
     covered = None
+    # (line, work, corrected work): a quotation proved that this line's "שם"/untitled
+    # address belongs to another work than Sefaria's history; later untitled
+    # addresses of the same line inherit that correction (see quote_sibling_ref).
+    quote_rebase = None
     for (line_index, content, context_ref), context_object, doc in zip(batch, context_objects, docs):
         # Digest the exact content the offsets index, so the build can drop this line's
         # links if the source book changed before Phase-2 applies them (cross-cycle drift).
@@ -2509,9 +2513,10 @@ def process_batch(
         base_source = bool(_bavli_tractate_itself(getattr(relative_source, 'index', None)))
         targum_leads = None  # lazily scan this line once, shared by its Torah citations
         emitted = {}  # id(citation) -> end of the record it produced on this line
-        for rr in _with_commentary_dh_retry(
-                recoverable_citations(linker, doc.resolved_refs, content, relative_source,
-                                      context_ref_factory), content):
+        citations = list(recoverable_citations(linker, doc.resolved_refs, content, relative_source,
+                                               context_ref_factory))
+        citation_starts = sorted(rr.raw_entity.span.range[0] for rr in citations)
+        for rr in _with_commentary_dh_retry(citations, content):
             dh_retry = None
             if isinstance(rr, _CommentaryDhRetry):
                 rr = rr.citation
@@ -2667,10 +2672,23 @@ def process_batch(
                         if regrouped is not None:
                             ref, chapters = regrouped
                             chapter_led = True
+                        else:
+                            # "בפ"ק דשבת (קיח.) א"ר יוחנן ... כל המענג את השבת": a misnumbered
+                            # chapter; the daf stands when the quotation proves it.
+                            proven_daf = quote_proven_chapter_daf(
+                                chapter_led_citation(linker, rr, context_object, True), rr, content)
+                            if proven_daf is not None:
+                                ref, regrouped = proven_daf, (proven_daf, ())
                     relative = relative and regrouped is None
                     if ref is None and not relative:
                         spelled = geresh_numeral_ref(content[start:end], context_ref_factory)
                         ref = spelled
+                    if ref is None and not relative:
+                        code_note = quote_code_commentary_ref(content, start, context_ref_factory)
+                        if code_note is not None:
+                            (ref, end), regrouped = code_note, code_note
+                            if end > rr.raw_entity.span.range[1]:
+                                covered = (line_index, end)  # "הש"ך רס"י | שע"א": the siman is this citation's
                 if ref is None and not relative and antecedent is not None:
                     contextual = contextual_ibid_ref(
                         linker, rr, content, start, end, antecedent, context_ref_factory,
@@ -2685,6 +2703,28 @@ def process_batch(
                     ref = quoted_ibid
                 if ref is None and not relative:
                     continue
+                quote_stop = next((at for at in citation_starts if at >= end), None)
+                quote_proven = False  # the quoted words, not ibid history, proved this work
+                if (ref is not None and context_ref_factory is not None and not text_rebuilt
+                        and (ref is original_ref or ref is contextual)):
+                    if quote_untitled_address(rr) and _quote_family(ref.index):
+                        # "ברמב"ם פ"ו שם ה"ו ז"ל כל ימי האשה ...": the quoted words, not
+                        # Sefaria's "שם" history, say which halakhot/tractate is meant.
+                        tokens = quote_after_citation(content, end, quote_stop)
+                        rebased = None
+                        if (quote_rebase is not None and quote_rebase[0] == line_index
+                                and quote_inherits_work(rr, ref)):
+                            rebased = quote_rebased_ref(ref, quote_rebase[1:], context_ref_factory)
+                            if rebased is not None and quote_evidence(tokens, ref).proves:
+                                rebased = None  # its own quotation keeps the history's work
+                        if rebased is None:
+                            rebased = quote_sibling_ref(tokens, rr, ref, context_ref_factory)
+                            if rebased is not None:
+                                quote_rebase = (line_index, ref.index.title, rebased.index.title)
+                        if rebased is not None:
+                            ref, quote_proven = rebased, True
+                    elif not quote_untitled_address(rr):
+                        quote_rebase = None  # an explicitly named work renews the history
                 # A recovered verse citation may close a commentator's words (under his
                 # heading) or quote the commentary the source explains: show those.
                 display_ref = None
@@ -2774,6 +2814,13 @@ def process_batch(
                                     content, start, end)], context_ref_factory,
                                     prefix=content[:start], following=content[end:])):
                             continue
+                    bavli_chapter = mishnah_chapter_as_bavli(
+                        ref, content, start, end, relative_source, bk.canonical_he_title, context_ref_factory)
+                    if bavli_chapter is not None:
+                        # "בפ"ק דפסחים": the Bavli chapter, narrowed to the segment its quotation proves.
+                        ref = quote_narrowed_ref(
+                            quote_evidence(quote_after_citation(content, end, quote_stop), bavli_chapter),
+                            bavli_chapter, context_ref_factory) or bavli_chapter
                     target_ref = ref.normal()
                     if is_implausible_citation_target(target_ref, anchor_text):
                         continue
@@ -2858,7 +2905,7 @@ def process_batch(
                 if (has_raw_part_type(rr, "IBID") and not has_raw_part_type(rr, "NAMED")
                         and (antecedent is None or ref.index.title != antecedent.index.title)
                         and own_daf is None and recovered is None and quoted_ibid is None
-                        and not own_ibid and not chapter_ibid):
+                        and not own_ibid and not chapter_ibid and not quote_proven):
                     # A successful upstream guess can still carry a different
                     # work's private ibid history. Give it the SAME independent
                     # quotation proof as an ambiguous/failed candidate, before
@@ -2884,7 +2931,7 @@ def process_batch(
                     continue
                 if (has_raw_part_type(rr, "IBID") and not has_raw_part_type(rr, "NAMED")
                         and (antecedent is None or ref.index.title != antecedent.index.title)
-                        and own_daf is None and recovered is None
+                        and own_daf is None and recovered is None and not quote_proven
                         and quoted_ibid is None and not own_ibid and not chapter_ibid and not supported_biblical):
                     # A rejected citation is not a book/address antecedent, even
                     # when Sefaria kept it in its private resolver history.
@@ -2974,6 +3021,16 @@ def process_batch(
                     # because it continues 12:15) is the citation the next "שם"
                     # continues; Sefaria's own history still has not seen either.
                     last_ref = recovered_citation = history_ref
+                if (target_ref == ref.normal() and relative_direction is None
+                        and local_target_ref is None and context_ref_factory is not None):
+                    # Point a whole daf/amud at the one segment its quotation (or the
+                    # line's opening lemma, for the line's first citation) is in. Display
+                    # only: the daf stays the "שם" antecedent.
+                    lemma = citation_lemma(content, start) if citation_starts and citation_starts[0] >= start else []
+                    narrowed = quote_narrowed_target(
+                        quote_after_citation(content, end, quote_stop), lemma, ref, context_ref_factory)
+                    if narrowed is not None:
+                        target_ref = narrowed.normal()
                 record_context = context_ref if relative_direction is not None else None
                 if has_non_bmp:
                     start += sum(1 for c in content[:start] if ord(c) > 0xFFFF)
@@ -4466,23 +4523,48 @@ def _unique_short_chapter(names, chapters):
     return shortened if len(shortened) == 1 else ()
 
 
-def chapter_led_citation(linker, rr, context_ref):
+def chapter_led_citation(linker, rr, context_ref, contradicted=False):
     """(Ref, named chapters) of a failed "פרק X דמסכת דף N" citation, or None.
 
     Sefaria reads a chapter only after the title ("כתובות פרק שני דף יח"), so a chapter
     before it fails the whole citation. The title and address resolve alone, and the
     chapter named must contain the result (Otzaria/otzaria#2490).
+
+    ``contradicted`` asks instead for the one reading whose named chapters all MISS
+    it ("בפ"ק דשבת (קיח.)"); only quotation evidence may then accept it
+    (quote_proven_chapter_daf).
     """
     raw = rr.raw_entity
     splits = chapter_led_splits(raw)
     if not splits:
         return None
+    if contradicted:
+        readings = {}
+        for lead, ref in _chapter_led_readings(linker, raw, splits, context_ref):
+            chapters = named_chapters(lead, ref)
+            if not chapters or any(chapter.overlaps(ref) for chapter in chapters):
+                return None
+            readings.setdefault(ref.normal(), (ref, chapters))
+        return next(iter(readings.values())) if len(readings) == 1 else None
+    found = {}
+    for lead, ref in _chapter_led_readings(linker, raw, splits, context_ref):
+        chapters = named_chapters(lead, ref)
+        if any(chapter.overlaps(ref) for chapter in chapters):
+            known = found.setdefault(ref.normal(), (ref, []))[1]
+            known.extend(c for c in chapters if all(c.normal() != k.normal() for k in known))
+    if len(found) != 1:
+        return None
+    ref, chapters = next(iter(found.values()))
+    return ref, tuple(chapters)
+
+
+def _chapter_led_readings(linker, raw, splits, context_ref):
+    """(chapter lead, Ref) for each title-and-address reading of a chapter-led citation."""
     from sefaria.model.linker.ref_part import RawRef
 
     parts = raw.raw_ref_parts
     raw_start = raw.span.range[0]
     end = parts[-1].span.range[1]
-    found = {}
     for lead, i, title_start in splits:
         span = raw.span.doc.subspan(slice(raw_start + title_start, raw_start + end))
         title = parts[i].clone(span=raw.span.subspan(slice(title_start, parts[i].span.range[1])))
@@ -4494,14 +4576,30 @@ def chapter_led_citation(linker, rr, context_ref):
             ref = candidate.ref
             if ref is None or getattr(getattr(candidate, "context_type", None), "name", None):
                 continue
-            chapters = named_chapters(lead, ref)
-            if any(chapter.overlaps(ref) for chapter in chapters):
-                known = found.setdefault(ref.normal(), (ref, []))[1]
-                known.extend(c for c in chapters if all(c.normal() != k.normal() for k in known))
-    if len(found) != 1:
+            yield lead, ref
+
+
+def quote_proven_chapter_daf(reading, rr, content):
+    """The explicit daf of a failed "בפ"ק דשבת (קיח.)" whose chapter contradicts it, proven by quotation.
+
+    Writers (and printers) misnumber the chapter; the daf and the words quoted after
+    it still locate the passage. ``reading`` is chapter_led_citation(...,
+    contradicted=True): the one Bavli daf/amud read, every chapter named missing it.
+    The quotation must prove it (quote_evidence) and occur in no named chapter.
+    """
+    if reading is None:
         return None
-    ref, chapters = next(iter(found.values()))
-    return ref, tuple(chapters)
+    ref, chapters = reading
+    if not _quote_narrowable(ref):
+        return None
+    tokens = quote_after_citation(content, rr.raw_entity.span.range[1])
+    if sum(1 for token in tokens if token is not None and token[1]) < _QE_PROOF:
+        return None
+    if not quote_evidence(tokens, ref).proves:
+        return None
+    if any(quote_evidence(tokens, chapter).score > 1 for chapter in chapters):
+        return None
+    return ref
 
 
 # A mark after a daf, past spaces and tags ("מד</small>:"): "." for amud a, ":" or "ע"ב" for amud b.
@@ -10544,6 +10642,675 @@ def is_implausible_citation_target(target_ref: str, anchor_text: str) -> bool:
         is_abbreviation_misread(target_ref, anchor_text)
         or is_mishnah_chapter_misread(target_ref, anchor_text)
     )
+
+
+# ---------------------------------------------------------------------------
+# Quotation evidence: the words a writer quotes beside a citation.
+#
+# "ברמב"ם פ"ו שם ה"ו ז"ל כל ימי האשה מיום שיקבע לה וסת ..." quotes Issurei Biah
+# 6:6, whatever Sefaria's "שם" history says; "בדף י"ד ע"ב איתמר הפכן על צידיהן"
+# quotes Sukkah, not the Eruvin of the previous line. The component below only
+# MEASURES how strongly such words occur, as one tight run, in a candidate's text;
+# the rules that use it (quote_evidence_*) decide only between concrete
+# candidates the citation's own address permits, or narrow a whole daf/amud to
+# the one segment that holds the quotation. Weak evidence never changes a target.
+# ---------------------------------------------------------------------------
+_QE_FINALS = str.maketrans("ךםןףץ", "כמנפצ")
+_QE_PREFIXES = frozenset("ודהבלשכמ")
+# Words that join a citation to the quoted words, or stand for omitted words.
+_QE_CONNECTORS = frozenset("""
+    גבי דאמר דאמרינן אמרינן דאמרו דתנן תנן דתניא דתנא איתא דאיתא דקאמר דקתני קתני דגרסינן גרסינן
+    וזה וזהו לשונו ושם שם עיין ועיין עי ועי דכתב שכתב וכתב כתב וכתבו שכתבו דכתבו
+    וכו כו וגו וגומר וגומר עכל
+    שנאמר ונאמר נאמר שנא דכתיב וכתיב כתיב כדכתיב שכתוב וכתוב כמו שנאמר תלמוד לומר תל""".split())
+# Function words: they may continue a run, but they are never evidence by themselves.
+_QE_FUNCTION = frozenset("""
+    את על של אל מן עם כי אם לא לו לה לי לך בו בה בי הוא היא הם הן זה זו זאת אין יש כל או גם אף
+    כך כן אבל אלא אי הא האי ההוא ההיא ליה להו לן ביה בהו מיניה מינה נמי מאי היכי דמי הכי התם הכא
+    אמר אמרי אמרו קאמר רב רבי רבא רבה תנא תני איתמר אתמר מתני גמ דף עמוד משום מפני אפילו אפי
+    היה היו הזה הזאת אותו אותה אשר כאשר כמו וכן לכן ולא שלא דלא אינו אינה אינם עד אחר לפני בין
+    ומה מה למה אלו אלה הני הנך דהא והא כדי אמאי ואי דאי אלמא שמע מינה תא שמע תיקו ליכא איכא
+    אתה אני אנו אנחנו אתם אתן אותי אותך אותנו אותם להם לנו ישראל אדם דבר""".split())
+_QE_AFTER_WORDS = 24      # words read after a citation, up to its sentence's end
+_QE_LEMMA_WORDS = 12      # words of an opening bold heading read as the lemma
+_QE_SOURCE_GAP = 6        # the writer's own words inserted inside a quotation
+_QE_TARGET_GAP = 2        # words of the target he leaves out
+_QE_START_WITHIN = 4      # a quotation begins within the first words after the address
+_QE_PROOF = 3             # content words in the run that prove a target
+_QE_PROOF_LONG = 1        # of them, words of four consonants in every reading (_qe_long)
+_QE_SEGMENT_LIMIT = 4000  # no evidence is read from a larger target
+
+
+def _qe_key(word):
+    """A word's comparison key: final letters as medial, inner ו/י dropped ("איתמר" is "אתמר").
+
+    A skeleton of fewer than four letters is too ambiguous ("שונא" and "שנא", "לומר"
+    and "למר"): such a word is compared as spelled.
+    """
+    word = word.translate(_QE_FINALS)
+    skeleton = word[:1] + re.sub("[וי]", "", word[1:])
+    return skeleton if len(skeleton) >= 4 else word
+
+
+@functools.lru_cache(maxsize=65_536)
+def _qe_forms(word):
+    """The keys a word may stand for: itself, or without one or two attached prefix letters."""
+    forms = {_qe_key(word)}
+    for cut in (1, 2):
+        if len(word) - cut >= 3 and all(letter in _QE_PREFIXES for letter in word[:cut]):
+            if cut == 2 and word[0] not in "וד":
+                continue
+            key = _qe_key(word[cut:])
+            if len(key) >= 3:
+                forms.add(key)
+    return frozenset(forms)
+
+
+@functools.lru_cache(maxsize=65_536)
+def _qe_target_forms(word):
+    """A target word's keys: its _qe_forms and, for a long word, its stem without a plural ending
+    ("משתבחין" also stands for the lemma's "משתבח")."""
+    forms = _qe_forms(word)
+    key = _qe_key(word)
+    if len(key) >= 6 and key[-1] in "נמ" and len(key) < len(word):
+        forms = forms | {key[:-1]}
+    return forms
+
+
+def _qe_long(forms) -> bool:
+    """Whether every reading of a word keeps four consonants or more (a distinctive word)."""
+    return min(len(form[:1] + re.sub("[וי]", "", form[1:])) for form in forms) >= 4
+
+
+def _qe_is_function(word):
+    if word in _QE_FUNCTION:
+        return True
+    for cut in (1, 2):
+        if len(word) > cut and all(letter in _QE_PREFIXES for letter in word[:cut]) and word[cut:] in _QE_FUNCTION:
+            return True
+    return len(re.sub("[וי]", "", word[1:])) < 2  # fewer than three consonants
+
+
+_QE_ABBREVIATION_RE = re.compile(r"[א-ת][\"'״׳][א-ת]|^[א-ת]{1,3}['׳]$")
+_QE_FOOTNOTE_RE = re.compile(
+    r"<(?P<tag>i|sup|span)\b[^>]*class=[\"'][^\"']*footnote[^\"']*[\"'][^>]*>.*?</(?P=tag)>", re.S)
+
+
+def quote_evidence_tokens(text):
+    """The words of ``text`` for quotation evidence, in order.
+
+    Each word is ``(forms, content)``; an abbreviation ("ז"ל", "א"ר", "כו'") or a
+    connector ("גבי", "דאמר") is ``None``: it neither proves nor breaks a run.
+    """
+    import html
+
+    plain = html.unescape(_QUOTE_HTML_TAG_RE.sub(" ", _QE_FOOTNOTE_RE.sub(" ", text))).replace("־", " ")
+    plain = _NIQQUD_RE.sub("", plain)
+    tokens = []
+    for raw in plain.split():
+        core = raw.strip("()[]{}.,:;!?<>|-–—\"'״׳“”„")
+        if not core:
+            continue
+        if _QE_ABBREVIATION_RE.search(core) or _QE_ABBREVIATION_RE.search(raw.strip("()[]{}.,:;!?")):
+            tokens.append(None)
+            continue
+        for word in re.findall(r"[א-ת]+", core):
+            if word in _QE_CONNECTORS:
+                tokens.append(None)
+            else:
+                tokens.append((_qe_forms(word), not _qe_is_function(word)))
+    return tokens
+
+
+# The quotation a citation introduces runs to its sentence's end: never past
+# another parenthesized citation or into the next sentence.
+_QE_SENTENCE_END_RE = re.compile(r"[.:;?!](?=\s|$|<)|[(\[]")
+
+
+def quote_after_citation(content, end, stop=None):
+    """Tokens of the words right after a citation, to its sentence's end (at most _QE_AFTER_WORDS).
+
+    ``stop`` is where the line's next citation starts: its words are its own.
+    """
+    tail = content[end:stop] if stop is not None and stop > end else content[end:]
+    lead = re.match(rf"(?:\s|{_QUOTE_HTML_TAG}|[)\]\.:,'\"״׳])*", tail)
+    tail = tail[lead.end():] if lead else tail
+    stop = _QE_SENTENCE_END_RE.search(_QUOTE_HTML_TAG_RE.sub(lambda m: " " * len(m.group()), tail))
+    tokens = quote_evidence_tokens(tail[:stop.start()] if stop else tail)
+    return tokens[:_QE_AFTER_WORDS]
+
+
+_QE_LEMMA_RE = re.compile(r"\s*(?:<[^>]+>\s*)*<b>(?P<lemma>.*?)</b>", re.S)
+
+
+def citation_lemma(content, start):
+    """Tokens of the bold heading that opens the line before a citation ("<b>גמ' משתבח ליה כו'.</b>")."""
+    match = _QE_LEMMA_RE.match(content)
+    if match is None or match.end() > start:
+        return []
+    tokens = quote_evidence_tokens(match.group("lemma"))
+    # The heading names the base text it explains ("גמ'", "מתני'", "רש"י ד"ה"): leading
+    # abbreviations are its label, not the lemma.
+    while tokens and tokens[0] is None:
+        tokens.pop(0)
+    while tokens and tokens[-1] is None:
+        tokens.pop()
+    return tokens[:_QE_LEMMA_WORDS]
+
+
+class _QuoteTarget:
+    """One target's words, their segment, and where each comparison key occurs."""
+
+    __slots__ = ("segments", "seg_of", "positions", "size")
+
+    def __init__(self, segments):
+        self.segments = tuple(normal for normal, _words in segments)
+        self.seg_of = []
+        self.positions = collections.defaultdict(list)
+        at = 0
+        for k, (_normal, words) in enumerate(segments):
+            for word in words:
+                for form in _qe_target_forms(word):
+                    self.positions[form].append(at)
+                self.seg_of.append(k)
+                at += 1
+        self.size = at
+
+
+def _qe_strings(item):
+    if isinstance(item, str):
+        yield item
+    elif isinstance(item, list):
+        for inner in item:
+            yield from _qe_strings(inner)
+
+
+def _qe_nested(text, path):
+    for index in path:
+        if not isinstance(text, list) or not 0 <= index < len(text):
+            return ""
+        text = text[index]
+    return " ".join(_qe_strings(text))
+
+
+_QE_TOP_TEXT_CACHE = collections.OrderedDict()
+_QE_TARGET_CACHE = collections.OrderedDict()
+
+
+def _qe_top_text(top):
+    key = top.normal()
+    if key in _QE_TOP_TEXT_CACHE:
+        _QE_TOP_TEXT_CACHE.move_to_end(key)
+        return _QE_TOP_TEXT_CACHE[key]
+    text = top.text("he").text
+    _QE_TOP_TEXT_CACHE[key] = text
+    if len(_QE_TOP_TEXT_CACHE) > 2048:
+        _QE_TOP_TEXT_CACHE.popitem(last=False)
+    return text
+
+
+def quote_target_segments(ref):
+    """[(segment normal, words)] of a target, read once per top section; None if unreadable or too large."""
+    if not callable(getattr(ref, "all_segment_refs", None)):
+        return None  # not a schema-backed Ref: nothing to read
+    try:
+        segments = ref.all_segment_refs()
+        if not segments or len(segments) > _QE_SEGMENT_LIMIT:
+            return None
+        out = []
+        for segment in segments:
+            top = segment.top_section_ref()
+            text = _qe_top_text(top)
+            path = [n - 1 for n in segment.sections[len(top.sections):]]
+            words = hebrew_quote_words(_QE_FOOTNOTE_RE.sub(" ", _qe_nested(text, path)))
+            out.append((segment.normal(), words))
+        return out
+    except Exception as error:
+        if not (_is_catalog_miss(error) or any(
+                cls.__name__ == "InputError" for cls in type(error).__mro__)):
+            raise
+        return None
+
+
+def _qe_target(ref):
+    key = ref.normal()
+    if key in _QE_TARGET_CACHE:
+        _QE_TARGET_CACHE.move_to_end(key)
+        return _QE_TARGET_CACHE[key]
+    segments = quote_target_segments(ref)
+    target = None if segments is None else _QuoteTarget(segments)
+    _QE_TARGET_CACHE[key] = target
+    if len(_QE_TARGET_CACHE) > 1024:
+        _QE_TARGET_CACHE.popitem(last=False)
+    return target
+
+
+class QuoteMatch(tuple):
+    """(score, tight, first segment, last segment, rival): the best run of a quotation in a target.
+
+    ``score`` counts its content words, ``tight`` its word pairs adjacent on both
+    sides; ``rival`` is the best score of a run that starts in another segment.
+    """
+    __slots__ = ()
+    score = property(lambda self: self[0])
+    tight = property(lambda self: self[1])
+    first = property(lambda self: self[2])
+    last = property(lambda self: self[3])
+    rival = property(lambda self: self[4])
+
+    long = property(lambda self: self[5] if len(self) > 5 else 0)
+
+    @property
+    def proves(self):
+        # Three content words, one of them of four consonants or more (a skeleton
+        # of three letters is common to many words), and one adjacent pair.
+        return self.score >= _QE_PROOF and self.tight >= 1 and self.long >= _QE_PROOF_LONG
+
+
+_QE_NO_MATCH = QuoteMatch((0, 0, None, None, 0, 0))
+
+
+def quote_match(tokens, target, *, anchored="start"):
+    """The best tight run of ``tokens`` in ``target`` (a _QuoteTarget).
+
+    A run follows the quotation's order; between consecutive matched words it may
+    skip at most _QE_SOURCE_GAP of the writer's words and _QE_TARGET_GAP of the
+    target's. ``anchored="start"`` requires it to begin within the first
+    _QE_START_WITHIN words (the quotation adjoins the citation); ``"all"`` requires
+    every content word of a lemma to be matched.
+    """
+    if target is None or not tokens:
+        return _QE_NO_MATCH
+    best = {}
+    runs = []
+    words = [i for i, token in enumerate(tokens) if token is not None]
+    opening = set(words[:_QE_START_WITHIN])
+    for i in words:
+        forms, content = tokens[i][:2]
+        long = content and _qe_long(forms)
+        positions = sorted({j for form in forms for j in target.positions.get(form, ())})
+        if not positions:
+            continue
+        for j in positions:
+            run = None
+            for di in range(1, _QE_SOURCE_GAP + 2):
+                if i - di < 0:
+                    break
+                for dj in range(1, _QE_TARGET_GAP + 2):
+                    prev = best.get((i - di, j - dj))
+                    if prev is None:
+                        continue
+                    candidate = (prev[0] + content, prev[1] + (di == 1 and dj == 1), prev[2], prev[3],
+                                 prev[4] + 1, prev[5] + long)
+                    if run is None or candidate[:2] > run[:2]:
+                        run = candidate
+            if run is None:
+                if anchored == "start" and i not in opening:
+                    continue
+                run = (int(content), 0, i, j, 1, int(long))
+            best[(i, j)] = run
+            runs.append((run, j))
+    if not runs:
+        return _QE_NO_MATCH
+    if anchored == "all":
+        needed = sum(1 for token in tokens if token is not None and token[1])
+        matched = [(run, j) for run, j in runs if run[0] == needed and run[4] == len(words)]
+        if not needed or not matched:
+            return _QE_NO_MATCH
+        runs = matched
+    (score, tight, _i0, j0, _n, long_words), j_end = max(runs, key=lambda item: item[0][:2])
+    first, last = target.seg_of[j0], target.seg_of[j_end]
+    rival = max((run[0] for run, _j in runs if target.seg_of[run[3]] not in range(first, last + 1)), default=0)
+    if anchored == "all":
+        rival = max([rival] + [run[0] for run, j in runs if target.seg_of[run[3]] != first])
+    return QuoteMatch((score, tight, target.segments[first], target.segments[last], rival, long_words))
+
+
+def quote_evidence(tokens, ref, *, anchored="start"):
+    """quote_match of ``tokens`` in ``ref``'s text (read and cached once per target)."""
+    if not tokens or ref is None:
+        return _QE_NO_MATCH
+    return quote_match(tokens, _qe_target(ref), anchored=anchored)
+
+
+def quote_narrowed_ref(match, ref, ref_factory):
+    """The segment (or two adjoining segments) of a whole daf/amud/chapter that alone holds the quotation."""
+    if ref_factory is None or not match.proves or match.rival >= match.score - 1:
+        return None
+    normal = match.first if match.first == match.last else f"{match.first}-{match.last.rsplit(' ', 1)[-1]}"
+    try:
+        narrowed = ref_factory(normal)
+    except Exception:
+        return None
+    if not ref.contains(narrowed) or len(narrowed.all_segment_refs()) > 2:
+        return None
+    return narrowed
+
+
+def quote_chooses(tokens, original, alternatives):
+    """The one alternative the quotation proves while the original holds no run of it, or None.
+
+    The original must be clearly contradicted (at most one content word of a run),
+    exactly one alternative must prove it (_QE_PROOF content words in a tight run),
+    and every other must stay at most one content word.
+    """
+    if not tokens or original is None or not alternatives:
+        return None
+    if sum(1 for token in tokens if token is not None and token[1]) < _QE_PROOF:
+        return None
+    if quote_evidence(tokens, original).score > 1:
+        return None
+    scored = [(quote_evidence(tokens, ref), ref) for ref in alternatives]
+    proven = [(match, ref) for match, ref in scored if match.proves]
+    if len(proven) != 1 or any(match.score > 1 for match, ref in scored if ref is not proven[0][1]):
+        return None
+    return proven[0]
+
+
+
+def _is_input_error(error) -> bool:
+    return any(cls.__name__ in ("InputError", "PartialRefInputError") for cls in type(error).__mro__)
+
+
+@functools.lru_cache(maxsize=256)
+def _quote_sibling_titles(title: str) -> tuple:
+    """The works one address can belong to when its work came from "שם" history alone.
+
+    A Bavli tractate's daf and a Mishneh Torah's chapter:halakhah are printed the
+    same in every tractate/halakhot, so a quotation decides between them.
+    """
+    from sefaria.model import library
+
+    try:
+        index = library.get_index(title)
+    except Exception as error:
+        if not _is_catalog_miss(error):
+            raise
+        return ()
+    if _bavli_tractate_itself(index):
+        return tuple(other for other, _aliases, _chapters in _bavli_chapter_books() if other != title)
+    if (title.startswith("Mishneh Torah, ")
+            and list(getattr(index, "categories", None) or ())[:2] == ["Halakhah", "Mishneh Torah"]):
+        return tuple(sorted(
+            other.title for other in library.get_indexes_in_category(
+                "Mishneh Torah", include_dependant=False, full_records=True)
+            if other.title.startswith("Mishneh Torah, ") and other.title != title
+            and getattr(other, "dependence", None) is None))
+    return ()
+
+
+def quote_same_address(ref, title, ref_factory):
+    """``ref``'s printed address in the work ``title``, if that work has text there."""
+    own = ref.index.title
+    normal = ref.normal()
+    if not normal.startswith(own + " "):
+        return None
+    try:
+        other = ref_factory(title + normal[len(own):])
+    except Exception as error:
+        if not _is_input_error(error):
+            raise
+        return None
+    if (getattr(getattr(other, "index", None), "title", None) != title
+            or list(other.sections) != list(ref.sections)
+            or list(other.toSections) != list(ref.toSections) or not target_has_text(other)):
+        return None
+    return other
+
+
+def quote_untitled_address(rr) -> bool:
+    """Whether a citation prints no title of its own: "שם", or numbers only (by part types)."""
+    types = [getattr(getattr(part, "type", None), "name", None)
+             for part in getattr(rr.raw_entity, "raw_ref_parts", ())]
+    if "IBID" not in types and "NAMED" in types:
+        return False
+    return set(types) <= {"IBID", "NAMED", "NUMBERED"} and "NUMBERED" in types
+
+
+def _quote_family(index) -> bool:
+    """Bavli tractates and Mishneh Torah halakhot: works whose addresses look alike (_quote_sibling_titles)."""
+    return bool(_bavli_tractate_itself(index)) or (
+        getattr(index, "title", "").startswith("Mishneh Torah, ")
+        and list(getattr(index, "categories", None) or ())[:2] == ["Halakhah", "Mishneh Torah"])
+
+
+def quote_inherits_work(rr, ref) -> bool:
+    """Whether a citation's work came only from history: "שם", or an address with no title.
+
+    A NAMED part that spells the work itself ("בעירובין שם", "בהלכות שגגות") or a
+    chapter of it fixes the work; an author's name ("ברמב"ם") does not.
+    """
+    if not quote_untitled_address(rr) or not _quote_family(ref.index):
+        return False
+    parts = list(getattr(rr.raw_entity, "raw_ref_parts", ()))
+    types = [getattr(getattr(part, "type", None), "name", None) for part in parts]
+    aliases = _index_he_aliases(ref.index.title)
+    for part, kind in zip(parts, types):
+        if kind != "NAMED":
+            continue
+        name = _alias_text(getattr(part, "text", ""))
+        if name in aliases or any(n in aliases for n in _prefix_stripped_names(name)):
+            return False
+        if _bavli_tractate_itself(ref.index) and named_chapters(name, ref):
+            return False
+    return True
+
+
+def quote_sibling_ref(tokens, rr, ref, ref_factory):
+    """The sibling work (same address) that the adjoining quotation proves, the original contradicted.
+
+    Only for a citation whose work came from history (quote_inherits_work).
+    """
+    if ref_factory is None or ref.is_range() and not _bavli_tractate_itself(ref.index):
+        return None
+    if sum(1 for token in tokens if token is not None and token[1]) < _QE_PROOF:
+        return None
+    if _qe_target(ref) is None or quote_evidence(tokens, ref).score > 1:
+        return None  # unread, or not contradicted: before any sibling is read
+    if not quote_inherits_work(rr, ref):
+        return None
+    titles = _quote_sibling_titles(ref.index.title)
+    siblings = [other for other in (quote_same_address(ref, title, ref_factory) for title in titles)
+                if other is not None]
+    chosen = quote_chooses(tokens, ref, siblings)
+    return None if chosen is None else chosen[1]
+
+
+def quote_rebased_ref(ref, rebase, ref_factory):
+    """A later citation in the same line that inherits the work a quotation already corrected."""
+    wrong, right = rebase
+    if ref.index.title != wrong:
+        return None
+    return quote_same_address(ref, right, ref_factory)
+
+
+def _quote_narrowable(ref) -> bool:
+    """A whole daf or amud of a Bavli tractate (not a segment, not several dapim)."""
+    if not _bavli_tractate_itself(getattr(ref, "index", None)) or len(ref.sections) != 1:
+        return False
+    if not ref.is_range():
+        return True
+    return bool(_WHOLE_DAF_RE.match(ref.normal())) or (
+        ref.sections and ref.toSections and ref.sections[0] + 1 == ref.toSections[0]
+        and ref.sections[0] % 2 == 1)
+
+
+def quote_lemma_narrowed_ref(lemma, ref, ref_factory):
+    """The one segment of a whole daf/amud holding every word of the line's bold lemma, in order.
+
+    Gilyon HaShas's "<b>גמ' משתבח ליה כו'.</b> כעין זה ברכות לח ע"א": all its words
+    (two or more), one of them a content word of four letters, matched without any
+    word between them, and nowhere else in the daf.
+    """
+    words = [token for token in lemma if token is not None]
+    if (ref_factory is None or len(words) < 2 or len(words) != len(lemma)
+            or not any(content and _qe_long(forms) for forms, content in words)):
+        return None
+    match = quote_evidence(lemma, ref, anchored="all")
+    if match.score < 1 or match.tight != len(words) - 1 or match.rival or match.first != match.last:
+        return None
+    try:
+        narrowed = ref_factory(match.first)
+    except Exception as error:
+        if not _is_input_error(error):
+            raise
+        return None
+    return narrowed if ref.contains(narrowed) else None
+
+
+def quote_narrowed_target(tokens, lemma, ref, ref_factory):
+    """A whole daf/amud narrowed to the segment its adjoining quotation (or lemma) proves, else None."""
+    if ref_factory is None or not _quote_narrowable(ref):
+        return None
+    if sum(1 for token in tokens if token is not None and token[1]) >= _QE_PROOF:
+        narrowed = quote_narrowed_ref(quote_evidence(tokens, ref), ref, ref_factory)
+        if narrowed is not None:
+            return narrowed
+    return quote_lemma_narrowed_ref(lemma, ref, ref_factory) if lemma else None
+
+
+
+# "בפ"ק דפסחים", "פרק שני דגיטין": a chapter, then its tractate with the
+# attached ד. In this Talmudic idiom the chapter is the Bavli's (#1348); the
+# Bavli chapter holds that chapter's mishnayot as well.
+_CHAPTER_OF_TRACTATE_RE = re.compile(
+    r'^[\[(]?(?P<lead>(?:[ובמ]?ד?)?(?:[רס]?פ"\S+|פרק\s+\S+|(?:ריש|סוף|שי?להי)\s+(?:פ"\S+|פרק\s+\S+)))'
+    r'\s+ד(?:מסכת\s+)?(?P<tractate>[^\s\])]+(?:\s[^\s\])]+)?)[\])]?$')
+# A mishnah number or the word משנה/מתניתין right after the address says the Mishnah is meant.
+_MISHNAH_MARK_AFTER_RE = re.compile(
+    r'^(?:\s|<[^>]*>|[\])])*[\[(]?\s*(?:מ["״\'׳][א-ת]|משנה|מתני|במתני|ובמתני|מתניתין|דמתני)')
+
+
+_PAREN_CHAPTER_INTRO_RE = re.compile(
+    r'ו?(?:כ?ד?תנן|תנינן|דתנינן|אמרינן|ד?אמרינן|כדאמרינן|איתא|ד?איתא|כדאיתא|בגמ\'|בגמרא|הגמ\'|הגמרא|'
+    r'בש"ס|הש"ס|עי\'|עיין|ועי\'|וכו\'|כו\'|שם|התם)')
+
+
+def _is_mishnah_source(source_ref, book_title) -> bool:
+    """A commentary on the Mishnah or the Yerushalmi: its "פ"ב דב"ב" is not the Bavli's chapter."""
+    index = getattr(source_ref, "index", None)
+    if index is not None:
+        categories = list(getattr(index, "categories", None) or ())
+        bases = [str(base) for base in getattr(index, "base_text_titles", None) or ()]
+        if ("Mishnah" in categories or "Yerushalmi" in categories
+                or any(base.startswith(("Mishnah ", "Jerusalem Talmud ")) for base in bases)):
+            return True
+    return bool(re.search(r"(?<![א-ת])(?:משנה|משניות|מתני|ירושלמי)", book_title or ""))
+
+
+def mishnah_chapter_as_bavli(ref, content, start, end, source_ref, book_title, ref_factory):
+    """The Bavli chapter a "בפ"ק דפסחים" citation names, for Sefaria's Mishnah chapter reading.
+
+    Writers outside the Mishnah's commentaries use "פרק X ד<מסכת>" for the Bavli
+    chapter (a sample of the published Mishnah links: 42 of 45 were Gemara
+    discussions); the Bavli chapter also holds the chapter's mishnayot, so it is
+    right either way. Only a whole Mishnah chapter of a tractate that has that
+    Bavli chapter is moved; a mishnah number or "משנה"/"מתני'" in or right after
+    the address, or a Mishnah commentary as source, keeps the Mishnah.
+    """
+    index = getattr(ref, "index", None)
+    title = getattr(index, "title", "")
+    if (ref_factory is None or not title.startswith("Mishnah ")
+            or list(getattr(index, "categories", None) or ())[:1] != ["Mishnah"]
+            or len(ref.sections) != 1 or ref.toSections[0] != ref.sections[0]):
+        return None
+    anchor = _NIQQUD_RE.sub("", _plain_quotes(content[start:end])).strip()
+    match = _CHAPTER_OF_TRACTATE_RE.match(anchor)
+    if match is None or "משנה" in anchor or "מתני" in anchor:
+        return None
+    if _MISHNAH_MARK_AFTER_RE.match(content[end:]) or _is_mishnah_source(source_ref, book_title):
+        return None
+    # "השיירי קרבן (פ"ג דסוטה)", "ומראה הפנים (פ"ב דסוטה)": a parenthesized chapter
+    # locates the work named before it (here a Yerushalmi commentary), unless that
+    # is a plain quotation introduction ("כדתנן (פ"ק דכתובות)").
+    before = _QUOTE_HTML_TAG_RE.sub(" ", content[:start]).rstrip()
+    if anchor.startswith("(") or before.endswith("("):
+        lead = before.rstrip("( ").split()
+        if not lead or not _PAREN_CHAPTER_INTRO_RE.fullmatch(_plain_quotes(lead[-1])):
+            return None
+    bavli_title = title[len("Mishnah "):]
+    books = {other: aliases for other, aliases, _chapters in _bavli_chapter_books()}
+    if bavli_title not in books:
+        return None
+    names = {_plain_quotes(alias) for alias in books[bavli_title]}
+    tractate = _plain_quotes(match["tractate"]).rstrip(",.;:")
+    # The printed name must spell this tractate ("דב"ב", "דע"ז", "דקדושין"), or
+    # shorten one of its names with a geresh ("דברכו'").
+    if tractate not in names and not (
+            tractate.endswith("'") and len(tractate) >= 4
+            and any(name.startswith(tractate[:-1]) for name in names)):
+        return None
+    chapters = _book_chapters(bavli_title)
+    number = ref.sections[0]
+    if not 0 < number <= len(chapters):
+        return None
+    whole, spelled = chapters[number - 1]
+    if not (chapter_lead_names(match["lead"]) & spelled):
+        return None  # the printed ordinal must be the Bavli chapter's own
+    try:
+        chapter = ref_factory(whole.normal())
+    except Exception as error:
+        if not _is_input_error(error):
+            raise
+        return None
+    return chapter if target_has_text(chapter) else None
+
+
+
+# "הש"ך רס"י שע"א", "הט"ז סי' קכ"ג ס"ק ה": a Shulchan Arukh commentator and a
+# siman without its section (יו"ד / חו"מ ...). The section is not printed; only the
+# quoted words can say which one is meant.
+_UNSECTIONED_CODE_NOTE_RE = re.compile(
+    r'(?<![א-ת])[ובדכלמה]{0,3}(?P<author>ש"ך|ט"ז)(?:\s+ז"ל)?\s+'
+    r'(?:ר"ס|רס"י|רסי\'|ריש\s+(?:סי\'|סימן)|ס"ס|סס"י|סוף\s+(?:סי\'|סימן)|סי\'|סימן)\s*'
+    r'(?P<siman>[א-ת]{1,3}(?:"[א-ת]|\')?)(?![א-ת"\'])'
+    r'(?:\s+(?:ס"ק|סק"|סעיף\s+קטן)\s*(?P<note>[א-ת]{1,2}(?:"[א-ת]|\')?)(?![א-ת"\']))?')
+_CODE_NOTE_SECTIONS = {
+    "ש\"ך": ("Siftei Kohen", ("Yoreh De'ah", "Choshen Mishpat")),
+    "ט\"ז": ("Turei Zahav", ("Orach Chayim", "Yoreh De'ah", "Even HaEzer", "Choshen Mishpat")),
+}
+
+
+def quote_code_commentary_ref(content, start, ref_factory):
+    """(Ref, end) of "הש"ך רס"י שע"א <quoted words>": the one section the quotation proves.
+
+    The siman (and se'if katan, when printed) must be canonical numerals and exist
+    in each section read; exactly one section's commentary there must hold the
+    quotation (quote_evidence) and every other at most one content word of it.
+    """
+    if ref_factory is None:
+        return None
+    plain = _plain_quotes(content[start:start + 80])
+    if plain != content[start:start + len(plain)]:
+        return None  # HTML or typographic marks inside: offsets would not map back
+    match = _UNSECTIONED_CODE_NOTE_RE.match(plain)
+    if match is None:
+        return None
+    letters = [re.sub(r"[^א-ת]", "", match[k]) for k in ("siman", "note") if match[k]]
+    if not all(_is_canonical_numeral(n) for n in letters):
+        return None
+    numbers = [_numeral(n) for n in letters]
+    title, sections = _CODE_NOTE_SECTIONS[match["author"]]
+    candidates = []
+    for section in sections:
+        try:
+            candidate = ref_factory(f"{title} on Shulchan Arukh, {section} {':'.join(map(str, numbers))}")
+        except Exception as error:
+            if not _is_input_error(error):
+                raise
+            continue
+        if list(candidate.sections) == numbers and target_has_text(candidate):
+            candidates.append(candidate)
+    end = start + match.end()
+    tokens = quote_after_citation(content, end)
+    if len(candidates) < 2 or sum(1 for token in tokens if token is not None and token[1]) < _QE_PROOF:
+        return None
+    scored = [(quote_evidence(tokens, candidate), candidate) for candidate in candidates]
+    proven = [(found, candidate) for found, candidate in scored if found.proves]
+    if len(proven) != 1 or any(found.score > 1 for found, candidate in scored if candidate is not proven[0][1]):
+        return None
+    found, ref = proven[0]
+    return (quote_narrowed_ref(found, ref, ref_factory) or ref), end
 
 
 def book_line_plan(bk, lines, item, precomputed):
