@@ -32,7 +32,8 @@ err="$work/stderr"
 assets=("$@")
 release_id=""
 max_upload_attempts=3
-settle_polls=12
+# Preserve the previous 24-poll digest propagation window on every attempt.
+settle_polls=24
 
 # Freeze the expected bytes once. Polling metadata must not silently adopt a
 # changed local payload, nor repeatedly hash a large archive during every GET.

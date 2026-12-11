@@ -153,7 +153,7 @@ os.execvp(args[2],args[2:])
         upload_indexes = [i for i, row in enumerate(self.calls)
                           if row["args"][:2] == ["release", "upload"]]
         between = self.calls[upload_indexes[0] + 1:upload_indexes[1]]
-        self.assertGreaterEqual(sum(row["args"][0] == "api" for row in between), 12)
+        self.assertGreaterEqual(sum(row["args"][0] == "api" for row in between), 24)
 
     def test_timeout_accepted_by_server_does_not_upload_twice(self):
         result = self.run_helper([
@@ -162,9 +162,9 @@ os.execvp(args[2],args[2:])
         self.assert_success(result)
         self.assertEqual(len(self.uploads), 1)
 
-    def test_pending_digest_after_failed_request_settles_without_duplicate(self):
+    def test_pending_digest_beyond_twelve_polls_settles_without_duplicate(self):
         result = self.run_helper([
-            {"rc": 1, "stderr": "HTTP 408", "effect": "pending", "polls": 3},
+            {"rc": 1, "stderr": "HTTP 408", "effect": "pending", "polls": 16},
         ])
         self.assert_success(result)
         self.assertEqual(len(self.uploads), 1)
