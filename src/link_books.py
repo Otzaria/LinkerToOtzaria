@@ -2108,6 +2108,119 @@ class IbidContext:
         return docs
 
 
+_DOTTED_NUMBER_RE = re.compile(r"[א-ת]{1,3}(?:['׳]|[\"״][א-ת])?\.")
+
+
+def dotted_numbered_trim(raw):
+    """``raw`` without the period printed after its Hebrew numerals, or None.
+
+    "(במדבר ה. כ.)" prints a verse address with periods. The NER keeps the
+    period in a number ("כ."), so the resolver reads it like a Talmud amud and
+    an otherwise exact Tanakh address fails. Only titles followed by exactly a
+    chapter and a verse qualify; no other part type, title after a number or
+    punctuation inside a number is rewritten. A lone dotted number stays out:
+    "בזוהר (עי' בראשית מד.)" is Zohar folio 44a, not Genesis 44.
+    """
+    parts = list(getattr(raw, "raw_ref_parts", None) or ())
+    types = [getattr(getattr(part, "type", None), "name", None) for part in parts]
+    if "NUMBERED" not in types:
+        return None
+    first = types.index("NUMBERED")
+    if (first == 0 or any(t != "NAMED" for t in types[:first])
+            or any(t != "NUMBERED" for t in types[first:]) or len(types) - first != 2):
+        return None
+    start, end = raw.span.range
+    text = raw.span.text
+    # Part spans are offsets into the citation's own span.
+    ranges = [part.span.range for part in parts]
+    # "(מלכים א. יג.)" is Hilkhot Melakhim 1:13 and "(שמואל א. יא.)" Samuel 1:11:
+    # a period after a title's last letter makes that letter a number.
+    if any(text[b:b + 1] == "." or part.text.endswith(".")
+           for part, kind, (_a, b) in zip(parts, types, ranges) if kind == "NAMED"):
+        return None
+    # Every letter after the title must be one of the numbers: in "(ח. ב.)"
+    # with a part only for "ח." the verse was left out, so Sefaria's reading
+    # would not be the comma form's.
+    title_end = ranges[first - 1][1]
+    outside = list(text[title_end:])
+    for a, b in ranges[first:]:
+        outside[a - title_end:b - title_end] = " " * (b - a)
+    if re.search(r"[א-ת]", "".join(outside)):
+        return None
+    ends = [b - 1 if kind == "NUMBERED" and _DOTTED_NUMBER_RE.fullmatch(part.text) else b
+            for part, kind, (_a, b) in zip(parts, types, ranges)]
+    if ends == [b for _a, b in ranges]:
+        return None
+    # Drop the period from the citation too when it is its last character, so
+    # the anchor is the one "(במדבר ה, כ)" gets.
+    last = ranges[-1][1]
+    new_end = start + ends[-1] if last == end - start and ends[-1] < last else end
+    from sefaria.model.linker.ref_part import RawRef
+
+    span = raw.span.doc.subspan(slice(start, new_end))
+    trimmed = [part.clone(span=span.subspan(slice(a, part_end)))
+               for part, (a, _b), part_end in zip(parts, ranges, ends)]
+    return RawRef(span, raw.lang, trimmed)
+
+
+def _is_chapter_verse_tanakh(ref) -> bool:
+    """A Tanakh book or a commentary on it, addressed by chapter and verse.
+
+    Commentaries such as Haamek Davar number their verses as plain integers;
+    no Tanakh-category text has a Talmud (daf/amud) address.
+    """
+    node = getattr(ref, "index_node", None)
+    names = list(getattr(node, "sectionNames", None) or ())[:2]
+    address_types = list(getattr(node, "addressTypes", None) or ())
+    return (_top_category(getattr(ref, "index", None)) == "Tanakh"
+            and names in (["Chapter", "Verse"], ["Chapter", "Passuk"])
+            and not {"Talmud", "Folio", "Amud"} & set(address_types))
+
+
+@contextmanager
+def dotted_tanakh_addresses(linker):
+    """Resolve "(במדבר ה. כ.)" exactly as Sefaria resolves "(במדבר ה, כ)".
+
+    Only a citation Sefaria failed is retried, inside the same bulk call, so its
+    ibid history, book context and every later guard see the comma form. The
+    retry counts only when every reading is a chapter/verse Tanakh address whose
+    title is printed: "(שבת כ. ג.)" stays a failed Talmud amud, and neither
+    "(במדבר רבה ה. כ.)" nor a title taken from context is rewritten.
+    """
+    resolver = getattr(linker, "_ref_resolver", None)
+    original = getattr(resolver, "resolve_raw_ref", None)
+    if original is None:
+        yield
+        return
+
+    def resolve_raw_ref(book_context_ref, raw_ref):
+        resolved = original(book_context_ref, raw_ref)
+        if resolved is not None and not resolved.resolution_failed:
+            return resolved
+        trimmed = dotted_numbered_trim(raw_ref)
+        if trimmed is None:
+            return resolved
+        retry = original(book_context_ref, trimmed)
+        if retry is None or retry.resolution_failed:
+            return resolved
+        readings = retry.resolved_raw_refs if retry.is_ambiguous else [retry]
+        if not readings or not all(
+                reading.ref is not None and getattr(reading, "context_type", None) is None
+                and _is_chapter_verse_tanakh(reading.ref) for reading in readings):
+            return resolved
+        return retry
+
+    shadowed = "resolve_raw_ref" in vars(resolver)
+    resolver.resolve_raw_ref = resolve_raw_ref
+    try:
+        yield
+    finally:
+        if shadowed:
+            resolver.resolve_raw_ref = original
+        else:
+            del resolver.resolve_raw_ref
+
+
 def process_book(
     linker, bk, lines, skipped_log, heartbeat, precomputed=None,
     context_ref_factory=None,
@@ -2161,9 +2274,10 @@ def process_batch(
             context_objects.append(None)
     context_done = time.perf_counter()
     def resolve(invoke):
-        if ibid_context is None:
-            return invoke()
-        return ibid_context.resolve(linker, invoke)
+        with dotted_tanakh_addresses(linker):
+            if ibid_context is None:
+                return invoke()
+            return ibid_context.resolve(linker, invoke)
 
     try:
         if precomputed is not None:
