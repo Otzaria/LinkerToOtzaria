@@ -2177,19 +2177,153 @@ def _is_chapter_verse_tanakh(ref) -> bool:
             and not {"Talmud", "Folio", "Amud"} & set(address_types))
 
 
+_TORAH_BOOKS = frozenset(("Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy"))
+# "עה"ת", "על התורה", "בחומש", "בפירושו לתורה", "בפי' התורה": a commentator's
+# work on the Torah, printed between its name and the address.
+_TORAH_QUALIFIER_RE = re.compile(
+    r"""(?<![א-ת"״'׳])(?:ו?ב?(?:פירושו|פירוש|פי['׳])\s+)?"""
+    r"""(?:(?:על\s+)?התורה|לתורה|עה["״]ת|ב?חומש)(?![א-ת"״'׳])""")
+
+
+def torah_qualifier_strip(raw):
+    """``raw`` without the "on the Torah" words before its Torah book, or None.
+
+    "רש"י עה"ת (במדבר ה, יג)" and "הרמב"ן בחומש (ויקרא ב, ב)" name Rashi's and
+    Ramban's commentaries, as "רש"י (במדבר ה, יג)" does; the extra words only
+    stop the resolver matching the commentator with the book. The NER puts
+    them in a part of their own or inside the commentator's or the book's
+    part. Only titles followed by a chapter and a verse qualify, and the words
+    must stand directly before the book's name.
+    """
+    parts = list(getattr(raw, "raw_ref_parts", None) or ())
+    types = [getattr(getattr(part, "type", None), "name", None) for part in parts]
+    if "NUMBERED" not in types:
+        return None
+    first = types.index("NUMBERED")
+    if (first == 0 or any(t != "NAMED" for t in types[:first])
+            or any(t != "NUMBERED" for t in types[first:]) or len(types) - first != 2):
+        return None
+    text = raw.span.text
+    titles, qualifiers = [], []  # character ranges in the citation's span
+    for part in parts[:first]:
+        a, b = part.span.range
+        cursor = a
+        for match in _TORAH_QUALIFIER_RE.finditer(text, a, b):
+            qualifiers.append((match.start(), match.end()))
+            titles.append((cursor, match.start()))
+            cursor = match.end()
+        titles.append((cursor, b))
+    if len(qualifiers) != 1:
+        return None
+    # Each remaining title is its text without surrounding blanks or brackets.
+    kept = []
+    for a, b in titles:
+        while a < b and text[a] in " \t([":
+            a += 1
+        while b > a and text[b - 1] in " \t)]":
+            b -= 1
+        if re.search(r"[א-ת]", text[a:b]):
+            kept.append((a, b))
+    if (len(kept) < 2 or kept[-1][0] < qualifiers[0][1]
+            or any(a >= qualifiers[0][1] for a, _ in kept[:-1])):
+        # The book must be the only title after the words, and the commentator
+        # must be printed before them: in "ורש"י עה"ת (בראשית ז, כב)" the NER
+        # left "רש"י" outside, and the verse alone is not what "רש"י (...)" reads.
+        return None
+    if not re.fullmatch(r"[\s(\[]*", text[qualifiers[0][1]:kept[-1][0]]):
+        return None
+    from sefaria.model.linker.ref_part import RawRef
+
+    start, end = raw.span.range
+    offset = kept[0][0]  # a bracket opening the citation's span
+    span = raw.span.doc.subspan(slice(start + offset, end))
+    named = parts[0]
+    trimmed = [named.clone(span=span.subspan(slice(a - offset, b - offset))) for a, b in kept]
+    trimmed += [part.clone(span=span.subspan(slice(part.span.range[0] - offset, part.span.range[1] - offset)))
+                for part in parts[first:]]
+    return RawRef(span, raw.lang, trimmed)
+
+
+def _torah_commentary(ref) -> bool:
+    """A commentary indexed on one of the five books of the Torah."""
+    index = getattr(ref, "index", None)
+    bases = list(getattr(index, "base_text_titles", None) or ())
+    return (bool(getattr(index, "dependence", None)) and bool(bases)
+            and set(bases) <= _TORAH_BOOKS)
+
+
+def _rewritten_tanakh_address(raw):
+    """(rewritten citation, whether "on the Torah" words were dropped), or None."""
+    stripped = torah_qualifier_strip(raw)
+    current = stripped or raw
+    current = dotted_numbered_trim(current) or current
+    return None if current is raw else (current, stripped is not None)
+
+
+def _accepts_rewritten(retry, qualified) -> bool:
+    """The rewritten citation reads only as an explicit chapter/verse Tanakh address.
+
+    Without its "on the Torah" words a commentator's citation must read as that
+    commentator's work on that Torah book, with text at the verse.
+    """
+    if retry is None or retry.resolution_failed:
+        return False
+    readings = retry.resolved_raw_refs if retry.is_ambiguous else [retry]
+    if not readings or not all(
+            reading.ref is not None and getattr(reading, "context_type", None) is None
+            and _is_chapter_verse_tanakh(reading.ref) for reading in readings):
+        return False
+    if not qualified:
+        return True
+    return all(_torah_commentary(reading.ref) and target_has_text(reading.ref) for reading in readings)
+
+
+def _split_torah_commentary(first, second):
+    """"רש"י בפירושו על התורה" + "(ויקרא יא, מג)" as one citation, or None.
+
+    The NER sometimes ends a citation at the "on the Torah" words and starts
+    another at the parenthesized address. Join them only when nothing but
+    blanks or an opening bracket separates the two.
+    """
+    a_parts = list(getattr(first, "raw_ref_parts", None) or ())
+    b_parts = list(getattr(second, "raw_ref_parts", None) or ())
+    if (not a_parts or any(part.type.name != "NAMED" for part in a_parts)
+            or [part.type.name for part in b_parts] != ["NAMED", "NUMBERED", "NUMBERED"]
+            or first.span.doc is not second.span.doc):
+        return None
+    a_start, a_end = first.span.range
+    b_start, b_end = second.span.range
+    words = _TORAH_QUALIFIER_RE.search(first.span.text)
+    if (words is None or first.span.text[words.end():].strip()
+            or not re.fullmatch(r"[\s(\[]*", first.span.doc.text[a_end:b_start])):
+        return None
+    from sefaria.model.linker.ref_part import RawRef
+
+    span = first.span.doc.subspan(slice(a_start, b_end))
+    parts = [part.clone(span=span.subspan(slice(part.span.range[0], part.span.range[1])))
+             for part in a_parts]
+    parts += [part.clone(span=span.subspan(slice(part.span.range[0] + b_start - a_start,
+                                                  part.span.range[1] + b_start - a_start)))
+              for part in b_parts]
+    return RawRef(span, first.lang, parts)
+
+
 @contextmanager
 def dotted_tanakh_addresses(linker):
-    """Resolve "(במדבר ה. כ.)" exactly as Sefaria resolves "(במדבר ה, כ)".
+    """Resolve "(במדבר ה. כ.)" and "רש"י עה"ת (במדבר ה, כ)" as their plain forms.
 
     Only a citation Sefaria failed is retried, inside the same bulk call, so its
-    ibid history, book context and every later guard see the comma form. The
+    ibid history, book context and every later guard see the plain form. The
     retry counts only when every reading is a chapter/verse Tanakh address whose
     title is printed: "(שבת כ. ג.)" stays a failed Talmud amud, and neither
-    "(במדבר רבה ה. כ.)" nor a title taken from context is rewritten.
+    "(במדבר רבה ה. כ.)" nor a title taken from context is rewritten. Without
+    "עה"ת"/"בחומש"/"על התורה" a commentator's citation must name his work on
+    that Torah book with text at the verse (see :func:`_accepts_rewritten`).
     """
     resolver = getattr(linker, "_ref_resolver", None)
     original = getattr(resolver, "resolve_raw_ref", None)
-    if original is None:
+    original_bulk = getattr(resolver, "bulk_resolve", None)
+    if original is None or original_bulk is None:
         yield
         return
 
@@ -2197,28 +2331,43 @@ def dotted_tanakh_addresses(linker):
         resolved = original(book_context_ref, raw_ref)
         if resolved is not None and not resolved.resolution_failed:
             return resolved
-        trimmed = dotted_numbered_trim(raw_ref)
-        if trimmed is None:
+        rewritten = _rewritten_tanakh_address(raw_ref)
+        if rewritten is None:
             return resolved
-        retry = original(book_context_ref, trimmed)
-        if retry is None or retry.resolution_failed:
-            return resolved
-        readings = retry.resolved_raw_refs if retry.is_ambiguous else [retry]
-        if not readings or not all(
-                reading.ref is not None and getattr(reading, "context_type", None) is None
-                and _is_chapter_verse_tanakh(reading.ref) for reading in readings):
-            return resolved
-        return retry
+        retry = original(book_context_ref, rewritten[0])
+        return retry if _accepts_rewritten(retry, rewritten[1]) else resolved
 
-    shadowed = "resolve_raw_ref" in vars(resolver)
+    def bulk_resolve(raw_refs, book_context_ref=None, *args, **kwargs):
+        joined, i = [], 0
+        raw_refs = list(raw_refs)
+        while i < len(raw_refs):
+            pair = (_split_torah_commentary(raw_refs[i], raw_refs[i + 1])
+                    if i + 1 < len(raw_refs) else None)
+            stripped = torah_qualifier_strip(pair) if pair is not None else None
+            if stripped is not None:
+                stripped = dotted_numbered_trim(stripped) or stripped
+                # Joined only for the commentary itself: otherwise the address
+                # keeps the verse reading the separate citation gets.
+                trial = original(None, stripped)
+                if _accepts_rewritten(trial, True):
+                    joined.append(pair)
+                    i += 2
+                    continue
+            joined.append(raw_refs[i])
+            i += 1
+        return original_bulk(joined, book_context_ref, *args, **kwargs)
+
+    shadowed = {name: name in vars(resolver) for name in ("resolve_raw_ref", "bulk_resolve")}
     resolver.resolve_raw_ref = resolve_raw_ref
+    resolver.bulk_resolve = bulk_resolve
     try:
         yield
     finally:
-        if shadowed:
-            resolver.resolve_raw_ref = original
-        else:
-            del resolver.resolve_raw_ref
+        for name, value in (("resolve_raw_ref", original), ("bulk_resolve", original_bulk)):
+            if shadowed[name]:
+                setattr(resolver, name, value)
+            else:
+                delattr(resolver, name)
 
 
 def process_book(
@@ -2245,6 +2394,23 @@ def process_book(
         records.extend(batch_records)
         words += batch_words
     return records, words
+
+
+class _CommentaryDhRetry:
+    """A failed citation offered again to commentary_dh_citation after its ordinary pass."""
+
+    def __init__(self, citation):
+        self.citation = citation
+
+
+def _with_commentary_dh_retry(citations, content):
+    has_dh = 'ד"ה' in content or 'ד״ה' in content
+    for citation in citations:
+        yield citation
+        if (has_dh and getattr(citation, "resolution_failed", False)
+                and not getattr(citation, "text_rebuilt", False)
+                and has_raw_part_type(citation, "NAMED")):
+            yield _CommentaryDhRetry(citation)
 
 
 def process_batch(
@@ -2342,9 +2508,25 @@ def process_batch(
         relative_source = context_object if bk.source_name == "Sefaria" else None
         base_source = bool(_bavli_tractate_itself(getattr(relative_source, 'index', None)))
         targum_leads = None  # lazily scan this line once, shared by its Torah citations
-        for rr in recoverable_citations(linker, doc.resolved_refs, content, relative_source,
-                                        context_ref_factory):
+        emitted = {}  # id(citation) -> end of the record it produced on this line
+        for rr in _with_commentary_dh_retry(
+                recoverable_citations(linker, doc.resolved_refs, content, relative_source,
+                                      context_ref_factory), content):
+            dh_retry = None
+            if isinstance(rr, _CommentaryDhRetry):
+                rr = rr.citation
+                dh_retry = True
             try:
+                if dh_retry:
+                    # Only after the ordinary paths dropped the failed citation, or
+                    # linked just its address before a separate "<writer> ד"ה" part.
+                    dh_retry = commentary_dh_citation(content, *rr.raw_entity.span.range, context_ref_factory)
+                    if dh_retry is not None and id(rr) in emitted:
+                        tail = dh_retry[3]
+                        dh_retry = (None if tail is None or tail < emitted[id(rr)] or tail >= dh_retry[2]
+                                    else (dh_retry[0], tail, dh_retry[2], tail))
+                    if dh_retry is None:
+                        continue
                 if (covered is not None and covered[0] == line_index
                         and rr.raw_entity.span.range[0] < covered[1]):
                     continue  # its "שם" history is the extended citation's
@@ -2358,7 +2540,8 @@ def process_batch(
                         rr, ref, recovered_citation):
                     ref = None  # Sefaria's "שם" continued an older citation than the recovered one
                 recovered_chain = recovered_citation
-                recovered_citation = None
+                if dh_retry is None:
+                    recovered_citation = None
                 alias_ref = None
                 if ref is None and not failed and not text_rebuilt:
                     # "דבר'" is Deuteronomy, not "ד" + "בר'" (Otzaria/otzaria#6755).
@@ -2385,7 +2568,21 @@ def process_batch(
                     else "" if previous[0] == line_index else None,
                     previous[2], previous[3])
                 antecedent = None if previous is None else previous[4]
-                previous = (line_index, end, failed, [] if failed else candidate_refs(rr), None)
+                if dh_retry is None:  # the retried citation's history is already recorded
+                    previous = (line_index, end, failed, [] if failed else candidate_refs(rr), None)
+                # A named commentary's own address that the resolver dropped or misread:
+                # Yam shel Shelomoh perek/siman (its tractate is tagged NAMED), or a
+                # Rashi/Tosafot DH on a printed daf (retried after the ordinary paths).
+                named_work = dh_retry
+                if named_work is None and has_raw_part_type(rr, "NAMED"):
+                    named_work = yam_shel_shelomoh_ref(content, start, end, context_ref_factory)
+                    if named_work is False:
+                        continue  # Yam shel Shelomoh's own address with no linkable target
+                if named_work is not None:
+                    ref, start, end = named_work[:3]
+                    relative = False
+                    if end > rr.raw_entity.span.range[1]:
+                        covered = (line_index, end)
                 # "... בפרק ... (ו)גבי" can be an attached editorial note,
                 # not daf 6. Guard every recovery path, including the ordinary
                 # chapter-led resolver, rather than only explicit chapter splits.
@@ -2414,13 +2611,14 @@ def process_batch(
                 chapter_ibid = False
                 supported_biblical = False
                 local_target_ref = None
-                source_relative = explicit_own_relative_ref(
+                source_relative = None if named_work is not None else explicit_own_relative_ref(
                     linker, rr, content, start, end, relative_source, context_ref_factory)
                 preserves_own_history = (source_relative is not None and original_ref is not None
                     and not failed and not text_rebuilt
                     and original_ref.normal() == source_relative[0].normal())
                 tanakh_relative = None
-                if source_relative is None and original_ref is None and not text_rebuilt:
+                if (source_relative is None and original_ref is None and not text_rebuilt
+                        and named_work is None):
                     # A relative verse address in a commentary on Tanakh, proved by
                     # its own book, side and adjoining quotation; see tanakh_relative_ref.
                     inner = relative_parenthesis_span(content, start, end)
@@ -2434,7 +2632,7 @@ def process_batch(
                     source_relative = tanakh_relative
                 if source_relative is not None:
                     ref, relative = source_relative[0], False
-                else:
+                elif named_work is None:
                     scoped = explicit_relative_address(content[start:end], relative_source, context_ref_factory)
                     strict_scope = relative_requires_scope_proof(relative_source, content[start:end])
                     if strict_scope and scoped is not None and any(
@@ -2458,7 +2656,7 @@ def process_batch(
                         names_elsewhere=functools.partial(clause_names_elsewhere, linker))
                     if own_daf is not None:
                         ref, relative = own_daf, False
-                if failed and source_relative is None:
+                if failed and source_relative is None and named_work is None:
                     regrouped = parenthesized_address(linker, rr, content, context_object)
                     if regrouped is not None:
                         ref, (start, end), chapters, regrouped_alias = regrouped
@@ -2543,7 +2741,8 @@ def process_batch(
                         ownership_fallback = True
                     # Completing a cut-off relative span must not hide the
                     # same mark from the legacy whole-daf narrowing path.
-                    marked = amud_marked_daf(ref, content, start, min(raw_end, end), context_ref_factory)
+                    marked = (None if named_work is not None else
+                              amud_marked_daf(ref, content, start, min(raw_end, end), context_ref_factory))
                     # The citation is where its daf and its named chapter meet. Only a
                     # chapter-led citation needs that; a parenthesized address stands alone.
                     if chapters and marked is None:
@@ -2594,6 +2793,7 @@ def process_batch(
                             continue
                         ref, target_ref = context_ref_factory(corrected), corrected
                     relative_direction = (source_relative[1] if source_relative is not None else
+                                          None if named_work is not None else
                                           relative_ref_direction(rr, ref, context_object, anchor_text))
                 recovered = None
                 if relative and relative_direction is None:
@@ -2689,7 +2889,7 @@ def process_batch(
                     # A rejected citation is not a book/address antecedent, even
                     # when Sefaria kept it in its private resolver history.
                     continue
-                history_ref = (None if local_target_ref is not None else
+                history_ref = (None if local_target_ref is not None or named_work is not None else
                                antecedent if own_ibid else None if ownership_base_repaired else ref)
                 if tanakh_relative is not None:
                     history_ref = tanakh_relative[2]  # the verse, also under a self display
@@ -2756,6 +2956,7 @@ def process_batch(
                 if (recovered is None and regrouped is None and spelled is None
                         and own_daf is None and contextual is None and quoted_ibid is None
                         and not text_rebuilt and code_commentary is None and bounded_chapter is None
+                        and named_work is None
                         and (source_relative is None or preserves_own_history) and not own_ibid and not chapter_ibid):
                     last_ref = history_ref
                 if tanakh_relative is not None or regrouped_alias:
@@ -2784,9 +2985,11 @@ def process_batch(
                     context_ref=record_context,
                     relative_direction=relative_direction,
                 ))
+                emitted.setdefault(id(rr), end)
                 # A display upgrade preserves the resolver's proven base
                 # antecedent; it must never seed a new commentary ibid chain.
-                previous = (*previous[:4], history_ref)
+                if dh_retry is None:
+                    previous = (*previous[:4], history_ref)
             except Exception as ce:
                 # A broken citation is OUR bug (resolver/normal()), not corpus noise —
                 # fail the book loudly (logged first) instead of silently losing a link.
@@ -6080,6 +6283,433 @@ def own_relative_dh_ref(linker, rr, content, start, end, source_ref, target, dir
         if opening_commentary_dh(segment.text('he').as_string())[:len(dh)] == dh:
             found.append(segment)
     return (found[0], direction) if len(found) == 1 else None
+
+
+# --- Named-commentary DH citations and Yam shel Shelomoh addresses (v42 A.6, B.9-B.11, B.20) ---
+
+_DH_COMMENTARY_FAMILIES = ('Rashi', 'Tosafot')
+_DH_WRITERS = (r'ו?[שד]?[בכלמ]?ה?(?:תוספות|תוספ?["\'])'
+               r'|ו?[שד]?[בכלמ]?(?:רש["\']י|קונטרס|קונט\'|פרש["\']י)')
+_DH_TOSAFOT_RE = re.compile(r'ו?[שד]?[בכלמ]?ה?(?:תוספות|תוספ?["\'])')
+_DH_RASHI_RE = re.compile(r'ו?[שד]?[בכלמ]?(?:רש["\']י|קונטרס|קונט\'|פרש["\']י)')
+# A self-reference to the current discussion may separate the writer from the address:
+# "קושית תוס' בשמעתין [חולין ס"ח. ד"ה שליא]".
+_DH_GAP_WORDS = frozenset({'בשמעתין', 'בשמעתא', 'בשמעתתא', 'בסוגיין', 'בסוגין', 'בסוגיא',
+                           'בסוגייא', 'שם', 'ז"ל'})
+# Without a named writer, only a neutral lead may introduce the address. A word that may
+# be (part of) another work's name ("בערוך לנר נדה ...") leaves the citation unlinked.
+_DH_UNNAMED_LEADS = frozenset({
+    'עיין', 'ועיין', "ע'", "עי'", "וע'", "ועי'", "עיי'", "ועיי'", 'ראה', 'וראה', 'עוד', 'ועוד',
+    'אמנם', 'ואמנם', 'אבל', 'אולם', 'ואולם', 'והנה', 'וכן', 'גם', 'וגם', 'אך', 'ואך', 'וכמו',
+    'כמו', 'כמבואר', 'וכמבואר', 'מבואר', 'ומבואר', 'כדאיתא', 'וכדאיתא', 'איתא', 'ואיתא',
+    'כמ"ש', 'וכמ"ש', 'מ"ש', 'ומ"ש', 'יעויין', 'ויעויין', 'ועיי"ש', 'עיי"ש',
+    'וכ"כ', 'כ"כ', 'וכ"ה', 'כ"ה', 'ע"ש', 'וע"ש', 'עי"ש', 'ועי"ש', 'ע"ע', 'וע"ע', 'למ"ש', 'ולמ"ש',
+    'וכיו"ב', 'כיו"ב', 'רז"ל', 'חז"ל', 'ז"ל',
+})
+# Sages quoted inside Tosafot ("שיטת ר"ת בתוס'") are not another work.
+_DH_TOSAFOT_SAGES = frozenset({'ר"ת', 'ר"י', 'ריב"א', 'ריצב"א', 'ר"ת ז"ל'})
+_DH_TERMINATOR_WORDS = frozenset({
+    "וכו'", "כו'", "וגו'", 'וכו', 'עי"ש', 'עיי"ש', 'ע"ש', 'ע"כ', 'עכ"ל', 'ושם', 'ועיין', 'עיין',
+    "ועי'", 'ע"א', 'ע"ב', 'ד"ה', 'וד"ה', 'בד"ה', 'ובד"ה', 'תוד"ה', 'רד"ה',
+})
+# Another named writer between the citation and the last Rashi/Tosafot mention.
+_DH_OTHER_WRITER_RE = re.compile(
+    r'ו?[בדלמשכ]?ה?(?:רשב["\']א|ריטב["\']א|ר["\']ן|רא["\']ש|רמב["\']ם|רמב["\']ן|מהרש["\']א|'
+    r'מהרש["\']ל|מהר["\']ם|ראב["\']ד|רי["\']ף|רי["\']ד|ר["\']ח|פנ["\']י|ש["\']ך|ט["\']ז|מג["\']א|'
+    r'ב["\']י|ב["\']ח|פמ["\']ג|רע["\']א|צל["\']ח|מאירי|נמוקי|ערוך|מהרי["\']ט|ריב["\']ש|'
+    r'רשב["\']ם|רבינו|רבנו|הגאון|חידושי|חידושיו|חי\'|ספר|שו["\']ת|תשובת|תשו\'|שיטה|שטמ["\']ק|'
+    r'ישנים|יש["\']ש|ים|פני|קרן|חכמת)')
+
+
+def _visible_with_offsets(content):
+    """Tag-free text with normalized quote marks, and each visible char's raw offset."""
+    chars, offsets, at = [], [], 0
+    for tag in _QUOTE_HTML_TAG_RE.finditer(content):
+        chars.append(content[at:tag.start()])
+        offsets.extend(range(at, tag.start()))
+        at = tag.end()
+    chars.append(content[at:])
+    offsets.extend(range(at, len(content)))
+    offsets.append(len(content))
+    return ''.join(chars).replace('״', '"').replace('׳', "'"), offsets
+
+
+def _visible_at(offsets, raw):
+    return bisect.bisect_left(offsets, raw)
+
+
+def _dh_family(word):
+    word = word.strip('(),;:.[]')
+    if _DH_TOSAFOT_RE.fullmatch(word):
+        return 'Tosafot'
+    if _DH_RASHI_RE.fullmatch(word):
+        return 'Rashi'
+    return None
+
+
+def _dh_tractate_aliases():
+    """{printed alias: Bavli tractate} for aliases naming exactly one tractate."""
+    books = _bavli_chapter_books()
+    key = tuple((title, tuple(aliases)) for title, aliases, _ in books)
+    return _dh_tractate_alias_table(key)
+
+
+@functools.lru_cache(maxsize=4)
+def _dh_tractate_alias_table(key):
+    owners = collections.defaultdict(set)
+    for title, aliases in key:
+        for alias in aliases:
+            alias = _plain_quotes(_NIQQUD_RE.sub('', alias))
+            if len(re.sub(r'[^א-ת]', '', alias)) >= 2:
+                owners[alias].add(title)
+    table = {alias: next(iter(titles)) for alias, titles in owners.items() if len(titles) == 1}
+    names = '|'.join(re.escape(a) for a in sorted(table, key=len, reverse=True))
+    return table, names
+
+
+_DH_NUM = r'[א-ת]{1,2}"[א-ת]|[א-ת]{1,3}\'?'
+
+
+@functools.lru_cache(maxsize=4)
+def _dh_address_re(names):
+    return re.compile(
+        rf'(?P<tr>ו?[בדלמ]?(?:מסכת\s+|מס\'\s*)?(?P<alias>{names}))(?![א-ת"\'])'
+        rf'\s*[\[(]?\s*(?:דף\s+)?(?P<daf>{_DH_NUM})(?![א-ת"])'
+        r'(?:\s*(?P<mark>[.:])|\s*,?\s*ע"(?P<amud>[אב])|\s*,\s*(?P<comma>[אב])\'?(?![א-ת])'
+        r'|\s+(?P<bare>[אב])\'?(?![א-ת"]))?'
+        r'\s*[\])]?\s*,?\s*[\[(]?\s*'
+        rf'(?:(?P<w2>{_DH_WRITERS})\s+)?'
+        r'(?P<dhmark>ו?ב?(?:תו?|ר)?ד"ה)\s+')
+
+
+def _canonical_number(token):
+    letters = re.sub(r'[^א-ת]', '', token)
+    return _numeral(letters) if letters and _is_canonical_numeral(letters) else None
+
+
+def _dh_tokens(text, limit=24):
+    """Opening words of a commentary segment, keeping abbreviation marks."""
+    import html
+    plain = _NIQQUD_RE.sub('', _plain_quotes(html.unescape(_QUOTE_HTML_TAG_RE.sub(' ', text))))
+    tokens = []
+    for raw in plain.split():
+        token = re.sub(r'[^א-ת"\']', '', raw).lstrip('"\'')
+        if re.search(r'[א-ת]', token):
+            tokens.append(token)
+            if len(tokens) >= limit:
+                break
+    return tokens
+
+
+def _dh_letters(token):
+    return re.sub(r'[^א-ת]', '', token)
+
+
+def _dh_prefix_length(cited, words):
+    """How many cited DH words open ``words``: exact, abbreviation or acronym aware.
+
+    An acronym ("ואבע"א") matches consecutive words whose prefixes spell it
+    ("ואי בעית אימא"); a geresh abbreviation ("ר'") is a prefix of one word.
+    """
+    best = 0
+
+    def acronym_ends(letters, at, used):
+        if not letters:
+            if used >= 2:
+                yield at
+            return
+        if at >= len(words):
+            return
+        word = _dh_letters(words[at])
+        for size in range(1, min(len(letters), len(word)) + 1):
+            if word[:size] == letters[:size]:
+                yield from acronym_ends(letters[size:], at + 1, used + 1)
+
+    def walk(ci, wi):
+        nonlocal best
+        best = max(best, ci)
+        if ci == len(cited) or wi >= len(words):
+            return
+        token, word = cited[ci], words[wi]
+        letters, other = _dh_letters(token), _dh_letters(word)
+        if not letters:
+            return
+        if letters == other:
+            walk(ci + 1, wi + 1)
+            return
+        if token.endswith("'") and other.startswith(letters):
+            walk(ci + 1, wi + 1)
+        if word.endswith("'") and letters.startswith(other) and other:
+            walk(ci + 1, wi + 1)
+        if '"' in token.strip('"'):
+            for after in set(acronym_ends(letters, wi, 0)):
+                walk(ci + 1, after)
+
+    walk(0, 0)
+    return best
+
+
+_DH_WORD_RE = re.compile(r'\s*([^\s\])(.:;,?!\-–—]+)')
+
+
+def _dh_cited_words(text, at):
+    """(words, [(start, end)], closed) of a printed DH starting at ``at``.
+
+    ``closed`` means a closing bracket or an explicit continuation word ("וכו'",
+    "עי"ש", another ד"ה) ends the DH: all its words are then the heading.
+    Sentence punctuation or the line's end may also follow prose after it.
+    """
+    words, spans = [], []
+    pos = at
+    while len(words) < 8:
+        match = _DH_WORD_RE.match(text, pos)
+        if match is None:
+            rest = text[pos:].lstrip()
+            return words, spans, bool(rest) and rest[0] in '])'
+        token = match[1]
+        if token in _DH_TERMINATOR_WORDS or token.strip('"\'') in _DH_TERMINATOR_WORDS:
+            return words, spans, True
+        if not re.search(r'[א-ת]', token):
+            return words, spans, False
+        words.append(token)
+        spans.append((match.start(1), match.end(1)))
+        pos = match.end()
+    return words, spans, False
+
+
+def _dh_segment_matches(title, daf, sides, cited, closed, ref_factory):
+    """(unique matching segment or None, best matched length, any first-word match).
+
+    A closed DH must match in full. Otherwise a full unique match wins; failing
+    that, the first word must open exactly one segment, since a later printed
+    word may be prose and cannot choose between segments.
+    """
+    scored = []
+    for side in sides:
+        container = _amud_ref(title, daf, side, ref_factory)
+        if container is None:
+            continue
+        try:
+            if container.index.title != title or not target_has_text(container):
+                continue
+            segments = container.all_segment_refs()
+        except Exception as error:
+            if not any(cls.__name__ == 'InputError' for cls in type(error).__mro__):
+                raise
+            continue
+        for segment in segments:
+            length = _dh_prefix_length(cited, _dh_tokens(segment.text('he').as_string()))
+            if length:
+                scored.append((length, segment))
+    if not scored:
+        return None, 0, False
+    best = max(length for length, _ in scored)
+    full = [segment for length, segment in scored if length == len(cited)]
+    if len(full) == 1:
+        return full[0], best, True
+    if closed or full or len(scored) != 1 or len(_dh_letters(cited[0])) < 2:
+        return None, best, True
+    return scored[0][1], best, True
+
+
+# "עמש"כ בס"ד בחולין ... בתד"ה X": the author's own gloss on that Tosafot, not Tosafot.
+_DH_SELF_RE = re.compile(r'ו?(?:ע|כ|וכ)?מש["\']כ|ו?ב?ס["\']ד|ו?בעזה["\']י')
+
+
+def _dh_name_acronym(word):
+    """An acronym that is no numeral, discourse abbreviation or neutral lead: a writer's name."""
+    letters = re.sub(r'[^א-ת]', '', word)
+    return bool(re.search(r'[א-ת]"[א-ת]', word) and letters
+                and not _is_canonical_numeral(letters) and not _is_canonical_numeral(letters[1:])
+                and word not in _RELATIVE_DISCOURSE_ABBREVIATIONS and word not in _DH_UNNAMED_LEADS
+                and word not in _DH_GAP_WORDS and word.lstrip('ו') not in _DH_TOSAFOT_SAGES
+                and _dh_family(word) is None)
+
+
+def _dh_prefix_owner(text):
+    """The writer governing an address, from the clause words before it.
+
+    ('named', family) when Rashi/Tosafot directly precede it (self-references
+    such as "בשמעתין" aside); ('blocked', None) when another writer or the
+    author's own writing does; ('unnamed', family or None) after a neutral lead,
+    with the clause's last Rashi/Tosafot mention; None after any other word.
+    """
+    text = re.sub(r'\([^()]*\)|\[[^\[\]]*\]', ' ', text).rstrip(' [(')
+    words = []  # nearest first, back to the clause's start
+    for token in reversed(text.split()):
+        word = token.strip('(),;:[]')
+        if token[-1] in '.:;?!' and not (len(word.rstrip('.')) <= 4 and _canonical_number(word.rstrip('.'))):
+            break
+        words.append(word.rstrip('.'))
+    at = 0
+    while at < len(words) and words[at] in _DH_GAP_WORDS:
+        at += 1
+    if any(_DH_SELF_RE.fullmatch(word) or is_self_writing(word) for word in words[at:at + 3]):
+        return 'blocked', None
+    if at < len(words):
+        family = _dh_family(words[at])
+        if family is not None:
+            # "מהרש"א בתוס' ..." is that writer's remark inside Tosafot.
+            if (words[at].startswith('ב') and at + 1 < len(words)
+                    and (_DH_OTHER_WRITER_RE.fullmatch(words[at + 1]) or _dh_name_acronym(words[at + 1]))):
+                return 'blocked', None
+            return 'named', family
+        if _DH_OTHER_WRITER_RE.fullmatch(words[at]) or _dh_name_acronym(words[at]):
+            return 'blocked', None
+        if words[at] not in _DH_UNNAMED_LEADS:
+            return None
+    for word in words[at:]:
+        family = _dh_family(word)
+        if family is not None:
+            return 'unnamed', family
+        if is_self_writing(word) or _DH_SELF_RE.fullmatch(word) or _DH_OTHER_WRITER_RE.fullmatch(word):
+            return 'blocked', None
+    return 'unnamed', None
+
+
+def commentary_dh_citation(content, start, end, ref_factory):
+    """(Ref, start, end, own writer+DH part start or None) of a failed "<writer> <tractate> <daf> ד"ה <words>".
+
+    The writer is Rashi or Tosafot: printed in the DH mark (תוד"ה / רד"ה), next to
+    it, or governing the address directly (only self-references such as
+    "בשמעתין" between). The cited DH must open exactly one segment of that
+    commentary on the printed daf (both amudim when none is printed); acronyms
+    and abbreviations match word prefixes. Without any named writer, link only
+    when exactly one of Rashi/Tosafot has such a unique segment, the other none,
+    and the clause names no other writer (a Rashi/Tosafot mention earlier in it
+    must agree). Never a guess: every other case stays unlinked.
+    """
+    if ref_factory is None or ('ד"ה' not in content and 'ד״ה' not in content):
+        return None
+    text, offsets = _visible_with_offsets(content)
+    vs, ve = _visible_at(offsets, start), _visible_at(offsets, end)
+    table, names = _dh_tractate_aliases()
+    if not names:
+        return None
+    pattern = _dh_address_re(names)
+    match = None
+    for pos in range(vs, min(ve, len(text))):
+        if pos and re.match(r'[א-ת"\']', text[pos - 1]):
+            continue
+        match = pattern.match(text, pos)
+        if match is not None:
+            break
+    if match is None:
+        return None
+    tractate = table[match['alias']]
+    daf = _canonical_number(match['daf'])
+    if daf is None or daf < 2:
+        return None
+    side = ({'.': 'א', ':': 'ב'}.get(match['mark'] or '')
+            or match['amud'] or match['comma'] or match['bare'])
+    sides = (side,) if side else ('א', 'ב')
+    cited, spans, closed = _dh_cited_words(text, match.end())
+    if not cited:
+        return None
+    explicit = set()
+    mark = match['dhmark'].lstrip('ו').lstrip('ב')
+    if mark.startswith('ת'):
+        explicit.add('Tosafot')
+    elif mark.startswith('ר'):
+        explicit.add('Rashi')
+    if match['w2']:
+        explicit.add(_dh_family(match['w2']))
+    owner = _dh_prefix_owner(text[:match.start()])
+    if owner is not None and owner[0] == 'blocked':
+        return None  # another writer's (or the author's own) remark on that heading
+    if owner is not None and owner[0] == 'named':
+        explicit.add(owner[1])
+    if len(explicit) > 1:
+        return None
+    if explicit:
+        families = tuple(explicit)
+    elif owner is None:
+        return None
+    else:
+        families = _DH_COMMENTARY_FAMILIES
+    found = {}
+    for family in families:
+        found[family] = _dh_segment_matches(f'{family} on {tractate}', daf, sides,
+                                            cited, closed, ref_factory)
+    if explicit:
+        segment, best, _ = found[families[0]]
+    else:
+        hits = [family for family in families if found[family][2]]
+        if len(hits) != 1 or found[hits[0]][0] is None:
+            return None
+        if owner[1] is not None and owner[1] != hits[0]:
+            return None  # the clause's writer has no such DH there
+        # A heading quotes the Gemara by design ("שליא בבית" on Niddah 18a:7 "שליא
+        # דתנן שליא בבית"); ד"ה never designates the Gemara text itself.
+        segment, best, _ = found[hits[0]]
+    if segment is None or not target_has_text(segment):
+        return None
+    used = _dh_prefix_length(cited, _dh_tokens(segment.text('he').as_string()))
+    # The anchor is this citation only: from its writer (or tractate) to its DH
+    # words, even when the model's span also held a neighbouring citation.
+    lead = re.search(rf'(?<![א-ת"\'])(?:{_DH_WRITERS})(?:\s+(?:{"|".join(map(re.escape, _DH_GAP_WORDS))}))*'
+                     r'\s*[\[(]?\s*$', text[vs:match.start()])
+    first = vs + lead.start() if lead else match.start()
+    # Its own "<writer> ד"ה" / "תוד"ה" part, when the writer is printed there.
+    tail = (offsets[match.start('w2')] if match['w2'] else offsets[match.start('dhmark')]
+            if mark.startswith(('ת', 'ר')) else None)
+    return segment, max(start, offsets[first]), offsets[spans[used - 1][1] - 1] + 1, tail
+
+
+_YSS_WRITER_RE = re.compile(r'(?<![א-ת"\'])ו?[הבדכלמש]{0,3}(?:יש"ש|ים של שלמה)(?:\s+ז"ל)?\s*$')
+
+
+@functools.lru_cache(maxsize=4)
+def _yss_address_re(names):
+    return re.compile(
+        rf'ו?[בדל]?(?:מסכת\s+|מס\'\s*)?(?P<alias>{names})(?![א-ת"\'])\s*,?\s*'
+        rf'(?:פרק\s+(?P<p1>{_DH_NUM})|פ"(?P<p2>[א-ת])|פ\'\s*(?P<p3>{_DH_NUM})|(?P<p4>{_DH_NUM}))(?![א-ת"])'
+        rf'\s*,?\s*(?:סימן\s+|סי\'\s*)?(?P<siman>{_DH_NUM})(?![א-ת"\'])')
+
+
+def yam_shel_shelomoh_ref(content, start, end, ref_factory):
+    """(Ref, start, end) of 'יש"ש [<tractate> <perek> <siman>]' as Yam shel Shelomoh.
+
+    The writer must directly precede the address (HTML, an opening bracket and
+    'ז"ל' aside). The perek:siman must exist with text in Sefaria's "Yam shel
+    Shelomoh on <tractate>". When it does not (no such work in Sefaria, e.g. on
+    Bava Kamma, or no such siman) return False: the address is still Yam shel
+    Shelomoh's, so nothing may be linked for it (never the Mishnah or Gemara).
+    """
+    if ref_factory is None or not re.search(r'יש["״]ש|ים של שלמה', content):
+        return None
+    text, offsets = _visible_with_offsets(content)
+    vs, ve = _visible_at(offsets, start), _visible_at(offsets, end)
+    table, names = _dh_tractate_aliases()
+    if not names:
+        return None
+    pattern = _yss_address_re(names)
+    for pos in range(vs, min(ve, len(text))):
+        if pos and re.match(r'[א-ת"\']', text[pos - 1]):
+            continue
+        match = pattern.match(text, pos)
+        if match is None:
+            continue
+        if not _YSS_WRITER_RE.search(text[:pos].rstrip(' [(')):
+            return None
+        perek_token = match['p1'] or match['p2'] or match['p3'] or match['p4']
+        perek = 1 if perek_token == 'ק' else _canonical_number(perek_token)
+        siman = _canonical_number(match['siman'])
+        if not perek or not siman:
+            return None  # words, not a perek/siman address ("יבמות ריש פרק", "ביצה ל"ו והא")
+        title = f'Yam shel Shelomoh on {table[match["alias"]]}'
+        try:
+            candidate = ref_factory(f'{title} {perek}:{siman}')
+        except Exception as error:
+            if isinstance(error, (ValueError, IndexError)) or any(
+                    cls.__name__ == 'InputError' for cls in type(error).__mro__):
+                return False
+            raise
+        if (candidate.index.title != title or list(candidate.sections) != [perek, siman]
+                or not target_has_text(candidate)):
+            return False
+        return candidate, start, max(end, offsets[match.end() - 1] + 1)
+    return None
 
 
 def clause_names_elsewhere(linker, words: list[str], target, tractate: str, *, allow_discourse=False,

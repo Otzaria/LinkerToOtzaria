@@ -75,6 +75,8 @@ def raw(content, anchor, parts):
 
 CHAPTER_VERSE = ['Chapter', 'Verse']
 TITLES = {'במדבר': ('Numbers', ['Tanakh', 'Torah'], ['Perek', 'Pasuk'], CHAPTER_VERSE),
+          'בראשית': ('Genesis', ['Tanakh', 'Torah'], ['Perek', 'Pasuk'], CHAPTER_VERSE),
+          'שמות': ('Exodus', ['Tanakh', 'Torah'], ['Perek', 'Pasuk'], CHAPTER_VERSE),
           'ויקרא': ('Leviticus', ['Tanakh', 'Torah'], ['Perek', 'Pasuk'], CHAPTER_VERSE),
           'ישעיה': ('Isaiah', ['Tanakh', 'Prophets'], ['Perek', 'Pasuk'], CHAPTER_VERSE),
           'מלכים א': ('I Kings', ['Tanakh', 'Prophets'], ['Perek', 'Pasuk'], CHAPTER_VERSE),
@@ -82,12 +84,21 @@ TITLES = {'במדבר': ('Numbers', ['Tanakh', 'Torah'], ['Perek', 'Pasuk'], CHA
           'במדבר רבה': ('Bamidbar Rabbah', ['Midrash', 'Aggadah'], ['Integer', 'Integer'], ['Chapter', 'Paragraph']),
           'שבת': ('Mishnah Shabbat', ['Mishnah', 'Seder Moed'], ['Perek', 'Mishnah'], ['Chapter', 'Mishnah'])}
 COMMENTARIES = {'הרמב"ן': ('Ramban on {}', ['Perek', 'Pasuk', 'Integer']),
+                'רש"י': ('Rashi on {}', ['Perek', 'Pasuk', 'Integer']),
                 'בהעמק דבר': ('Haamek Davar on {}', ['Perek', 'Integer', 'Integer'])}
-NUMERALS = {'א': 1, 'ב': 2, 'ג': 3, 'ה': 5, 'ח': 8, 'כ': 20, 'יג': 13, 'יט': 19, 'מ': 40}
+NUMERALS = {'א': 1, 'ב': 2, 'ג': 3, 'ה': 5, 'ו': 6, 'ח': 8, 'י': 10, 'כ': 20, 'יא': 11, 'יג': 13,
+            'יט': 19, 'כא': 21, 'מ': 40, 'מג': 43}
+# Commentary lines with no text in the stand-in library.
+EMPTY = {'Rashi on Numbers 5:20'}
 
 
-def ref(title, categories, address_types, sections, section_names=CHAPTER_VERSE):
-    index = NS(title=title, categories=categories)
+def commentator(name):
+    return next((COMMENTARIES[key] for key in (name, name[1:]) if key in COMMENTARIES), None)
+
+
+def ref(title, categories, address_types, sections, section_names=CHAPTER_VERSE, bases=()):
+    index = NS(title=title, categories=categories, dependence='Commentary' if bases else None,
+               base_text_titles=list(bases))
     return NS(index=index, index_node=NS(addressTypes=address_types, sectionNames=section_names),
               sections=list(sections), normal=lambda: f"{title} {':'.join(map(str, sections))}")
 
@@ -110,20 +121,23 @@ class Resolver:
         if any(n not in NUMERALS for n in numbers):
             return None  # "כ." is no chapter or verse number
         title = named[-1].strip('(')
-        if title not in TITLES:
-            return None
+        if title not in TITLES or len(named) > 2 or (len(named) == 2 and commentator(named[0]) is None):
+            return None  # every printed title must be matched, as in Sefaria
         name, categories, address_types, section_names = TITLES[title]
-        if named[0] in COMMENTARIES:
-            name, address_types = COMMENTARIES[named[0]][0].format(name), COMMENTARIES[named[0]][1]
+        bases = ()
+        if len(named) == 2:
+            bases = (name,)
+            name, address_types = commentator(named[0])[0].format(name), commentator(named[0])[1]
         found = NS(raw_entity=raw_ref, resolution_failed=False, is_ambiguous=False,
                    context_type=self.context_type,
-                   ref=ref(name, categories, address_types, [NUMERALS[n] for n in numbers], section_names))
+                   ref=ref(name, categories, address_types, [NUMERALS[n] for n in numbers], section_names,
+                           bases))
         if self.also is None:
             return found
         return NS(raw_entity=raw_ref, resolution_failed=False, is_ambiguous=True,
                   resolved_raw_refs=[found, NS(ref=self.also, context_type=None)])
 
-    def bulk_resolve(self, raw_refs):
+    def bulk_resolve(self, raw_refs, book_context_ref=None, *_args, **_kwargs):
         out = []
         for raw_ref in raw_refs:
             resolved = self.resolve_raw_ref(None, raw_ref)
@@ -297,6 +311,144 @@ class DottedTanakhResolutionTest(unittest.TestCase):
         self.assertEqual(records, [])
         self.assertEqual(seen[0].ref.normal(), 'Numbers 5:20')
         self.assertNotIn('resolve_raw_ref', vars(linker._ref_resolver))
+
+
+def raws(content, *citations):
+    """Several NER citations over one shared document, like a single input line."""
+    doc = Doc(content)
+    out, cursor = [], 0
+    for anchor, parts in citations:
+        start = content.index(anchor, cursor)
+        span = doc.subspan(slice(start, start + len(anchor)))
+        found, at = [], 0
+        for kind, text in parts:
+            at = anchor.index(text, at)
+            found.append(Part(kind, span.subspan(slice(at, at + len(text)))))
+            at += len(text)
+        out.append(Raw(span, 'he', found))
+        cursor = start + len(anchor)
+    return out
+
+
+class TorahQualifierTest(unittest.TestCase):
+    """v42 follow-up: "רש"י עה"ת (במדבר ה, יג)" resolves as "רש"י (במדבר ה, יג)"."""
+
+    def setUp(self):
+        patcher = ref_part_module()
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        patcher = mock.patch.object(lb, 'target_has_text', lambda r: r.normal() not in EMPTY)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def strip(self, content, anchor, parts):
+        stripped = lb.torah_qualifier_strip(raw(content, anchor, parts))
+        return None if stripped is None else (stripped.text, [p.text for p in stripped.raw_ref_parts])
+
+    def test_the_words_leave_every_part_shape(self):
+        n = [('NUMBERED', 'ה'), ('NUMBERED', 'יג')]
+        cases = [
+            # A part of their own, inside the commentator's, inside the book's, or between both.
+            ('ברש"י עה"ת (במדבר ה, יג)', 'ברש"י עה"ת (במדבר ה, יג', [('NAMED', 'ברש"י'), ('NAMED', 'עה"ת'), ('NAMED', 'במדבר')],
+             ('ברש"י עה"ת (במדבר ה, יג', ['ברש"י', 'במדבר', 'ה', 'יג'])),
+            ('הרמב"ן עה"ת (במדבר ה, יג)', 'הרמב"ן עה"ת (במדבר ה, יג', [('NAMED', 'הרמב"ן עה"ת'), ('NAMED', 'במדבר')],
+             ('הרמב"ן עה"ת (במדבר ה, יג', ['הרמב"ן', 'במדבר', 'ה', 'יג'])),
+            ('ברש״י עה״ת במדבר ה יג', 'ברש״י עה״ת במדבר ה יג', [('NAMED', 'ברש״י'), ('NAMED', 'עה״ת במדבר')],
+             ('ברש״י עה״ת במדבר ה יג', ['ברש״י', 'במדבר', 'ה', 'יג'])),
+            ('פי\' הרמב״ן עה״ת במדבר ה יג', 'הרמב״ן עה״ת במדבר ה יג', [('NAMED', 'הרמב״ן עה״ת במדבר')],
+             ('הרמב״ן עה״ת במדבר ה יג', ['הרמב״ן', 'במדבר', 'ה', 'יג'])),
+            ('רש"י בחומש (במדבר ה, יג)', 'רש"י בחומש (במדבר ה, יג', [('NAMED', 'רש"י'), ('NAMED', 'בחומש'), ('NAMED', 'במדבר')],
+             ('רש"י בחומש (במדבר ה, יג', ['רש"י', 'במדבר', 'ה', 'יג'])),
+            ('ברש"י בפירושו לתורה (במדבר ה, יג)', 'ברש"י בפירושו לתורה (במדבר ה, יג',
+             [('NAMED', 'ברש"י'), ('NAMED', 'לתורה'), ('NAMED', 'במדבר')],
+             ('ברש"י בפירושו לתורה (במדבר ה, יג', ['ברש"י', 'במדבר', 'ה', 'יג'])),
+            ('רמב"ן על התורה במדבר ה יג', 'רמב"ן על התורה במדבר ה יג', [('NAMED', 'רמב"ן'), ('NAMED', 'התורה במדבר')],
+             ('רמב"ן על התורה במדבר ה יג', ['רמב"ן', 'במדבר', 'ה', 'יג'])),
+        ]
+        for content, anchor, parts, expected in cases:
+            with self.subTest(content):
+                self.assertEqual(self.strip(content, anchor, parts + n), expected)
+
+    def test_other_shapes_keep_their_words(self):
+        n = [('NUMBERED', 'ה'), ('NUMBERED', 'יג')]
+        cases = [
+            # The words must stand directly before the book.
+            # The words alone: the NER left the commentator outside, so the
+            # verse is not what the plain "ורש"י (במדבר ה, יג)" would read.
+            ('ובתרגום יב״ע עה״ת (במדבר ה יג)', 'עה״ת (במדבר ה יג', [('NAMED', 'עה״ת'), ('NAMED', 'במדבר')] + n),
+            ('רש"י עה"ת ורמב"ן (במדבר ה, יג)', 'רש"י עה"ת ורמב"ן (במדבר ה, יג',
+             [('NAMED', 'רש"י'), ('NAMED', 'עה"ת'), ('NAMED', 'ורמב"ן'), ('NAMED', 'במדבר')] + n),
+            ('עה"ת בחומש (במדבר ה, יג)', 'עה"ת בחומש (במדבר ה, יג',
+             [('NAMED', 'עה"ת'), ('NAMED', 'בחומש'), ('NAMED', 'במדבר')] + n),
+            ('רש"י עה"ת (במדבר ה)', 'רש"י עה"ת (במדבר ה', [('NAMED', 'רש"י'), ('NAMED', 'עה"ת'), ('NAMED', 'במדבר'),
+                                                       ('NUMBERED', 'ה')]),
+            ('רש"י (במדבר ה, יג)', 'רש"י (במדבר ה, יג', [('NAMED', 'רש"י'), ('NAMED', 'במדבר')] + n),
+            ('תורה תמימה (במדבר ה, יג)', 'תורה תמימה (במדבר ה, יג', [('NAMED', 'תורה תמימה'), ('NAMED', 'במדבר')] + n),
+            ('רש"י עה"ת ד"ה (במדבר ה, יג)', 'רש"י עה"ת ד"ה (במדבר ה, יג',
+             [('NAMED', 'רש"י'), ('NAMED', 'עה"ת'), ('DH', 'ד"ה'), ('NAMED', 'במדבר')] + n),
+        ]
+        for content, anchor, parts in cases:
+            with self.subTest(content):
+                self.assertIsNone(self.strip(content, anchor, parts))
+
+    def resolve(self, content, anchor, parts):
+        linker = NS(_ref_resolver=Resolver())
+        with lb.dotted_tanakh_addresses(linker):
+            resolved = linker._ref_resolver.resolve_raw_ref(None, raw(content, anchor, parts))
+        return None if resolved is None else resolved.ref.normal()
+
+    def test_commentator_on_the_torah_resolves_as_the_plain_form(self):
+        n = [('NUMBERED', 'ה'), ('NUMBERED', 'יג')]
+        self.assertEqual(self.resolve('ברש"י עה"ת (במדבר ה, יג)', 'ברש"י עה"ת (במדבר ה, יג',
+                                      [('NAMED', 'ברש"י'), ('NAMED', 'עה"ת'), ('NAMED', 'במדבר')] + n),
+                         'Rashi on Numbers 5:13')
+        self.assertEqual(self.resolve('ברש"י (במדבר ה, יג)', 'ברש"י (במדבר ה, יג',
+                                      [('NAMED', 'ברש"י'), ('NAMED', 'במדבר')] + n), 'Rashi on Numbers 5:13')
+        # Periods and the words together.
+        self.assertEqual(self.resolve('הרמב"ן עה"ת (במדבר ה. כ.)', 'הרמב"ן עה"ת (במדבר ה. כ.',
+                                      [('NAMED', 'הרמב"ן עה"ת'), ('NAMED', 'במדבר'), ('NUMBERED', 'ה'),
+                                       ('NUMBERED', 'כ.')]), 'Ramban on Numbers 5:20')
+        # The words alone stay a failed citation.
+        self.assertIsNone(self.resolve('ורש"י עה"ת (במדבר ה, יג)', 'עה"ת (במדבר ה, יג',
+                                       [('NAMED', 'עה"ת'), ('NAMED', 'במדבר')] + n))
+
+    def test_no_commentary_text_or_no_torah_book_stays_failed(self):
+        # Rashi has no comment there: no link rather than a wrong one.
+        self.assertIsNone(self.resolve('רש"י עה"ת (במדבר ה, כ)', 'רש"י עה"ת (במדבר ה, כ',
+                                       [('NAMED', 'רש"י'), ('NAMED', 'עה"ת'), ('NAMED', 'במדבר'),
+                                        ('NUMBERED', 'ה'), ('NUMBERED', 'כ')]))
+        # "עה"ת" says Torah; Isaiah is not.
+        self.assertIsNone(self.resolve('רש"י עה"ת (ישעיה מ, ג)', 'רש"י עה"ת (ישעיה מ, ג',
+                                       [('NAMED', 'רש"י'), ('NAMED', 'עה"ת'), ('NAMED', 'ישעיה'),
+                                        ('NUMBERED', 'מ'), ('NUMBERED', 'ג')]))
+        self.assertIsNone(self.resolve('עה"ת (ישעיה מ, ג)', 'עה"ת (ישעיה מ, ג',
+                                       [('NAMED', 'עה"ת'), ('NAMED', 'ישעיה'), ('NUMBERED', 'מ'), ('NUMBERED', 'ג')]))
+        # A commentator unknown to the library is not dropped to reach the verse.
+        self.assertIsNone(self.resolve('ריב"א עה"ת (במדבר ה, יג)', 'ריב"א עה"ת (במדבר ה, יג',
+                                       [('NAMED', 'ריב"א'), ('NAMED', 'עה"ת'), ('NAMED', 'במדבר'),
+                                        ('NUMBERED', 'ה'), ('NUMBERED', 'יג')]))
+
+    def bulk(self, content, *citations):
+        linker = NS(_ref_resolver=Resolver())
+        with lb.dotted_tanakh_addresses(linker):
+            out = linker._ref_resolver.bulk_resolve(raws(content, *citations))
+        return [(r.raw_entity.text, None if r.resolution_failed else r.ref.normal()) for r in out]
+
+    def test_split_citation_joins_only_for_the_commentary(self):
+        address = ('ויקרא יא, מג', [('NAMED', 'ויקרא'), ('NUMBERED', 'יא'), ('NUMBERED', 'מג')])
+        self.assertEqual(
+            self.bulk('וכתב רש"י בפירושו על התורה [ויקרא יא, מג]: אל תשקצו',
+                      ('רש"י בפירושו על התורה', [('NAMED', 'רש"י'), ('NAMED', 'התורה')]), address),
+            [('רש"י בפירושו על התורה [ויקרא יא, מג', 'Rashi on Leviticus 11:43')])
+        # Unknown commentator or words between: the address keeps its own verse reading.
+        self.assertEqual(
+            self.bulk('והגר"א בפירושו על התורה (ויקרא יא, מג) כתב',
+                      ('הגר"א בפירושו על התורה', [('NAMED', 'הגר"א'), ('NAMED', 'התורה')]), address),
+            [('הגר"א בפירושו על התורה', None), ('ויקרא יא, מג', 'Leviticus 11:43')])
+        self.assertEqual(
+            self.bulk('רש"י בפירושו על התורה כתב (ויקרא יא, מג)',
+                      ('רש"י בפירושו על התורה', [('NAMED', 'רש"י'), ('NAMED', 'התורה')]), address),
+            [('רש"י בפירושו על התורה', None), ('ויקרא יא, מג', 'Leviticus 11:43')])
 
 
 if __name__ == '__main__':
