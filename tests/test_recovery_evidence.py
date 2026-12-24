@@ -63,6 +63,9 @@ class Part:
     def __init__(self, kind, text, start, end):
         self.type, self.text, self.span = NS(name=kind), text, NS(range=(start, end))
 
+    def clone(self, type):
+        return Part(getattr(type, "name", type), self.text, *self.span.range)
+
     def realign_to_new_raw_ref(self, old, new):
         delta = old.range[0] - new.range[0]
         return Part(self.type.name, self.text, self.span.range[0] + delta, self.span.range[1] + delta)
@@ -89,6 +92,181 @@ def citation(content, anchor, parts, refs=(), failed=False):
     return NS(raw_entity=raw, resolution_failed=failed, is_ambiguous=len(refs) > 1,
               ref=refs[0] if len(refs) == 1 else None, context_type=None,
               resolved_raw_refs=[NS(ref=r, context_type=None) for r in refs])
+
+
+class LastCitedIbidTest(unittest.TestCase):
+    """A "שם" that Sefaria offers its last three citations for goes on from the last one."""
+
+    def read(self, text, titles, last, prior=(0, 0, False), line=0, context='IBID'):
+        def ref(title):
+            return NS(index=NS(title=title.rpartition(' ')[0], base_text_titles=[title.rpartition(' on ')[2].rpartition(' ')[0]]
+                               if ' on ' in title else None), normal=lambda: title, sections=[2, 25])
+        parts = [(kind, part) for kind, part in (('NAMED', "התוס'"), ('IBID', 'שם'), ('NUMBERED', 'כה ב')) if part in text]
+        rr = citation(text, text[text.index(parts[0][1]):text.index(parts[-1][1]) + len(parts[-1][1])], parts, [ref(title) for title in titles])
+        for one in rr.resolved_raw_refs:
+            one.context_type = NS(name=context)
+        with mock.patch.object(lb, '_printed_source_names', lambda: ({}, frozenset())):
+            found = lb.last_cited_ibid_ref(rr, text, *rr.raw_entity.span.range, last and ref(last), prior, line)
+        return found and found.normal()
+
+    def test_the_last_one(self):
+        kings, marriage = 'Mishneh Torah, Kings and Wars 4', 'Mishneh Torah, Marriage 1'
+        text = 'ולא ידעתי על מה שכתב הרמב"ם שם בזה'
+        self.assertEqual(self.read(text, [kings, marriage], marriage), marriage)
+        self.assertEqual(self.read(text, [marriage, kings], marriage, line=1), marriage)
+        for said, more in (
+                ('one that is none of them', dict(last='Shabbat 2a')), ('nothing before it', dict(last=None)),
+                ('far', dict(last=marriage, line=2)), ('not linked', dict(last=marriage, prior=(0, 0, True))),
+                ('no ibid', dict(last=marriage, context=None))):
+            with self.subTest(said):
+                self.assertIsNone(self.read(text, [kings, marriage], **more))
+        # "(גליון)" is a note in the margin, though the NER reads it as the place cited last.
+        for word, expected in (('גליון', None), ('שם', 'Shabbat 2')):
+            text = f'ולא ידעתי ({word}) בזה'
+            ref = NS(index=NS(title='Shabbat', base_text_titles=None), normal=lambda: 'Shabbat 2', sections=[2])
+            rr = citation(text, word, [('IBID', word)], [ref, NS(index=NS(title='Mishneh Torah', base_text_titles=None), normal=lambda: 'B 1', sections=[1])])
+            for one in rr.resolved_raw_refs:
+                one.context_type = NS(name='IBID')
+            with self.subTest(word=word), mock.patch.object(lb, '_printed_source_names', lambda: ({}, frozenset())):
+                found = lb.last_cited_ibid_ref(rr, text, *rr.raw_entity.span.range, ref, (0, 0, False), 0)
+                self.assertEqual(found and found.normal(), expected)
+        gemara, tosafot = 'Zevachim 35b', 'Tosafot on Zevachim 35b'
+        for said, last, expected in (
+                ("וכן כתבו התוס' שם בזה", gemara, tosafot), ('וכן אמרו שם בזה', gemara, gemara), ('וכן אמרו שם בזה', tosafot, tosafot),
+                ('דקי"ל שם (כה ב) בזה', tosafot, None), ('שם בזה', gemara, None), ('וכן אמרו שם לג אביי', gemara, None)):
+            with self.subTest(said=said, last=last):
+                readings = [tosafot, 'Shabbat 2a'] if expected == tosafot or last == tosafot else [gemara, tosafot]
+                self.assertEqual(self.read(said, readings, last), expected)
+        self.assertIsNone(self.read('ובסוטה דף כב ע"ב כתב הרמב"ם שם בזה', [kings, marriage], marriage))
+
+    def test_a_writer_on_the_page_another_writer_explains(self):
+        """"רש"י (קידושין כ:) ... והתוס' (שם)": the page they both explain."""
+        page = lambda ref, _: (ref.normal().rpartition(' on ')[2].rpartition(' ')[0], ref.normal().rpartition(' ')[2], ' on ' in ref.normal())
+        with mock.patch.object(lb, '_pi_commented_page', page):
+            read = lambda *titles: self.read("וכן כתבו התוס' שם בזה", titles, 'Rashi on Kiddushin 20b')
+            self.assertEqual(read('Tosafot on Kiddushin 20b', 'Tosafot on Shabbat 2a'), 'Tosafot on Kiddushin 20b')
+            self.assertIsNone(read('Tosafot on Kiddushin 21a', 'Tosafot on Shabbat 2a'))
+
+    def test_the_page_itself_where_it_says_so(self):
+        """"(כתובות סז: וראה תוספות שם) ... "נוח לו לאדם" (שם)": the Gemara's words are not the writer's."""
+        page = lambda ref, _: (ref.normal().rpartition(' on ')[2].rpartition(' ')[0], None, ' on ' in ref.normal())
+        titles = ('Tosafot on Ketubot 67', 'Ketubot 67b', 'Ketubot 6b')
+        for said, expected in (('Ketubot 67b', 'Ketubot 67b'), ('Ketubot 6b', titles[0]), (None, titles[0])):
+            with self.subTest(said=said), mock.patch.object(lb, '_pi_commented_page', page), mock.patch.object(
+                    lb, 'quoted_at_target', lambda ref, *_: ref.normal() == said):
+                self.assertEqual(self.read('נוח לו לאדם שיפיל עצמו שם בזה', titles, titles[0]), expected)
+
+    def test_the_words_of_another_of_the_tractates(self):
+        """"(שבועות יד.) ... (סנהדרין ב.) ... ובגמ' (שם טז.) אי כל אלו מעכבין": the words are Shevuot's."""
+        titles = ['Sanhedrin 25b', 'Shevuot 25b', 'Yoma 25b', 'Shevuot 25']
+        with mock.patch.object(lb, '_bavli_tractate_itself', lambda index: [index.title]):
+            for weights, expected in (([(0, 0), (8, 2), (0, 0)], 'Shevuot 25b'), ([(0, 0), (4, 2), (0, 0)], 'Sanhedrin 25b'),
+                                      ([(9, 3), (8, 2), (0, 0)], 'Sanhedrin 25b'), ([(0, 0), (9, 3), (9, 3)], None)):
+                with self.subTest(weights=weights), mock.patch.object(lb, '_page_weights', lambda content, start, end, tractates, *_: [
+                        dict(zip(('Sanhedrin', 'Shevuot', 'Yoma'), weights))[title] for title in tractates]):
+                    self.assertEqual(self.read('אמר ומקשינן שם כה ב אי כל אלו מעכבין', titles, titles[0]), expected)
+            four = NS(normal=lambda: 'Yoma 4a')
+            for read, expected in ((four, 'Yoma 4a'), (False, None)):  # "ומסיק בגמ' [שם ד' ע"א]"
+                with self.subTest(read=read), mock.patch.object(lb, 'page_four_misread', lambda *_: read):
+                    self.assertEqual(self.read('אמר ומקשינן שם בזה', ['Yoma 71', 'Shabbat 71'], 'Yoma 71') or None, expected)
+
+    def test_what_the_last_one_does_not_settle(self):
+        with mock.patch.object(lb, '_is_tanakh_book', lambda index: index.title == 'Jeremiah'), \
+                mock.patch.object(lb, '_bavli_tractate_itself', lambda index: [index.title] if index.title == 'Yoma' else []):
+            # A verse is known by its words.
+            self.assertIsNone(self.read('וכן אמרו שם בזה', ['Jeremiah 2:25', 'Isaiah 1:1'], 'Jeremiah 2:25'))
+            # "עוד שם" opens the line as "שם" does.
+            self.assertIsNone(self.read('ועוד שם בזה', ['Yoma 83a', 'Shabbat 2a'], 'Yoma 83a', line=1))
+            # A side is printed that this reading has lost: the page is that side.
+            text = 'ביומא פ"ג. וכן אמרו שם בזה'
+            for reading in ('Yoma 83', 'Yoma 83a'):
+                with self.subTest(reading=reading), mock.patch.object(lb, '_printed_sources', lambda *_: []), mock.patch.object(
+                        lb, '_pa_ref', lambda name, _: NS(normal=lambda: name)):
+                    self.assertEqual(self.read(text, [reading, 'Shabbat 2a'], reading, prior=(0, text.index('.'), False)), 'Yoma 83a')
+            # "[שם פ"ג.]", the stop inside the link or after it.
+            for text, end in (('ביומא דבר [שם כה ב.] בזה', 'כה ב.'), ('ביומא דבר [שם כה ב.] בזה', 'כה ב')):
+                rr = citation(text, f'שם {end}', [('IBID', 'שם'), ('NUMBERED', 'כה ב')], [
+                    NS(index=NS(title=title, base_text_titles=None), normal=lambda title=title: f'{title} 25', sections=[25]) for title in ('Yoma', 'Shabbat')])
+                for one in rr.resolved_raw_refs:
+                    one.context_type = NS(name='IBID')
+                with self.subTest(end=end), mock.patch.object(lb, '_printed_sources', lambda *_: []), mock.patch.object(
+                        lb, '_pa_ref', lambda name, _: name):
+                    self.assertEqual(lb.last_cited_ibid_ref(rr, text, *rr.raw_entity.span.range, rr.resolved_raw_refs[0].ref, (0, 0, False), 0), 'Yoma 25a')
+            # A writer named beside the "שם" is on the verse cited last.
+            with mock.patch.object(lb, '_is_tanakh_book', lambda index: index.title.endswith('Jeremiah')):
+                rashi = 'Rashi on Jeremiah 2:25'
+                self.assertEqual(self.read("וכן כתבו התוס' שם בזה", [rashi, 'Shabbat 2a'], 'Jeremiah 2:25'), rashi)
+
+
+class LastCitedVerseTest(unittest.TestCase):
+    def verse(self, anchor, target='Leviticus 27:32', others=(), before='דבר ', after=' דבר', proven=(), verses=(), last=None,
+              sides=((), ('מצוטט',))):
+        """``proven``: the verses that "מצוטט", one of the words on the ``sides`` of the "שם", proves."""
+        def ref(name):
+            title, _, place = name.rpartition(' ')
+            return NS(index=NS(title=title), sections=[int(n) for n in place.split('-')[0].split(':')], normal=lambda: name)
+        text = f'{before}({anchor}){after}'
+        start = len(before) + 1
+        with mock.patch.object(lb, '_extract_opens_on', lambda *_: False), mock.patch.object(
+                lb, '_quoted_nowhere_else', lambda one, given, longest: one.normal() in proven and any('מצוטט' in side for side in given)), \
+                mock.patch.object(lb, '_is_tanakh_book', lambda _: True), mock.patch.object(
+                lb, '_scripture_index', lambda: NS(verses_with=lambda run: verses if 'זרוע' in run else [])), mock.patch.object(
+                lb, '_quoted_sides', lambda *_: [['זרוע', 'והלחיים'] if verses else list(side) for side in sides]):
+            found = lb.last_cited_verse(ref(target), [NS(ref=ref(name)) for name in (target, *others)], ref(last or target), text,
+                                        start, start + len(anchor), None, *lb._pa_line_view(text))
+        return found and found.normal()
+
+    def test_the_words_beside_the_ibid_itself(self):
+        """"(דברים כג, י) ונשמרת מכל דבר רע, ועל הטוב נאמר (שם) ועשית הטוב": what is quoted before is of the address before."""
+        near, far = (('מצוטט', 'א', 'ב', 'ג', 'ד'), ()), (('מצוטט', 'א', 'ב', 'ג', 'ד', 'ה'), ())
+        for before, sides, stands in (
+                ('דבר ', near, True), ('דבר ', far, False), ('ועל הטוב נאמר ', near, False), ('שנאמר ', near, False), ('וכתיב ', near, False),
+                ('וכנגד מה שאמרה התורה ', near, False), ('שנאמר ', ((), ('מצוטט',)), True), ('דבר ', ((), ('מצוטט',)), True)):
+            with self.subTest(before=before, sides=sides):
+                self.assertEqual(self.verse('שם', before=before, sides=sides, proven=('Leviticus 27:32',)), 'Leviticus 27:32' if stands else None)
+
+    def test_after_several_verses(self):
+        """"(יהושע י, יב-יג) שמש בגבעון דום ... וכתיב (שם) וידם השמש"."""
+        read = lambda last: self.verse('שם', target='Joshua 10:12', last=last, proven=('Joshua 10:12',))
+        self.assertEqual(read('Joshua 10:12-13'), 'Joshua 10:12-13')
+        self.assertEqual(read('Joshua 10:1'), 'Joshua 10:12')
+
+    def test_three_words_that_only_one_verse_has(self):
+        verses = {'Malachi 3:6': 'ואתם בני יעקב לא כליתם', 'Exodus 5:14': 'מדוע לא כליתם', 'Genesis 34:7': 'בני יעקב לא באו'}
+        words = {name: ' '.join(map(lb._skeleton_word, text.split())) for name, text in verses.items()}
+        index = NS(verses_with=lambda run: [(name, text) for name, text in words.items() if run in f' {text} '])
+        index.occurrences = lambda run, _: len(index.verses_with(run))
+        ref = NS(index=NS(title='Malachi'), sections=[3, 6], toSections=[3, 6], normal=lambda: 'Malachi 3:6')
+        side = [lb._skeleton_word(word) for word in 'יעקב לא כליתם'.split()]
+        with mock.patch.object(lb, '_scripture_index', lambda: index), mock.patch.object(
+                lb, '_tanakh_ref_words', lambda name: verses[name].split()):
+            verses['Isaiah 1:1'], words['Isaiah 1:1'] = 'יעקב לא דבר', 'יעקב לא דבר'
+            self.assertFalse(lb._quoted_nowhere_else(ref, [side]))
+            self.assertTrue(lb._quoted_nowhere_else(ref, [side], longest=3))
+
+    def test_chapter_and_verse(self):
+        for anchor in ('שם יב, ח', 'שם שם, יא', 'ושם כ"ב כ"ה', 'שם פסוק ו\'', 'שם פרק א\', י"ב', 'שם: מה', 'שם שם, יג-יד'):
+            with self.subTest(anchor=anchor):
+                self.assertEqual(self.verse(anchor), 'Leviticus 27:32')
+        # "(שם ד)" may be a chapter or a verse, and "(שם)" any verse near by: only their words settle them.
+        for anchor in ('שם', 'שם ד', 'שם ל"ד', 'שם שם'):
+            with self.subTest(anchor=anchor):
+                self.assertIsNone(self.verse(anchor))
+                self.assertEqual(self.verse(anchor, proven=('Leviticus 27:32',)), 'Leviticus 27:32')
+        self.assertIsNone(self.verse('שם ל"ד', target='Leviticus 27'))
+
+    def test_what_the_sages_said_there_is_no_verse(self):
+        for before in ('עוד אמרו ', 'ולכן ארז"ל ', 'וכדאיתא במדרש '):
+            with self.subTest(before=before):
+                self.assertIsNone(self.verse('שם ה, ז', before=before))
+
+    def test_the_words_of_that_address_in_another_book(self):
+        """"וכל מעשר בקר וצאן (ויקרא כז, לב) ... הזרוע (שם יח, ג)" is Deuteronomy 18:3."""
+        read = lambda *verses, others=('Deuteronomy 18:3',): self.verse(
+            'שם יח, ג', target='Leviticus 18:3', others=others, verses=[(name, '') for name in verses])
+        self.assertEqual(read('Deuteronomy 18:3'), 'Deuteronomy 18:3')
+        self.assertEqual(read('Deuteronomy 18:5'), 'Leviticus 18:3')
+        self.assertEqual(read('Deuteronomy 18:3', others=('Numbers 18:3',)), 'Leviticus 18:3')
 
 
 class QuoteFixtures:

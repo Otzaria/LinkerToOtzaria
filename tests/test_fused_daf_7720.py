@@ -70,6 +70,10 @@ class DafRef:
     def is_range(self):
         return False
 
+    def contains(self, other):
+        return (self.index.title == other.index.title and self.sections <= other.sections
+                and other.toSections <= self.toSections)
+
 
 class FusedDafTest(unittest.TestCase):
     def setUp(self):

@@ -623,40 +623,37 @@ def placed_by_daf_headings(book: BookKey) -> bool:
 
 
 _CONTEXT_HEADING_RE = re.compile(r"^[\s\ufeff]*<h[1-6](?:\s|>)", re.IGNORECASE)
-_CONTEXT_TAG_RE = re.compile(r"<[^>]*>")
-_CONTEXT_POINTING_RE = re.compile(r"[\u0591-\u05c7]")
-# A superset of link_books._BP_UNPLACED_DAF_RE over every quote mark (it reads
-# _plain_quotes text): a printed daf address no citation placed, "(ק"ד ע"ב)".
-_CONTEXT_QUOTES = "\"'\u05f3\u05f4\u2018\u2019\u201c\u201d\u201e`\u00b4"
-_CONTEXT_UNPLACED_DAF_RE = re.compile(
-    r"\(\s*(?:דף\s+|ד[" + _CONTEXT_QUOTES + r"]\s+)?[א-ת]{1,3}[" + _CONTEXT_QUOTES + r"]?[א-ת]?\s*"
-    r"(?:ע[" + _CONTEXT_QUOTES + r"]\s*[אב]|עמוד\s+[אב]|[.:])\s*\)")
-# A superset of every site of link_books.printed_bracket_sites and fused_daf_sites: a daf bracket
-# ("(דף קל"ח)", "[מ"ו ב']", "(ו, ב)") or a fused daf ("ביבמות דל"ג"). A tractate printed at one
-# is the work printed last for a later "שם" (process_batch's printed_work), tagged or not.
-_CONTEXT_PRINTED_DAF_RE = re.compile(
-    r"[(\[]\s*(?:(?:דף|ד[" + _CONTEXT_QUOTES + r"])\s*[א-ת]|[א-ת" + _CONTEXT_QUOTES + r"]{1,5}\s*"
-    r"(?:[.:]|,?\s*[רס]?ע[" + _CONTEXT_QUOTES + r"]|,\s*[אב]|\s[אב][" + _CONTEXT_QUOTES + r"]))"
-    r"[^()\[\]]{0,16}[)\]]"
-    r"|\sד(?:ק[ט-צ]?|[ט-צ])[" + _CONTEXT_QUOTES + r"][א-צ](?![א-ת])")
+_CONTEXT_BRACKET_RE = re.compile(r"[(\[]")
+# "בסוטה דל"ג ע"ב": a page printed onto its "ד", which is read without a bracket or the NER.
+_CONTEXT_FUSED_PAGE_RE = re.compile(r"""[\s>]ד[א-ת]{0,3}(?:["'׳״‘’“”„`´]|&)""")
+_CONTEXT_UNSEEN_RE = re.compile(r"<[^>]*>|[\u0591-\u05c7]")
 
 
 def moves_ibid_context(content: str) -> bool:
     """Whether a line without any NER entity can still change a later "שם".
 
     A heading ends the history (no "שם" reaches back across it), as does a plain
-    "<work>:" line that the book's tagged headings make one, and a printed daf
-    address no citation placed ends a restored one, and a tractate printed at a daf is
-    the work printed last (link_books.process_batch). A
-    context probe may reuse an unchanged line only if no such line was added, dropped
-    or moved, so these lines are flagged with the entity lines. A superset is safe:
-    it only sends more books through a whole-book pass.
+    "<work>:" line that the book's tagged headings make one, and any bracket may
+    hold an address read from the text, which the next "שם" goes on from, or one nothing
+    placed, which ends it (link_books.printed_ibid_citations); so may a page printed onto
+    its "ד" (link_books.fused_daf_citations), and a line that names a writer, a work or a
+    book of the Talmud or Scripture, after which a "שם" may be there
+    (link_books.names_another_work). A context probe may reuse
+    an unchanged line only if no such line was added, dropped or moved, so these lines
+    are flagged with the entity lines. A superset is safe: it only sends more books
+    through a whole-book pass. A line with none of them moves nothing, whatever it says.
     """
     content = content or ""
-    if _CONTEXT_HEADING_RE.match(content) or _plain_section_work(content) is not None:
-        return True  # a plain "<work>:" line may be a heading (plain_section_heading_lines)
-    plain = " " + _CONTEXT_POINTING_RE.sub("", _CONTEXT_TAG_RE.sub(" ", content))
-    return bool(_CONTEXT_UNPLACED_DAF_RE.search(plain) or _CONTEXT_PRINTED_DAF_RE.search(plain))
+    return bool(_CONTEXT_HEADING_RE.match(content) or _plain_section_work(content) is not None
+                or _CONTEXT_BRACKET_RE.search(content)
+                or _CONTEXT_FUSED_PAGE_RE.search(content)
+                or _CONTEXT_FUSED_PAGE_RE.search(" " + _CONTEXT_UNSEEN_RE.sub("", content))
+                or _names_another_work(content))
+
+
+def _names_another_work(content: str) -> bool:
+    from link_books import names_another_work  # it imports this module
+    return names_another_work(content)
 
 
 def requires_book_context(current_rows: list[tuple[int, str, str]]) -> bool:
@@ -709,7 +706,7 @@ def _context_probe_delta(
     """Plan an ibid book as a context probe, or return None for a whole-book pass.
 
     Only flagged lines move ibid history: those with a NER entity, and headings and
-    unplaced daf addresses (moves_ibid_context). So if dropped old lines had no flag,
+    lines with a bracket (moves_ibid_context). So if dropped old lines had no flag,
     flagged lines keep their order and the transport seams fall between the same
     flagged lines, unchanged lines keep their history — provided the new lines have no
     entity (which the NER producer checks) and move no context (checked here).

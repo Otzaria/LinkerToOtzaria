@@ -207,7 +207,7 @@ class EngineInvariantsTest(QuoteFixtures, unittest.TestCase):
         mock.patch.object(lb, "_index_he_aliases", side_effect=lambda title: frozenset(
             name for name, known in TRACTATES.items() if known == title)).start()
         mock.patch.object(lb, "_prefix_stripped_names", side_effect=lambda name: (name[1:],)).start()
-        # Compares a quotation with the chapter's text, which the fake chapters lack.
+        # These compare a quotation with the chapter's text, which the fake chapters lack.
         mock.patch.object(lb, "paren_daf_misnumbered", return_value=False).start()
 
     @staticmethod
@@ -357,8 +357,11 @@ class EngineInvariantsTest(QuoteFixtures, unittest.TestCase):
             ([yevamot, heading, rashi, "ויחי - ועוד נאמר בזה (שם מח ח)"], ["Yevamot 6b"]),
             # A printed tractate that is linked to nothing (a writer's, below; one under another
             # work's section heading) is still the one printed last, and still refutes Sefaria's.
-            (["וירא ישראל את בני יוסף (בראשית מח ח)", rashi + " " + yevamot,
+            (["וירא ישראל את בני יוסף (בראשית מח ח)", 'ופירש הר"ן ביבמות (דף ו\' ע"ב) הכי',
               "ויחי - ועוד נאמר בזה (שם מח ח)"], ["Genesis 48:8"]),
+            # "והכי אמרינן" after the writer is the Gemara again.
+            (["וירא ישראל את בני יוסף (בראשית מח ח)", rashi + " " + yevamot,
+              "ויחי - ועוד נאמר בזה (שם מח ח)"], ["Genesis 48:8", "Yevamot 6b"]),
             (["<h4>משנה תורה</h4>"] * 3 + ["כדאיתא (יבמות ז' ע\"ב) איתא בשבת (דף ז' ע\"א) הכי",
                                           "<h3>ילקוט ראובני</h3>", rashi], []),
         ):
