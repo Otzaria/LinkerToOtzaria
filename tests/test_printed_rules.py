@@ -293,12 +293,12 @@ Token.__doc__ = """One printed address: where in its line it is, what it is, and
 
 kind: "full" names its work inside the bracket, "before" right before it (``led``: that name), "ibid" goes on
 from an earlier one, "lost" is a reference nothing can place (address None), and "gone" a "(שם)" alone after one,
-which is that same reference. Where the model leaves the tractate out: "chapter" has it right after ("בפ"ג דסוטה"),
+which is that same reference. "running" is a page in full with no bracket ("עיין סוטה דף ט ע"א"). Where the model leaves the tractate out: "chapter" has it right after ("בפ"ג דסוטה"),
 "prose" in the sentence ("ובסוטה אמרו (כ"ט ע"ב)"), the words quoted tell an "untitled" Tosefta's, and an "own" page is
 of the tractate the book is on.
 """
 NEUTRAL = ('ועוד אמרו בזה', 'וכן מוכח בסוגיא', 'דבר זה מבואר היטב', 'ויש לומר בזה', 'אמנם נראה', 'הנה איתא', 'וכבר האריכו בזה')
-LOST = ('עיין סוטה דף ט ע"א', '(כ"ב ע"ב)', "(ירושלמי מכות)", '(שו"ת חלקת יואב סי\' ג)', '(תוספתא דמאי פ"ב)', 'וכתב בספר פלוני (סי\' ד)')
+LOST = ('עיין סוטה ט.', '(כ"ב ע"ב)', "(ירושלמי מכות)", '(שו"ת חלקת יואב סי\' ג)', '(תוספתא דמאי פ"ב)', 'וכתב בספר פלוני (סי\' ד)')
 HEADINGS = ('<h2>פרק שני</h2>', '<h3>מחבר אחר</h3>')
 
 
@@ -329,7 +329,9 @@ class Writer:
                     text, token = self.printed(f'{text} {rng.choice(NEUTRAL)}', [('שם', None, 'gone')])
                     tokens += token
                 continue
-            if piece < .45 and self.place is not None:
+            if piece < .17:
+                text, token = self.running(text)
+            elif piece < .45 and self.place is not None:
                 text, token = self.ibid(text)
             elif piece < .6:
                 text, token = self.before(text)
@@ -396,6 +398,17 @@ class Writer:
     def bracket(self, text):
         return self.printed(text, [self.full() for _ in range(self.rng.choice((1, 1, 1, 2, 3)))])
 
+    def running(self, text):
+        """A page in full in the sentence itself: "כדאיתא בסוטה דף ט ע"א"."""
+        rng, title = self.rng, self.rng.choice(list(PAGES))
+        address = Address(title, rng.randint(2, PAGES[title]), rng.choice('ab'))
+        side = rng.choice((f'ע"{"אב"[address.second == "b"]}', f'עמוד {"אב"[address.second == "b"]}'))
+        name, lead = rng.choice(NAMES[title]), rng.choice(('עיין ', 'כדאיתא ב', 'אמרו במסכת '))
+        text += (' ' if text else '') + lead
+        printed = f'{name} דף {numeral(address.first, rng)} {side}'
+        self.place = address
+        return text + printed, [Token(printed, address, (len(text), len(text) + len(printed)), 'running')]
+
     def before(self, text):
         """The work named right before the bracket: "בישעיה (י, ו)"."""
         address = random_address(self.rng)
@@ -460,6 +473,7 @@ class Resolver:
             found = self.read_of[text] = []
             for at, token in enumerate(tokens):
                 way = self.ways[line, at] = rng.choice(
+                    ('miss', 'fail', 'read') if token.kind == 'running' else
                     ways if token.kind not in ('own', 'prose') or 'stale' not in ways else ('stale', 'stale', 'miss'))
                 bare = token.kind in ('own', 'prose', 'before') and token.address.title in PAGES
                 made = self.citation(text, token, way, page if bare else last)  # for a bare page it goes back to one
@@ -780,7 +794,7 @@ class PrintedRulesTest(Library):
             with self.generated(seed) as (_rng, writer, resolver):
                 found = self.read(writer, resolver)
                 self.assertEqual([token for line, tokens in enumerate(writer.tokens) for at, token in enumerate(tokens)
-                                  if (token.kind in ('full', 'before') or
+                                  if (token.kind in ('full', 'before', 'running') or
                                       token.kind == 'untitled' and resolver.ways[line, at] not in ('miss', 'fail'))
                                   and (line, at) not in found
                                   and at not in undecided(writer.lines[line], tokens)], [])
