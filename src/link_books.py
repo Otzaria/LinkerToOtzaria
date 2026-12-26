@@ -3363,6 +3363,14 @@ def process_batch(
                         misread_dropped = True
                     elif other is not None:
                         ref = original_ref = other
+                if ref is not None and not misread_dropped:
+                    amud = shem_amud_ref(ref, content, start, end, context_ref_factory)
+                    if amud is not ref:
+                        ref = original_ref = amud
+                        misread_dropped = amud is None
+                if ref is not None and word_not_numeral(content, start, end):
+                    ref = original_ref = None
+                    misread_dropped = True
                 if ref is not None and not settled and not text_rebuilt and not misread_dropped:
                     # "(ב"ק ד' מ"א)" read as Mishnah 4:1 is daf 41; "זבחים (י"א א', י"ג ב')"
                     # folded into Zevachim 17b prints no such amud (its members are split
@@ -4160,7 +4168,8 @@ def process_batch(
                         correction = (refuted_book, history_ref)
                 if (correction is None and rebased_from is not None and history_ref is not None
                         and (own_quotation or correction_before is not None and correction_before[1] is not None
-                             and history_ref.index.title == correction_before[1].index.title)):
+                             and _correction_tractate(history_ref)
+                             == _correction_tractate(correction_before[1]))):
                     correction = (rebased_from, history_ref)  # the next "שם" continues the printed tractate too
                 elif correction is None and rebased_from is not None:
                     correction = (rebased_from, None)  # after "רש"י שם": never back to the refuted tractate
@@ -4281,6 +4290,7 @@ def process_batch(
                                         context_ref_factory, _bracket_lead(content, start)):
                 continue
             open_at = max(content.rfind('(', start, end), content.rfind('[', start, end))
+            open_at = start if open_at < 0 else open_at  # a running-text address has no bracket
             if has_non_bmp:
                 start, end, open_at = u16_at[start], u16_at[end], u16_at[open_at]
             touched = [at for at, record in enumerate(records[line_first_record:], line_first_record)
@@ -15789,7 +15799,25 @@ _PAREN_DAF_WIDE_PREFILTER_RE = re.compile(
 _PAREN_DAF_ADDED_PREFIX_RE = re.compile(r"(?<![א-ת\"'])([ושדכ]{0,2})(?:[\[(](?=.[\])])|(?=.  ))([בדלמכ])[\])]?[ ]*$")
 
 
-def paren_daf_sites(content, books, in_range):
+# "מבבא קמא דף כ"ז": the same address in running text (LinkerToOtzaria#49). Only with a printed "דף".
+_RUNNING_DAF_PREFILTER_RE = re.compile(rf'(?<![א-ת])דף[ \t]{{1,8}}{_PAREN_DAF_NUMERAL}(?![א-ת{_FUSED_DAF_QUOTE}])')
+
+
+_BRACKETED_RE = re.compile(r'\([^()\[\]]*\)?|\[[^()\[\]]*\]?')
+
+
+def _running_daf_pattern(lookup):
+    alternation = '|'.join(
+        re.escape(alias).replace(r'\ ', r'[ \t]+').replace(r'\-', r'[ \t\-]+')
+        .replace('"', f'[{_FUSED_DAF_QUOTE}]').replace("'", "['׳]")
+        for alias in sorted(lookup, key=len, reverse=True))
+    return re.compile(
+        rf'(?<![א-ת{_FUSED_DAF_QUOTE}\'׳])(?P<prefix>ו?(?:[דכ]?[בדמ]|כ)?)(?P<mas>(?:מסכתא?|מס[\'׳])[ \t]*)?'
+        rf'(?P<name>{alternation})(?P<gap>,?[ \t]{{1,3}})(?P<open>)(?P<page>דף[ \t]{{1,3}})(?P<num>{_PAREN_DAF_NUMERAL})'
+        rf'(?![א-ת{_FUSED_DAF_QUOTE}])(?P<amud>{_PAREN_DAF_AMUD})?(?P<close>)')
+
+
+def paren_daf_sites(content, books, in_range, *, running=False):
     """Code-point (start, end, title, daf, side, lead) of each "<tractate> (<daf>)".
 
     ``books`` is ((title, aliases), ...); ``in_range(title, daf)`` says whether the
@@ -15797,12 +15825,21 @@ def paren_daf_sites(content, books, in_range):
     ``lead`` is :func:`_paren_daf_lead`'s (clause, chapter phrase, edge, doubt) for
     the caller's chapter, work and quotation checks. A bare number ("(ס"ד)", "(נא א)")
     is read too: :func:`_paren_daf_bare_number` says when it needs a quotation.
+    ``running`` adds "<tractate> דף <daf>" without brackets; the "שם" bookkeeping
+    does not ask for it.
     """
-    if '(' not in content and '[' not in content or not _PAREN_DAF_WIDE_PREFILTER_RE.search(content):
+    bracketed = bool(_PAREN_DAF_WIDE_PREFILTER_RE.search(content))
+    running = running and bool(_RUNNING_DAF_PREFILTER_RE.search(content))
+    if not bracketed and not running:
         return []
     regex, lookup, alias_map = _paren_daf_pattern(books)
+    matches = list(regex.finditer(content)) if bracketed else []
+    if running:
+        # an address inside brackets belongs to the bracket reader above
+        plain = _BRACKETED_RE.sub(lambda bracket: ' ' * len(bracket[0]), content)
+        matches = sorted(matches + list(_running_daf_pattern(lookup).finditer(plain)), key=re.Match.start)
     found = []
-    for match in regex.finditer(content):
+    for match in matches:
         title = lookup.get(re.sub(r'[\s\-]+', ' ', _plain_quotes(match['name'])).replace('”', '"'))
         if title is None:
             continue
@@ -16305,7 +16342,8 @@ def paren_daf_citations(content, taken, ref_factory, *, linker=None, source_titl
             plain, [(bisect.bisect_left(kept, left), bisect.bisect_left(kept, right)) for left, right in taken], ref_factory,
             linker=linker, source_title=source_title, source_ref=source_ref)
         return [(kept[start], kept[end - 1] + 1, ref) for start, end, ref in found]
-    if ref_factory is None or not _PAREN_DAF_WIDE_PREFILTER_RE.search(content):
+    if ref_factory is None or not (_PAREN_DAF_WIDE_PREFILTER_RE.search(content)
+                                   or _RUNNING_DAF_PREFILTER_RE.search(content)):
         return []
     content = _paren_daf_view(content)
     title_text = source_title or ''
@@ -16328,7 +16366,7 @@ def paren_daf_citations(content, taken, ref_factory, *, linker=None, source_titl
         chapters, ref = chapters_of.get(key[0], ()), _fused_daf_ref(key[0], daf, None, ref_factory)
         return ref is not None and (key[1] is None or key[1] < len(chapters) and chapters[key[1]][0].overlaps(ref))
     sites = [(start, end, title, None, daf, side, lead)
-             for start, end, title, daf, side, lead in paren_daf_sites(content, books, in_range)]
+             for start, end, title, daf, side, lead in paren_daf_sites(content, books, in_range, running=True)]
     named = paren_chapter_daf_sites(content, table, alias_map)
     # A name Sefaria lists for one chapter may open another's ("הזורק (דף עט:)" is Gittin's
     # "הזורק גט"): the chapter that holds the daf is looked for first.
@@ -16385,7 +16423,7 @@ def paren_daf_citations(content, taken, ref_factory, *, linker=None, source_titl
             if not -len(chapters) <= at < len(chapters) or not chapters[at][0].overlaps(ref):
                 doubt = True
         if chapter:
-            bracket = address[max(address.rfind('('), address.rfind('[')):]
+            bracket = address[max(address.rfind('('), address.rfind('['), 0):]
             number = _paren_daf_chapter_number(chapter, chapters)
             if number is not None:
                 if not chapters[number][0].overlaps(ref):
@@ -18182,6 +18220,38 @@ def _first_bavli_daf(tractate, ref_factory):
         raise
 
 
+# A writer right before the word, with no tractate or work division between them
+# (at most "שם", "ז"ל" or "ריש <tractate>"): no daf or siman can be meant.
+_WORD_WRITERS = (r"(?:תוס'|תוספות|התוס'|רש\"י|רשב\"ם|רמב\"ם|הרמב\"ם|רמב\"ן|הרמב\"ן|רשב\"א|הרשב\"א"
+                 r"|ריטב\"א|הריטב\"א|ר\"ן|הר\"ן|רא\"ש|הרא\"ש|מאירי|המאירי|רי\"ף|הרי\"ף|ראב\"ד|הראב\"ד"
+                 r"|מהרש\"א|המהרש\"א|מהרש\"ל|הרז\"ה|תפארת ישראל)")
+_WORD_WRITER_BEFORE_RE = re.compile(
+    rf"(?<![א-ת])[ובדכלמשה]{{0,3}}{_WORD_WRITERS}(?: שם| ז\"ל)?(?P<start> ריש [א-ת\"']+)?$")
+# "כ' דיבור המתחיל", "כ' שורה ה'", "כ' שבד"ה": words that stand after an address.
+_WORD_CLAUSE_RE = re.compile(r"(?!ד\"|דף|ד'|דה\"|דיבור|שם$|שורה|שבד\"|שני)(?:(?:ש|ד)[א-ת\"']+|וז\"ל|כל)")
+_WORD_QUOTES = str.maketrans({"״": '"', "”": '"', "“": '"', "׳": "'", "’": "'", "‘": "'"})
+
+
+def word_not_numeral(content: str, start: int, end: int) -> bool:
+    """"כתב הרשב"א י"א שאינה אסורה", "ורש"י ריש גיטין כ' דרקם": "יש אומרים" and "כתב", no numbers.
+
+    Only where no daf or siman can be meant: the writer stands right before the word
+    ("תוס' בכורות כ'" may be daf 20 and is left alone) and a clause follows it.
+    """
+    anchor = _HTML_TAG_RE.sub("", content[start:end]).translate(_WORD_QUOTES).rstrip(" )].,:;")
+    words = anchor.split()
+    if not words or words[-1] not in ('י"א', "כ'"):
+        return False
+    follow = re.match(r" +([א-ת\"']+)", _HTML_TAG_RE.sub("", content[end:end + 40]).translate(_WORD_QUOTES))
+    if follow is None or _WORD_CLAUSE_RE.fullmatch(follow[1]) is None:
+        return False  # a bracket, a mark or "ד"ה" after it ends an address
+    if words[-1] == 'י"א' and not (follow[1].startswith("ש") or follow[1] == "כל"):
+        return False
+    before = _HTML_TAG_RE.sub("", content[max(0, start - 60):start]).translate(_WORD_QUOTES)
+    found = _WORD_WRITER_BEFORE_RE.search(" ".join((before + " ".join(words[:-1])).split()))
+    return found is not None and (words[-1] == "כ'" or found["start"] is None)
+
+
 def mishnah_daf_misread(rr, ref, content, start, end, ref_factory):
     """The Bavli daf of "<tractate> ד' <numeral>" that the resolver read as a Mishnah.
 
@@ -19868,6 +19938,43 @@ def quote_same_address(ref, title, ref_factory):
     return other
 
 
+_SHEM_AMUD_RE = re.compile(r"[(\[]\s*[ובד]{0,2}שם[\"״”]?\s*:\s*[)\]]")
+
+
+def shem_amud_ref(ref, content: str, start: int, end: int, ref_factory):
+    """"(שם:)" is amud b of the page cited before, on a Bavli page or a commentary on it.
+
+    "(שם.)" proves nothing: its dot is often the sentence's (Beit Yosef's "בגמרא (שם.)" is Beitzah 33b).
+    """
+    lo = max(0, start - 4)
+    mark = next((m for m in _SHEM_AMUD_RE.finditer(content, lo, end + 6) if m.start() < end and start < m.end()), None)
+    if ref_factory is None or mark is None:
+        return ref
+    title = ref.index.title
+    address = re.fullmatch(r"(\d+)([ab]?)(?:[:-].*)?", ref.normal()[len(title) + 1:])
+    if address is None or address[2] == "b":
+        return ref
+    try:
+        base = ref_factory(f"{_correction_tractate(ref)} 2a")
+        if not _bavli_tractate_itself(getattr(base, "index", None)):
+            return ref
+        amud = ref_factory(f"{title} {address[1]}b")
+    except Exception as error:
+        if not _is_input_error(error):
+            raise
+        return ref  # "Genesis 2a": no Talmud page
+    return amud if target_has_text(amud) else None
+
+
+def _correction_tractate(ref) -> str:
+    """The tractate a corrected record is in: "Rashi on Ketubot 6a" is in Ketubot."""
+    title = ref.index.title
+    for base in getattr(ref.index, "base_text_titles", None) or ():
+        if title.endswith(" on " + base):
+            return base
+    return title
+
+
 def _printed_correction_title(rr, ref, correction):
     """The work ``ref`` is read in once a printed tractate refuted Sefaria's history, else None.
 
@@ -19878,7 +19985,7 @@ def _printed_correction_title(rr, ref, correction):
     ("Rashi on Yevamot" is "Rashi on Ketubot"). printed_correction_ref decides the rest.
     """
     refuted = correction[0]
-    corrected = refuted if correction[1] is None else correction[1].index.title
+    corrected = refuted if correction[1] is None else _correction_tractate(correction[1])
     parts = list(getattr(rr.raw_entity, "raw_ref_parts", ()))
     types = {getattr(getattr(part, "type", None), "name", None) for part in parts}
     if not types or not types <= {"IBID", "NUMBERED", "NAMED"} or types == {"NAMED"}:
@@ -19928,7 +20035,7 @@ _BACK_REFERENCE_BEFORE_RE = re.compile(r'(?<![א-ת])ו?ד?(?:שם|התם)[\s\[(
 # The daf and amud a citation's numbered parts print: "ו' ע"א", "דף ו.", "בד' ק"ב", "ס"ז, ע"א", "ל"ב ב'".
 _PRINTED_DAF_RE = re.compile(
     r'(?:ב?(?P<page>דף|ד\')\s*)?(?P<num>[א-ת]{1,2}"[א-ת]|[א-ת]{1,3}\'?)'
-    r'(?:\s*(?P<mark>[.:])|\s*,?\s*ע"(?P<amud>[אב])|\s*,?\s*עמוד\s+(?P<word>[אב])\'?'
+    r'(?:\s*(?P<mark>[.:])|\s*,?\s*[רס]?ע"(?P<amud>[אב])|\s*,?\s*עמוד\s+(?P<word>[אב])\'?'
     r'|\s*,\s*(?P<comma>[אב])\'?|\s+(?P<side>[אב])\')?\s*\.?')
 
 
@@ -19947,7 +20054,7 @@ def printed_daf_side(texts):
     reads as neither (as in _paren_daf_address), and "פ"ב" is a chapter.
     """
     text = " ".join(_alias_text(t).translate(_TYPOGRAPHIC_QUOTES) for t in texts).strip()
-    only = re.fullmatch(r'ע"([אב])\.?', text)
+    only = re.fullmatch(r'[רס]?ע"([אב])\.?', text)
     if only is not None:
         return None, only.group(1)
     match = _PRINTED_DAF_RE.fullmatch(text)
@@ -19986,6 +20093,11 @@ def printed_correction_ref(rr, ref, correction, content, ref_factory):
     6a. In a book that is no tractate the numbers are Sefaria's own. An address it does not print plainly, or that the work lacks, gives None (no
     reading at all).
     """
+    corrected = correction[1]
+    if corrected is not None and ref_factory is not None and _correction_tractate(corrected) != corrected.index.title:
+        # "ובכתובות ... ועיין רש"י שם": the record goes on from the Gemara page Rashi is on.
+        daf = corrected.normal()[len(corrected.index.title) + 1:].split(":")[0]
+        correction = (correction[0], ref_factory(f"{_correction_tractate(corrected)} {daf}"))
     title = _printed_correction_title(rr, ref, correction)
     if title is None or ref_factory is None:
         return False, None
@@ -20010,6 +20122,18 @@ def printed_correction_ref(rr, ref, correction, content, ref_factory):
             return False, None
     if corrected is None:
         return True, None  # the refuted reading was dropped: nothing to continue
+    chapters = ()
+    if "NAMED" in kinds and corrected.index.title == title:
+        try:  # "שם בפרק המדיר" after "בכתובות (דף ה' ע"א)": Ketubot's chapter, not daf 5a
+            chapters = tuple(chapter for part, kind in zip(parts, kinds) if kind == "NAMED"
+                             for chapter in named_chapters(_alias_text(getattr(part, "text", "")), corrected))
+        except ModuleNotFoundError:  # unit tests without Sefaria's library
+            chapters = ()
+    if chapters:
+        if len(chapters) != 1:
+            return True, None
+        if "NUMBERED" not in kinds:
+            return True, chapters[0] if target_has_text(chapters[0]) else None
     own = corrected.index.title
     normal = corrected.normal()
     if not normal.startswith(own + " "):
@@ -20036,6 +20160,8 @@ def printed_correction_ref(rr, ref, correction, content, ref_factory):
         return True, None
     if getattr(getattr(reading, "index", None), "title", None) != title or not target_has_text(reading):
         return True, None
+    if chapters and getattr(chapters[0], "contains", None) and not chapters[0].contains(reading):
+        return True, None  # the printed daf is not in the printed chapter
     return True, reading
 
 
