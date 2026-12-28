@@ -318,7 +318,15 @@ class IncrementalProbeTest(unittest.TestCase):
                      "(ק<small>\u05b4</small>\u05b4ד ע\"ב)"):
             if lb._BP_UNPLACED_DAF_RE.search(lb._fp_plain(text)) or lb.is_heading_line(text):
                 self.assertTrue(lbl.moves_ibid_context(text), text)
-        self.assertFalse(lbl.moves_ibid_context("ועוד בזה (שם שם יג)"))
+        # An address read from the text, "שם" too, is what the next "שם" goes on from.
+        for text in ("ועוד בזה (שם שם יג)", "כדאיתא [ברכות ה ע\"א]"):
+            self.assertTrue(lbl.moves_ibid_context(text), text)
+        # So is a page printed onto its "ד" (fused_daf_citations), with no bracket at all.
+        for text in ('וכן מבואר בסוטה דל"ג ע"ב דבר', 'עי\' פסחים דקי״א ע״ב', 'בסוטה <b>דל"ג</b>', 'בסוטה <b>ד</b>ל"ג'):
+            self.assertTrue(lbl.moves_ibid_context(text), text)
+        for text in ("ועוד בזה שם שם יג", "ועוד דבר דוד דאמר"):
+            self.assertFalse(lbl.moves_ibid_context(text), text)
+
 
     def test_every_printed_daf_moves_the_context(self):
         # The tractate printed at a daf is the work printed last for a later "שם", whether or

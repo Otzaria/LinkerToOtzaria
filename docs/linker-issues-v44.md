@@ -175,7 +175,7 @@ result or emits nothing instead of guessing.
   tractate. Needs brackets, `דף` or an amud mark; not after a code or a
   Rambam commentator or under a Yerushalmi / Rambam / Tosefta heading; a
   Mishnah reading needs a Mishnah word.
-- `non_directional_relative_ref`: a failed citation whose RELATIVE part
+- `without_misread_relative`: a citation whose RELATIVE part
   says nothing of direction (`ע"פ`, `ז"ל` …) is read without it, when a
   title follows the word and the rest resolves alone, unambiguously and
   outside the current book. When that reading is a Rashi / Tosafot amud
@@ -470,8 +470,7 @@ link moved.
   places the great majority are right: the untagged daf is usually an aside.
 - `תנן התם [daf]` is a common opening, and `התם` there points back to
   nothing; only a live printed-tractate correction reads it as a back-reference.
-- A hyphen between chapter and verse (`(ויקרא כב-כד)`).
-- Two-word parasha names.
+- A hyphen between chapter and verse, two-word parasha names: see `linker-recall-v45.md`.
 - Verse quotations in the Talmud without an address (needs a QUOTATION
   module).
 - #7617 (`<a data-ref>` links) is fixed in SeforimLibrary, not here.

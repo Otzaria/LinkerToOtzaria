@@ -859,8 +859,10 @@ class RecoveredIbidTest(Fixtures, unittest.TestCase):
     def test_ibid_must_continue_the_recovered_verse(self):
         # The quotation proofs of the other "שם" paths find nothing in this corpus.
         with mock.patch.dict(VERSES, REVIEW_VERSES), mock.patch.object(lb, '_tanakh_quote_books', return_value=()):
-            # Sefaria continued an older Exodus 21 citation.
-            self.assertEqual(self.run_line(['Exodus 21:18']), [('למעלה יב טו', 'Exodus 12:15')])
+            # Sefaria continued an older Exodus 21 citation: never linked; the words quoted are 12:18's.
+            with mock.patch.object(lb, '_quoted_nowhere_else', return_value=False):
+                self.assertEqual(self.run_line(['Exodus 21:18']), [('למעלה יב טו', 'Exodus 12:15')])
+            self.assertEqual(self.run_line(['Exodus 21:18']), [('למעלה יב טו', 'Exodus 12:15'), ('שם שם יח', 'Exodus 12:18')])
             self.assertEqual(self.run_line(['Exodus 12:18']),
                              [('למעלה יב טו', 'Exodus 12:15'), ('שם שם יח', 'Exodus 12:18')])
 
@@ -1388,11 +1390,11 @@ class RecoveredIbidChainTest(Fixtures, unittest.TestCase):
     def test_the_third_ibid_keeps_the_corrected_chapter(self):
         for split in (False, True):
             with self.subTest(split=split):
-                self.assertEqual(self.run_lines('Exodus 21:19', split=split),
-                                 [('למעלה יב טו', 'Exodus 12:15'), ('שם שם יח', 'Exodus 12:18')])
-                self.assertEqual(self.run_lines('Exodus 12:19', split=split),
-                                 [('למעלה יב טו', 'Exodus 12:15'), ('שם שם יח', 'Exodus 12:18'),
-                                  ('שם שם יט', 'Exodus 12:19')])
+                # Read in the chapter that was corrected for the "שם" before it, it moves with it.
+                for third in ('Exodus 21:19', 'Exodus 12:19'):
+                    self.assertEqual(self.run_lines(third, split=split),
+                                     [('למעלה יב טו', 'Exodus 12:15'), ('שם שם יח', 'Exodus 12:18'),
+                                      ('שם שם יט', 'Exodus 12:19')])
 
     def test_the_chain_survives_a_second_ibid_chosen_between_candidates(self):
         """Fifth review: Sefaria offers 12:18 and 21:18, the preceding citation picks 12:18,
@@ -2085,14 +2087,14 @@ class EighthReviewTest(Fixtures, unittest.TestCase):
         rr = citation(text, 'בתורת כהנים (להלן פסוק לז', [('NAMED', 'בתורת כהנים'), ('RELATIVE', 'להלן'),
                                                           ('NUMBERED', 'פסוק לז')], failed=True)
         self.assertEqual(self.records(book, [(236, text, 'Ramban on Leviticus 13:5:1')], [(text, [rr])]), [])
-        self.assertTrue(lb.names_another_work('אבל בתורת כהנים (', factory))
+        self.assertTrue(lb.entity_names_another_work('אבל בתורת כהנים (', factory))
         # Free text the parser trips on names nothing; it never fails the book.
         def tripping(_name):
             raise ValueError('not an address')
-        self.assertFalse(lb.names_another_work('כמו שנאמר בזה (', tripping))
+        self.assertFalse(lb.entity_names_another_work('כמו שנאמר בזה (', tripping))
         for words in ("ועוד אפרשנו בפ' לא תבערו אש (", 'כמו שנאמר באסתר (', 'בהך פרשה ('):
             with self.subTest(words=words):
-                self.assertFalse(lb.names_another_work(words, factory))
+                self.assertFalse(lb.entity_names_another_work(words, factory))
 
     def test_a_continuing_locator_keeps_the_writer(self):
         # Gur Aryeh on Exodus 30:16 (1325): both verses are where Rashi said it.

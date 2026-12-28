@@ -47,6 +47,10 @@ class ReportedChapterCitationsTest(unittest.TestCase):
         module = types.ModuleType('sefaria.model.linker.ref_part')
         module.RawRef, module.LEAF_TRIE_ENTRY = Raw, 'leaf'
         mock.patch.dict(sys.modules, {'sefaria.model.linker.ref_part': module}).start()
+        # Only the NER citations are under test: the text pass over "בגיטין (דף עד.)" would add
+        # its own (correct) link, or not, depending on which test filled its caches first.
+        mock.patch.object(lb, 'paren_daf_citations', return_value=[]).start()
+        mock.patch.object(lb, 'paren_daf_misnumbered', return_value=False).start()
         self.books = BOOKS
         mock.patch.object(lb, '_bavli_chapter_books', side_effect=lambda: self.books).start()
         mock.patch.object(lb, '_book_chapters', side_effect=lambda title: next(
@@ -94,7 +98,8 @@ class ReportedChapterCitationsTest(unittest.TestCase):
         rr = citation(text, anchor, [('RELATIVE', 'לקמן'), ('NAMED', 'בפרק אלמנה'),
                        ('NUMBERED', 'דף סט:')], failed=True)
         rows = self.rows(text, [rr])
-        self.assertEqual([row.target_ref for row in rows], ['Yevamot 69b'])
+        self.assertEqual([row.target_ref for row in rows], ['Yevamot 69b', 'Kiddushin 75b', 'Bava Kamma 69b'])
+        # The last two are printed whole: "בפרק עשרה יוחסין (קידושין עה:", "ובמרובה (ב"ק סט:)".
         self.assert_anchor(text, rows[0], anchor)
         self.assertEqual(rows[0].relative_direction, 'below')
         self.assertEqual(rows[0].context_ref, SOURCE)
