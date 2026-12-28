@@ -135,7 +135,9 @@ class InferenceTest(unittest.TestCase):
     def test_invalid_config_does_not_silently_fall_back(self):
         for config in ({"LINKER_NER_REF_PART_DEDUP": "yes"},
                        {"LINKER_NER_ENTITY_BATCH_SIZE": "0"},
-                       {"LINKER_NER_REF_CACHE_BYTES": "100"}):
+                       {"LINKER_NER_REF_CACHE_BYTES": "100"},
+                       {"LINKER_NER_REF_CACHE_BYTES": "100", "LINKER_NER_REF_PART_DEDUP": "1",
+                        "LINKER_NER_LANES": "2"}):
             with self.assertRaises(ValueError):
                 runner(**config)
 

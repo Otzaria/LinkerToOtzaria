@@ -266,6 +266,10 @@ class RegistryTests(unittest.TestCase):
             inputs["sources"][name] = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
         self.assertEqual(len(compatible_cache_stages(raw_ner_content_document(inputs, python), lineage)), 2,
                          "inference sources changed: review them in baseline/raw_ner_cache_lineage.json")
+        # As target=local runs it; another lane count has not been reviewed.
+        for lanes, expected in (("2", 2), ("3", 0)):
+            inputs["settings"].update(LINKER_NER_LANES=lanes, CUPY_GPU_MEMORY_LIMIT="70%")
+            self.assertEqual(len(compatible_cache_stages(raw_ner_content_document(inputs, python), lineage)), expected)
 
 
 class CompatibleReadTests(unittest.TestCase):

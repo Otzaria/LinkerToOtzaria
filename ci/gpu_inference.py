@@ -1,6 +1,7 @@
 """Measured, ordered inference for the pinned Sefaria spaCy server.
 
-The model objects belong to one OrderedMicroBatcher thread.  Cache entries contain
+The model objects belong to the OrderedMicroBatcher's inference threads: one, or
+LINKER_NER_LANES of them running separate calls at once.  Cache entries contain
 immutable JSON bytes, never shared NESpan/NEDoc instances.  Runtime-changing knobs
 are opt-in until a real-model replay qualifies them; defaults preserve the pinned
 model call sizes and occurrence order.
@@ -93,6 +94,8 @@ class InferenceRunner:
         self.cache = _SpanCache(_integer("LINKER_NER_REF_CACHE_BYTES", 0))
         if self.cache.limit and not self.dedup:
             raise ValueError("reference-part cache requires LINKER_NER_REF_PART_DEDUP=1")
+        if self.cache.limit and _integer("LINKER_NER_LANES", 1, 1) > 1:
+            raise ValueError("the reference-part cache belongs to a single inference lane")
         self._lock = threading.Lock()
         self._metrics = dict.fromkeys((
             "calls", "texts", "characters", "citations", "ref_part_inferred",

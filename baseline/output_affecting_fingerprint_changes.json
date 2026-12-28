@@ -130,6 +130,11 @@
       "from": "dump=44e55916743983b8;engine_src=20e38687fefd629a;gpu-server=d9da16119e9c0de64224d7b187cd999b2ead4bad;he_ref_ner=37ff5191562e8655;he_subref_ner=4480a8acec08bae0;python_runtime=d4dc6ca766526322;sefaria=59291d9f8754de0062711bc1cd49214b0e618fc5;sefaria_patch=5eeed603b3102c66;policy=drop;bavli=0",
       "to": "dump=44e55916743983b8;engine_src=4b8f2ef6bcd7ce86;gpu-server=d9da16119e9c0de64224d7b187cd999b2ead4bad;he_ref_ner=37ff5191562e8655;he_subref_ner=4480a8acec08bae0;python_runtime=d4dc6ca766526322;sefaria=59291d9f8754de0062711bc1cd49214b0e618fc5;sefaria_patch=9293747186dd7ce9;policy=drop;bavli=0",
       "review": "perf(ner-cache) raw NER cache identity: the raw-NER cache is keyed by the normalized texts plus the models, runtime and inference settings, no longer by the normalizer's source, and may read older directories whose identity is proven equal. No change to normalization, NER, resolution or records by itself; counted from the v44 lineage the engine still carries the whole v45 round, so this transition requires a full relink."
+    },
+    {
+      "from": "dump=44e55916743983b8;engine_src=20e38687fefd629a;gpu-server=d9da16119e9c0de64224d7b187cd999b2ead4bad;he_ref_ner=37ff5191562e8655;he_subref_ner=4480a8acec08bae0;python_runtime=d4dc6ca766526322;sefaria=59291d9f8754de0062711bc1cd49214b0e618fc5;sefaria_patch=5eeed603b3102c66;policy=drop;bavli=0",
+      "to": "dump=44e55916743983b8;engine_src=877e3d49d7ee9983;gpu-server=d9da16119e9c0de64224d7b187cd999b2ead4bad;he_ref_ner=37ff5191562e8655;he_subref_ner=4480a8acec08bae0;python_runtime=d4dc6ca766526322;sefaria=59291d9f8754de0062711bc1cd49214b0e618fc5;sefaria_patch=9293747186dd7ce9;policy=drop;bavli=0",
+      "review": "perf(gpu) inference lanes: two inference threads in the one GPU process, each running one whole request on the same models. The model calls are the same functions on the same weights; counted from the v44 lineage the engine still carries the whole v45 round, so this transition requires a full relink."
     }
   ]
 }

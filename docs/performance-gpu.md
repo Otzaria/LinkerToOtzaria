@@ -37,6 +37,46 @@ Each worker persists its cache counters under `<handoff>/cache-metrics/<worker>.
 Microbatch completion counters are published before HTTP waiters wake, so an
 immediate metrics snapshot cannot miss the just-completed request's model batch.
 
+## Inference lanes
+
+`LINKER_NER_LANES` (default 1) is the number of inference threads inside the one GPU
+process. `target=local` runs two.
+
+A profile of run 52335458910 on the RX 9060 XT (2026-12-28; `py-spy`, one lane)
+explains the ~68% the card reaches. The single thread does everything in turn: about
+42% of its time it only waits for the card, 11% it tokenizes, 7% it decodes
+transitions on the CPU, and the rest goes to launching kernels, small synchronous reads and
+collecting spans. While it does the CPU parts, the card has nothing queued.
+
+Two processes were the first answer and failed (`2978be1`): each kept its own CuPy
+pool, together they filled the 16 GB, and Windows paged instead of refusing. Lanes
+share the loaded models and one pool. `setup_stack.sh` also bounds that pool
+(`CUPY_GPU_MEMORY_LIMIT`, 70% of the card): at the limit CuPy gives its cached blocks
+back, collects garbage and allocates again. A call that still does not fit is repeated
+with the whole bounded pool to itself, and counted in `memory_retries`.
+
+What keeps the answers exact:
+
+- A lane runs one whole request (100 lines), never a mix. With one lane, how the lines
+  of different requests are grouped into 150-line calls depends on timing; with lanes
+  it depends on the request alone. The two lines that v45 recomputed differently from
+  the cache show that near a tie the model's answer can follow such details.
+- Each call keeps its own documents and step model; the lanes share only weights and
+  the vocabulary. Tokenizing, which writes to the vocabulary, is done under a lock, by the
+  same `make_doc` that `pipe()` calls.
+- Options that assume one thread are refused together with lanes: the reference-part
+  cache and `LINKER_NER_MICROBATCH_CHARS`.
+
+Checked with the real models on CPU: the pinned code, and one to four lanes, gave
+byte-identical answers, on macOS ARM64 and in the production ROCm environment on the
+runner's x86 CPU (1,500 lines of the recorded whole books, every eligible line equal
+to its recorded golden answer). **Not yet measured on the card:** throughput, memory
+under a long run, and ROCm parity with two lanes. This has to be measured with the probe
+below before the change that turns lanes on is merged. Record `--expected-output` from
+one lane at `--concurrency 1`, so that its calls also hold whole requests.
+With lanes, `named_entity_seconds`, `ref_part_seconds` and `model_seconds` add up the
+lanes and exceed wall time; compare `texts` per second of wall time.
+
 ## Raw NER cache identity
 
 A cache entry is keyed by the exact normalized texts of one transport batch and by

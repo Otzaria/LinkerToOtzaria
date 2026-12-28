@@ -59,21 +59,23 @@ index e6a19d4..24375b4 100644
  
  
 diff --git a/named_entity_recognizer.py b/named_entity_recognizer.py
-index 462b2f4..8f603b9 100644
+index 462b2f4..73369a9 100644
 --- a/named_entity_recognizer.py
 +++ b/named_entity_recognizer.py
-@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
+@@ -4,6 +4,8 @@ from tempfile import TemporaryDirectory
  from ne_span import NESpan, NEDoc
  from google_storage_manager import GoogleStorageManager
  import spacy
 +import os
++import threading
  
  
  class NERFactory:
-@@ -65,12 +66,22 @@ class SpacyNER(AbstractNER):
+@@ -65,12 +67,23 @@ class SpacyNER(AbstractNER):
  
      def __init__(self, model_location: str):
          self.__ner = self.__load_model(model_location)
++        self.__tokenizing = threading.Lock()
 +        if os.environ.get("LINKER_REQUIRE_GPU", "0") == "1" and not self.runtime_info()["gpu_enabled"]:
 +            raise RuntimeError("GPU required but a loaded spaCy model is not using CuPy")
 +
@@ -93,3 +95,24 @@ index 462b2f4..8f603b9 100644
  
          if path.startswith("gs://"):
              tar_buffer = GoogleStorageManager.get_tar_buffer(path)
+@@ -89,11 +102,19 @@ class SpacyNER(AbstractNER):
+     def predict(self, text: str) -> list[NESpan]:
+         return self.__doc_to_ne_spans(self.__ner(text))
+ 
++    def __tokenize(self, texts) -> list:
++        # Exactly what pipe() does with a string. Tokenizing is the only step that writes
++        # to the model's shared vocabulary, so two inference lanes take turns at it.
++        with self.__tokenizing:
++            return [self.__ner.make_doc(text) for text in texts]
++
+     def bulk_predict(self, texts: list[str], batch_size: int) -> list[list[NESpan]]:
+-        return [self.__doc_to_ne_spans(doc) for doc in self.__ner.pipe(texts, batch_size=batch_size)]
++        return [self.__doc_to_ne_spans(doc) for doc in self.__ner.pipe(self.__tokenize(texts), batch_size=batch_size)]
+ 
+     def bulk_predict_as_tuples(self, text__context: list[tuple[str, Any]], batch_size: int) -> tuple[list[list[NESpan]], Any]:
+         ret = []
++        docs = self.__tokenize([text for text, _ in text__context])
++        text__context = list(zip(docs, [context for _, context in text__context]))
+         for doc__context in self.__ner.pipe(text__context, batch_size=batch_size, as_tuples=True):
+             doc, context = doc__context
+             ret.append((self.__doc_to_ne_spans(doc), context))

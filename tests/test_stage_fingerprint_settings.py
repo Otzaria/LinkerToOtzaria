@@ -71,6 +71,7 @@ class StageFingerprintSettingsTest(unittest.TestCase):
             "CUDA_MODULE_LOADING", "THINC_GPU_ALLOCATOR",
             "BLIS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",
             "OMP_NUM_THREADS", "NER_WORKERS", "NER_THREADS", "PYTHONHASHSEED",
+            "LINKER_NER_LANES", "CUPY_GPU_MEMORY_LIMIT",
         ):
             with self.subTest(setting=key):
                 self.assertNotEqual(writer.inference_settings({key: "1"}),

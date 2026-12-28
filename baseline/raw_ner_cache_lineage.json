@@ -546,5 +546,36 @@
       }
     }
   ],
-  "equivalences": []
+  "equivalences": [
+    {
+      "path": ["sources", "ci/gpu_inference.py"],
+      "from": "9363881cede7434ee2be4d7dc59153b09e126f48c81b866f678938df4b8887b6",
+      "to": "10c04bcb91c7aef2b9313c2e8492207f828cd8e3cb9aa3586a5361d3f404b7fa",
+      "review": "Inference lanes: the same make_doc/pipe calls on the same models and weights; only which thread makes a call, and which whole request it covers, changes. This file only refuses the reference-part cache together with lanes."
+    },
+    {
+      "path": ["sources", "ci/gpu_server_microbatch.py"],
+      "from": "8339069b4bb947f94e2c57392c8b6e35d11d24f34cff4978e442f3ea0db1a61a",
+      "to": "96c5c56bb2c1340d54e6720a1e557279018af1ba33bc745cd24828e4fe8204c9",
+      "review": "Inference lanes: the same make_doc/pipe calls on the same models and weights; only which thread makes a call, and which whole request it covers, changes. The one-lane path is unchanged. With lanes a model call holds one whole request; calls of any grouping were already accepted by this cache."
+    },
+    {
+      "path": ["sources", "ci/gpu_server_microbatch.patch"],
+      "from": "e640b12fce4d0a3f337eb0580ca4f813d826f82ab4e7c624aa89aae518459608",
+      "to": "8e8dd8417ad54e527ff77a05ab826c5c3400fab54229cd48fdbc8dff51d141f7",
+      "review": "Inference lanes: the same make_doc/pipe calls on the same models and weights; only which thread makes a call, and which whole request it covers, changes. Tokenizes before pipe() under a lock, with the function pipe() itself uses."
+    },
+    {
+      "path": ["settings", "LINKER_NER_LANES"],
+      "from": null,
+      "to": "2",
+      "review": "Inference lanes: the same make_doc/pipe calls on the same models and weights; only which thread makes a call, and which whole request it covers, changes. Identical answers with the real models on CPU for one to four lanes."
+    },
+    {
+      "path": ["settings", "CUPY_GPU_MEMORY_LIMIT"],
+      "from": null,
+      "to": "70%",
+      "review": "Bounds the memory pool: when cached blocks are returned, not what is computed."
+    }
+  ]
 }

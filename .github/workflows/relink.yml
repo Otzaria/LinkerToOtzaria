@@ -850,6 +850,12 @@ jobs:
           LINKER_NER_MICROBATCH_TEXTS: ${{ inputs.target == 'local' && '150' || '25' }}
           LINKER_NER_MICROBATCH_WAIT_MS: ${{ inputs.target == 'local' && '8' || '0' }}
           LINKER_NER_REQUEST_TIMEOUT_SECONDS: '540'
+          # Two inference lanes in the ONE process: while one waits for the card, the other
+          # tokenizes, decodes and queues. A profile of 52335458910 shows a single lane
+          # doing these in turn, with the card at ~68%. The lanes share the models and one
+          # bounded memory pool, which the two processes above could not. Each lane runs a
+          # whole 100-line request, so no answer depends on which requests met in a batch.
+          LINKER_NER_LANES: ${{ inputs.target == 'local' && '2' || '1' }}
           LINKER_REQUIRE_GPU: ${{ inputs.target == 'server' && '0' || '1' }}
           PYTHONHASHSEED: '26'
           LINKER_RAW_NER_CACHE_DIR: ${{ inputs.target == 'local' && '/opt/otzaria-cache/raw-ner-content-v1' || '' }}

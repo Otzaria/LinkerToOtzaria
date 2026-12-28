@@ -83,7 +83,7 @@ def runtime_identity(require_gpu=False):
 def inference_settings(environ):
     """Bind numerical/model grouping settings, never run IDs or cache locations."""
     exact = {
-        "NER_WORKERS", "NER_THREADS", "CUDA_VISIBLE_DEVICES",
+        "NER_WORKERS", "NER_THREADS", "LINKER_NER_LANES", "CUDA_VISIBLE_DEVICES",
         "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
         "NUMEXPR_NUM_THREADS", "BLIS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",
     }

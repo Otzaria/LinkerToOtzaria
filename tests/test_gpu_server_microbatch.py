@@ -1,3 +1,4 @@
+import gc
 import importlib.util
 import os
 from pathlib import Path
@@ -6,6 +7,7 @@ import threading
 import time
 import unittest
 from unittest.mock import patch
+import weakref
 
 
 def _module():
@@ -18,8 +20,9 @@ def _module():
     return module
 
 
-def _batcher(module, runner, *, maximum=150, wait_ms=8, timeout=2):
+def _batcher(module, runner, *, maximum=150, wait_ms=8, timeout=2, lanes=1):
     values = {
+        "LINKER_NER_LANES": str(lanes),
         "LINKER_NER_MICROBATCH_TEXTS": str(maximum),
         "LINKER_NER_MICROBATCH_WAIT_MS": str(wait_ms),
         "LINKER_NER_REQUEST_TIMEOUT_SECONDS": str(timeout),
@@ -68,7 +71,7 @@ class OrderedMicroBatcherTest(unittest.TestCase):
             thread.start()
             self.assertTrue(entered.wait(timeout=1))
             with batcher._metrics_lock:
-                batcher._active_since -= batcher._request_timeout_seconds + 1
+                batcher._active_since[0] -= batcher._request_timeout_seconds + 1
             self.assertFalse(batcher.readiness()["ready"])
             release.set()
             thread.join(timeout=2)
@@ -231,6 +234,192 @@ class OrderedMicroBatcherTest(unittest.TestCase):
         module = _module()
         batcher = _batcher(module, lambda *_: self.fail("runner called"))
         self.assertEqual(batcher.submit([], "he", False), {"results": []})
+
+
+def _echo(texts, *_):
+    return {"results": [{"text": text} for text in texts]}
+
+
+class InferenceLanesTest(unittest.TestCase):
+    def send(self, batcher, requests):
+        """Submit every request at once; return answers (or errors) in order."""
+        answers = [None] * len(requests)
+        gate = threading.Barrier(len(requests))
+        def one(index):
+            gate.wait(timeout=5)
+            try:
+                answers[index] = batcher.submit(requests[index], "he", False)
+            except BaseException as error:
+                answers[index] = error
+        threads = [threading.Thread(target=one, args=(index,)) for index in range(len(requests))]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=10)
+            self.assertFalse(thread.is_alive())
+        return answers
+
+    def test_lanes_overlap_and_each_call_is_exactly_one_request(self):
+        module = _module()
+        lock, calls, state = threading.Lock(), [], {"active": 0, "most": 0}
+        def runner(texts, *_):
+            with lock:
+                calls.append(list(texts))
+                state["active"] += 1
+                state["most"] = max(state["most"], state["active"])
+            time.sleep(0.02)
+            with lock:
+                state["active"] -= 1
+            return _echo(texts)
+        batcher = _batcher(module, runner, maximum=4, lanes=2)
+        # Smaller, equal and larger than the coalescing size: none is merged or split.
+        requests = [[f"{number}-{line}" for line in range(1 + number % 7)] for number in range(20)]
+        self.assertEqual(self.send(batcher, requests), [_echo(request) for request in requests])
+        self.assertEqual(sorted(calls), sorted(requests))
+        self.assertEqual(state["most"], 2)
+        metrics = batcher.metrics()
+        self.assertEqual((metrics["lanes"], metrics["batches"], metrics["failures"]), (2, 20, 0))
+        self.assertTrue(batcher.readiness()["ready"])
+        self.assertIsNone(batcher.readiness()["active_seconds"])
+
+    def test_out_of_memory_is_repeated_alone(self):
+        module = _module()
+        lock, state = threading.Lock(), {"active": 0, "crowded": 0}
+        def runner(texts, *_):
+            with lock:
+                state["active"] += 1
+            try:
+                time.sleep(0.01)
+                with lock:
+                    if texts[0].startswith("big") and state["active"] > 1:
+                        state["crowded"] += 1
+                        raise MemoryError("device pool limit")
+                    if state["active"] > 1 and state.get("alone"):
+                        raise AssertionError("another lane ran beside an exclusive retry")
+                time.sleep(0.01)
+                return _echo(texts)
+            finally:
+                with lock:
+                    state["active"] -= 1
+        batcher = _batcher(module, runner, lanes=3, timeout=10)
+        requests = [[f"{'big' if number % 3 == 0 else 'small'}-{number}"] for number in range(18)]
+        self.assertEqual(self.send(batcher, requests), [_echo(request) for request in requests])
+        metrics = batcher.metrics()
+        self.assertEqual(metrics["memory_retries"], state["crowded"])
+        self.assertGreater(state["crowded"], 0)
+        self.assertEqual(metrics["failures"], 0)
+
+    def test_retry_starts_after_the_failed_call_released_its_memory(self):
+        module = _module()
+        class Array:
+            pass
+        held, seen = [], []
+        def raise_error(error):  # spacy.util.raise_error: a cycle through its own frame
+            raise error
+        def runner(texts, *_):
+            if held:
+                seen.append(held[0]())
+                return _echo(texts)
+            array = Array()
+            held.append(weakref.ref(array))
+            try:
+                raise MemoryError("device pool limit")
+            except MemoryError as error:
+                raise_error(error)
+        gc.disable()
+        self.addCleanup(gc.enable)
+        batcher = _batcher(module, runner, lanes=2)
+        self.assertEqual(batcher.submit(["a"], "he", False), _echo(["a"]))
+        self.assertEqual(seen, [None])
+
+    def test_retry_waits_for_the_other_lanes_and_holds_them_back(self):
+        module = _module()
+        gate = module._LaneGate()
+        events, inside, leave = [], threading.Event(), threading.Event()
+        def lane():
+            with gate.together():
+                inside.set()
+                leave.wait(timeout=2)
+                events.append("lane done")
+        def retry():
+            with gate.alone():
+                events.append("alone")
+                time.sleep(0.05)
+                events.append("alone done")
+        def late():
+            with gate.together():
+                events.append("late lane")
+        first, second, third = (threading.Thread(target=target) for target in (lane, retry, late))
+        first.start()
+        self.assertTrue(inside.wait(timeout=2))
+        second.start()
+        deadline = time.monotonic() + 2
+        while not gate._alone and time.monotonic() < deadline:
+            time.sleep(0.001)
+        third.start()
+        time.sleep(0.03)
+        self.assertEqual(events, [])
+        leave.set()
+        for thread in (first, second, third):
+            thread.join(timeout=2)
+            self.assertFalse(thread.is_alive())
+        self.assertEqual(events, ["lane done", "alone", "alone done", "late lane"])
+
+    def test_memory_failure_alone_and_other_errors_reach_only_their_request(self):
+        module = _module()
+        def runner(texts, *_):
+            if texts == ["huge"]:
+                raise MemoryError("does not fit at all")
+            if texts == ["bad"]:
+                raise ValueError("model failed")
+            return _echo(texts)
+        batcher = _batcher(module, runner, lanes=2)
+        answers = self.send(batcher, [["huge"], ["bad"], ["a"], ["b"]])
+        self.assertIsInstance(answers[0], MemoryError)
+        self.assertIsInstance(answers[1], ValueError)
+        self.assertEqual(answers[2:], [_echo(["a"]), _echo(["b"])])
+        self.assertEqual(batcher.submit(["later"], "he", False), _echo(["later"]))
+        self.assertEqual(batcher.metrics()["failures"], 2)
+        self.assertEqual(batcher.metrics()["memory_retries"], 1)
+
+    def test_one_stalled_lane_makes_the_service_not_ready(self):
+        module = _module()
+        entered, release = threading.Event(), threading.Event()
+        def runner(texts, *_):
+            if texts == ["stuck"]:
+                entered.set()
+                release.wait(timeout=5)
+            return _echo(texts)
+        batcher = _batcher(module, runner, lanes=2)
+        thread = threading.Thread(target=batcher.submit, args=(["stuck"], "he", False))
+        thread.start()
+        self.assertTrue(entered.wait(timeout=2))
+        self.assertEqual(batcher.submit(["ok"], "he", False), _echo(["ok"]))
+        self.assertTrue(batcher.readiness()["ready"])
+        with batcher._metrics_lock:
+            lane, = batcher._active_since
+            batcher._active_since[lane] -= batcher._request_timeout_seconds + 1
+        self.assertFalse(batcher.readiness()["ready"])
+        release.set()
+        thread.join(timeout=2)
+
+    def test_single_lane_never_takes_the_retry_path(self):
+        module = _module()
+        calls = []
+        def runner(texts, *_):
+            calls.append(texts)
+            raise MemoryError("full")
+        batcher = _batcher(module, runner)
+        with self.assertRaises(MemoryError):
+            batcher.submit(["a"], "he", False)
+        self.assertEqual(len(calls), 1)
+
+    def test_unsupported_combinations_are_refused(self):
+        module = _module()
+        with self.assertRaises(ValueError):
+            _batcher(module, _echo, lanes=0)
+        with patch.dict(os.environ, {"LINKER_NER_MICROBATCH_CHARS": "100"}), self.assertRaises(ValueError):
+            _batcher(module, _echo, lanes=2)
 
 
 if __name__ == "__main__":

@@ -553,6 +553,21 @@ export NER_WORKERS="$GUNICORN_WORKERS" NER_THREADS
 export LINKER_NER_MICROBATCH_TEXTS="$MICROBATCH_TEXTS"
 export LINKER_NER_MICROBATCH_WAIT_MS="$MICROBATCH_WAIT_MS"
 export LINKER_NER_REQUEST_TIMEOUT_SECONDS="$NER_REQUEST_TIMEOUT_SECONDS"
+# Several inference lanes share the one process, its models and its memory pool. The
+# pool keeps every block it ever cached, and Windows answers an overcommitted card by
+# paging instead of refusing (the 2978be1 collapse), so with lanes the pool is bounded:
+# at the limit it returns its cached blocks and allocates again. One lane is the
+# default and leaves no trace in the settings, hence none in the stage identity.
+NER_LANES="${LINKER_NER_LANES:-1}"
+[[ "$NER_LANES" =~ ^[1-9][0-9]*$ ]] || {
+  echo "::error::LINKER_NER_LANES must be a positive integer"
+  exit 1
+}
+if [ "$NER_LANES" -gt 1 ]; then
+  export LINKER_NER_LANES="$NER_LANES" CUPY_GPU_MEMORY_LIMIT="${CUPY_GPU_MEMORY_LIMIT:-70%}"
+else
+  unset LINKER_NER_LANES
+fi
 
 # ── 6. Compute identities before NER service reuse/start ────────────────────
 # Everything that shapes linker OUTPUT: the two upstream checkouts, model wheels,

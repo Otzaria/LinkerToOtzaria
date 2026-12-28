@@ -34,7 +34,8 @@ components = pathlib.Path(sys.argv[sys.argv.index("--engine-components") + 1]).r
 event = {"components": components, "require_gpu": "--require-gpu" in sys.argv,
          "workers": os.environ["NER_WORKERS"], "threads": os.environ["NER_THREADS"],
          "texts": os.environ["LINKER_NER_MICROBATCH_TEXTS"],
-         "wait_ms": os.environ["LINKER_NER_MICROBATCH_WAIT_MS"]}
+         "wait_ms": os.environ["LINKER_NER_MICROBATCH_WAIT_MS"],
+         "lanes": os.environ.get("LINKER_NER_LANES"), "limit": os.environ.get("CUPY_GPU_MEMORY_LIMIT")}
 with open(os.environ["TEST_STAGE_EVENTS"], "a") as stream:
     stream.write(json.dumps(event) + "\\n")
 if os.environ.get("TEST_PROBE_FAIL") == "1":
@@ -64,7 +65,8 @@ path.write_text(json.dumps({"fingerprints": {"ner": os.environ["TEST_NER_STAGE_I
             "TEST_PROBE_FAIL": "1" if fail else "0",
         }
         for key in ("NER_WORKERS", "NER_THREADS", "LINKER_NER_MICROBATCH_TEXTS",
-                    "LINKER_NER_MICROBATCH_WAIT_MS", "LINKER_NER_REQUEST_TIMEOUT_SECONDS"):
+                    "LINKER_NER_MICROBATCH_WAIT_MS", "LINKER_NER_REQUEST_TIMEOUT_SECONDS",
+                    "LINKER_NER_LANES", "CUPY_GPU_MEMORY_LIMIT"):
             environment.pop(key, None)
         environment.update(extra or {})
         script = "set -euo pipefail\n" + self.block + '''
@@ -126,6 +128,21 @@ if [ "$TEST_PREVIOUS_SERVICE_ID" = "$NER_ID" ]; then echo decision:reuse; else e
         self.assertIn("ner" + "a" * 64, ready["service"])
         # Both roles still skip the actual service-launch branch.
         self.assertIn('[ "$STACK_ROLE" != resolver ] && [ "$STACK_ROLE" != prepare ] && ! curl', self.setup)
+
+    def test_lanes_bound_the_pool_and_one_lane_leaves_the_identity_alone(self):
+        for extra, expected in (
+            ({}, (None, None)), ({"LINKER_NER_LANES": "1"}, (None, None)),
+            ({"LINKER_NER_LANES": "2"}, ("2", "70%")),
+            ({"LINKER_NER_LANES": "2", "CUPY_GPU_MEMORY_LIMIT": "50%"}, ("2", "50%")),
+        ):
+            with self.subTest(extra=extra):
+                result, _, events = self.run_identity(extra=extra)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual((events[0]["lanes"], events[0]["limit"]), expected)
+        for lanes in ("0", "two", "-1"):
+            result, _, events = self.run_identity(extra={"LINKER_NER_LANES": lanes})
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(events, [])
 
     def test_timeout_and_gpu_requirement_remain_live_service_policies(self):
         first, initial, _ = self.run_identity()

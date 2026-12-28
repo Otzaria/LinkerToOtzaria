@@ -3,15 +3,23 @@
 Gunicorn's normal sync worker processes one HTTP request at a time.  That left the
 single GPU-resident spaCy model idle between resolver requests, while adding
 Gunicorn workers would duplicate the model and its VRAM.  This module is overlaid
-onto the pinned gpu-server at setup time: a single inference thread owns the model,
+onto the pinned gpu-server at setup time: by default one inference thread owns the model,
 and several lightweight HTTP threads enqueue work for it.  Requests are split and
 reassembled in original order, so batching is transport-only and does not alter the
 per-line result contract.
+
+With ``LINKER_NER_LANES`` above 1, that many inference threads share the same loaded
+models: while one waits for the device, another tokenizes, decodes or queues its own
+kernels. They also share one CuPy memory pool, which is what a second server process
+could not do. A lane runs one whole request at a time, so which lines meet in a model
+call is decided by the request alone and never by the timing of other requests.
 """
 from __future__ import annotations
 
 from collections import deque
+from contextlib import contextmanager
 from dataclasses import dataclass, field
+import gc
 import os
 import threading
 import time
@@ -37,12 +45,47 @@ class _Ticket:
         self.results = [None] * len(self.texts)
 
 
+class _LaneGate:
+    """Lanes run together; a call that ran out of device memory is repeated alone."""
+
+    def __init__(self) -> None:
+        self._condition = threading.Condition()
+        self._running = 0
+        self._alone = False
+
+    @contextmanager
+    def together(self):
+        with self._condition:
+            self._condition.wait_for(lambda: not self._alone)
+            self._running += 1
+        try:
+            yield
+        finally:
+            with self._condition:
+                self._running -= 1
+                self._condition.notify_all()
+
+    @contextmanager
+    def alone(self):
+        with self._condition:
+            self._condition.wait_for(lambda: not self._alone)
+            self._alone = True
+            self._condition.wait_for(lambda: self._running == 0)
+        try:
+            yield
+        finally:
+            with self._condition:
+                self._alone = False
+                self._condition.notify_all()
+
+
 class OrderedMicroBatcher:
     """Serialize inference through one model while batching compatible requests.
 
     ``runner`` must return ``{"results": [...]}`` in the same order as its input.
-    Only this class calls it, therefore spaCy/CuPy never receives concurrent model
-    calls even though Gunicorn serves several HTTP waiters concurrently.
+    Only this class calls it. With one lane (the default) spaCy/CuPy never receives
+    concurrent model calls even though Gunicorn serves several HTTP waiters; with more,
+    ``runner`` must be safe to call from that many threads.
     """
 
     def __init__(self, runner: Callable[[list[str], str, bool], dict[str, Any]]):
@@ -59,6 +102,13 @@ class OrderedMicroBatcher:
             1.0,
             float(os.environ.get("LINKER_NER_REQUEST_TIMEOUT_SECONDS", "540")),
         )
+        self._lanes = int(os.environ.get("LINKER_NER_LANES", "1"))
+        if self._lanes < 1:
+            raise ValueError("LINKER_NER_LANES must be positive")
+        if self._lanes > 1 and self._max_chars:
+            raise ValueError("LINKER_NER_MICROBATCH_CHARS splits requests; lanes run them whole")
+        self._gate = _LaneGate()
+        self._memory_retries = 0
         self._pending: deque[_Ticket] = deque()
         self._condition = threading.Condition()
         self._fatal_error: BaseException | None = None
@@ -72,13 +122,18 @@ class OrderedMicroBatcher:
         self._timeouts = 0
         self._max_queue_depth = 0
         self._last_success = None
-        self._active_since = None
-        self._thread = threading.Thread(
-            target=self._serve,
-            name="otzaria-ner-microbatch",
-            daemon=True,
-        )
-        self._thread.start()
+        self._active_since: dict[int, float] = {}
+        self._threads = [
+            threading.Thread(
+                target=self._serve,
+                args=(lane,),
+                name="otzaria-ner-microbatch" + (f"-{lane}" if lane else ""),
+                daemon=True,
+            )
+            for lane in range(self._lanes)
+        ]
+        for thread in self._threads:
+            thread.start()
 
     def submit(self, texts: list[str], lang: str, with_span_text: bool) -> dict[str, Any]:
         # Preserve the upstream empty-list result exactly without waking the model.
@@ -126,6 +181,8 @@ class OrderedMicroBatcher:
                 "queue_seconds": round(self._queue_seconds, 6),
                 "max_texts": self._max_texts,
                 "max_chars": self._max_chars,
+                "lanes": self._lanes,
+                "memory_retries": self._memory_retries,
                 "wait_ms": round(self._wait_seconds * 1000, 3),
                 "request_timeout_seconds": self._request_timeout_seconds,
                 "failures": self._failures,
@@ -139,15 +196,41 @@ class OrderedMicroBatcher:
     def readiness(self) -> dict[str, Any]:
         now = time.monotonic()
         with self._metrics_lock:
-            age = None if self._active_since is None else now - self._active_since
+            age = now - min(self._active_since.values()) if self._active_since else None
+            alive = all(thread.is_alive() for thread in self._threads)
             return {
-                "ready": self._thread.is_alive() and self._fatal_error is None
+                "ready": alive and self._fatal_error is None
                 and (age is None or age < self._request_timeout_seconds),
                 "service_identity": os.environ.get("LINKER_NER_SERVICE_ID", ""),
-                "inference_thread_alive": self._thread.is_alive(),
+                "inference_thread_alive": alive,
                 "active_seconds": age,
                 "last_success_age_seconds": None if self._last_success is None else now - self._last_success,
             }
+
+    def _take_request(self) -> tuple[list[_Ticket], list[tuple[_Ticket, int, int]], list[str]]:
+        """One whole request; the runner still bounds the size of each model call."""
+        with self._condition:
+            while not self._pending:
+                self._condition.wait()
+            ticket = self._pending.popleft()
+            return [ticket], [(ticket, 0, len(ticket.texts))], ticket.texts
+
+    def _infer(self, texts: list[str], lang: str, with_span_text: bool) -> dict[str, Any]:
+        if self._lanes == 1:
+            return self._runner(texts, lang, with_span_text)
+        try:
+            with self._gate.together():
+                return self._runner(texts, lang, with_span_text)
+        except MemoryError:  # CuPy's OutOfMemoryError is one
+            pass
+        with self._metrics_lock:
+            self._memory_retries += 1
+        with self._gate.alone():
+            # spaCy raises through a frame that refers to the error, and that cycle keeps
+            # the failed call's arrays until a collection. Free them before the retry. If
+            # the request does not fit alone either, it fails like any other model error.
+            gc.collect()
+            return self._runner(texts, lang, with_span_text)
 
     def _take_batch(self) -> tuple[list[_Ticket], list[tuple[_Ticket, int, int]], list[str]]:
         with self._condition:
@@ -221,10 +304,11 @@ class OrderedMicroBatcher:
                         break
             return tickets, segments, texts
 
-    def _serve(self) -> None:
+    def _serve(self, lane: int = 0) -> None:
+        take = self._take_batch if self._lanes == 1 else self._take_request
         while True:
             try:
-                tickets, segments, texts = self._take_batch()
+                tickets, segments, texts = take()
             except BaseException as error:
                 # An internal scheduler failure must fail all waiters and make later
                 # submissions fail immediately, never leave Gunicorn threads hanging.
@@ -239,9 +323,9 @@ class OrderedMicroBatcher:
             started = time.monotonic()
             finished = []
             with self._metrics_lock:
-                self._active_since = started
+                self._active_since[lane] = started
             try:
-                payload = self._runner(texts, first.lang, first.with_span_text)
+                payload = self._infer(texts, first.lang, first.with_span_text)
                 results = payload.get("results") if isinstance(payload, dict) else None
                 if not isinstance(results, list) or len(results) != len(texts):
                     raise RuntimeError("GPU model returned invalid micro-batch result shape")
@@ -286,7 +370,7 @@ class OrderedMicroBatcher:
                     self._texts += len(texts)
                     self._model_seconds += ended - started
                     self._queue_seconds += request_queue_seconds
-                    self._active_since = None
+                    del self._active_since[lane]
                 # Publish metrics before waking HTTP callers. A probe immediately
                 # after the last response must observe that completed batch.
                 for ticket in finished:
