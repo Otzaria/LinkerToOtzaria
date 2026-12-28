@@ -38,35 +38,46 @@ class RawNerCache:
 
     Whole transport batches are keyed rather than independently rebatching texts.
     This preserves the original grouping, including its numerical runtime contract.
-    The stage fingerprint includes both models, normalization, implementation,
-    runtime, accelerator and output-affecting settings. No CPU-only source enters it.
+    The stage fingerprint includes both models, implementation, runtime, accelerator
+    and output-affecting settings; the normalizer is represented by the exact texts it
+    produced. No CPU-only source enters it.
+
+    ``compatible`` names older directories that stage_identity proved equivalent. They
+    are read only, under their own keys and with the same checks, and a hit is written
+    into the current directory so that later runs no longer need the old one.
     """
 
     def __init__(self, root, stage_fingerprint, max_bytes=20 * 1024**3,
-                 max_entry_bytes=DEFAULT_MAX_ENTRY_BYTES):
-        if not isinstance(stage_fingerprint, str) or not _HEX64.fullmatch(stage_fingerprint):
-            raise ValueError("raw NER cache requires a full stage fingerprint")
+                 max_entry_bytes=DEFAULT_MAX_ENTRY_BYTES, compatible=()):
+        compatible = tuple(compatible)
+        for value in (stage_fingerprint, *compatible):
+            if not isinstance(value, str) or not _HEX64.fullmatch(value):
+                raise ValueError("raw NER cache requires a full stage fingerprint")
+        if len({stage_fingerprint, *compatible}) != len(compatible) + 1:
+            raise ValueError("raw NER cache stages must be distinct")
         if type(max_bytes) is not int or max_bytes < 0:
             raise ValueError("raw NER cache budget must be a nonnegative integer")
         if type(max_entry_bytes) is not int or max_entry_bytes <= 0:
             raise ValueError("raw NER cache entry limit must be a positive integer")
         self.root = Path(root)
         self.stage = stage_fingerprint
+        self.compatible = compatible
         self.max_bytes = max_bytes
         self.max_entry_bytes = max_entry_bytes
-        self.stats = dict(hits=0, misses=0, corrupt=0, writes=0, errors=0, hit_texts=0)
+        self.stats = dict(hits=0, misses=0, corrupt=0, writes=0, errors=0, hit_texts=0,
+                          migrated=0, migrated_texts=0)
 
-    def _key(self, texts, lang):
+    def _key(self, texts, lang, stage=None):
         if type(texts) is not list or any(type(text) is not str for text in texts):
             raise ValueError("cache inputs must be an exact list of normalized strings")
         if type(lang) is not str or not lang:
             raise ValueError("cache language is required")
         return hashlib.sha256(canonical_json({
-            "schema_version": SCHEMA, "stage": self.stage, "lang": lang, "texts": texts,
+            "schema_version": SCHEMA, "stage": stage or self.stage, "lang": lang, "texts": texts,
         })).hexdigest()
 
-    def _path(self, key):
-        return self.root / self.stage / key[:2] / f"{key}.json"
+    def _path(self, key, stage=None):
+        return self.root / (stage or self.stage) / key[:2] / f"{key}.json"
 
     @staticmethod
     def _validate(results, texts):
@@ -76,11 +87,27 @@ class RawNerCache:
             validate_ner_result(result, text, f"raw-cache[{index}]")
 
     def get(self, texts, lang="he"):
-        key = self._key(texts, lang)
-        if not self.max_bytes:
+        results = self._read(self.stage, texts, lang) if self.max_bytes else None
+        if results is None and self.max_bytes:
+            for stage in self.compatible:
+                results = self._read(stage, texts, lang)
+                if results is not None:
+                    self.stats["migrated"] += 1
+                    self.stats["migrated_texts"] += len(texts)
+                    # Best effort, like every write here: the answer is already verified.
+                    self.put(texts, results, lang)
+                    break
+        if results is None:
             self.stats["misses"] += 1
             return None
-        path = self._path(key)
+        self.stats["hits"] += 1
+        self.stats["hit_texts"] += len(texts)
+        return results
+
+    def _read(self, stage, texts, lang):
+        """One verified entry of one directory, or None."""
+        key = self._key(texts, lang, stage)
+        path = self._path(key, stage)
         try:
             # One open/read supplies both the digest and parsed bytes: no hash/read
             # TOCTOU. Reject symlinks rather than following an unexpected cache path.
@@ -102,21 +129,17 @@ class RawNerCache:
             }:
                 raise ValueError("invalid cache envelope")
             if (type(value["schema_version"]) is not int or value["schema_version"] != SCHEMA
-                    or value["stage"] != self.stage or value["input_sha256"] != key):
+                    or value["stage"] != stage or value["input_sha256"] != key):
                 raise ValueError("cache identity mismatch")
             payload = canonical_json(value["results"])
             if hashlib.sha256(payload).hexdigest() != value["results_sha256"]:
                 raise ValueError("cache result digest mismatch")
             self._validate(value["results"], texts)
         except FileNotFoundError:
-            self.stats["misses"] += 1
             return None
         except (OSError, ValueError, RuntimeError, UnicodeDecodeError, TypeError):
             self.stats["corrupt"] += 1
-            self.stats["misses"] += 1
             return None
-        self.stats["hits"] += 1
-        self.stats["hit_texts"] += len(texts)
         return value["results"]
 
     def put(self, texts, results, lang="he"):
