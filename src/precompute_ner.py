@@ -73,10 +73,11 @@ def _raw_cache():
     if not directory or not HEX64.fullmatch(fingerprint):
         raise RuntimeError("raw NER cache requires a directory and a 64-hex stage fingerprint")
     budget = int(os.environ.get("LINKER_RAW_NER_CACHE_MAX_BYTES", str(20 * 1024 ** 3)))
-    key = (os.getpid(), directory, fingerprint, budget)
+    compatible = tuple(filter(None, os.environ.get("LINKER_RAW_NER_CACHE_COMPATIBLE", "").split(",")))
+    key = (os.getpid(), directory, fingerprint, budget, compatible)
     if _RAW_CACHE_KEY != key:
         from raw_ner_cache import RawNerCache
-        _RAW_CACHE = RawNerCache(directory, fingerprint, max_bytes=budget)
+        _RAW_CACHE = RawNerCache(directory, fingerprint, max_bytes=budget, compatible=compatible)
         _RAW_CACHE_KEY = key
     return _RAW_CACHE
 

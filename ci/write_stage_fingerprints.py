@@ -14,7 +14,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from stage_identity import NORMALIZER_STEPS, build_stage_identities
+from stage_identity import NORMALIZER_STEPS, build_stage_identities, raw_ner_content_document
 from ner_handoff import write_json_atomic
 from model_identity import verify_models
 
@@ -152,6 +152,10 @@ def main():
         },
         artifact={"source_sha256": sha(args.repo / "src/linker_artifact.py")},
     )
+    # The strict DAG above still binds the normalizer for everything downstream. Only
+    # the raw-output cache, whose keys hold the normalized texts, uses this one.
+    document["raw_ner_content"] = raw_ner_content_document(
+        document["stages"]["ner"]["inputs"], components["python_runtime"])
     write_json_atomic(args.output, document)
     print(json.dumps(document["fingerprints"], sort_keys=True))
 
