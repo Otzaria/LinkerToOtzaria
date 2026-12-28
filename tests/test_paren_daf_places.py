@@ -102,6 +102,27 @@ class PlaceTest(Case):
             self.assertEqual([target for _, target in self.cites("כדאמרינן בריש שבת (ד' ב') הכי")], ['Shabbat 2'])
             self.assertEqual([target for _, target in self.cites("כדאמרינן בשבת (ד' ג') הכי")], ['Shabbat 3'])
 
+    def test_a_page_in_running_words_without_its_word_needs_the_talmuds_words(self):
+        """otzaria#8136: "בכתובות ע"ט שאני בהמה דאיכא עורה" is that page by its words; a number alone may be a chapter."""
+        for text, target in (
+            ('וכן אמרו בכתובות ע"ט שאני בהמה דאיכא עורה', 'Ketubot 79'),
+            ("כדאיתא בשבת ט' הלכתא", 'Shabbat 9'),
+            ('כדאיתא בשבת לא ע"א הלכתא', 'Shabbat 31a'),
+        ):
+            with self.subTest(text=text):
+                with mock.patch.object(lb, '_paren_daf_quoted', return_value=False):
+                    self.assertEqual(self.cites(text), [])
+                with mock.patch.object(lb, '_paren_daf_quoted', return_value=True):
+                    self.assertEqual([found for _, found in self.cites(text)], [target])
+        with mock.patch.object(lb, '_paren_daf_quoted', return_value=False):  # a printed amud is a page
+            self.assertEqual([found for _, found in self.cites('דהא דכתובות ע"ט ע"ב שאני בהמה')], ['Ketubot 79b'])
+            self.assertEqual(self.cites('כתבו התוס\' כתובות ע"ט ע"ב שאני בהמה'), [])
+        with mock.patch.object(lb, '_paren_daf_quoted', return_value=True):
+            for text in ('ועיין בכתובות של זהב', 'ובשבת לא יעשה מלאכה', 'ובשבת לא. ועוד', 'רש"י בכתובות ע"ט שאני',
+                         'בכתובות קצ"ט שאני', 'בכתובות פרק ע"ט'):
+                with self.subTest(text=text):
+                    self.assertEqual(self.cites(text), [])
+
     def test_the_way_the_line_prints_its_other_pages(self):
         """A writer whose side is a bare letter means daf 4b by "ד' ב'"; whose "ד'" is the word "דף" means daf 2."""
         for other, daf in (('סוכה (מ"ג א\')', 4), ('תוס\' סוכה מ"ג א\' ד"ה אינהו', 4), ('תוס\' סוכה מ"ג א\' בד"ה אינהו', 4), ('סוכה (ד\' א\')', 4),
@@ -166,6 +187,65 @@ class PlaceTest(Case):
                 start = text.index(anchor)
                 found = lb.printed_page_ref(DafRef(ref), text, start, start + len(anchor), DafRef, names)
                 self.assertEqual(found and found.normal(), expected)
+
+    def test_the_printed_side_of_a_right_daf(self):
+        """LinkerToOtzaria#46: a right daf at the other side is not the page printed, unless its own words are there."""
+        mock.patch.object(lb, 'target_has_text', return_value=True).start()
+        names = {'שבת': 'Shabbat', 'כתובות': 'Ketubot'}
+
+        def read(text, anchor, ref, quoted=()):
+            start = text.index(anchor)
+            with mock.patch.object(lb, '_paren_daf_quoted', side_effect=lambda c, s, e, r, stop: r.normal() in quoted):
+                found = lb.whole_page_ref(DafRef(ref), text, start, start + len(anchor), None, DafRef, names)
+            return found and found.normal()
+
+        for text, anchor, ref, expected in (
+                ('הנה (שבת לא ע"א) ועוד', 'שבת לא ע"א', 'Shabbat 31b', 'Shabbat 31a'),
+                ('הנה (שבת לא.) ועוד', 'שבת לא.', 'Shabbat 31b', 'Shabbat 31a'),
+                ('הנה (שבת לא:) ועוד', 'שבת לא:', 'Shabbat 31a', 'Shabbat 31b'),
+                ('הנה (שבת דף לא עמוד א) ועוד', 'שבת דף לא עמוד א', 'Shabbat 31b', 'Shabbat 31a'),
+                ('הנה בשבת ל"א ע"ב ועוד', 'בשבת ל"א ע"ב', 'Shabbat 31a', 'Shabbat 31b'),
+                ('פסק (כתובות שם יט.) דהלוה', 'כתובות שם יט.', 'Ketubot 19b', 'Ketubot 19a'),
+                ('ותנן (כתובות מב. נא.) אין', 'כתובות מב. נא.', 'Ketubot 51b', 'Ketubot 51a'),
+                # Both sides are printed, or the whole daf is linked, or the side is right.
+                ('עיין (שבת דף לא. - לא:) ועוד', 'שבת דף לא. - לא:', 'Shabbat 31a', None),
+                ('עיין (שבת דף לא. - לא:) ועוד', 'שבת דף לא. - לא:', 'Shabbat 31b', None),
+                ('הנה (שבת לא ע"א) ועוד', 'שבת לא ע"א', 'Shabbat 31', None),
+                ('הנה (שבת לא ע"א) ועוד', 'שבת לא ע"א', 'Shabbat 31a', None),
+                # "ב"מ ע"ה ב'", "(מנחות ז' א' ב') ... (שם ז' ב')": the whole daf was linked where side b alone is printed.
+                ("הנה (שבת ע\"ה ב') ועוד", "שבת ע\"ה ב'", 'Shabbat 75', 'Shabbat 75b'),
+                ("הנה (שם ז' ב') ועוד", "שם ז' ב'", 'Shabbat 7', 'Shabbat 7b'),
+                ('הנה (שבת לא ע"ב) ועוד', 'שבת לא ע"ב', 'Shabbat 31', 'Shabbat 31b'),
+                *((f'הנה (שבת {whole}) ועוד', f'שבת {whole}', 'Shabbat 31', None) for whole in (
+                    "ל\"א א'—ב'", 'לא א–ב', "ל\"א א' ב'", 'לא. - לא ב', 'לא א - לא ב', 'לא:', 'לא', "ל\"א")),
+                # "ב"מ כא. ב": the stop parts the daf from its side.
+                ('הנה (שבת לא. ב) ועוד', 'שבת לא. ב', 'Shabbat 31b', None),
+                ("הנה (שבת ל\"א. ב') ועוד", "שבת ל\"א. ב'", 'Shabbat 31b', None),
+                ('הנה (שבת לא. ב) ועוד', 'שבת לא. ב', 'Shabbat 31a', None),
+                ('הנה (שבת לא ע"א. ב\') ועוד', 'שבת לא ע"א. ב\'', 'Shabbat 31b', 'Shabbat 31a'),
+                # "ל"א א' ב'": both sides are the whole daf; 31a opens where it begins.
+                *((f'הנה (שבת {both}) ועוד', f'שבת {both}', f'Shabbat 31{side}', 'Shabbat 31' if side == 'b' else None)
+                  for both in ("ל\"א א' ב'", 'לא א, ב', 'לא א וב', 'לא א,ב', 'לא ע"א, ב\'', 'לא., ב') for side in 'ab'),
+                # The period may end the sentence.
+                ('כדאיתא בשבת לא. ועוד', 'בשבת לא.', 'Shabbat 31b', None)):
+            with self.subTest(text=text, ref=ref):
+                self.assertEqual(read(text, anchor, ref), expected)
+        # "ראש השנה (טז. ב) למה תוקעין": the words beside it are on side a, so "ב" was no side.
+        self.assertEqual(read('הנה (שבת לא. ב) ועוד', 'שבת לא. ב', 'Shabbat 31b', quoted=('Shabbat 31a',)), 'Shabbat 31a')
+        self.assertIsNone(read('הנה (שבת לא. ב) ועוד', 'שבת לא. ב', 'Shabbat 31b', quoted=('Shabbat 31a', 'Shabbat 31b')))
+        # The whole daf stays where the words beside "ב" are on side a alone.
+        self.assertIsNone(read("הנה (שבת ע\"ה ב') ועוד", "שבת ע\"ה ב'", 'Shabbat 75', quoted=('Shabbat 75a',)))
+        self.assertEqual(read("הנה (שבת ע\"ה ב') ועוד", "שבת ע\"ה ב'", 'Shabbat 75', quoted=('Shabbat 75a', 'Shabbat 75b')), 'Shabbat 75b')
+        # "במשנה סוף מס' ב"ב (דף קעה ב)": the mishnah that opens on 175a and goes on to 175b is linked whole.
+        def passage(text):
+            return NS(normal=lambda: text, index=NS(title='Shabbat', categories=['Talmud', 'Bavli']))
+        for side in ('לא ע"א', 'לא ע"ב'):
+            line = f'במשנה (שבת {side}) ועוד'
+            with mock.patch.object(lb, '_paren_daf_quoted', return_value=False), mock.patch.object(lb, '_bavli_tractate_itself', return_value=True):
+                self.assertIsNone(lb.whole_page_ref(passage('Shabbat 31a:10-31b:5'), line, line.index('שבת'), line.index(')'), None, DafRef, names))
+        self.assertIsNone(read('הנה (שבת לא ע"א) ועוד', 'שבת לא ע"א', 'Shabbat 31b', quoted=('Shabbat 31b',)))
+        self.assertEqual(read('הנה (שבת לא ע"א) ועוד', 'שבת לא ע"א', 'Shabbat 31b', quoted=('Shabbat 31a', 'Shabbat 31b')),
+                         'Shabbat 31a')
 
     def test_a_whole_page_is_never_added_to_the_place_before_it(self):
         """The number of a printed page was counted from the citation before it, or from the chapter beside it."""

@@ -75,8 +75,17 @@ which explains that mishnah, while `בפירוש המשנה (...)` is the Rambam
 Some works number their own simanim beside a tractate's name, or follow Mishneh Torah (`_PA_OWN_NUMBERS`): `חזו"א (ב"ק י ח)`,
 `קוב"ש (כתובות נד)`, `אור שמח (תרומות ד ב)` are no page and no mishnah, and an existing link there is dropped, unless a
 page or a mishnah is printed as such (`דף`, `ע"א`, `מ"ג`) in that very address, or the bracket holds a lone `טז.` (`בכורות כה. ה.` is siman and
-sub-siman). An existing link to a page also stays where the library
-lacks another owner's text on it. `חזו"א (יו"ד סי' פ"א)` is not the Shulchan Arukh.
+sub-siman). `חזו"א (יו"ד סי' פ"א)` is not the Shulchan Arukh.
+
+#### An owner whose text we do not have (decided policy, #48)
+
+`וכתב החשוקי חמד (ברכות ל ע"ב)`, where the library has no text of his on that page:
+
+- a link the resolver already made to the Gemara, `Berakhot 30b`, **stays**: it takes the reader to the page he writes on;
+- a **new** link is not made there, since the text does not show that the Gemara itself is cited.
+
+The two differ on purpose. This was decided on 27.12.2026 in answer to #48, which proposed to drop the existing link too.
+Changing it means changing `owned_address_ref`, this section and `test_an_owner_whose_text_is_not_here` together.
 
 `הרמב"ם (שבת ח. ד.)` is Mishneh Torah, Hilkhot Shabbat 8:4 (`_pa_rambam_halakhah`): the bare name with a chapter
 and a number is the code, whenever a tractate's name is also that of hilkhot and the code holds the place. It is the
@@ -110,6 +119,10 @@ A page printed whole decides in every record of a Talmud page and of its comment
 א' שם` was Yoma 79a. The record opens at the first page it prints, in the tractate printed beside it or the one its
 `שם` goes on with; without such evidence it is dropped. `caption_page_citation` looks for a `ד"ה` on the printed page
 (`תוס' גיטין ב: ד"ה עד` was Tosafot on 17b), and leaves the page where several there open so.
+A right daf that Sefaria opens at the side not printed moves there (`_printed_side_ref`). `(כ"ז א' ב')`, `(מז א וב)` print both
+sides: the whole daf, where Sefaria opened side b. `(ב"מ ע"ה ב')` that Sefaria opens at the whole daf is side b, and so is
+`(שם ז' ב')` after `(מנחות ז' א' ב')`. In `(כא. ב)` the stop parts the daf from its side, b, unless the words beside
+it are on side a and not on b, as in `ראש השנה (טז. ב) למה תוקעין`.
 
 `פ"ב דגיטין [י"ט, ע"א]` was Gittin 59b: a Gemara record whose words end in a page and a side opens at that page
 (`printed_page_ref`). A bare `[ד' ס"ז, ע"א]` that Sefaria read as another number is dropped, since its tractate is
@@ -367,16 +380,36 @@ All counts are of the last full run (2,831,110 records).
   the addresses cited inside the passage or in its notes is the source. `(שם שם)`, `(שם שם ב')` and `(שם ל"ב ב')` are read from
   it too. After a source without a link (`(מ"ר)`) there is none, and before the first source the other rules stand. `דבר. (שם)`,
   after a space, is not read so.
+- `(במדבר יח, יט) ... כבבכורות כ"ו ב' ... (שם שם לב)`, `(שם לה לד)`: a chapter and a verse are no page of the Gemara, so a page
+  named on the way does not end the resolver's link to that very verse, or to a commentary on it (`_pi_prints_verse`). It ends
+  where another book of Scripture, which the resolver never saw, was cited after its own. `(שם יט א)` may be a page, and is left out.
 - `line_baseline.moves_ibid_context` flags every line with a bracket, and every line that names
   another work (the same `names_another_work`): such a line may move the place, or put it in
   doubt, even where the NER found nothing. So does a line with a page printed onto its `ד`
   (`בסוטה דל"ג ע"ב`), which `fused_daf_citations` reads without a bracket.
+
+### A page in running words without "דף" (`_running_daf_matches`, `tests/test_running_daf.py`)
+- `בכתובות ע"ט שאני בהמה`, `דביצה ט"ו ע"א סנדל המסומר` (otzaria#8136): the number may be a chapter or an abbreviation, so the
+  page is linked only when words quoted beside it are on it, or when a printed amud says that it is one: `פסחים ל"ז ע"ב`,
+  and `חולין ק"ט ב'` past the 24 chapters that a tractate may have. `זבחים פ"א ב'` (chapter 1, mishnah 2), `בגיטין לא ע"א`
+  (a single witness), `סוטה ד"ה ע"א` (a dibbur) still need the words, and `גיטין ע' ע"ב אות שס"ד` is a place in the book named
+  before it. A ד joined to a number that it cannot be part of is "דף": `קידושין ד"נ ע"ב`, `חגיגה די"ט ע"א`. A number that counts what follows is no page (`סוכה ד' אמות`,
+  `סוכה ז' טפחים`): those words are on the page of that number too. In `גבי ע"ז בע"ז דף י"ט` the first pair is no address.
+
+### "(שם)" alone, far from its address (`recalled_past_headings`, `tests/test_printed_ibid.py`)
+- The resolver's history has no end, so `(שם)` alone may recall a verse cited chapters before. Two headings or more after the
+  last link that stands (`IbidContext.linked_line`), a link to one verse needs two adjoining words
+  of it within 300 characters. In `אחרית דבר`, where `(שם)` is a manuscript, such links to Job 29:16 went on for 120 headings
+  (LinkerToOtzaria#47). In `אספקלריה` each commentator has a heading and a `(שם)` of his own, that goes on from the one before it:
+  those stay, and none goes on from a dropped one. A chapter or a whole work, `(שם)` after `ליקוטי מוהר"ן`, has no words to look for and stays.
 
 ### "לעיל", "לקמן" before a page (`relative_page_citations`, `tests/test_printed_ibid.py`)
 - `התוס' לקמן (דף ל"ח ע"א)` in a book on one tractate, at a line whose own page is known, when
   the page is on the side the word names. A writer right before the word owns the page. A
   writer, a book or another tractate named earlier in the sentence needs the quotation, but `הקשה המהרי"ט בהא דקאמר לקמן`,
   `פריך הגמ' לקמן`, `ס"ד דהמקשן לקמן` say themselves that it is the Gemara's page, whoever asks from it (`_gemara_says`).
+  So does the Talmud's own voice right before the word or right after the bracket (otzaria#6778): `כדאמרינן לעיל (דף נג:)`,
+  `דתנן לקמן (דף קכו:)`, `במתני' לקמן (מ.)`, `לקמן (דף סד:) יליף`; not `הרשב"א דאמר לקמן`, nor with another tractate named.
   `בפירקין דלעיל (...)` keeps its own rules, `כמ"ש לקמן (...)` is the writer's own note, and a
   book named `X על מסכת Y` stays unplaced (`talmud_positions`).
 
