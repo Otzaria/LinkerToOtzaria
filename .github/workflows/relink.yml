@@ -1090,7 +1090,18 @@ jobs:
               perf_phase model_startup end
             fi
             export LINKER_NER_SERVICE_ID="$(cat stack/ner_service_identity.txt)"
-            export LINKER_NER_STAGE_FINGERPRINT="$(python3 -c 'import json; print(json.load(open("stack/stage_fingerprints.json"))["fingerprints"]["ner"])')"
+            # The cache is keyed by what decides a raw NER answer: the normalized texts,
+            # the models, their runtime and settings. Directories written under an older
+            # identity stay readable only while every difference is proven harmless; see
+            # "Raw NER cache identity" in docs/performance-gpu.md.
+            if [ -n "$LINKER_RAW_NER_CACHE_DIR" ]; then
+              RAW_NER_STAGES="$(python3 src/stage_identity.py \
+                --identity stack/stage_fingerprints.json \
+                --lineage baseline/raw_ner_cache_lineage.json \
+                --cache-dir "$LINKER_RAW_NER_CACHE_DIR")"
+              export LINKER_NER_STAGE_FINGERPRINT="${RAW_NER_STAGES%%,*}"
+              export LINKER_RAW_NER_CACHE_COMPATIBLE="${RAW_NER_STAGES#*,}"
+            fi
             CHECKPOINT_ARGS=()
             if [ -n "${NER_CHECKPOINT_SOURCE_ENGINE_FINGERPRINT:-}" ]; then
               CHECKPOINT_ARGS+=(

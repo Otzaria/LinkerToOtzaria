@@ -37,6 +37,50 @@ Each worker persists its cache counters under `<handoff>/cache-metrics/<worker>.
 Microbatch completion counters are published before HTTP waiters wake, so an
 immediate metrics snapshot cannot miss the just-completed request's model batch.
 
+## Raw NER cache identity
+
+A cache entry is keyed by the exact normalized texts of one transport batch and by
+the directory it stands in. The directory is named by the `raw_ner_content` document
+of `stack/stage_fingerprints.json`: the models, their runtime, device and packages
+(names, versions and the digest of the full freeze), the inference sources and the
+numerical settings. It is deliberately not the strict
+`ner` stage, which also names the normalizer's source. In v45 an optimization of
+`normalization.py` changed that stage, and a full library of valid answers (77,548
+batches) was computed again. The texts in the key already carry everything a
+normalizer can change: other characters are another key, the same characters are the
+same question to the same models. The normalizer still binds the resolution stage,
+the engine fingerprint and the live service, exactly as before.
+
+Before the producer starts, `src/stage_identity.py` decides which older directories
+it may also read:
+
+- The candidates are the directories that hold an `identity.json`, and the two that
+  predate it, whose identities are committed in
+  `baseline/raw_ner_cache_lineage.json`. An identity must hash to the name of its
+  directory.
+- Every value must equal the current one. A difference in `sources` or `settings`
+  can be allowed by a reviewed, directed, exact `from`/`to` entry in `equivalences`
+  (`null` is "not set"). A difference in models, packages, device, driver or upstream
+  commit can never be allowed.
+- An entry is read under its own key with all the usual checks (envelope, digest,
+  cardinality, offsets against the text) and then written into the current directory.
+  A damaged entry is a miss. The `migrated` counters appear in the cache metrics.
+
+So a change of an inference file needs one of two decisions, and a test asks for it:
+register why the answers are the same, or remove the old identities and let the
+library be computed again.
+
+An answer read from an older directory is written into the current one as its own.
+Withdrawing an equivalence that turned out wrong therefore also means deleting the
+directories written while it stood; removing the registry entry is not enough.
+
+Measured on 2026-12-28, during the v45 relink: that run had recomputed 17,482 batches
+(about 1.74 million lines) whose answers were already cached, and all but 2 lines came
+out the same. In both, one citation at the edge of the model's decision was cut
+differently, with identical NER inputs. On 555 random books (399,836 lines) the
+two old directories answered 99.7% of the lines, and the 930 batches found in both
+were identical.
+
 ## Durable producer journal
 
 The partial manifest header is written once. New batches commit immutable, fsynced
