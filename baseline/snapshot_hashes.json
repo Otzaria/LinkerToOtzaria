@@ -61,11 +61,6 @@
 "source_name": "BeitAharonVeYisraelToOtzaria"
 },
 {
-"canonical_he_title": "אבן ספיר",
-"hash": "ecfb4a009473c841",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
 "canonical_he_title": "אמר לאומרים",
 "hash": "a4c420db2b6e3a0a",
 "source_name": "Ben-YehudaToOtzaria"
@@ -96,93 +91,18 @@
 "source_name": "Ben-YehudaToOtzaria"
 },
 {
-"canonical_he_title": "חיי יוסף",
-"hash": "7da4179d716c9eb2",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
-"canonical_he_title": "יון מצולה",
-"hash": "d2e906c689ef40ac",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
 "canonical_he_title": "לישרים תהילה",
 "hash": "9b9fe31843e95db8",
 "source_name": "Ben-YehudaToOtzaria"
 },
 {
-"canonical_he_title": "מגדל־עז או תמת ישרים",
-"hash": "97121a1ef0873eca",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
-"canonical_he_title": "מסעי יהודה פרק ראשון",
-"hash": "e154f3badd3b0bfa",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
-"canonical_he_title": "מעשה שמשון",
-"hash": "c7ddac57cffb82ce",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
-"canonical_he_title": "מראה הילדים",
-"hash": "1864721ecbbc1c8b",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
-"canonical_he_title": "משל הקדמוני",
-"hash": "17d6899e548ab59c",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
-"canonical_he_title": "סוד קיומנו או המחנך",
-"hash": "eaf390fd885123f6",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
 "canonical_he_title": "ספר דרך תבונות",
-"hash": "7597c5f36e64383e",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
-"canonical_he_title": "ספר העצמים",
-"hash": "edc2fc0512fa239f",
+"hash": "c60dca15e5d492c5",
 "source_name": "Ben-YehudaToOtzaria"
 },
 {
 "canonical_he_title": "פליאה דעת העט",
 "hash": "3c88368de3e4a5c9",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
-"canonical_he_title": "קטעים מתוך חי בן־מקיץ",
-"hash": "28c1009d0c699f0d",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
-"canonical_he_title": "רדיפי מיא",
-"hash": "37c1994441ce9e09",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
-"canonical_he_title": "שאלו שלום ירושלם",
-"hash": "9e4ef6108cec9cd3",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
-"canonical_he_title": "שבט יהודה",
-"hash": "d875726dcbfb0ce3",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
-"canonical_he_title": "שפה לנאמנים",
-"hash": "d14f9bdd56d817ea",
-"source_name": "Ben-YehudaToOtzaria"
-},
-{
-"canonical_he_title": "תחבולה מהראב״ע",
-"hash": "b4a88f6aee5a6047",
 "source_name": "Ben-YehudaToOtzaria"
 },
 {
@@ -192,12 +112,12 @@
 },
 {
 "canonical_he_title": "אבי הנחל",
-"hash": "c32644b6b9e5e906",
+"hash": "c284bced0b4eb126",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אבן העוזר על בבא בתרא",
-"hash": "65fb2cb4ea3e5fd8",
+"hash": "a12cef10e0e0dffa",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -207,7 +127,7 @@
 },
 {
 "canonical_he_title": "אבן העוזר על בבא קמא",
-"hash": "bc2c4e387c88663c",
+"hash": "94e1597ed6c73d42",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -217,7 +137,7 @@
 },
 {
 "canonical_he_title": "אבן העוזר על ברכות",
-"hash": "021b49722c156d43",
+"hash": "a8783a1ac83dad50",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -237,7 +157,7 @@
 },
 {
 "canonical_he_title": "אבן העוזר על מגילה",
-"hash": "994b402e4be615fa",
+"hash": "36125fcbd91bab90",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -252,12 +172,12 @@
 },
 {
 "canonical_he_title": "אבן העוזר על עירובין",
-"hash": "8ec24029fa224700",
+"hash": "825a7c1eaae6ce79",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אבן העוזר על פסחים",
-"hash": "bc80413f25446752",
+"hash": "89f91c1c2971cf11",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -277,7 +197,7 @@
 },
 {
 "canonical_he_title": "אבן העוזר על שבת",
-"hash": "8096fa1d6d570ef0",
+"hash": "1fd8d0afaa8ad5c3",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -307,12 +227,12 @@
 },
 {
 "canonical_he_title": "אבני החושן חלק א",
-"hash": "4e1ef73055e7cf30",
+"hash": "cfc29caf226e9417",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אבני מילואים",
-"hash": "10f76fbfe2460abf",
+"hash": "e1d1d548208ab2bf",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -327,7 +247,7 @@
 },
 {
 "canonical_he_title": "אבני נזר אורח חיים",
-"hash": "d686d2548b765852",
+"hash": "c553839763656060",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -337,7 +257,7 @@
 },
 {
 "canonical_he_title": "אבני נזר יורה דעה",
-"hash": "a012933f368f3812",
+"hash": "c9537a661ed6b4bf",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -347,7 +267,7 @@
 },
 {
 "canonical_he_title": "אבני צדק (פנט)",
-"hash": "d8894343419af39f",
+"hash": "2ad20e7f59d1bd53",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -377,7 +297,7 @@
 },
 {
 "canonical_he_title": "אגלי טל",
-"hash": "732cba6b8910b66a",
+"hash": "2db16074e8fac2ed",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -387,17 +307,17 @@
 },
 {
 "canonical_he_title": "אדיר במרום",
-"hash": "58a0205c8f29454b",
+"hash": "52fa0f08e751120b",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אדרת אליהו על נביאים כתובים",
-"hash": "7095c4d67d1e5c0c",
+"hash": "7b228e27b5c4d2b2",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אהבת דוד (מאירוביץ)",
-"hash": "c73f573b7dcf38c5",
+"hash": "225d7cadf52f24ab",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -407,7 +327,7 @@
 },
 {
 "canonical_he_title": "אהבת ציון",
-"hash": "40682db881f5fe8d",
+"hash": "12af9dabd1571a84",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -422,7 +342,7 @@
 },
 {
 "canonical_he_title": "אהל דוד שבועות יבמות",
-"hash": "e97d8177d16383cb",
+"hash": "bedd384c9c8a026d",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -507,17 +427,17 @@
 },
 {
 "canonical_he_title": "אור הישר על גיטין",
-"hash": "7ffe180e575e6e92",
+"hash": "b88edf648d2f7ebe",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אור הישר על הוריות",
-"hash": "4fac27a94c6033b2",
+"hash": "bb2305a0a7145c06",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אור הישר על זבחים",
-"hash": "adff190d18b21e8b",
+"hash": "c0e52c4248156874",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -527,7 +447,7 @@
 },
 {
 "canonical_he_title": "אור הישר על יבמות",
-"hash": "f190c08066e61efc",
+"hash": "71bf20c076b3a5d4",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -537,7 +457,7 @@
 },
 {
 "canonical_he_title": "אור הישר על מכות",
-"hash": "28fa49108d2e0a16",
+"hash": "b3fd7b316165e3c9",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -617,27 +537,27 @@
 },
 {
 "canonical_he_title": "אור הישר על נדה",
-"hash": "b45c2265e93c4c6d",
+"hash": "b5d03d6aeacbd083",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אור הישר על נדרים",
-"hash": "2a60594897b31002",
+"hash": "882ca685d8c89505",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אור הישר על נזיר",
-"hash": "b077b9e8c4a1e253",
+"hash": "d67f5190b13cde23",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אור הישר על סוטה",
-"hash": "fbbb3d6938e2e6af",
+"hash": "432323f3a919213d",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אור הישר על סנהדרין",
-"hash": "99a6bc185a438ab6",
+"hash": "99c3f23ac1eecb60",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -647,22 +567,22 @@
 },
 {
 "canonical_he_title": "אור הישר על קידושין",
-"hash": "91cfa77ac8e43c53",
+"hash": "6f68a23d1235480d",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אור הישר על שבועות",
-"hash": "211ba6d5cf376928",
+"hash": "3c07ba02d3cf0067",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אור לישרים",
-"hash": "e5f1a5ef646ece99",
+"hash": "c90c66e24977a03a",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אורח לחיים",
-"hash": "eb7c1ba219c58ed3",
+"hash": "5a349eb108e06a82",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -692,7 +612,7 @@
 },
 {
 "canonical_he_title": "אחיעזר חלק א אבן העזר",
-"hash": "11a7e61ebc4137d1",
+"hash": "7fa17990c9957712",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -712,12 +632,12 @@
 },
 {
 "canonical_he_title": "איש אמונים",
-"hash": "cf1ccf84ee9b99fb",
+"hash": "be300004364888c9",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אלה המצות",
-"hash": "777201ae83ede6a9",
+"hash": "cb9ae9748ed3dade",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -732,7 +652,7 @@
 },
 {
 "canonical_he_title": "אלפי מנשה חושן משפט",
-"hash": "09eef7db5eaa613d",
+"hash": "20aedf34be2e3439",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -742,7 +662,7 @@
 },
 {
 "canonical_he_title": "אלפי מנשה על התורה",
-"hash": "3f0ecf2e7af207ff",
+"hash": "5aeccbf05b0ca39b",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -777,12 +697,12 @@
 },
 {
 "canonical_he_title": "אמרי בינה אורח חיים",
-"hash": "0466c0653c74f6c9",
+"hash": "0ff7f4443c0ee889",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אמרי בינה דרושים",
-"hash": "375c08616910af0a",
+"hash": "dbf0823dae685f4f",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -792,7 +712,7 @@
 },
 {
 "canonical_he_title": "אמרי בינה חושן משפט",
-"hash": "5b51d47e3b913439",
+"hash": "3b82a41c195490c4",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -827,12 +747,12 @@
 },
 {
 "canonical_he_title": "אמרי משה",
-"hash": "e2adfca8b2b2976e",
+"hash": "4e9457695e84fa5d",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "אמרי נועם",
-"hash": "afe448a66c10b816",
+"hash": "5a300aa38746c2dd",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -997,7 +917,7 @@
 },
 {
 "canonical_he_title": "אמת מארץ (דוויק)",
-"hash": "8d83bae4253544d6",
+"hash": "cd1b83cac2985c45",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1012,7 +932,7 @@
 },
 {
 "canonical_he_title": "אריה דבי עילאי (ש״ס)",
-"hash": "0570dc60b91cc0d3",
+"hash": "c6c3e25af7b71432",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1062,7 +982,7 @@
 },
 {
 "canonical_he_title": "באורי מהרא״י",
-"hash": "3a43c32b164c2674",
+"hash": "e2484497a4d827a2",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1072,22 +992,22 @@
 },
 {
 "canonical_he_title": "באר חיים מרדכי חלק א",
-"hash": "49b6e1ed34bbd1e0",
+"hash": "7095a6ef741f1451",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "באר חיים מרדכי חלק ב",
-"hash": "a95a52a0e9323270",
+"hash": "95e7e24b30a73066",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "באר חיים מרדכי חלק ג",
-"hash": "9b69843c0e8ed814",
+"hash": "b9ccb291788311b5",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "באר יצחק עה״ת",
-"hash": "6a5c8e7729e580fb",
+"hash": "9eb2f9d26c9fe2de",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1097,7 +1017,7 @@
 },
 {
 "canonical_he_title": "באר מים חיים (נוסינזון)",
-"hash": "475bffd04d22f215",
+"hash": "25db66aef07b2c3c",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1117,12 +1037,12 @@
 },
 {
 "canonical_he_title": "באר שבע הקדמה",
-"hash": "9f31a446bfe6b154",
+"hash": "ac2cdafa3e9e9e65",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "בגדי יום טוב",
-"hash": "389bdb583de11956",
+"hash": "b3ffa4cc23cbf1cc",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1132,12 +1052,12 @@
 },
 {
 "canonical_he_title": "בינה לעיתים חלק א",
-"hash": "7e9f6e49606d5892",
+"hash": "d3d356265966a843",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "בינה לעיתים חלק ב",
-"hash": "aef52cea8c679e07",
+"hash": "f0e2ab06c923f419",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1147,7 +1067,7 @@
 },
 {
 "canonical_he_title": "בית אברהם לנדא",
-"hash": "a744fea8ea15acd0",
+"hash": "3bbe6d2738844503",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1157,27 +1077,27 @@
 },
 {
 "canonical_he_title": "בית אהרן על בבא מציעא",
-"hash": "aaf84d8937f9e11b",
+"hash": "86a1e51398f12813",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "בית אהרן על גיטין",
-"hash": "9376d35c6ec77234",
+"hash": "33ad261f434342d1",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "בית אהרן על כתובות",
-"hash": "1abf7070c350f54e",
+"hash": "b4b40d84d73a2901",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "בית אל חלק א",
-"hash": "f785da42257357db",
+"hash": "26778ee1b9e5a0ce",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "בית אל חלק ב",
-"hash": "2c1a995853c252a1",
+"hash": "24a377fdd68069a6",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1207,7 +1127,7 @@
 },
 {
 "canonical_he_title": "בית דוד (דרשות)",
-"hash": "e684790b78f8b1a8",
+"hash": "c634e6d645eacd0c",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1252,7 +1172,7 @@
 },
 {
 "canonical_he_title": "בית יעקב על כתובות",
-"hash": "a762a32058108838",
+"hash": "56ed200619cb325f",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1262,7 +1182,7 @@
 },
 {
 "canonical_he_title": "בית יצחק - שערי קבוע וספקות",
-"hash": "cee3a3efd8412226",
+"hash": "6696a7834c2b1dcf",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1277,7 +1197,7 @@
 },
 {
 "canonical_he_title": "בית יצחק אורח חיים",
-"hash": "2dccf79c69bf911b",
+"hash": "e36338e713c36c67",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1457,7 +1377,7 @@
 },
 {
 "canonical_he_title": "בית מאיר על שולחן ערוך אורח חיים",
-"hash": "16241dd07bb4c6bf",
+"hash": "64f957eef62717ba",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1487,7 +1407,7 @@
 },
 {
 "canonical_he_title": "בית רידב״ז",
-"hash": "5aff69e596c04f90",
+"hash": "5f5678543dca1139",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1497,7 +1417,7 @@
 },
 {
 "canonical_he_title": "בית שלמה יורה דעה מהדורא בתרא חלק ב",
-"hash": "d5d0d6ead11b7abc",
+"hash": "c13e72960a5cb4a1",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1517,7 +1437,7 @@
 },
 {
 "canonical_he_title": "בכורי אביב (רוטנברג)",
-"hash": "26f7e47887a30e9e",
+"hash": "2c26ef83b3d42382",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1532,7 +1452,7 @@
 },
 {
 "canonical_he_title": "בן פורת חלק א",
-"hash": "3f39943f18f9618c",
+"hash": "1fea6b874d421322",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1582,7 +1502,7 @@
 },
 {
 "canonical_he_title": "בנפש דוד",
-"hash": "7eb9310a47474a7e",
+"hash": "5cf8ef6c6a8d961a",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1612,7 +1532,7 @@
 },
 {
 "canonical_he_title": "ברוך טעם",
-"hash": "efbdbad12ce3bcb4",
+"hash": "1275269dd4f70cc7",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1637,7 +1557,7 @@
 },
 {
 "canonical_he_title": "ברית יעקב חלק א",
-"hash": "cebeb9d644a99f62",
+"hash": "bda82db3189ecae1",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1677,7 +1597,7 @@
 },
 {
 "canonical_he_title": "ברכת משה (שפירא)",
-"hash": "1d4085cbf7679fca",
+"hash": "912aa1ebbd6152bc",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1692,12 +1612,12 @@
 },
 {
 "canonical_he_title": "בשמים ראש",
-"hash": "29dcc04f03fb52ba",
+"hash": "5a9df9cf7ce3addd",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "גאון יעקב על עירובין",
-"hash": "297d16147aa1aabd",
+"hash": "44c7a66faca2efe7",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1722,12 +1642,12 @@
 },
 {
 "canonical_he_title": "גבעת פנחס",
-"hash": "96571c0d0666d053",
+"hash": "8049d6869e506463",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "גדולת מרדכי",
-"hash": "f25b7abd8727bbb1",
+"hash": "871ec14d444cdd07",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1752,7 +1672,7 @@
 },
 {
 "canonical_he_title": "גלות עליות",
-"hash": "e70c9ff920f0fd77",
+"hash": "5bcb4c042ac29ca0",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1767,17 +1687,17 @@
 },
 {
 "canonical_he_title": "גליוני הש״ס על בבא בתרא",
-"hash": "ed0e56a51ac86774",
+"hash": "35bc8436b47e9986",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "גליוני הש״ס על בבא מציעא",
-"hash": "d2402c39ac51cc0c",
+"hash": "681e17cb1d35f160",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "גליוני הש״ס על בבא קמא",
-"hash": "50be535582e04463",
+"hash": "091787b1f1a62568",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1787,7 +1707,7 @@
 },
 {
 "canonical_he_title": "גליוני הש״ס על גיטין",
-"hash": "87336de03439ee4f",
+"hash": "ee1a16eeaf4ad0e3",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1797,7 +1717,7 @@
 },
 {
 "canonical_he_title": "גליוני הש״ס על יבמות",
-"hash": "f184febebd606c7e",
+"hash": "1a7c55ec67e8f6a5",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1942,7 +1862,7 @@
 },
 {
 "canonical_he_title": "גליוני הש״ס על כתובות",
-"hash": "9ffce47dc8ed4258",
+"hash": "71f7c3587c3665a9",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1957,22 +1877,22 @@
 },
 {
 "canonical_he_title": "גליוני הש״ס על מכות",
-"hash": "ea3cae07afb1c2fe",
+"hash": "67c11fd9d4b86255",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "גליוני הש״ס על נדרים",
-"hash": "a982c9d71e3d0a10",
+"hash": "b1acfb101c9fa4eb",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "גליוני הש״ס על נזיר",
-"hash": "e6d3de31886bb045",
+"hash": "ce62135d1328c4f1",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "גליוני הש״ס על סוטה",
-"hash": "67c91dd161456eb6",
+"hash": "9795ccd6c8e25517",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -1982,12 +1902,12 @@
 },
 {
 "canonical_he_title": "גליוני הש״ס על סנהדרין",
-"hash": "7c4c73b0c683d92b",
+"hash": "f614864e24a269c0",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "גליוני הש״ס על עבודה זרה",
-"hash": "4b4d60edf81cbcc5",
+"hash": "45bcd27bd65a6d52",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2007,7 +1927,7 @@
 },
 {
 "canonical_he_title": "גליוני הש״ס על קידושין",
-"hash": "9af1e22761bbe2d2",
+"hash": "49ca36e1a05e20ac",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2017,7 +1937,7 @@
 },
 {
 "canonical_he_title": "גליוני הש״ס על שבועות",
-"hash": "aa9cba4134ef01a1",
+"hash": "8f726dd5568bd8b2",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2032,7 +1952,7 @@
 },
 {
 "canonical_he_title": "גנזי יוסף",
-"hash": "0d971eed3d550eba",
+"hash": "fbce59817a2f5b93",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2042,7 +1962,7 @@
 },
 {
 "canonical_he_title": "גרש ירחים",
-"hash": "87ec192f9174c1af",
+"hash": "208b5b89b2ca805e",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2102,7 +2022,7 @@
 },
 {
 "canonical_he_title": "דברי יהונתן",
-"hash": "4178c3899c50bd98",
+"hash": "166dc7baac1ad386",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2132,7 +2052,7 @@
 },
 {
 "canonical_he_title": "דברי נחמיה אבן העזר",
-"hash": "90480298e90e2f6f",
+"hash": "ca353077de586138",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2212,17 +2132,17 @@
 },
 {
 "canonical_he_title": "דרוש וחידוש על הש״ס חלק שני",
-"hash": "f936f380fbdb8c74",
+"hash": "d00d5866c6b67622",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "דרוש וחידוש על הש״ס חלק שני מערכות",
-"hash": "26ad70411cfe624c",
+"hash": "8135a540f1d685be",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "דרושי הצל״ח",
-"hash": "b1a0780ed63d6906",
+"hash": "47b31f0cc83b02e8",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2232,7 +2152,7 @@
 },
 {
 "canonical_he_title": "דרך חוקיך",
-"hash": "c4c1dbdcc7bb42d8",
+"hash": "515d199bd4ce84a4",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2267,7 +2187,7 @@
 },
 {
 "canonical_he_title": "דרכי תשובה - ד",
-"hash": "84a1022fcd2d88fe",
+"hash": "3029abdcaacf17c6",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2297,7 +2217,7 @@
 },
 {
 "canonical_he_title": "הין צדק",
-"hash": "eaa78f22a31375cf",
+"hash": "66bbce88e81b26ff",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2357,7 +2277,7 @@
 },
 {
 "canonical_he_title": "המקנה על קידושין",
-"hash": "71f0a4a4d131dd93",
+"hash": "9983c60ef95d2952",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2427,7 +2347,7 @@
 },
 {
 "canonical_he_title": "ויאמר יצחק חלק א",
-"hash": "4c97ef1a288acf02",
+"hash": "fc05243e03c13a25",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2467,12 +2387,12 @@
 },
 {
 "canonical_he_title": "ונגש הכהן",
-"hash": "a890d1ef68df4fff",
+"hash": "442922b32724837a",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "זבח השלמים",
-"hash": "094152969d1dc5d9",
+"hash": "d87c6738a6a3e964",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2482,12 +2402,12 @@
 },
 {
 "canonical_he_title": "זית רענן חלק א",
-"hash": "a3d0d547285b378d",
+"hash": "bdab1adde3509e42",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "זית רענן חלק ב",
-"hash": "3f5b14765e7c341b",
+"hash": "82f4cf1e19707102",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2517,7 +2437,7 @@
 },
 {
 "canonical_he_title": "זכרו תורת משה",
-"hash": "33a56a467aa8a31d",
+"hash": "83177501654edef4",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2537,7 +2457,7 @@
 },
 {
 "canonical_he_title": "זכרון יהונתן חלק א",
-"hash": "ca2300a9ccc05d39",
+"hash": "e394fb6c273bdc08",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2547,7 +2467,7 @@
 },
 {
 "canonical_he_title": "זקן אהרן (קורץ)",
-"hash": "d27330838d3b223b",
+"hash": "f2288fe545fdd700",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2557,7 +2477,7 @@
 },
 {
 "canonical_he_title": "חבל יוסף (חדרי דעה)",
-"hash": "6cb499a94ba23ec2",
+"hash": "3c162bf6d2cc8b45",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2652,12 +2572,12 @@
 },
 {
 "canonical_he_title": "חידושי אנשי שם",
-"hash": "f9020393cc4d4890",
+"hash": "1db292637fe562e9",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "חידושי בן יאיר",
-"hash": "227e9cfb5a7e715f",
+"hash": "0f25cb4eabac9b8c",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2687,7 +2607,7 @@
 },
 {
 "canonical_he_title": "חידושי הרי״מ על שולחן ערוך חושן משפט חלק א",
-"hash": "80c90533e236bb8f",
+"hash": "352514445d83699d",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2697,7 +2617,7 @@
 },
 {
 "canonical_he_title": "חידושי הר״ן (מיוחס לו) על שבת",
-"hash": "ff8a803835193332",
+"hash": "2da1b57160a3f715",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2722,7 +2642,7 @@
 },
 {
 "canonical_he_title": "חידושי הר״ן על שבת [מיוחס להריטב״א]",
-"hash": "ac7b786367e1c95c",
+"hash": "0d65ade3581b1520",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2747,7 +2667,7 @@
 },
 {
 "canonical_he_title": "חידושי מהרי״א על כתובות",
-"hash": "ea4c3505e1450448",
+"hash": "89a512184dbd0111",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2807,7 +2727,7 @@
 },
 {
 "canonical_he_title": "חלקי אבנים",
-"hash": "222388544e942df8",
+"hash": "31fc8f36124ec11d",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2892,7 +2812,7 @@
 },
 {
 "canonical_he_title": "חפץ השם",
-"hash": "bf86a181029bf3b5",
+"hash": "39bfc12fb5b10617",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2917,7 +2837,7 @@
 },
 {
 "canonical_he_title": "טיב קידושין",
-"hash": "441fd4c066eaf7ff",
+"hash": "00f40c736323d65e",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2962,12 +2882,12 @@
 },
 {
 "canonical_he_title": "יד יצחק - ב",
-"hash": "70258fdca152c6c8",
+"hash": "dd0dea20418de8ed",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "יד מלאכי חלק א",
-"hash": "5601aa96aba2e227",
+"hash": "85f55dbfe11fb751",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -2997,32 +2917,32 @@
 },
 {
 "canonical_he_title": "ייטב לב במדבר",
-"hash": "2513c403ef494616",
+"hash": "a3de7057b9950ff4",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "ייטב לב בראשית",
-"hash": "0fa6f54293e5abfb",
+"hash": "a350bcf12653c317",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "ייטב לב דברים",
-"hash": "ad362004a8edaf91",
+"hash": "9e3759fd68102ade",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "ייטב לב ויקרא",
-"hash": "4db54f1cfccb6505",
+"hash": "3213824dd0384021",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "ייטב לב שמות",
-"hash": "ca7a7366493a2996",
+"hash": "dd031e864c03d617",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "ילקוט דוד - באוהל דוד",
-"hash": "71325e9ac1688945",
+"hash": "1bc32a8184d4f24f",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3102,7 +3022,7 @@
 },
 {
 "canonical_he_title": "כוס הישועות",
-"hash": "a0128ae7248a8705",
+"hash": "efa7aa8bc3ad263a",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3112,17 +3032,17 @@
 },
 {
 "canonical_he_title": "כסף נבחר חלק א",
-"hash": "cb7c3f1b647b3b38",
+"hash": "822940bed0b83258",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "כסף נבחר חלק ב",
-"hash": "12d4f2214b4efff6",
+"hash": "f6fe33a1900e11a6",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "כסף נבחר חלק ג",
-"hash": "59334c3785b3b8d0",
+"hash": "01939fff0efe965e",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3152,7 +3072,7 @@
 },
 {
 "canonical_he_title": "כפי אהרן על בבא קמא",
-"hash": "fda6003d088eaf32",
+"hash": "f9e902715914a1e1",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3172,12 +3092,12 @@
 },
 {
 "canonical_he_title": "כפי אהרן על טור אורח חיים",
-"hash": "878a8764ffebb279",
+"hash": "f68e8ea3f9a5c3c4",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "כפי אהרן על טור חושן משפט",
-"hash": "11d4eb3f615d4d90",
+"hash": "34fb848466e3f93d",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3222,7 +3142,7 @@
 },
 {
 "canonical_he_title": "כפי אהרן על עבודה זרה",
-"hash": "2d457f0a6e71463e",
+"hash": "27133614ff316884",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3267,12 +3187,12 @@
 },
 {
 "canonical_he_title": "כרם שלמה (קוטלר) אורח חיים חלק א",
-"hash": "051f239b50d6cc5a",
+"hash": "3964ddefe8b7c452",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "כרם שלמה (קוטלר) אורח חיים חלק ב",
-"hash": "845033171b11c33e",
+"hash": "99cb5fd30c1b98bb",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3322,7 +3242,7 @@
 },
 {
 "canonical_he_title": "לב חיים פלג'י חלק ב",
-"hash": "69842d0a23cdd7c7",
+"hash": "a4916fee01b00851",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3367,12 +3287,12 @@
 },
 {
 "canonical_he_title": "לבוש עיר שושן חושן משפט",
-"hash": "b707323edc3e1472",
+"hash": "824453948a82ca0a",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "לבושי מרדכי (שו״ע) חלק ד",
-"hash": "fa2509e4f105514a",
+"hash": "67cac820e8373670",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3382,17 +3302,17 @@
 },
 {
 "canonical_he_title": "לבושי מרדכי על אורח חיים",
-"hash": "29bb3eacf3ccc990",
+"hash": "c2e29cb3c0ea7e2c",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "לבושי מרדכי על אורח חיים מהדורא תליתאי",
-"hash": "63cbcb14694383ba",
+"hash": "0b1d9ee98b00cfb7",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "לבושי מרדכי על אורח חיים מהדורא תנינא",
-"hash": "c6dc7763f8899456",
+"hash": "471d10b6f6a5909b",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3407,7 +3327,7 @@
 },
 {
 "canonical_he_title": "לבושי מרדכי על יורה דעה",
-"hash": "a625da434549d282",
+"hash": "187969b49bbee5de",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3467,7 +3387,7 @@
 },
 {
 "canonical_he_title": "ליקוטי חבר בן חיים א",
-"hash": "595721aa7d99d723",
+"hash": "6b829374eec381df",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3497,7 +3417,7 @@
 },
 {
 "canonical_he_title": "ליקוטי חבר בן חיים ז",
-"hash": "8c8c9b89f37164f1",
+"hash": "1e51eb8f91402744",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3507,7 +3427,7 @@
 },
 {
 "canonical_he_title": "ליקוטי חבר בן חיים ט",
-"hash": "385aaabbfe1b0c61",
+"hash": "529b64ce5caae266",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3532,7 +3452,7 @@
 },
 {
 "canonical_he_title": "ליקוטי מהרי״ל על כתובות",
-"hash": "7192ca04003352fc",
+"hash": "a92848622e8c6271",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3547,7 +3467,7 @@
 },
 {
 "canonical_he_title": "לפלגות ראובן חלק א",
-"hash": "b18e964d8f3ac264",
+"hash": "bf4298df44e093d5",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3582,7 +3502,7 @@
 },
 {
 "canonical_he_title": "מאורי אש",
-"hash": "74b96dc463be9567",
+"hash": "ff5b472fe0cace86",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3607,7 +3527,7 @@
 },
 {
 "canonical_he_title": "מגן אבות חלק א",
-"hash": "2bbac794990dc523",
+"hash": "aeeef5553a5d7081",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3617,7 +3537,7 @@
 },
 {
 "canonical_he_title": "מגן וצינה",
-"hash": "7399c8d200a4293b",
+"hash": "235e37dc3adadd4a",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3632,7 +3552,7 @@
 },
 {
 "canonical_he_title": "מהרי״ט אלגאזי על הלכות בכורות וחלה",
-"hash": "14b90515978834f3",
+"hash": "e3ee4c9222798101",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3662,7 +3582,7 @@
 },
 {
 "canonical_he_title": "מהר״ם שיק יורה דעה",
-"hash": "f1c1fe372646fc96",
+"hash": "522f84f6c22028ee",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3672,12 +3592,12 @@
 },
 {
 "canonical_he_title": "מהר״ם שיק תרי״ג מצות חלק א",
-"hash": "061feca20ccc8588",
+"hash": "3cc9a4ee17ade762",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "מהר״ם שיק תרי״ג מצות חלק ב",
-"hash": "c37c49154e8c55e8",
+"hash": "aedc7f976f213f29",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3707,12 +3627,12 @@
 },
 {
 "canonical_he_title": "מחזה לאברהם",
-"hash": "e831d265e9632835",
+"hash": "7fa2d0c0209c8951",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "מחנה אפרים חלק א - ב",
-"hash": "1f961e94febc4f08",
+"hash": "98ab975856c15fcf",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3727,12 +3647,12 @@
 },
 {
 "canonical_he_title": "מטה משה",
-"hash": "db4ceae1f73bfe9f",
+"hash": "73ff8b9f27cd51ee",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "מי טהרה",
-"hash": "3296ed36e59f8b5e",
+"hash": "5a01a1769b4d03c4",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3742,7 +3662,7 @@
 },
 {
 "canonical_he_title": "מלא הרועים חלק ב",
-"hash": "58ab5a46303273cd",
+"hash": "96ace2c3b4e8a918",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3757,17 +3677,17 @@
 },
 {
 "canonical_he_title": "מלבושי יום טוב חלק א",
-"hash": "43925b550226395a",
+"hash": "78be14eea63568e6",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "מלבושי יום טוב חלק ב",
-"hash": "0ecf79ab5c7bc010",
+"hash": "12a777d15c6f30da",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "מלמד התלמידים",
-"hash": "b15f80332f6aa521",
+"hash": "43f417f365ae88aa",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3817,12 +3737,12 @@
 },
 {
 "canonical_he_title": "מנחת פתים חושן משפט",
-"hash": "fd343aa7d25674cc",
+"hash": "ca0fe9fa6b5a1891",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "מעיל צדקה",
-"hash": "01dd452eed81e3c5",
+"hash": "891570554938a991",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3832,12 +3752,12 @@
 },
 {
 "canonical_he_title": "מעשי השם חלק א",
-"hash": "e37e8ccd6172f33a",
+"hash": "053f15ffb7dddd88",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "מעשי השם חלק ב",
-"hash": "ea773dbf6dd23e36",
+"hash": "342903b4d38ff2a0",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3852,7 +3772,7 @@
 },
 {
 "canonical_he_title": "מצות כהונה",
-"hash": "f3750026a7883f1f",
+"hash": "fa17a4825d38061b",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3887,7 +3807,7 @@
 },
 {
 "canonical_he_title": "מקדש דוד חלק ג",
-"hash": "c9fe066cf960ae74",
+"hash": "f1a0da7fa4c61c3e",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3952,7 +3872,7 @@
 },
 {
 "canonical_he_title": "מראה יחזקאל (חולין)",
-"hash": "fa6ff02545f931b3",
+"hash": "6fe005b3b5423728",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3962,17 +3882,17 @@
 },
 {
 "canonical_he_title": "משאת בנימין",
-"hash": "c77332dc4ee80ad7",
+"hash": "9814a84cf65b7976",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "משאת בנימין (אייזנשטדט)",
-"hash": "87f0c48ec063231a",
+"hash": "d0f1531ace5682fe",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "משובב נתיבות על שולחן ערוך חושן משפט",
-"hash": "ae6d06526fc9bcf9",
+"hash": "55f08017ed2ee859",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -3992,12 +3912,12 @@
 },
 {
 "canonical_he_title": "משכן העדות",
-"hash": "0b72a39a356db19a",
+"hash": "f8bbac0f3cb07172",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "משכנות יעקב",
-"hash": "01aaf31b08a2a861",
+"hash": "040f1e8aed1cf5f2",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4007,7 +3927,7 @@
 },
 {
 "canonical_he_title": "משמרות כהונה חלק א",
-"hash": "8a51047161deb835",
+"hash": "84c3bf8789fc5492",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4022,7 +3942,7 @@
 },
 {
 "canonical_he_title": "משמרת אלעזר",
-"hash": "f7fd5a81cac703bf",
+"hash": "6b40ee958758e2a2",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4037,7 +3957,7 @@
 },
 {
 "canonical_he_title": "משנה שכיר חלק א",
-"hash": "f00a18c5323a2f69",
+"hash": "98ef9e8c0c7b2d87",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4097,7 +4017,7 @@
 },
 {
 "canonical_he_title": "נזר הקודש - יומא",
-"hash": "ce5df64dcb1f07cd",
+"hash": "d01269c8a0406fb3",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4112,7 +4032,7 @@
 },
 {
 "canonical_he_title": "נזר הקודש - נדה",
-"hash": "adf17260b956a377",
+"hash": "995bacbb3d4272a1",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4162,7 +4082,7 @@
 },
 {
 "canonical_he_title": "נחלת דוד על בבא קמא",
-"hash": "696b4c913b4dda9d",
+"hash": "23e156fb7254dbf4",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4182,7 +4102,7 @@
 },
 {
 "canonical_he_title": "נחלת שמעון (זרחי)",
-"hash": "bef38cc5a5f158c9",
+"hash": "3595ac5ff29bb9ad",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4202,7 +4122,7 @@
 },
 {
 "canonical_he_title": "נפש חיה אורח חיים",
-"hash": "fc7201baa47f9d8d",
+"hash": "480adc12915365b9",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4247,7 +4167,7 @@
 },
 {
 "canonical_he_title": "ספר העיטור",
-"hash": "fa01f8f1fc694b33",
+"hash": "edb09fdaa5a57cfc",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4272,7 +4192,7 @@
 },
 {
 "canonical_he_title": "ספר משכנות הרועים",
-"hash": "b4d71b35b97e866c",
+"hash": "2339fee06e8b5f51",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4282,12 +4202,12 @@
 },
 {
 "canonical_he_title": "עבודת עבודה חלק א",
-"hash": "9e7dc6f5f12a2b50",
+"hash": "87e6443c8acb469d",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "עבודת עבודה חלק ב",
-"hash": "06fce480bd1f4635",
+"hash": "72d38d9ee10e120a",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4322,7 +4242,7 @@
 },
 {
 "canonical_he_title": "עין יצחק חלק ב",
-"hash": "201ad727e0f52198",
+"hash": "ba2f86a652b4e451",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4342,7 +4262,7 @@
 },
 {
 "canonical_he_title": "עמוד העבודה",
-"hash": "da5641b31cffbe78",
+"hash": "8243b0195a67fc20",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4367,12 +4287,12 @@
 },
 {
 "canonical_he_title": "עמק יהושע חלק ב",
-"hash": "dc28dc265a4f977b",
+"hash": "09babb07b9f2d917",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "עמק שאלה",
-"hash": "4c689299b8a0f0a5",
+"hash": "232c74858329888a",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4392,12 +4312,12 @@
 },
 {
 "canonical_he_title": "ערוגת הבושם על או״ח",
-"hash": "9665fa887b497149",
+"hash": "93e4c54e4900c4ee",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "ערוגת הבושם על יוד - א",
-"hash": "adee52ef1831e8b3",
+"hash": "cfea3c7fd0c26ff7",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4407,7 +4327,7 @@
 },
 {
 "canonical_he_title": "ערוך לנר על יבמות",
-"hash": "ea8181b9c6c8dec3",
+"hash": "61ae6ee4ddda239c",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4442,7 +4362,7 @@
 },
 {
 "canonical_he_title": "ערך שי חושן משפט",
-"hash": "de5826c807989725",
+"hash": "6aafe6ba4dd86eed",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4507,12 +4427,12 @@
 },
 {
 "canonical_he_title": "פני יצחק חלק ו",
-"hash": "d8b9a41c55a03789",
+"hash": "5f5e67b21a974206",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "פנים יפות בראשית",
-"hash": "c24c44d0cf5acc85",
+"hash": "ad8daec809ca1254",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4527,7 +4447,7 @@
 },
 {
 "canonical_he_title": "פנים מאירות חלק ג",
-"hash": "060692ea48f40a74",
+"hash": "8b2587aa1f4c6c62",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4602,12 +4522,12 @@
 },
 {
 "canonical_he_title": "צדקה ומשפט חלק א",
-"hash": "53567db9dacc725c",
+"hash": "c127e25bca8255c1",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "ציון לנפש חיה ביצה",
-"hash": "3b99dcfbeceda799",
+"hash": "82238aec7b799e0e",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4622,7 +4542,7 @@
 },
 {
 "canonical_he_title": "צמח דוד (זבלטוב)",
-"hash": "a76fbdb8073be77e",
+"hash": "31d7f83e489d88ed",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4672,7 +4592,7 @@
 },
 {
 "canonical_he_title": "קדושת יום טוב (ליפמן)",
-"hash": "848fc48f02ad692c",
+"hash": "fa95dff4c3d4145e",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4712,7 +4632,7 @@
 },
 {
 "canonical_he_title": "קול הרמז מועד",
-"hash": "eddae265772eb852",
+"hash": "9943db196251d9a3",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4722,12 +4642,12 @@
 },
 {
 "canonical_he_title": "קול הרמז נשים",
-"hash": "ea954573b519c412",
+"hash": "f1e4841271b98437",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קול הרמז קדשים",
-"hash": "b59bf3c93288a802",
+"hash": "13fe0810ccd76bc3",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4757,12 +4677,12 @@
 },
 {
 "canonical_he_title": "קרית חנה דוד חלק א",
-"hash": "c7f0f232c9b48da8",
+"hash": "a26a238bfb88cc88",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרית חנה דוד חלק ב",
-"hash": "cc5747b0dde19556",
+"hash": "786476f0c251cf3f",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4782,7 +4702,7 @@
 },
 {
 "canonical_he_title": "קרן אורה על זבחים",
-"hash": "b287a0ba5d83d4ca",
+"hash": "f587a94adf3027fd",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4797,22 +4717,22 @@
 },
 {
 "canonical_he_title": "קרן אורה על מנחות",
-"hash": "239659d24ca6a263",
+"hash": "c3251fe0ff48b9ee",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן אורה על מעילה",
-"hash": "705954c7c1f50ae7",
+"hash": "033b7be78b09235f",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן אורה על נדרים",
-"hash": "57fe84d3434e5fc0",
+"hash": "8f7fceec87e5af64",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן אורה על נזיר",
-"hash": "74f195ec3e5e54d6",
+"hash": "1053d22ff502e54c",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4842,87 +4762,87 @@
 },
 {
 "canonical_he_title": "קרן לדוד על בבא קמא",
-"hash": "5208ee567165e568",
+"hash": "4ba0d500d381c908",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על ביצה",
-"hash": "b2b795a483179130",
+"hash": "a1426e49d187319c",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על ברכות",
-"hash": "0cf48da8477f0ac7",
+"hash": "abc97d110ba25f70",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על זבחים",
-"hash": "cc3a94c00955ca8e",
+"hash": "b986b193e038ec83",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על חגיגה",
-"hash": "ffb2c708a8bd57db",
+"hash": "ab9c08f6ba232ed3",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על חולין",
-"hash": "68608f5ace29d0be",
+"hash": "a7d5c276aa8251f9",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על יומא",
-"hash": "11d0e75c3bc38217",
+"hash": "2e4d212323eeeff0",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על מגילה",
-"hash": "ee878cc1a00fa854",
+"hash": "c5adea940fb2e30e",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על נדה",
-"hash": "a79b159c8ef31dce",
+"hash": "e845a00815844ce2",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על סוכה",
-"hash": "ae9088973f73a3da",
+"hash": "87a8c3c9def5a135",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על סנהדרין",
-"hash": "e580779bbb60c68b",
+"hash": "b654968b6d05420f",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על עבודה זרה",
-"hash": "726dbfd8c20d3348",
+"hash": "290941326e1b0b67",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על עירובין",
-"hash": "298e977c2e880dc5",
+"hash": "78507ed0b3a00571",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על פסחים",
-"hash": "6030e0d7cf78e0c5",
+"hash": "b2c22df015f54df2",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על ראש השנה",
-"hash": "513b499849322e8d",
+"hash": "a06f1551dee61d26",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על שבת",
-"hash": "d182d1f14160d8ab",
+"hash": "7df9b9ebdc47aac8",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "קרן לדוד על תענית",
-"hash": "93c6ab0b57a244b3",
+"hash": "1512f3acc707da8c",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4937,7 +4857,7 @@
 },
 {
 "canonical_he_title": "ראש יוסף על ביצה",
-"hash": "595438e94752783a",
+"hash": "18326e91004b0fa5",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -4992,12 +4912,12 @@
 },
 {
 "canonical_he_title": "ראשית בכורים",
-"hash": "15be294acb2388c2",
+"hash": "07851bf287c49b1a",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "ראשית בכורים (בכורות)",
-"hash": "10524c20cc719b4c",
+"hash": "835582f2790d22c4",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5007,7 +4927,7 @@
 },
 {
 "canonical_he_title": "ריטב״א על גיטין",
-"hash": "0e1fa00ab5dd7472",
+"hash": "20026440f29d1b7b",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5107,12 +5027,12 @@
 },
 {
 "canonical_he_title": "שו״ת איתן האזרחי",
-"hash": "750cd9eea2576c70",
+"hash": "ff09ee2fe31692a9",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "שו״ת אמרי יושר",
-"hash": "8dd9e1b0f0a5d2b9",
+"hash": "106dfe600756770c",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5172,7 +5092,7 @@
 },
 {
 "canonical_he_title": "שו״ת ברית עולם",
-"hash": "5b90cc43e29f6e3d",
+"hash": "dc3f9ce30076f2ca",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5187,7 +5107,7 @@
 },
 {
 "canonical_he_title": "שו״ת גליא מסכת",
-"hash": "6512c0ce586794e4",
+"hash": "c54f25d5eae57560",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5212,7 +5132,7 @@
 },
 {
 "canonical_he_title": "שו״ת דברי יששכר",
-"hash": "f386b39b42bcf35b",
+"hash": "4390d44ad9e0e820",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5227,7 +5147,7 @@
 },
 {
 "canonical_he_title": "שו״ת דברי מלכיאל חלק ג",
-"hash": "d77e9970ae5a6de5",
+"hash": "ac1f5969e4553e1b",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5262,7 +5182,7 @@
 },
 {
 "canonical_he_title": "שו״ת הרי״ף",
-"hash": "96ddfbadc48c59de",
+"hash": "7c1e476fb7fddfae",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5287,7 +5207,7 @@
 },
 {
 "canonical_he_title": "שו״ת זרע חיים",
-"hash": "5aad41b9d3d7de6d",
+"hash": "1ae976bb5a90e239",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5337,7 +5257,7 @@
 },
 {
 "canonical_he_title": "שו״ת מהרא״ש",
-"hash": "da0a2c42a44e8798",
+"hash": "0cfcd6a650b0b81f",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5347,7 +5267,7 @@
 },
 {
 "canonical_he_title": "שו״ת מהרש״ם חלק ד",
-"hash": "28236ae4db2ed04b",
+"hash": "024b72188e6eb5ed",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5357,12 +5277,12 @@
 },
 {
 "canonical_he_title": "שו״ת מהר״י אשכנזי",
-"hash": "7d5dec6a6170f4f3",
+"hash": "823070fe1fcca4ea",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "שו״ת מהר״י בן לב חלק ב",
-"hash": "68fe70d72d25a1c3",
+"hash": "a6d40da80ea86f0a",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5372,7 +5292,7 @@
 },
 {
 "canonical_he_title": "שו״ת מהר״ם אלשיך",
-"hash": "14ab923dd19fa005",
+"hash": "28d46d8b95a1b23d",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5427,7 +5347,7 @@
 },
 {
 "canonical_he_title": "שו״ת נאות יעקב",
-"hash": "5a6ff91153ffe2b4",
+"hash": "cd6dcf02fb1eb96a",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5437,7 +5357,7 @@
 },
 {
 "canonical_he_title": "שו״ת עבודת הכהן",
-"hash": "fae036d6f521fe03",
+"hash": "60487316aa3d10ef",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5472,7 +5392,7 @@
 },
 {
 "canonical_he_title": "שו״ת עמודי אש",
-"hash": "3ccff24c38a3567d",
+"hash": "db096a7f45a7af6e",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5482,7 +5402,7 @@
 },
 {
 "canonical_he_title": "שו״ת פאר הדור",
-"hash": "105eada5a136f951",
+"hash": "8bc482a027de004c",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5502,7 +5422,7 @@
 },
 {
 "canonical_he_title": "שו״ת פרי עץ חיים",
-"hash": "95443f97f3fcbdac",
+"hash": "644588b2b37ccb6a",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5532,7 +5452,7 @@
 },
 {
 "canonical_he_title": "שו״ת רב״ז יורה דעה",
-"hash": "366809a34a76e6b2",
+"hash": "ca1cb27eea3e748d",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5652,12 +5572,12 @@
 },
 {
 "canonical_he_title": "שערי בנימין",
-"hash": "4fd010c7919e39ce",
+"hash": "bf4a3717057dd36e",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "שערי ישר חלק א - ב",
-"hash": "94f4eaaa9a0f8c28",
+"hash": "0375ee0f928f7a78",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5672,7 +5592,7 @@
 },
 {
 "canonical_he_title": "שערי תורה חלק ג",
-"hash": "df9ca7fe5632863d",
+"hash": "fc70210244adccb5",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5707,7 +5627,7 @@
 },
 {
 "canonical_he_title": "שפת אמת על עירובין",
-"hash": "c9175dbc595efe68",
+"hash": "050896248b00ef62",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5717,7 +5637,7 @@
 },
 {
 "canonical_he_title": "שפת אמת על פסחים",
-"hash": "e8cfd9ba7916eeb6",
+"hash": "b2718cc8e55a975b",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5747,7 +5667,7 @@
 },
 {
 "canonical_he_title": "תבואות השדה חלק א",
-"hash": "becac86f19ca7575",
+"hash": "db2286715abdcc1b",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5762,12 +5682,12 @@
 },
 {
 "canonical_he_title": "תולעת יעקב",
-"hash": "4f8153b00fb328b6",
+"hash": "92a6f2c2110a00db",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "תוספות הרא״ש על גיטין",
-"hash": "7e45bdadde3ecfb7",
+"hash": "192871f4dd1b5cb4",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5857,7 +5777,7 @@
 },
 {
 "canonical_he_title": "תפארת יעקב אבן העזר גיטין",
-"hash": "83008a9575dc0613",
+"hash": "1d8bfb0bfb8f93ef",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5887,12 +5807,12 @@
 },
 {
 "canonical_he_title": "תפארת יעקב על חולין חלק ג",
-"hash": "407ce62c350d47a7",
+"hash": "516c91b103564c2b",
 "source_name": "DictaToOtzaria"
 },
 {
 "canonical_he_title": "תפארת מנחם על ש״ס",
-"hash": "495f18e98a12100e",
+"hash": "a21062701c555a53",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5907,7 +5827,7 @@
 },
 {
 "canonical_he_title": "תפארת צבי אבן העזר",
-"hash": "a4b56f5ae2e05a49",
+"hash": "80b8a4298409f7ef",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -5987,7 +5907,7 @@
 },
 {
 "canonical_he_title": "תשובת שמואל",
-"hash": "a3c3f984557fd055",
+"hash": "a93c53161cd77b56",
 "source_name": "DictaToOtzaria"
 },
 {
@@ -6002,27 +5922,27 @@
 },
 {
 "canonical_he_title": "השלמה על עבודה זרה",
-"hash": "af5666ed10fef0d3",
+"hash": "4d8031f5dc8ed697",
 "source_name": "KSK"
 },
 {
 "canonical_he_title": "חידושי הראב״ד על עבודה זרה",
-"hash": "20a1ee9ff54b5fb6",
+"hash": "15114e66e0f8ab40",
 "source_name": "KSK"
 },
 {
 "canonical_he_title": "חידושי הראה על עבודה זרה",
-"hash": "ee74b4d71e17bc10",
+"hash": "bad7232724391df5",
 "source_name": "KSK"
 },
 {
 "canonical_he_title": "נימוקי יוסף על עבודה זרה",
-"hash": "5a0c1fb16d9323d0",
+"hash": "4e47da148fb1240d",
 "source_name": "KSK"
 },
 {
 "canonical_he_title": "פירוש רבינו ישמעאל בן חכמון על עירובין",
-"hash": "717a07bd1404609e",
+"hash": "c045aa28a4833c8e",
 "source_name": "KSK"
 },
 {
@@ -6077,7 +5997,7 @@
 },
 {
 "canonical_he_title": "קובץ שיטות קמאי על יבמות",
-"hash": "a0eeec18a96fd013",
+"hash": "021822d800d227a8",
 "source_name": "KSK"
 },
 {
@@ -6217,22 +6137,22 @@
 },
 {
 "canonical_he_title": "רבינו חננאל בן שמואל על עירובין",
-"hash": "c67d7127ffadf32e",
+"hash": "c40d2260ebcc4d43",
 "source_name": "KSK"
 },
 {
 "canonical_he_title": "רבינו יהונתן מלוניל על עבודה זרה",
-"hash": "71c4bf743db530c4",
+"hash": "748af25a2de57bab",
 "source_name": "KSK"
 },
 {
 "canonical_he_title": "תוספות שאנץ על פסחים",
-"hash": "d335aeae9928d65c",
+"hash": "45634dafae4922dd",
 "source_name": "KSK"
 },
 {
 "canonical_he_title": "תלמידי רבנו יונה על עבודה זרה",
-"hash": "5bb9eae028915e31",
+"hash": "87c97ae3629e9b56",
 "source_name": "KSK"
 },
 {
@@ -6287,7 +6207,7 @@
 },
 {
 "canonical_he_title": "אגודת אזוב יורה דעה",
-"hash": "5a752eb8dde0d089",
+"hash": "0ac7f1c1b3e58213",
 "source_name": "MoreBooks"
 },
 {
@@ -6297,7 +6217,7 @@
 },
 {
 "canonical_he_title": "אגרת סוד הגאולה",
-"hash": "153d4c90428c3c4c",
+"hash": "c7049ca8dea6d617",
 "source_name": "MoreBooks"
 },
 {
@@ -6336,6 +6256,11 @@
 "source_name": "MoreBooks"
 },
 {
+"canonical_he_title": "אוצר מדרשים",
+"hash": "03e54a500ff6b4cc",
+"source_name": "MoreBooks"
+},
+{
 "canonical_he_title": "אור המנורה",
 "hash": "4d410bf03ddfa4b7",
 "source_name": "MoreBooks"
@@ -6347,7 +6272,7 @@
 },
 {
 "canonical_he_title": "אות ציון",
-"hash": "55af47f69808d2fb",
+"hash": "99288c2ad09ea9a6",
 "source_name": "MoreBooks"
 },
 {
@@ -6402,7 +6327,7 @@
 },
 {
 "canonical_he_title": "איזהו מקומן על עירובין",
-"hash": "592cd810774d71d0",
+"hash": "c1f2519805f56d4c",
 "source_name": "MoreBooks"
 },
 {
@@ -6417,12 +6342,12 @@
 },
 {
 "canonical_he_title": "אילת אהבים על כתובות",
-"hash": "cb071adb2aea6337",
+"hash": "3ca1d1b1f2e80d61",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "אלפי מנשה",
-"hash": "c908a1ceb8f99b6d",
+"hash": "3dcafe72c43cd6b1",
 "source_name": "MoreBooks"
 },
 {
@@ -6433,6 +6358,11 @@
 {
 "canonical_he_title": "אמרות טהורות",
 "hash": "3d1d5a3fcb57061c",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "אמרי בינה על שערי דורא",
+"hash": "ba832804d3915297",
 "source_name": "MoreBooks"
 },
 {
@@ -6447,12 +6377,12 @@
 },
 {
 "canonical_he_title": "אספקלריה אותיות א - מ",
-"hash": "9952283be41c7fa6",
+"hash": "cf4583d35b3c16cb",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "אספקלריה אותיות נ - ת",
-"hash": "73f619d101fa9850",
+"hash": "eb9168547bf56314",
 "source_name": "MoreBooks"
 },
 {
@@ -6503,6 +6433,11 @@
 {
 "canonical_he_title": "ביאור הגר״א על תקוני הזהר",
 "hash": "55da9fc101957996",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "ביאור רבי יוסף מקרעמניץ על שערי דורא",
+"hash": "be2407b5a47036c9",
 "source_name": "MoreBooks"
 },
 {
@@ -6557,12 +6492,12 @@
 },
 {
 "canonical_he_title": "גופי הלכות (פצנובסקי)",
-"hash": "03ecfa7fc4a057fe",
+"hash": "4540efb5117b90c8",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "גידולי שמואל על מסכת נדרים",
-"hash": "cab2a80b92adf441",
+"hash": "1bf7ab61ec6f65fa",
 "source_name": "MoreBooks"
 },
 {
@@ -6582,7 +6517,7 @@
 },
 {
 "canonical_he_title": "דור המלקטים - ענייני שובבים",
-"hash": "3dbc249eccbe88b2",
+"hash": "f8e653cc042d6ec1",
 "source_name": "MoreBooks"
 },
 {
@@ -6602,7 +6537,7 @@
 },
 {
 "canonical_he_title": "דור המלקטים על אורח חיים",
-"hash": "d95b0a6530b815cd",
+"hash": "a8dcded9bbbe6708",
 "source_name": "MoreBooks"
 },
 {
@@ -6612,7 +6547,7 @@
 },
 {
 "canonical_he_title": "דור המלקטים על יורה דעה",
-"hash": "7be02e0a3fae1a88",
+"hash": "58b66f6a28079fad",
 "source_name": "MoreBooks"
 },
 {
@@ -6672,12 +6607,27 @@
 },
 {
 "canonical_he_title": "הגהות הב״ח על מסכת ברכות",
-"hash": "7162d29a59273852",
+"hash": "8b9a4d81409bdc93",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "הגהות הגר״א על מסכת ברכות",
+"hash": "dfced643ee94f5a5",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "הגהות וליקוטים על תיקונים מזוהר חדש - דפוס וילנא",
 "hash": "3b321b4aae72e7ed",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "הגהות מהר״ב רנשבורג על מסכת ברכות",
+"hash": "893cb9f4dfda23fd",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "הגהות מהר״י לנדא על מסכת ברכות",
+"hash": "b784192103476d7c",
 "source_name": "MoreBooks"
 },
 {
@@ -6706,13 +6656,28 @@
 "source_name": "MoreBooks"
 },
 {
+"canonical_he_title": "הגהות שערי דורא",
+"hash": "1768c4c2e4ceff9c",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "הגהות שערי דורא הלכות נדה",
+"hash": "e7ac2446ecf26c15",
+"source_name": "MoreBooks"
+},
+{
 "canonical_he_title": "הוראה על שאלת המלאכים",
-"hash": "cc91545f68d5fc69",
+"hash": "7418cb0c30c663b0",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "הלכות גדולות כתובות",
 "hash": "5a0cd1cff9266709",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "הלכות הגר״א ומנהגיו",
+"hash": "cbe2b7d32cde1894",
 "source_name": "MoreBooks"
 },
 {
@@ -6741,6 +6706,11 @@
 "source_name": "MoreBooks"
 },
 {
+"canonical_he_title": "הקדמת הגר״ח מוולאזין לספרא דצניעותא",
+"hash": "35dabb19ad118a3f",
+"source_name": "MoreBooks"
+},
+{
 "canonical_he_title": "הר שפר",
 "hash": "9225935c92f1c20e",
 "source_name": "MoreBooks"
@@ -6762,7 +6732,7 @@
 },
 {
 "canonical_he_title": "וזה לשונו - בישול",
-"hash": "ede6b084be8cf428",
+"hash": "cb74f6e9fce6e760",
 "source_name": "MoreBooks"
 },
 {
@@ -6837,7 +6807,7 @@
 },
 {
 "canonical_he_title": "חוות דעת ביאורים",
-"hash": "f512bd088f412bdc",
+"hash": "2848e5eb66fa7f9b",
 "source_name": "MoreBooks"
 },
 {
@@ -6847,7 +6817,7 @@
 },
 {
 "canonical_he_title": "חוסן יהושע",
-"hash": "5763044c03bcd6a1",
+"hash": "4bdaaae0ed5ba47d",
 "source_name": "MoreBooks"
 },
 {
@@ -6857,32 +6827,37 @@
 },
 {
 "canonical_he_title": "חזון איש, אבן העזר נשים",
-"hash": "747c94a737e0fcef",
+"hash": "370337f2ce3376d0",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "חזון איש, אורח חיים מועד",
-"hash": "7cdbd3c291499b36",
+"hash": "3446a9e51517e821",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "חזון איש, אמונה ובטחון",
-"hash": "df5d05746d9c96e7",
+"hash": "d37f7a91efb4dcff",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "חזון איש, זרעים",
-"hash": "d43e50819da7db0f",
+"hash": "68c14a639359ce82",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "חזון איש, טהרות",
-"hash": "f8ebbb2733915712",
+"hash": "6222c6789f936122",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "חזון איש, יורה דעה",
 "hash": "8034b7d82ad851e9",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "חזון איש, קדשים",
+"hash": "794e645639a57ed7",
 "source_name": "MoreBooks"
 },
 {
@@ -6922,7 +6897,7 @@
 },
 {
 "canonical_he_title": "חידושי אגדות למהר״ל יבמות",
-"hash": "a69f994509e14897",
+"hash": "0e8e4acc97976efc",
 "source_name": "MoreBooks"
 },
 {
@@ -6982,7 +6957,7 @@
 },
 {
 "canonical_he_title": "חידושי אגדות למהר״ל קידושין",
-"hash": "a6e8da40c0510fd0",
+"hash": "a3b00d7f501c5cb1",
 "source_name": "MoreBooks"
 },
 {
@@ -7117,7 +7092,7 @@
 },
 {
 "canonical_he_title": "חידושי רבי רפאל חיים בן עטר",
-"hash": "ea3289921c5aa626",
+"hash": "2840b094039ad23c",
 "source_name": "MoreBooks"
 },
 {
@@ -7127,7 +7102,7 @@
 },
 {
 "canonical_he_title": "חידושי רבי שמעון על בבא מציעא",
-"hash": "ed5f8d9014561a5a",
+"hash": "ed938aaa815b1585",
 "source_name": "MoreBooks"
 },
 {
@@ -7151,6 +7126,11 @@
 "source_name": "MoreBooks"
 },
 {
+"canonical_he_title": "חידושי רמב״ן על כתובות",
+"hash": "8c45110cd2db9610",
+"source_name": "MoreBooks"
+},
+{
 "canonical_he_title": "חיי אריה על מסכת מעילה",
 "hash": "decebc6d33b26331",
 "source_name": "MoreBooks"
@@ -7161,8 +7141,23 @@
 "source_name": "MoreBooks"
 },
 {
+"canonical_he_title": "חכמה ודעת על בראשית",
+"hash": "337844ab30bdded6",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "חכמה ודעת על שמות",
+"hash": "c1055d6a4b7373c9",
+"source_name": "MoreBooks"
+},
+{
 "canonical_he_title": "חכמת שלמה",
 "hash": "e447c72e6131c000",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "חלקת יואב",
+"hash": "46406b67045c4fdf",
 "source_name": "MoreBooks"
 },
 {
@@ -7192,12 +7187,27 @@
 },
 {
 "canonical_he_title": "טובת מראה",
-"hash": "c18098337c9a51c4",
+"hash": "affe1b8a88571f54",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "טעם ארבע תקופות (ילקוט מדרשים)",
 "hash": "da1af7e6b778e681",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "טעם ודעת על בראשית ושמות",
+"hash": "8c398dd4aeabf6e6",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "טעם ודעת על דברים",
+"hash": "c93270dacd461849",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "טעם ודעת על ויקרא ובמדבר",
+"hash": "8ec5a6d05fd046ea",
 "source_name": "MoreBooks"
 },
 {
@@ -7207,17 +7217,17 @@
 },
 {
 "canonical_he_title": "טעמא דקרא",
-"hash": "e4cf587de25f3d0d",
+"hash": "8b8fd655fccd4116",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "יד יהודה - פירוש הארוך",
-"hash": "1d550d56f855d918",
+"hash": "2319e4546f638a15",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "יד יהודה - פירוש הקצר",
-"hash": "cec2a4cea6863229",
+"hash": "fb5dafe9785ee136",
 "source_name": "MoreBooks"
 },
 {
@@ -7377,7 +7387,32 @@
 },
 {
 "canonical_he_title": "ישועות יעקב",
-"hash": "227340da2c980b09",
+"hash": "298809745e3f4d16",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "ישועות יעקב אבן העזר, פירוש הארוך",
+"hash": "94d3ee6726e91c39",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "ישועות יעקב אבן העזר, פירוש הקצר",
+"hash": "a27d939e8b82d807",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "ישועות יעקב אורח חיים",
+"hash": "4cb2e75d9b4c626e",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "ישועות יעקב יורה דעה, פירוש הארוך",
+"hash": "cba178aee33eee5b",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "ישועות יעקב יורה דעה, פירוש הקצר",
+"hash": "38fcd7a141a8441d",
 "source_name": "MoreBooks"
 },
 {
@@ -7388,6 +7423,11 @@
 {
 "canonical_he_title": "ישועות ישראל, חידושים",
 "hash": "75d59096467507df",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "כללות איסור והיתר",
+"hash": "0837aed970a79f50",
 "source_name": "MoreBooks"
 },
 {
@@ -7402,7 +7442,7 @@
 },
 {
 "canonical_he_title": "כפת המנעול על פרקי אבות",
-"hash": "3860fd64af00ea2a",
+"hash": "4e6d3f4d0154c2c1",
 "source_name": "MoreBooks"
 },
 {
@@ -7497,7 +7537,7 @@
 },
 {
 "canonical_he_title": "מאמר היחוד",
-"hash": "5ba7f8bf5caa87a2",
+"hash": "44e4a38ed2c1f707",
 "source_name": "MoreBooks"
 },
 {
@@ -7516,8 +7556,18 @@
 "source_name": "MoreBooks"
 },
 {
+"canonical_he_title": "מבוא שערים על הגהות שערי דורא",
+"hash": "858d94c7b13d72a8",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "מבוא שערים על שערי דורא",
+"hash": "8ea3edb6304c5634",
+"source_name": "MoreBooks"
+},
+{
 "canonical_he_title": "מגלת אמרפל",
-"hash": "78eb1245d55350ab",
+"hash": "5761a9a299764592",
 "source_name": "MoreBooks"
 },
 {
@@ -7661,6 +7711,11 @@
 "source_name": "MoreBooks"
 },
 {
+"canonical_he_title": "מכונות ועטרת שלמה",
+"hash": "636831857c23efba",
+"source_name": "MoreBooks"
+},
+{
 "canonical_he_title": "מכתם לדוד אורח חיים",
 "hash": "fe39cc3cd9fa92fb",
 "source_name": "MoreBooks"
@@ -7687,7 +7742,12 @@
 },
 {
 "canonical_he_title": "מסורת החכמה",
-"hash": "60ab69409af1d453",
+"hash": "e042fb290cbf244e",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "מסורת הש״ס על מסכת ברכות",
+"hash": "e40f18ee4295d9ff",
 "source_name": "MoreBooks"
 },
 {
@@ -7722,7 +7782,7 @@
 },
 {
 "canonical_he_title": "מעלות התורה",
-"hash": "99d8d392cf44938b",
+"hash": "e968d7ce2c80d0ca",
 "source_name": "MoreBooks"
 },
 {
@@ -7817,7 +7877,7 @@
 },
 {
 "canonical_he_title": "מרדכי על בבא מציעא",
-"hash": "3ddf832a24be6a6f",
+"hash": "713b947e0aa92bd5",
 "source_name": "MoreBooks"
 },
 {
@@ -7857,27 +7917,27 @@
 },
 {
 "canonical_he_title": "משכיל לדוד דרושים",
-"hash": "eedc2fa6bcd988f7",
+"hash": "10b5d73d9aed9461",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "משכיל לדוד דרשות",
-"hash": "3a3d658f1c364cee",
+"hash": "dd817ae4f2ac86b5",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "משכיל לדוד על הש״ס",
-"hash": "6cb5fcabe3ad711f",
+"hash": "729d5dfc2d595a54",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "משכיל לדוד על התנ״ך",
-"hash": "d09cf7bad04fe9a8",
+"hash": "e0b6a27c5790ca31",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "משכיל לדוד קבלה",
-"hash": "f6d612ac8b8d301c",
+"hash": "f93b71e1afd6baf9",
 "source_name": "MoreBooks"
 },
 {
@@ -8057,7 +8117,7 @@
 },
 {
 "canonical_he_title": "משרא קטרין",
-"hash": "0ac055054ef40f6a",
+"hash": "cbfc950c5fed7a6d",
 "source_name": "MoreBooks"
 },
 {
@@ -8067,7 +8127,7 @@
 },
 {
 "canonical_he_title": "נבואת הילד (עם פירוש אברהם הלוי)",
-"hash": "6c0522b210ad938a",
+"hash": "337364349d658b97",
 "source_name": "MoreBooks"
 },
 {
@@ -8142,7 +8202,7 @@
 },
 {
 "canonical_he_title": "סיפורי גלגולים ורוחות",
-"hash": "49a0e9d6106216fb",
+"hash": "480072fa2fb80ff0",
 "source_name": "MoreBooks"
 },
 {
@@ -8187,7 +8247,7 @@
 },
 {
 "canonical_he_title": "ספר השרשים לרד״ק",
-"hash": "8869cf07f74c5fa9",
+"hash": "206055e414b88057",
 "source_name": "MoreBooks"
 },
 {
@@ -8222,7 +8282,7 @@
 },
 {
 "canonical_he_title": "ספר קושיות",
-"hash": "286672e14f9b9873",
+"hash": "bbe516b4080be097",
 "source_name": "MoreBooks"
 },
 {
@@ -8282,7 +8342,7 @@
 },
 {
 "canonical_he_title": "עבד המלך על משלי",
-"hash": "2700ce25963c1fed",
+"hash": "b4a85dbb87f209c6",
 "source_name": "MoreBooks"
 },
 {
@@ -8317,17 +8377,22 @@
 },
 {
 "canonical_he_title": "עולת שלמה על זבחים",
-"hash": "7c87170f028366c7",
+"hash": "25c03cfe03c0b94f",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "עולת שלמה על מנחות",
-"hash": "3b76800afc333d28",
+"hash": "dc26aae025707d7f",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "עולת שלמה על מעילה",
-"hash": "f8ec1fe66cfa3f3e",
+"hash": "13c3ac89902a8d52",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "עין משפט נר מצוה על מסכת ברכות",
+"hash": "c1ace9a5ee52d7fc",
 "source_name": "MoreBooks"
 },
 {
@@ -8348,6 +8413,11 @@
 {
 "canonical_he_title": "ענין כסא שלמה (ילקוט מדרשים)",
 "hash": "e1a5b01085a83ef8",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "עצי ארזים",
+"hash": "f7fe2ce7b1c1d072",
 "source_name": "MoreBooks"
 },
 {
@@ -8397,7 +8467,7 @@
 },
 {
 "canonical_he_title": "פירוש הגר״א על משלי",
-"hash": "0c888b17a24f7f5c",
+"hash": "53408c00cccc2a76",
 "source_name": "MoreBooks"
 },
 {
@@ -8493,6 +8563,26 @@
 {
 "canonical_he_title": "פרדס רימונים על מסכת עבודה זרה",
 "hash": "099f98fe503a880c",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "פרי חדש על שולחן ערוך אבן העזר",
+"hash": "c1ff68f329f96681",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "פרי חדש על שולחן ערוך אורח חיים",
+"hash": "c997e0d453f55528",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "פרי חדש על שולחן ערוך יורה דעה",
+"hash": "0739180e38ede4fa",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "פרי תואר על שולחן ערוך יורה דעה",
+"hash": "75e681e1cbcc8c14",
 "source_name": "MoreBooks"
 },
 {
@@ -8647,17 +8737,17 @@
 },
 {
 "canonical_he_title": "ציונים והערות שבת",
-"hash": "662800b71221ac7b",
+"hash": "c7a0cd76f7868f05",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "ציצים ופרחים",
-"hash": "9946084a3955d6b1",
+"hash": "c3a6bd64a20d18b5",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "קובץ הערות",
-"hash": "c45da3ad5555fa1d",
+"hash": "becd7fb979cce561",
 "source_name": "MoreBooks"
 },
 {
@@ -8682,12 +8772,12 @@
 },
 {
 "canonical_he_title": "קול אליהו",
-"hash": "951afbffd5b5a440",
+"hash": "516e7654cbc7121f",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "קול בוכים על מגילת איכה (עם פירוש ״קינת הסתרים״)",
-"hash": "b20051fc7bf9f1db",
+"hash": "29d25f351473a775",
 "source_name": "MoreBooks"
 },
 {
@@ -8752,12 +8842,12 @@
 },
 {
 "canonical_he_title": "שדי חמד באר בשדי",
-"hash": "4608a8f89d8e6e1d",
+"hash": "b4117127e5cd19c1",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שדי חמד כללים",
-"hash": "a690d211c679a5e1",
+"hash": "94a617d67a32c385",
 "source_name": "MoreBooks"
 },
 {
@@ -8812,12 +8902,12 @@
 },
 {
 "canonical_he_title": "שו״ת מהר״י ברונא",
-"hash": "c3a24b863889eaa7",
+"hash": "4f39fb87d10f9ef8",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שו״ת משכיל לדוד",
-"hash": "99207b05e0e00fcf",
+"hash": "ff0dc5b6d65a0365",
 "source_name": "MoreBooks"
 },
 {
@@ -8832,7 +8922,7 @@
 },
 {
 "canonical_he_title": "שו״ת משנה הלכות חלק ג",
-"hash": "3beeb1bf181fbd99",
+"hash": "bf7415ecb55241e8",
 "source_name": "MoreBooks"
 },
 {
@@ -8907,7 +8997,7 @@
 },
 {
 "canonical_he_title": "שו״ת ר' דוד עראמה",
-"hash": "cedda712046fb0e5",
+"hash": "4156d2c523a4f156",
 "source_name": "MoreBooks"
 },
 {
@@ -8942,7 +9032,7 @@
 },
 {
 "canonical_he_title": "שו״ת שבט הלוי חלק ה",
-"hash": "a337f6df993be3f7",
+"hash": "4b1493527839d9c9",
 "source_name": "MoreBooks"
 },
 {
@@ -8997,67 +9087,67 @@
 },
 {
 "canonical_he_title": "שיעורי הגרדש על בבא בתרא",
-"hash": "0ea8003ea113a741",
+"hash": "9d0d0427be1a3c79",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שיעורי הגרדש על כתובות",
-"hash": "0466217a97a5d600",
+"hash": "dea5afff61b2ea39",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שיעורי רבי דוד פוברסקי על בבא בתרא",
-"hash": "8070707dd0692541",
+"hash": "3a4890d4feb5acc2",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שיעורי רבי דוד פוברסקי על בבא מציעא",
-"hash": "96944de5f7311084",
+"hash": "7572901fe2c630ac",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שיעורי רבי דוד פוברסקי על בבא קמא",
-"hash": "4226aa97dd2062d3",
+"hash": "11fe8c088fe52063",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שיעורי רבי דוד פוברסקי על גיטין",
-"hash": "d7b32ff11eee1827",
+"hash": "83ec325a2908f1fb",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שיעורי רבי דוד פוברסקי על יבמות",
-"hash": "0383edf85e977daf",
+"hash": "da9ea7f42eeb39cb",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שיעורי רבי דוד פוברסקי על כתובות",
-"hash": "844c3ca82216a1a0",
+"hash": "27214e625d8d0216",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שיעורי רבי דוד פוברסקי על מכות",
-"hash": "9144b46eb3c2e435",
+"hash": "f73ce76e549e9a28",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שיעורי רבי דוד פוברסקי על נדרים",
-"hash": "bc29109957466add",
+"hash": "ba43b749a53c48e9",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שיעורי רבי דוד פוברסקי על סנהדרין",
-"hash": "42b98cef48c4b223",
+"hash": "79b0da9b46aacd63",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שיעורי רבי דוד פוברסקי על פסחים",
-"hash": "0b352f3f3bf3b52f",
+"hash": "23a7f7979a9afd48",
 "source_name": "MoreBooks"
 },
 {
 "canonical_he_title": "שיעורי רבי דוד פוברסקי על קידושין",
-"hash": "3560952b84571236",
+"hash": "96118d637fee867d",
 "source_name": "MoreBooks"
 },
 {
@@ -9072,7 +9162,7 @@
 },
 {
 "canonical_he_title": "שלחן לחם הפנים כרך א",
-"hash": "808518f8b87930f7",
+"hash": "2997134bfa17772b",
 "source_name": "MoreBooks"
 },
 {
@@ -9157,7 +9247,7 @@
 },
 {
 "canonical_he_title": "שמירת שבת כהלכתה - מפתחות",
-"hash": "b1c24b2b40d3eb9e",
+"hash": "ed22d0666331aea2",
 "source_name": "MoreBooks"
 },
 {
@@ -9173,6 +9263,21 @@
 {
 "canonical_he_title": "שעורי הלכה",
 "hash": "6f29e7432b9b9da8",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "שערי בינה על שערי דורא",
+"hash": "6f7723c48ce960f7",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "שערי דורא",
+"hash": "ada3cb9be42dceec",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "שערי דורא הלכות נדה",
+"hash": "521e4e9a4e335de1",
 "source_name": "MoreBooks"
 },
 {
@@ -9201,8 +9306,13 @@
 "source_name": "MoreBooks"
 },
 {
+"canonical_he_title": "תבואות שור",
+"hash": "62ea9f4f73fef1b9",
+"source_name": "MoreBooks"
+},
+{
 "canonical_he_title": "תולדות ישו",
-"hash": "8631a3387e857da8",
+"hash": "657679c589801fa1",
 "source_name": "MoreBooks"
 },
 {
@@ -9237,7 +9347,7 @@
 },
 {
 "canonical_he_title": "תורת החטאת",
-"hash": "420dbc387e49ec16",
+"hash": "9dceed8e9cc5a4f7",
 "source_name": "MoreBooks"
 },
 {
@@ -9306,6 +9416,11 @@
 "source_name": "MoreBooks"
 },
 {
+"canonical_he_title": "תרומת הכרי",
+"hash": "cc273cb7a935d5d4",
+"source_name": "MoreBooks"
+},
+{
 "canonical_he_title": "תרומת הקדש",
 "hash": "5ff48533b9078bf3",
 "source_name": "MoreBooks"
@@ -9313,6 +9428,31 @@
 {
 "canonical_he_title": "תשובות הריטב״א",
 "hash": "c328a1d624cc6d54",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "תשובות והנהגות חלק ג",
+"hash": "9b8189071f6e916b",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "תשובות והנהגות חלק ד",
+"hash": "d1f1c9e5dc5e6c37",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "תשובות והנהגות חלק ה",
+"hash": "fec28126b04df9b7",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "תשובות והנהגות חלק ז",
+"hash": "b631a9a1cebc858f",
+"source_name": "MoreBooks"
+},
+{
+"canonical_he_title": "תשובות והנהגות חלק ח",
+"hash": "5a86daab0d20fc0d",
 "source_name": "MoreBooks"
 },
 {
@@ -9337,7 +9477,7 @@
 },
 {
 "canonical_he_title": "אבן ישראל",
-"hash": "a0498ea04f60c670",
+"hash": "810c93dd25651372",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9362,12 +9502,12 @@
 },
 {
 "canonical_he_title": "אהל יוסף",
-"hash": "303ca1e58e2d2a03",
+"hash": "64ea9193821a2e56",
 "source_name": "National-LibraryToOtzaria"
 },
 {
 "canonical_he_title": "אהל יצחק",
-"hash": "616bee9ad6e68671",
+"hash": "15ae1106d9c24b63",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9377,7 +9517,7 @@
 },
 {
 "canonical_he_title": "אהלי יאודה",
-"hash": "6c71e9b5dda5873e",
+"hash": "df7459e35a90d871",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9412,12 +9552,12 @@
 },
 {
 "canonical_he_title": "אור פני מלך",
-"hash": "7ec791f4d9d79099",
+"hash": "d6545c146e3f61cd",
 "source_name": "National-LibraryToOtzaria"
 },
 {
 "canonical_he_title": "אור פני משה",
-"hash": "7173a41c527c6dd8",
+"hash": "174dd5a6d3d44d95",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9432,7 +9572,7 @@
 },
 {
 "canonical_he_title": "אחרית דבר",
-"hash": "b28879234ec88306",
+"hash": "445d9937cbf7d2ae",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9452,12 +9592,12 @@
 },
 {
 "canonical_he_title": "אמרי אמת",
-"hash": "a8c49dd1248bdfa6",
+"hash": "76db20c932688c59",
 "source_name": "National-LibraryToOtzaria"
 },
 {
 "canonical_he_title": "אמרי יוסף",
-"hash": "0251f867ade5095d",
+"hash": "083df380f7b631e7",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9487,7 +9627,7 @@
 },
 {
 "canonical_he_title": "באר המלך",
-"hash": "d0c3c757cadcbe04",
+"hash": "dd9e3406213fffba",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9502,7 +9642,7 @@
 },
 {
 "canonical_he_title": "באר מרים",
-"hash": "759c5ae7fc13b055",
+"hash": "f0402ddea9bfc225",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9517,7 +9657,7 @@
 },
 {
 "canonical_he_title": "בד קודש",
-"hash": "6ebfa2c116acbce1",
+"hash": "585fe6a5319fa3bf",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9537,12 +9677,12 @@
 },
 {
 "canonical_he_title": "בית המלך (בוים)",
-"hash": "69bdeabade1791f6",
+"hash": "d953c103dce8d53f",
 "source_name": "National-LibraryToOtzaria"
 },
 {
 "canonical_he_title": "בית המלך (חסון)",
-"hash": "071ab76c78db09ba",
+"hash": "ea0a158dcae8699e",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9597,7 +9737,7 @@
 },
 {
 "canonical_he_title": "בני יהודא",
-"hash": "0623b55972a4b048",
+"hash": "bac1e375c06d8fe2",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9617,7 +9757,7 @@
 },
 {
 "canonical_he_title": "בנין יהושע",
-"hash": "03edace3fc6efa3f",
+"hash": "afb293094d0d9035",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9707,7 +9847,7 @@
 },
 {
 "canonical_he_title": "דובר מישרים",
-"hash": "48c0fac8a62b4722",
+"hash": "f28fe9fc74c92305",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9742,7 +9882,7 @@
 },
 {
 "canonical_he_title": "הד משה",
-"hash": "7d5986bf5cd7d4d7",
+"hash": "8e47efc07aaeb024",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9877,7 +10017,7 @@
 },
 {
 "canonical_he_title": "חיל המקדש",
-"hash": "664fdbc8f184f203",
+"hash": "3b4cff195c69780c",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9892,7 +10032,7 @@
 },
 {
 "canonical_he_title": "חסד לאברהם (תאומים)",
-"hash": "914fd3dc8acc6b0d",
+"hash": "d0ba94e90d05a202",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9912,7 +10052,7 @@
 },
 {
 "canonical_he_title": "טהרת ישראל",
-"hash": "9f2df176365c4355",
+"hash": "2f8fd2e394b4b00b",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9932,12 +10072,12 @@
 },
 {
 "canonical_he_title": "יד המלך (פאלומבו)",
-"hash": "567fa6452bf1a7d9",
+"hash": "e43ec9eb6a9128c2",
 "source_name": "National-LibraryToOtzaria"
 },
 {
 "canonical_he_title": "יד ושם הל' שביעית",
-"hash": "266b15c21c26c5d3",
+"hash": "6c9599b6c1668f9d",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9952,7 +10092,7 @@
 },
 {
 "canonical_he_title": "יד מלך",
-"hash": "59a7300d0f3150e1",
+"hash": "8e53f6fe21caf3a3",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -9987,7 +10127,7 @@
 },
 {
 "canonical_he_title": "ישועה בישראל",
-"hash": "ad7e568530f47dfb",
+"hash": "f741b971ba0a2b5a",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10017,7 +10157,7 @@
 },
 {
 "canonical_he_title": "כרוב ממשח",
-"hash": "b65fe2ff0843ea4c",
+"hash": "6be5710da5b90d85",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10032,7 +10172,7 @@
 },
 {
 "canonical_he_title": "כתר המלך",
-"hash": "eaab89d36e65aae4",
+"hash": "5d0499485b332a30",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10042,12 +10182,12 @@
 },
 {
 "canonical_he_title": "כתר תורה (ר מאיר מברדיטשוב)",
-"hash": "b2b666a279cfc1c1",
+"hash": "3479640a4178fec4",
 "source_name": "National-LibraryToOtzaria"
 },
 {
 "canonical_he_title": "לב מבין",
-"hash": "fa72db9bc5620534",
+"hash": "99dfbaa1dba23a6a",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10087,7 +10227,7 @@
 },
 {
 "canonical_he_title": "לשון ערומים",
-"hash": "3b6297d04c060f75",
+"hash": "c37c12e2a57dea50",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10112,7 +10252,7 @@
 },
 {
 "canonical_he_title": "מגן שאול",
-"hash": "1a1e2de37a3dbd5e",
+"hash": "883fb11060aed1a5",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10152,7 +10292,7 @@
 },
 {
 "canonical_he_title": "מטה אפרים (ארדיט)",
-"hash": "16673bf3b599ee60",
+"hash": "3976e31fc7d7d3a1",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10192,7 +10332,7 @@
 },
 {
 "canonical_he_title": "מעשה רב (הכהן)",
-"hash": "b911eaf6e678a9af",
+"hash": "a1b669357930d559",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10202,7 +10342,7 @@
 },
 {
 "canonical_he_title": "מקראי קודש",
-"hash": "b33ffb5e00e45510",
+"hash": "a8e34d179dce9c72",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10242,7 +10382,7 @@
 },
 {
 "canonical_he_title": "משנה לחם",
-"hash": "b09deab650a1a342",
+"hash": "f23979a6aa8987bf",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10367,12 +10507,12 @@
 },
 {
 "canonical_he_title": "עין מאיר",
-"hash": "dfd3d9683f1d6fd3",
+"hash": "3286848778379808",
 "source_name": "National-LibraryToOtzaria"
 },
 {
 "canonical_he_title": "עין תרשיש",
-"hash": "1c9b4405198aae77",
+"hash": "92592aa14a0f7dbf",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10422,7 +10562,7 @@
 },
 {
 "canonical_he_title": "פרי הארץ (מזרחי)",
-"hash": "bba777b6c7f8e379",
+"hash": "fa6a4e8a63413c06",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10462,12 +10602,12 @@
 },
 {
 "canonical_he_title": "צרור החיים",
-"hash": "191c2fcf8cd9accb",
+"hash": "11668d3c883a3eef",
 "source_name": "National-LibraryToOtzaria"
 },
 {
 "canonical_he_title": "קדושת יו״ט",
-"hash": "fe425fbb59c0a2e4",
+"hash": "22bff8eadbefae74",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10477,12 +10617,12 @@
 },
 {
 "canonical_he_title": "קול בן לוי",
-"hash": "3339ac0edd5b7872",
+"hash": "be53b8d9adf7fbdd",
 "source_name": "National-LibraryToOtzaria"
 },
 {
 "canonical_he_title": "קול יעקב",
-"hash": "5a5672870ccbc76f",
+"hash": "d01db594429d8c29",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10497,7 +10637,7 @@
 },
 {
 "canonical_he_title": "קרבן אשה",
-"hash": "95a2c678422d4d67",
+"hash": "067516c9ab4ad0d1",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10557,7 +10697,7 @@
 },
 {
 "canonical_he_title": "שו״ת ברוך השם",
-"hash": "cd78db816c8037c2",
+"hash": "4cbe2e5e7249ae98",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10667,7 +10807,7 @@
 },
 {
 "canonical_he_title": "תירוש ויצהר",
-"hash": "bc705706aad6d212",
+"hash": "679f698c48670715",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -10682,7 +10822,7 @@
 },
 {
 "canonical_he_title": "תקנת עזרא",
-"hash": "f3fcdf21a9414405",
+"hash": "b2a2e469aa5b715f",
 "source_name": "National-LibraryToOtzaria"
 },
 {
@@ -11022,7 +11162,7 @@
 },
 {
 "canonical_he_title": "משיבת נפש",
-"hash": "4e22dcab5bdca608",
+"hash": "e4a956feb991ff4a",
 "source_name": "OnYourWayToOtzaria"
 },
 {
@@ -11157,7 +11297,7 @@
 },
 {
 "canonical_he_title": "ספר עץ הדעת טוב",
-"hash": "01124f2287a8b231",
+"hash": "65d4fe2ea0550eda",
 "source_name": "OnYourWayToOtzaria"
 },
 {
@@ -11272,7 +11412,7 @@
 },
 {
 "canonical_he_title": "קונטרס חסדי דוד",
-"hash": "bb9b9f1ba2467dbe",
+"hash": "7ed06bb590663c6b",
 "source_name": "OnYourWayToOtzaria"
 },
 {
@@ -11337,7 +11477,7 @@
 },
 {
 "canonical_he_title": "הזהר המתורגם - זוהר חדש",
-"hash": "be5a2c24d9ef2c9e",
+"hash": "db796de397241a4d",
 "source_name": "OraytaToOtzaria"
 },
 {
@@ -11427,7 +11567,7 @@
 },
 {
 "canonical_he_title": "אַקְדָּמוּת מִלִּין",
-"hash": "4d9cece58be649d2",
+"hash": "b4e87ea662036920",
 "source_name": "Sefaria"
 },
 {
@@ -11772,17 +11912,17 @@
 },
 {
 "canonical_he_title": "אבן עזרא על אסתר",
-"hash": "3f30fe5161aeb52a",
+"hash": "7a771526491f3964",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "אבן עזרא על במדבר",
-"hash": "1a26ee88fd7509ff",
+"hash": "6b61579981f065e1",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "אבן עזרא על בראשית",
-"hash": "00867e85b1c4db19",
+"hash": "94d77ad244cbf9bd",
 "source_name": "Sefaria"
 },
 {
@@ -11802,7 +11942,7 @@
 },
 {
 "canonical_he_title": "אבן עזרא על ויקרא",
-"hash": "54b446dd47ed2fb0",
+"hash": "1c38f1c1fe4a2d29",
 "source_name": "Sefaria"
 },
 {
@@ -12102,7 +12242,7 @@
 },
 {
 "canonical_he_title": "אדרת אליהו (ר' יוסף חיים)",
-"hash": "9355955055d38ea5",
+"hash": "8dcb02edf43aa6a0",
 "source_name": "Sefaria"
 },
 {
@@ -12141,13 +12281,8 @@
 "source_name": "Sefaria"
 },
 {
-"canonical_he_title": "אוצר מדרשים",
-"hash": "2a24a6e543791d9b",
-"source_name": "Sefaria"
-},
-{
 "canonical_he_title": "אור ה'",
-"hash": "b819462c22a30de1",
+"hash": "e5c78f0921037389",
 "source_name": "Sefaria"
 },
 {
@@ -12197,7 +12332,7 @@
 },
 {
 "canonical_he_title": "אור זרוע",
-"hash": "cdeab5c93b6c351f",
+"hash": "5caf7552af6dd516",
 "source_name": "Sefaria"
 },
 {
@@ -12932,37 +13067,37 @@
 },
 {
 "canonical_he_title": "באר שבע",
-"hash": "3d1e348766d1b45d",
+"hash": "bd39b592b9d91953",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "באר שבע על הוריות",
-"hash": "eeb869cb957d6490",
+"hash": "bd14593215bde244",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "באר שבע על חולין",
-"hash": "e8012dd7f2a63ac0",
+"hash": "15f281811c38b94f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "באר שבע על כריתות",
-"hash": "29550a3dbc50c612",
+"hash": "d167110a2cdfe72b",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "באר שבע על סוטה",
-"hash": "fb664ed4c4000cf2",
+"hash": "55e7d49ba50b406b",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "באר שבע על סנהדרין",
-"hash": "e13d538b57883cc8",
+"hash": "503f6388118c91c6",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "באר שבע על תמיד",
-"hash": "a2d7fad5effc0611",
+"hash": "51845bfa7ac4d061",
 "source_name": "Sefaria"
 },
 {
@@ -13302,7 +13437,7 @@
 },
 {
 "canonical_he_title": "ביאור הגר\"א על שולחן ערוך יורה דעה",
-"hash": "35db3ee71ecb5e19",
+"hash": "0a9492e9fc87f77e",
 "source_name": "Sefaria"
 },
 {
@@ -13412,7 +13547,7 @@
 },
 {
 "canonical_he_title": "בית יוסף",
-"hash": "4365427c33c77dac",
+"hash": "ffb0f3d6cfeeda9a",
 "source_name": "Sefaria"
 },
 {
@@ -13422,7 +13557,7 @@
 },
 {
 "canonical_he_title": "בית ישראל (רוז'ין)",
-"hash": "d4150f3552ca6375",
+"hash": "87c5be3edde2e4c8",
 "source_name": "Sefaria"
 },
 {
@@ -13462,407 +13597,407 @@
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות אבל",
-"hash": "ebe047966a8cdb3f",
+"hash": "964882d93a294015",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות איסורי ביאה",
-"hash": "a1479c2e0c6def81",
+"hash": "1c5729926b251b9d",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות איסורי המזבח",
-"hash": "0503ce4e2d79e86b",
+"hash": "030455cfe21b0db5",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות אישות",
-"hash": "66ae9389802c1ff6",
+"hash": "84d337086034581f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות ביאת מקדש",
-"hash": "318ef29a93ccff7d",
+"hash": "010a2b4f36727355",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות ביכורים ושאר מתנות כהונה שבגבולין",
-"hash": "fc11bb83ec294ca5",
+"hash": "bd027a0d49d2f309",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות בית הבחירה",
-"hash": "0a6ca3ce5f6712d3",
+"hash": "273554b2811c499f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות בכורות",
-"hash": "1e59d0cae2ecff67",
+"hash": "13f32d0fc8696f21",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות ברכות",
-"hash": "a073f7ed473779d6",
+"hash": "a687f09ec4f39603",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות גזילה ואבידה",
-"hash": "6b34162dfbad742b",
+"hash": "73e6b7246f3b66d8",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות גירושין",
-"hash": "f118be8f2ed2536f",
+"hash": "66c0238b291273e4",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות גניבה",
-"hash": "dcfee76279d9f446",
+"hash": "ba9bbc44487490b5",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות דעות",
-"hash": "e5f2ce5f77ca0d88",
+"hash": "a1c7bf0fda544324",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות זכייה ומתנה",
-"hash": "57bab8dfb897adef",
+"hash": "6cfffe69145fa70b",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות חגיגה",
-"hash": "2de723c77e2bd8f4",
+"hash": "0c2974e753651154",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות חובל ומזיק",
-"hash": "aaaedd74ccbc73a3",
+"hash": "75d4cff3b0ac9521",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות חמץ ומצה",
-"hash": "17418a8c66866a3a",
+"hash": "679481ea472c56a9",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות טומאת אוכלים",
-"hash": "03e5c26485f938e5",
+"hash": "3a21dd1a95055cd8",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות טומאת מת",
-"hash": "abe3a886a2c82202",
+"hash": "b5b26d08e40ce3ee",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות טומאת צרעת",
-"hash": "8b85d6ff8b722456",
+"hash": "9848742d7f0db049",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות טוען ונטען",
-"hash": "7045f90acdd2ac7b",
+"hash": "e7043321afda370e",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות יבום וחליצה",
-"hash": "7b4649b65392a788",
+"hash": "99a9577608a7dc0f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות יסודי התורה",
-"hash": "dfbb71fd03039c78",
+"hash": "c3c3e7537e992ac1",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות כלאים",
-"hash": "9d98c3eff4b55acc",
+"hash": "4e1b7bbc58497f67",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות כלי המקדש והעובדין בו",
-"hash": "c0a9ca351f9a305c",
+"hash": "01c3b808b57353ee",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות כלים",
-"hash": "d2f320566c0cba58",
+"hash": "baa02bd4ed97c91c",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות מאכלות אסורות",
-"hash": "89344117fd20232a",
+"hash": "49b6de0e8db3bf4a",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות מגילה וחנוכה",
-"hash": "1c2bca9ab6f61fcc",
+"hash": "346f8eaa0ce4aa18",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות מחוסרי כפרה",
-"hash": "ffe3ffd6b3023476",
+"hash": "5499cf402591b7c8",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות מטמאי משכב ומושב",
-"hash": "0dfd787895bd3b42",
+"hash": "a18e03c740825f78",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות מילה",
-"hash": "f9efec2305a1b14a",
+"hash": "c9d2452f538c580f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות מכירה",
-"hash": "b5794bc7e7a75cf1",
+"hash": "9b6e352dff6abb5c",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות מלווה ולווה",
-"hash": "e00852173d288d66",
+"hash": "8f653117c2a66a37",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות מלכים ומלחמות",
-"hash": "0cd6581d6dd28269",
+"hash": "f0319f421754570a",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות ממרים",
-"hash": "7ada6ae57e742032",
+"hash": "d818cc215f838818",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות מעילה",
-"hash": "125942f4c7d36758",
+"hash": "1bc80f0aa0761ff7",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות מעשה הקרבנות",
-"hash": "0bd6f5068b5ec5b1",
+"hash": "deb6636625a86269",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות מעשר שני ונטע רבעי",
-"hash": "efc7924da0cae25f",
+"hash": "878e6feec6e3586c",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות מעשרות",
-"hash": "e24fa1836b5c7552",
+"hash": "ee105c9b0eefefc2",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות מקואות",
-"hash": "5ba33f4bf165f6af",
+"hash": "3c24cefcbf1cde2b",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות נדרים",
-"hash": "6a5e4e97329abbe7",
+"hash": "d5e3016f1b2096a9",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות נזירות",
-"hash": "268dfa083d90ead8",
+"hash": "ebea60711eafd1b6",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות נזקי ממון",
-"hash": "bef043ad5e19bf91",
+"hash": "9f636262b6575354",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות נחלות",
-"hash": "d6659130b22ec555",
+"hash": "ec85fdff43d98893",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות נערה בתולה",
-"hash": "d6e31693517fe0d4",
+"hash": "75df4efbad70904f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות סוטה",
-"hash": "0c9eb6998dfd2755",
+"hash": "10ce66cb170a0e2f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות סנהדרין והעונשין המסורין להם",
-"hash": "d156aa74acb52b38",
+"hash": "8aaa408d8e6f28d5",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות עבדים",
-"hash": "892be72daaea5844",
+"hash": "6bf562d5b48a037e",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות עבודה זרה וחוקות הגויים",
-"hash": "edb673189a156104",
+"hash": "110898ecb0fa29c4",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות עבודת יום הכפורים",
-"hash": "d6556dc2bcd490a0",
+"hash": "1c6ab15100374223",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות עדות",
-"hash": "ab3b9d6b9582299f",
+"hash": "8e5ad8e995ca2a09",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות עירובין",
-"hash": "a97f54141969e345",
+"hash": "b3818ce5327af37b",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות ערכים וחרמין",
-"hash": "dd1387344e4f5f2a",
+"hash": "cfe50fc43f050031",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות פסולי המוקדשין",
-"hash": "01b9436fd06fe75f",
+"hash": "6fb5d3482e5e74a2",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות פרה אדומה",
-"hash": "06a940bb6dd81723",
+"hash": "bffb9010d8b164cd",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות ציצית",
-"hash": "3ed7be74fc03e4c2",
+"hash": "25b05e0efe419ef0",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות קידוש החודש",
-"hash": "57e8170c1c1b36bb",
+"hash": "010993ca5e0c93f7",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות קרבן פסח",
-"hash": "6b7945c045f98a32",
+"hash": "c788bc946b5bb1e9",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות קריאת שמע",
-"hash": "17eed4207a6c869a",
+"hash": "65fc95f96cddf324",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות רוצח ושמירת נפש",
-"hash": "efd397b991c96738",
+"hash": "ffc0eedc937ed128",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות שאלה ופיקדון",
-"hash": "f9c8d3b4942ba145",
+"hash": "3058f3ad822dddb4",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות שאר אבות הטומאות",
-"hash": "9bb20c8bb7d2e22c",
+"hash": "f85a7ea19823b918",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות שבועות",
-"hash": "2f40aabbf9bf9517",
+"hash": "e6701dcf0d9071fe",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות שביתת יום טוב",
-"hash": "21ea40e0369a4d99",
+"hash": "ceb2cb21c4a099ec",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות שבת",
-"hash": "ddb05a9e0b91a61b",
+"hash": "e4a4e79f7d94f50c",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות שגגות",
-"hash": "28b3a3aa85df686f",
+"hash": "e4cf2b2efaaf39b1",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות שופר וסוכה ולולב",
-"hash": "990ffbbe13a84b8d",
+"hash": "1cb19ad13fe1bb8f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות שחיטה",
-"hash": "58fb5230d1e1fd2f",
+"hash": "ac61b147f833cbf2",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות שכירות",
-"hash": "70e11e759865b6a7",
+"hash": "96e40f1e0741d5f4",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות שכנים",
-"hash": "f24b1725b21ad0da",
+"hash": "4c552c2c604695bf",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות שלוחין ושותפין",
-"hash": "1e5821ffaf1a6048",
+"hash": "2cb6f81b8a16ba0c",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות שמיטה ויובל",
-"hash": "5fe1a8ea341d701b",
+"hash": "cbb363b2d58133bd",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות שקלים",
-"hash": "6450190bdac21e20",
+"hash": "68a0f210e7f4796c",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות תלמוד תורה",
-"hash": "da49a35635b226b9",
+"hash": "04c4603741963dce",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות תמורה",
-"hash": "e73ae597f056e8a0",
+"hash": "13257479caddda77",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות תמידים ומוספין",
-"hash": "c016650baa11cb29",
+"hash": "6a4f27e18d4d55a0",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות תעניות",
-"hash": "f6007a723681436f",
+"hash": "8c97399727916d47",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות תפילה וברכת כהנים",
-"hash": "341591f320a0629b",
+"hash": "da4d1f86cc872c47",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות תפילין ומזוזה וספר תורה",
-"hash": "0b1af3b922c77e47",
+"hash": "4f1a8428164765cd",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות תרומות",
-"hash": "b197bd98a0e9b0b0",
+"hash": "1b0c7c8f15335048",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "בן אריה על משנה תורה, הלכות תשובה",
-"hash": "c98147a54837c334",
+"hash": "efe9e564b96c3d44",
 "source_name": "Sefaria"
 },
 {
@@ -14992,12 +15127,12 @@
 },
 {
 "canonical_he_title": "גר\"א על סדר עולם רבה",
-"hash": "cfc994330f80a4b2",
+"hash": "fc500b98813aa1f2",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "גר\"א על פרקי אבות",
-"hash": "045a208c3920ab66",
+"hash": "ccadb5b78921e06e",
 "source_name": "Sefaria"
 },
 {
@@ -15012,7 +15147,7 @@
 },
 {
 "canonical_he_title": "דברי דוד על רש״י",
-"hash": "b14846a1104df318",
+"hash": "8216988dde99a4da",
 "source_name": "Sefaria"
 },
 {
@@ -15202,7 +15337,7 @@
 },
 {
 "canonical_he_title": "דגל מחנה אפרים",
-"hash": "d519371539eb840d",
+"hash": "d480e72218e20bf0",
 "source_name": "Sefaria"
 },
 {
@@ -15257,7 +15392,7 @@
 },
 {
 "canonical_he_title": "דרוש חדושי הלבנה",
-"hash": "da47eafe838be1c3",
+"hash": "229b3a644e69285e",
 "source_name": "Sefaria"
 },
 {
@@ -15297,7 +15432,7 @@
 },
 {
 "canonical_he_title": "דרך פקודך",
-"hash": "010f47fcc13df5e7",
+"hash": "71a558bf66962172",
 "source_name": "Sefaria"
 },
 {
@@ -15317,12 +15452,12 @@
 },
 {
 "canonical_he_title": "דרשות הר\"ן",
-"hash": "fc3c08f7b8a25bfe",
+"hash": "fc4c0e1f16e3496d",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "דרשות מהר''ל",
-"hash": "3d7a8a4c1e068315",
+"hash": "b870444b7999b82f",
 "source_name": "Sefaria"
 },
 {
@@ -16442,7 +16577,7 @@
 },
 {
 "canonical_he_title": "הדר זקנים על התורה",
-"hash": "1ce97e80028758ce",
+"hash": "2db4ff203e543cd7",
 "source_name": "Sefaria"
 },
 {
@@ -16967,7 +17102,7 @@
 },
 {
 "canonical_he_title": "הסולם על ספר הזהר",
-"hash": "ddfc576240df5ce0",
+"hash": "83c997afece53163",
 "source_name": "Sefaria"
 },
 {
@@ -17057,7 +17192,7 @@
 },
 {
 "canonical_he_title": "הקדמות לחכמת האמת - ספר הזוהר",
-"hash": "498e47d09edb4623",
+"hash": "62fed160312d2e74",
 "source_name": "Sefaria"
 },
 {
@@ -17627,7 +17762,7 @@
 },
 {
 "canonical_he_title": "השגות הרמב\"ן על ספר המצוות",
-"hash": "251737261ba51c90",
+"hash": "d1f9cff6b0b9ca8b",
 "source_name": "Sefaria"
 },
 {
@@ -17657,7 +17792,7 @@
 },
 {
 "canonical_he_title": "זוהר הרקיע",
-"hash": "8a99f46bd3fdbd5a",
+"hash": "92d81195973de415",
 "source_name": "Sefaria"
 },
 {
@@ -17707,122 +17842,122 @@
 },
 {
 "canonical_he_title": "חדושי הלכות נדה על שולחן ערוך יורה דעה",
-"hash": "8fca1ec65613fcfd",
+"hash": "8e44f9b42de94a40",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על בבא בתרא",
-"hash": "e3d36d1ed2813acd",
+"hash": "b5d1c78ee1c5b075",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על בבא מציעא",
-"hash": "43557c3b65ab9ad8",
+"hash": "4c4a87c5a0f42d14",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על בבא קמא",
-"hash": "b95d35b07a536321",
+"hash": "ba9edd969bd11cff",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על ביצה",
-"hash": "48acb2638fc559b8",
+"hash": "f7a1e8f666268f0a",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על בכורות",
-"hash": "0a87ce472e6778a0",
+"hash": "a181680a3227e771",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על גיטין",
-"hash": "76ddbd7241b4d740",
+"hash": "693a3d23dfa0faab",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על הוריות",
-"hash": "eb83cae18fdd3c62",
+"hash": "c26dcd64823d85f2",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על חולין",
-"hash": "ebf2ae10a3341a2e",
+"hash": "e2bbc3f9722c5659",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על יבמות",
-"hash": "13e7400771926ad1",
+"hash": "286dfd34f368d4fe",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על מכות",
-"hash": "7889c3d65f2fa66f",
+"hash": "83824979271898c1",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על מנחות",
-"hash": "f657892f1434f7f0",
+"hash": "887b66e5f98df4c5",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על נדרים",
-"hash": "6f0369e585abf40d",
+"hash": "b2a0126e38f28344",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על סוטה",
-"hash": "9d69713b03ae8612",
+"hash": "5a712e825805c61b",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על סוכה",
-"hash": "874f7c288eb837b4",
+"hash": "c4bf01c3248343f4",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על סנהדרין",
-"hash": "99a8f74638105fb8",
+"hash": "b5e9d156292493fc",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על עבודה זרה",
-"hash": "8b72c3907ea0ccb7",
+"hash": "9a439b5f88deb6a8",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על פסחים",
-"hash": "656f6d7c84d89feb",
+"hash": "e489c1f1794d3b97",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על קידושין",
-"hash": "e3ec2a18613deccd",
+"hash": "f7ebfc23fa79793c",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על ראש השנה",
-"hash": "a8221093a2792358",
+"hash": "c199c4fdc86fc5d0",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הלכות על שבועות",
-"hash": "691334bb54c4cc5b",
+"hash": "fc241c1520251194",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הר\"י מיגאש על בבא בתרא",
-"hash": "51b2113ab4b0a518",
+"hash": "538b0f0469631056",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הר\"י מיגאש על שבועות",
-"hash": "8a4e895666fb11a2",
+"hash": "e5428950ecd4d6f6",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חדושי הרא\"ה על כתובות",
-"hash": "f8a0cc7e3ed98f07",
+"hash": "08fc13082bd41499",
 "source_name": "Sefaria"
 },
 {
@@ -17842,7 +17977,7 @@
 },
 {
 "canonical_he_title": "חולין",
-"hash": "af410cabfa6376b6",
+"hash": "2dc6beb93fa67c07",
 "source_name": "Sefaria"
 },
 {
@@ -17862,12 +17997,12 @@
 },
 {
 "canonical_he_title": "חומת אנך על דברי הימים א'",
-"hash": "5eee686841533ed8",
+"hash": "800426673891428b",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חומת אנך על דברי הימים ב'",
-"hash": "29b9a7abe5b69e7b",
+"hash": "af7f62922098b8c3",
 "source_name": "Sefaria"
 },
 {
@@ -18212,7 +18347,7 @@
 },
 {
 "canonical_he_title": "חידושי אגדות על תמיד",
-"hash": "1fc257f7ba69843c",
+"hash": "7359ccc0ac931f50",
 "source_name": "Sefaria"
 },
 {
@@ -19192,132 +19327,127 @@
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על בבא בתרא",
-"hash": "b14a9fd1243d316b",
+"hash": "7f06dacbc4dd8765",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על בבא מציעא",
-"hash": "9e7bf38cc470cedc",
+"hash": "c508865f1d1292f4",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על ביצה",
-"hash": "cfa62baa6ad5d465",
+"hash": "4f4524f17f592b32",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על ברכות",
-"hash": "177704ccd576b163",
+"hash": "6ac6c31edc1e3995",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על גיטין",
-"hash": "67416e7faa16d92d",
+"hash": "9573742762fd2667",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על חגיגה",
-"hash": "ca92d940e0ca28dd",
+"hash": "e97ff359bac542e1",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על חולין",
-"hash": "b2096f41a7c889c2",
+"hash": "48ed5050ab021d30",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על יבמות",
-"hash": "e62bbdc2f3822723",
+"hash": "b855717343b5c1d2",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על יומא",
-"hash": "c6062b194638147a",
-"source_name": "Sefaria"
-},
-{
-"canonical_he_title": "חידושי רמב\"ן על כתובות",
-"hash": "19ca96de002f969f",
+"hash": "83ee670827c19fe0",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על מגילה",
-"hash": "60c57f8a87d65f81",
+"hash": "55b6003ee5125ea0",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על מועד קטן",
-"hash": "c047b96b6d993267",
+"hash": "5b9e8c8581c54604",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על מכות",
-"hash": "26ee9b3a0751a818",
+"hash": "10caa4f6d1e707b6",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על נדה",
-"hash": "fa0b56ebf8f5383f",
+"hash": "c20748a47e4c0f7d",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על נזיר",
-"hash": "df01fb9af5629016",
+"hash": "bc65ccdbb92d13e9",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על סוטה",
-"hash": "1621bd998c4b4f2c",
+"hash": "362720face9facd1",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על סוכה",
-"hash": "7285c9e2cdc6e14f",
+"hash": "4a55cf92aad7acc9",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על סנהדרין",
-"hash": "5c383b21ccc4100f",
+"hash": "e17d0b6729098691",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על עבודה זרה",
-"hash": "6c288a84f6c3e089",
+"hash": "2fec5780f423390d",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על עירובין",
-"hash": "e5df9bd5e312adf4",
+"hash": "0f3914c11c43bdc3",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על פסחים",
-"hash": "74f3b9ba0b352983",
+"hash": "a31791ae1e6b5e76",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על קידושין",
-"hash": "95efc9ec24f69c3b",
+"hash": "ea15cd632f977b6a",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על ראש השנה",
-"hash": "294bc0fdb6a48f9a",
+"hash": "94343c6ee2e74486",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על שבועות",
-"hash": "e541fb268a236c5a",
+"hash": "45f16fea9c600289",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על שבת",
-"hash": "91b0e0f0da2621ed",
+"hash": "a9625e812ec0ea88",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "חידושי רמב\"ן על תענית",
-"hash": "a52e9565830a043b",
+"hash": "a79bcc4b0d8c78f1",
 "source_name": "Sefaria"
 },
 {
@@ -20137,7 +20267,7 @@
 },
 {
 "canonical_he_title": "חנוכת התורה",
-"hash": "731aea6b2b4a6195",
+"hash": "02e41ceab7ba2b97",
 "source_name": "Sefaria"
 },
 {
@@ -20257,12 +20387,12 @@
 },
 {
 "canonical_he_title": "טורי זהב על שולחן ערוך יורה דעה",
-"hash": "f48180213a87a959",
+"hash": "4048fc07c0acebf2",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "טעבעלה באנדי על הגדה של פסח ",
-"hash": "adc3941c62bb900c",
+"hash": "50b98efcd3054bbd",
 "source_name": "Sefaria"
 },
 {
@@ -21027,7 +21157,7 @@
 },
 {
 "canonical_he_title": "יכין זבחים",
-"hash": "dc57ddd05effa7de",
+"hash": "5bc52a61006486ff",
 "source_name": "Sefaria"
 },
 {
@@ -21102,7 +21232,7 @@
 },
 {
 "canonical_he_title": "יכין מדות",
-"hash": "d4e570f082d8db71",
+"hash": "6579cd06f0ee2308",
 "source_name": "Sefaria"
 },
 {
@@ -22522,12 +22652,12 @@
 },
 {
 "canonical_he_title": "כף החיים על שולחן ערוך אורח חיים",
-"hash": "bf5c98ae6c3bd646",
+"hash": "62d8a0f44ff196f8",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "כף החיים על שולחן ערוך יורה דעה",
-"hash": "4ab7ba2590c09194",
+"hash": "38f4e24f523f1154",
 "source_name": "Sefaria"
 },
 {
@@ -22617,7 +22747,7 @@
 },
 {
 "canonical_he_title": "לְכָה דוֹדִי",
-"hash": "10d1b719df7482f3",
+"hash": "e6001e92d0260771",
 "source_name": "Sefaria"
 },
 {
@@ -22742,7 +22872,7 @@
 },
 {
 "canonical_he_title": "לבוש האורה",
-"hash": "56afb8f21633755a",
+"hash": "c7b4fc117f8f4fa8",
 "source_name": "Sefaria"
 },
 {
@@ -23177,7 +23307,7 @@
 },
 {
 "canonical_he_title": "לחם שמים על משנה מידות",
-"hash": "b13fb8908f39b0f7",
+"hash": "56748ecccc09e32b",
 "source_name": "Sefaria"
 },
 {
@@ -23387,12 +23517,12 @@
 },
 {
 "canonical_he_title": "לקוטי הפרדס",
-"hash": "1fce2d5a77644a36",
+"hash": "58a78efe142e503f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "לקוטי תורה",
-"hash": "b5432fa6272da4c0",
+"hash": "a2e841fdf451ef7a",
 "source_name": "Sefaria"
 },
 {
@@ -23572,7 +23702,7 @@
 },
 {
 "canonical_he_title": "מאירי על תמיד",
-"hash": "13ad14d999cb5a1b",
+"hash": "473333032b288150",
 "source_name": "Sefaria"
 },
 {
@@ -23612,7 +23742,7 @@
 },
 {
 "canonical_he_title": "מאמר שפוני טמוני חול",
-"hash": "9ff8ab94e1bb4d0d",
+"hash": "2bcdf3e7ebe07601",
 "source_name": "Sefaria"
 },
 {
@@ -23632,7 +23762,7 @@
 },
 {
 "canonical_he_title": "מבוא לספר הזוהר",
-"hash": "074913d8cfd6f5fc",
+"hash": "512a08f1b760eb88",
 "source_name": "Sefaria"
 },
 {
@@ -24047,7 +24177,7 @@
 },
 {
 "canonical_he_title": "מגילת אנטיוכוס",
-"hash": "2b2b46564bb1d622",
+"hash": "624d1322fdd1cf82",
 "source_name": "Sefaria"
 },
 {
@@ -24402,7 +24532,7 @@
 },
 {
 "canonical_he_title": "מחזור ליום כיפור - אשכנז",
-"hash": "fe5823ec98683213",
+"hash": "ce23af7c12ff833d",
 "source_name": "Sefaria"
 },
 {
@@ -24412,7 +24542,7 @@
 },
 {
 "canonical_he_title": "מחזור לראש השנה - אשכנז",
-"hash": "fb75271d61a913b8",
+"hash": "8e4fe1352eba215d",
 "source_name": "Sefaria"
 },
 {
@@ -25702,7 +25832,7 @@
 },
 {
 "canonical_he_title": "מנחת שי על תהלים",
-"hash": "e7f3a9547bd6f0f6",
+"hash": "b2e81f24197a83ce",
 "source_name": "Sefaria"
 },
 {
@@ -25837,7 +25967,7 @@
 },
 {
 "canonical_he_title": "מעלות המדות",
-"hash": "08d00a12c4b19bb3",
+"hash": "da40adff3891e9ef",
 "source_name": "Sefaria"
 },
 {
@@ -26262,7 +26392,7 @@
 },
 {
 "canonical_he_title": "מצודת דוד על זכריה",
-"hash": "bebb51eb99d90719",
+"hash": "9a1e78ed5dca9b7a",
 "source_name": "Sefaria"
 },
 {
@@ -26417,7 +26547,7 @@
 },
 {
 "canonical_he_title": "מצודת ציון על זכריה",
-"hash": "6c62f91d6e958dab",
+"hash": "abd902de2efe7fda",
 "source_name": "Sefaria"
 },
 {
@@ -26427,7 +26557,7 @@
 },
 {
 "canonical_he_title": "מצודת ציון על חגי",
-"hash": "563a2d4a1fa93b4c",
+"hash": "c760bce1a5df1f96",
 "source_name": "Sefaria"
 },
 {
@@ -26487,7 +26617,7 @@
 },
 {
 "canonical_he_title": "מצודת ציון על נחום",
-"hash": "dabc10205eaebe21",
+"hash": "7be29de3d1dc0c67",
 "source_name": "Sefaria"
 },
 {
@@ -26512,7 +26642,7 @@
 },
 {
 "canonical_he_title": "מצודת ציון על צפניה",
-"hash": "09de7753759f4b68",
+"hash": "089f30e087cdee2d",
 "source_name": "Sefaria"
 },
 {
@@ -27127,7 +27257,7 @@
 },
 {
 "canonical_he_title": "מראי מקומות הערות וציונים על לקוטי תורה",
-"hash": "314793a569d7eae9",
+"hash": "8e8aec2a9278ba5f",
 "source_name": "Sefaria"
 },
 {
@@ -28297,7 +28427,7 @@
 },
 {
 "canonical_he_title": "משנה תורה, הלכות מעשה הקרבנות",
-"hash": "b05c65b52eb0abc2",
+"hash": "12f3f2e26dc98f01",
 "source_name": "Sefaria"
 },
 {
@@ -28502,7 +28632,7 @@
 },
 {
 "canonical_he_title": "משנה תורה, הלכות תמידים ומוספין",
-"hash": "c974ca77025ba703",
+"hash": "f49a0655dc151363",
 "source_name": "Sefaria"
 },
 {
@@ -28682,7 +28812,7 @@
 },
 {
 "canonical_he_title": "נודע ביהודה מהדורא תנינא",
-"hash": "d7f67601c28d6471",
+"hash": "cd61ac9875024f8b",
 "source_name": "Sefaria"
 },
 {
@@ -29212,7 +29342,7 @@
 },
 {
 "canonical_he_title": "נפש החיים",
-"hash": "9a768cfe7b685781",
+"hash": "2ddb36bc791c52fa",
 "source_name": "Sefaria"
 },
 {
@@ -29372,7 +29502,7 @@
 },
 {
 "canonical_he_title": "סוד ישרים",
-"hash": "e05498c71daa321c",
+"hash": "f940ffdb379187b5",
 "source_name": "Sefaria"
 },
 {
@@ -29392,7 +29522,7 @@
 },
 {
 "canonical_he_title": "סידור נוסח עדות המזרח",
-"hash": "a6c325f8a7f158d5",
+"hash": "48cc1d7748776ec0",
 "source_name": "Sefaria"
 },
 {
@@ -29402,12 +29532,12 @@
 },
 {
 "canonical_he_title": "סידור ספרד לימות החול",
-"hash": "79372f57cb8fe857",
+"hash": "b0c28949616f294c",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "סידור ספרד לשבת",
-"hash": "12d2b1e503b586dc",
+"hash": "8b42d5abdc2ac605",
 "source_name": "Sefaria"
 },
 {
@@ -29431,11 +29561,6 @@
 "source_name": "Sefaria"
 },
 {
-"canonical_he_title": "סליחות נוסח ליטא עברי אנגלי",
-"hash": "41beeca3dc296894",
-"source_name": "Sefaria"
-},
-{
 "canonical_he_title": "סליחות נוסח עדות המזרח",
 "hash": "035915666be43a33",
 "source_name": "Sefaria"
@@ -29452,7 +29577,7 @@
 },
 {
 "canonical_he_title": "סנהדרין",
-"hash": "9c3ed2fba6cf5978",
+"hash": "fae46337f8c22cd9",
 "source_name": "Sefaria"
 },
 {
@@ -29512,7 +29637,7 @@
 },
 {
 "canonical_he_title": "ספר הזהר",
-"hash": "759b28e045f60881",
+"hash": "0ed040882f2d2099",
 "source_name": "Sefaria"
 },
 {
@@ -29562,7 +29687,7 @@
 },
 {
 "canonical_he_title": "ספר המדות",
-"hash": "7a845d14a5c0860f",
+"hash": "d2ec5da80c68769d",
 "source_name": "Sefaria"
 },
 {
@@ -29822,7 +29947,7 @@
 },
 {
 "canonical_he_title": "עין התכלת",
-"hash": "d078afd1d07a43d5",
+"hash": "e1d00fd898e7d45b",
 "source_name": "Sefaria"
 },
 {
@@ -30442,7 +30567,7 @@
 },
 {
 "canonical_he_title": "ערוך השולחן",
-"hash": "5606016771c76087",
+"hash": "5a87077ed036f41c",
 "source_name": "Sefaria"
 },
 {
@@ -30462,7 +30587,7 @@
 },
 {
 "canonical_he_title": "ערכין",
-"hash": "4d07d532bb653955",
+"hash": "3a917335447cc451",
 "source_name": "Sefaria"
 },
 {
@@ -30477,7 +30602,7 @@
 },
 {
 "canonical_he_title": "פאר הדור תשובות הרמב\"ם",
-"hash": "777bfa52d8552ddd",
+"hash": "b83958e6657032b8",
 "source_name": "Sefaria"
 },
 {
@@ -30657,17 +30782,17 @@
 },
 {
 "canonical_he_title": "פירושים והערות מהרב יהושע הרטמן על אור חדש",
-"hash": "719e662352f8c7a6",
+"hash": "e38e8e03a635c7c4",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "פירושים והערות מהרב יהושע הרטמן על באר הגולה",
-"hash": "ca5cf15645fa0650",
+"hash": "5ad75ea83ed2150f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "פירושים והערות מהרב יהושע הרטמן על גבורות השם",
-"hash": "81772d249d68bfa9",
+"hash": "251e0de4eee17135",
 "source_name": "Sefaria"
 },
 {
@@ -30677,7 +30802,7 @@
 },
 {
 "canonical_he_title": "פירושים והערות מהרב יהושע הרטמן על דרך חיים",
-"hash": "47236cf3e1aeac62",
+"hash": "a7998f8364f2dc61",
 "source_name": "Sefaria"
 },
 {
@@ -30687,17 +30812,17 @@
 },
 {
 "canonical_he_title": "פירושים והערות מהרב יהושע הרטמן על נצח ישראל",
-"hash": "9b2e2957f8e57fe9",
+"hash": "c8faa62b99a03bcd",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "פירושים והערות מהרב יהושע הרטמן על נר מצוה",
-"hash": "e2d16b139c9b88b1",
+"hash": "ab5b79123eb6cdb0",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "פירושים והערות מהרב יהושע הרטמן על נתיבות עולם",
-"hash": "5249865cb8fa74fa",
+"hash": "bd1d281f4ad836f3",
 "source_name": "Sefaria"
 },
 {
@@ -31177,12 +31302,12 @@
 },
 {
 "canonical_he_title": "פסקי הראש על יומא",
-"hash": "aacd8ff68d27642a",
+"hash": "6e6d3bdc1e98d5d4",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "פסקי הראש על מנחות",
-"hash": "e71b1bd23b1556c3",
+"hash": "1e17240018a28071",
 "source_name": "Sefaria"
 },
 {
@@ -31192,7 +31317,7 @@
 },
 {
 "canonical_he_title": "פסקי רקנאטי",
-"hash": "fc0e6435d8bdd1c5",
+"hash": "2148114b07c758d0",
 "source_name": "Sefaria"
 },
 {
@@ -31392,7 +31517,7 @@
 },
 {
 "canonical_he_title": "פרדס יוסף",
-"hash": "17e3f2b220bd1ccb",
+"hash": "0053a069be688962",
 "source_name": "Sefaria"
 },
 {
@@ -31432,12 +31557,12 @@
 },
 {
 "canonical_he_title": "פרי מגדים על אורח חיים",
-"hash": "a5a8469aa69d6f22",
+"hash": "23a3dd723dacc8b5",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "פרי מגדים על אורח חיים, אשל אברהם",
-"hash": "50a093d7a32a1e5e",
+"hash": "891614740782eb01",
 "source_name": "Sefaria"
 },
 {
@@ -31457,7 +31582,7 @@
 },
 {
 "canonical_he_title": "פרי צדיק",
-"hash": "1733834e00ca966e",
+"hash": "787c28b1158dbc5d",
 "source_name": "Sefaria"
 },
 {
@@ -31467,7 +31592,7 @@
 },
 {
 "canonical_he_title": "פרק שירה",
-"hash": "0eabbc2054f76190",
+"hash": "c63331ccd545d3c0",
 "source_name": "Sefaria"
 },
 {
@@ -31827,7 +31952,7 @@
 },
 {
 "canonical_he_title": "פתיל תכלת",
-"hash": "80c21b65eb49b9ed",
+"hash": "857ae5b742ef3ff3",
 "source_name": "Sefaria"
 },
 {
@@ -32547,7 +32672,7 @@
 },
 {
 "canonical_he_title": "קדושת לוי",
-"hash": "31429bb6c7a64ed2",
+"hash": "c5ec7a8d89f394c7",
 "source_name": "Sefaria"
 },
 {
@@ -33012,27 +33137,27 @@
 },
 {
 "canonical_he_title": "קיצור בעל הטורים על במדבר",
-"hash": "2b7c991ff16e13a4",
+"hash": "9ef9f0ec3a565ea8",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "קיצור בעל הטורים על בראשית",
-"hash": "b52969f990049781",
+"hash": "fffa573d900f0420",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "קיצור בעל הטורים על דברים",
-"hash": "049b3025ff336be4",
+"hash": "e5a807de1d110eb2",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "קיצור בעל הטורים על ויקרא",
-"hash": "8fb32bff9ad82414",
+"hash": "34f83db2c6cee428",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "קיצור בעל הטורים על שמות",
-"hash": "4a903cc04c541cda",
+"hash": "ea653f1823575170",
 "source_name": "Sefaria"
 },
 {
@@ -33067,7 +33192,7 @@
 },
 {
 "canonical_he_title": "קצות החושן על שולחן ערוך חושן משפט",
-"hash": "48ed8ad92102d999",
+"hash": "3e1a869ece1a0c59",
 "source_name": "Sefaria"
 },
 {
@@ -33847,17 +33972,17 @@
 },
 {
 "canonical_he_title": "ר' סעדיה גאון על בראשית",
-"hash": "ef06769fac219f8c",
+"hash": "1a94007f9759e5be",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "ר' סעדיה גאון על נחמיה",
-"hash": "3c907fd9197c1062",
+"hash": "1cd78e81af4433e4",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "ר' סעדיה גאון על עזרא",
-"hash": "7db9efb86d8f32a9",
+"hash": "951d1c8f415ed610",
 "source_name": "Sefaria"
 },
 {
@@ -33997,197 +34122,197 @@
 },
 {
 "canonical_he_title": "רבינו אפרים על בבא קמא",
-"hash": "ce9338921bd758fb",
+"hash": "d15235c2e017fa6c",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו גרשום על בבא בתרא",
-"hash": "aace51efab38ee0d",
+"hash": "c48d69ea1dcc236a",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו גרשום על בכורות",
-"hash": "be0cb6306983dbff",
+"hash": "707f3764ff5aa0b1",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו גרשום על חולין",
-"hash": "0ebd38b7d8ac8599",
+"hash": "5018d9f447c94d67",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו גרשום על כריתות",
-"hash": "6a62464ffa0933d2",
+"hash": "d3e67310eae32806",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו גרשום על מכות",
-"hash": "100f3b3cea390153",
+"hash": "f4c726f1b108b741",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו גרשום על מנחות",
-"hash": "0c9044f800628846",
+"hash": "2fc92c700aa4a4a5",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו גרשום על מעילה",
-"hash": "882b5ce35d7a1832",
+"hash": "0bf0c3906eb52334",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו גרשום על ערכין",
-"hash": "aa92a4c015686270",
+"hash": "9f26298acbcf95dd",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו גרשום על תמורה",
-"hash": "9af3b42af4b4d99b",
+"hash": "1bff64dac5ecba32",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו גרשום על תמיד",
-"hash": "24da6991e1142f14",
+"hash": "60707eb3308a44e4",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו גרשום על תענית",
-"hash": "4a690abdacccd91a",
+"hash": "222ad1d97a869a9a",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על בבא קמא",
-"hash": "f01c399bb3fe82d6",
+"hash": "be0b413916336981",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על במדבר",
-"hash": "77e371f3a58ff2fb",
+"hash": "3e31cb3591fcbf0b",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על בראשית",
-"hash": "7b76891bf836b5d0",
+"hash": "6dc6fd2a6ad3a866",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על דברים",
-"hash": "ab7bcbd6cbef7a68",
+"hash": "b170e3451ec6090f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על הוריות",
-"hash": "18b0368431d9e7d0",
+"hash": "6f9c2cc21c6cf8be",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על ויקרא",
-"hash": "34b3daf657da7fb6",
+"hash": "1257a5c213bdcbb3",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מגילה",
-"hash": "879edf2cb4e15159",
+"hash": "79584e67f04a2037",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מסכת בבא מציעא",
-"hash": "0927e94fdf42e821",
+"hash": "c5322c5f9d82dfde",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מסכת ביצה",
-"hash": "63eeb59bf909d3a7",
+"hash": "5b0fc5df5786488f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מסכת חגיגה",
-"hash": "2b121bc5833253f2",
+"hash": "c945f550b2d0fb81",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מסכת יומא",
-"hash": "b39bbfbb4276decb",
+"hash": "f4f0d12d777f77e7",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מסכת מועד קטן",
-"hash": "a7974dfd352b5828",
+"hash": "51b843e21da92029",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מסכת מכות",
-"hash": "1b3e33c674a5aa2f",
+"hash": "454456e266846219",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מסכת סוכה",
-"hash": "a6ef35cced72dd7c",
+"hash": "bab7171570437855",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מסכת סנהדרין",
-"hash": "ff1e44c634d5a405",
+"hash": "cea705740be26a55",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מסכת עירובין",
-"hash": "38ae5038358a1c8b",
+"hash": "6645ba48bdd80302",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מסכת פסחים",
-"hash": "4cbaa7fea5312196",
+"hash": "4cb75511e6cb24c7",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מסכת ראש השנה",
-"hash": "3f79808b904d5cf3",
+"hash": "08b8625cdb08a66b",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מסכת שבועות",
-"hash": "e704f8b080d47c71",
+"hash": "58997d933a19edf1",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על מסכת שבת",
-"hash": "1b8d5035cd76bf14",
+"hash": "4c00e09c75736841",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על עבודה זרה",
-"hash": "d7d9037e31863aba",
+"hash": "f07c1d559368c136",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על שמות",
-"hash": "2c5659e35afa3937",
+"hash": "89a44af2dc883037",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו חננאל על תענית",
-"hash": "54f6fca64d390836",
+"hash": "a94f399aba9ad19f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו יהונתן מלוניל על עירובין",
-"hash": "ae84561127818ceb",
+"hash": "28f759a01f1e6c24",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו יונה על ברכות",
-"hash": "a23bfe664b229efd",
+"hash": "562b611be37ed8dd",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו יונה על פרקי אבות",
-"hash": "fe96ff5c21ab949f",
+"hash": "bc47e49caf323d75",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "רבינו שמעיה על משנה מדות",
-"hash": "c09234ad0ad1e79e",
+"hash": "b7414fb4061aa4af",
 "source_name": "Sefaria"
 },
 {
@@ -34317,7 +34442,7 @@
 },
 {
 "canonical_he_title": "רד\"ק על תהילים",
-"hash": "c85e4e35fad1f156",
+"hash": "827e900fe981a46b",
 "source_name": "Sefaria"
 },
 {
@@ -34507,7 +34632,7 @@
 },
 {
 "canonical_he_title": "ריטב\"א על מכות",
-"hash": "5daba8c061575597",
+"hash": "993489802b11fa8d",
 "source_name": "Sefaria"
 },
 {
@@ -34567,7 +34692,7 @@
 },
 {
 "canonical_he_title": "רלב\"ג ביאור המלות על התורה",
-"hash": "5dc986c84a371de5",
+"hash": "8a7ca1ca69fc3421",
 "source_name": "Sefaria"
 },
 {
@@ -34587,7 +34712,7 @@
 },
 {
 "canonical_he_title": "רלב\"ג על התורה",
-"hash": "d231c1853eb38dc0",
+"hash": "16803f1194cf821f",
 "source_name": "Sefaria"
 },
 {
@@ -34602,7 +34727,7 @@
 },
 {
 "canonical_he_title": "רלב\"ג על מלכים ב",
-"hash": "a22e91666cb06694",
+"hash": "fa10381e10f84510",
 "source_name": "Sefaria"
 },
 {
@@ -34797,7 +34922,7 @@
 },
 {
 "canonical_he_title": "רמב\"ם על משנה מדות",
-"hash": "cb5b94e5a160acda",
+"hash": "6d21824ba2aa233b",
 "source_name": "Sefaria"
 },
 {
@@ -35022,7 +35147,7 @@
 },
 {
 "canonical_he_title": "רקנאטי על התורה",
-"hash": "f5a26f29f206da2d",
+"hash": "92104010637d7e65",
 "source_name": "Sefaria"
 },
 {
@@ -35132,7 +35257,7 @@
 },
 {
 "canonical_he_title": "רש\"י על זכריה",
-"hash": "4ce4bfbc06d472cb",
+"hash": "fa9ddc9e28ad49f2",
 "source_name": "Sefaria"
 },
 {
@@ -35327,7 +35452,7 @@
 },
 {
 "canonical_he_title": "רש\"י על ערכין",
-"hash": "ea310d9348a0385c",
+"hash": "ad5be7f471c8283f",
 "source_name": "Sefaria"
 },
 {
@@ -35702,7 +35827,7 @@
 },
 {
 "canonical_he_title": "רשב״א על עבודה זרה",
-"hash": "0349c64244d21ae6",
+"hash": "e6af6bdc9cefb954",
 "source_name": "Sefaria"
 },
 {
@@ -36272,7 +36397,7 @@
 },
 {
 "canonical_he_title": "שואל ומשיב מהדורא תנינא",
-"hash": "b31e650a4f7046c4",
+"hash": "0da1c9ef375135f8",
 "source_name": "Sefaria"
 },
 {
@@ -36897,7 +37022,7 @@
 },
 {
 "canonical_he_title": "שלח תשלח",
-"hash": "9268fdc51aa2f988",
+"hash": "b246ab34c12961f5",
 "source_name": "Sefaria"
 },
 {
@@ -37087,7 +37212,7 @@
 },
 {
 "canonical_he_title": "שער האמונה ויסוד החסידות",
-"hash": "de4d978fa8d09093",
+"hash": "df9a6c15bb1dd555",
 "source_name": "Sefaria"
 },
 {
@@ -37542,7 +37667,7 @@
 },
 {
 "canonical_he_title": "שערי תורת ארץ ישראל על תלמוד ירושלמי דמאי",
-"hash": "de26f515b1b3c03f",
+"hash": "28d570e13af9202e",
 "source_name": "Sefaria"
 },
 {
@@ -37572,7 +37697,7 @@
 },
 {
 "canonical_he_title": "שערי תורת ארץ ישראל על תלמוד ירושלמי כלאים",
-"hash": "0caec1bf6bc045a4",
+"hash": "bbbc7f019e198411",
 "source_name": "Sefaria"
 },
 {
@@ -37642,7 +37767,7 @@
 },
 {
 "canonical_he_title": "שערי תורת ארץ ישראל על תלמוד ירושלמי עירובין",
-"hash": "8ad9d9186c05659d",
+"hash": "99b4f301f812056e",
 "source_name": "Sefaria"
 },
 {
@@ -37697,7 +37822,7 @@
 },
 {
 "canonical_he_title": "שערי תורת ארץ ישראל על תלמוד ירושלמי תרומות",
-"hash": "7ac29705b6f939a9",
+"hash": "80146e9c8be3c262",
 "source_name": "Sefaria"
 },
 {
@@ -38672,12 +38797,12 @@
 },
 {
 "canonical_he_title": "תוספות על בבא קמא",
-"hash": "53e23ae0b3818233",
+"hash": "5e16549bdd9796d2",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות על ביצה",
-"hash": "0d2a9ee928c9f604",
+"hash": "cbc1309a4e62c024",
 "source_name": "Sefaria"
 },
 {
@@ -39152,127 +39277,127 @@
 },
 {
 "canonical_he_title": "תוספות רי\"ד על בבא בתרא",
-"hash": "5f4602cfc099e320",
+"hash": "806cac9338148d06",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על בבא מציעא",
-"hash": "9b53c8f9dd835cb2",
+"hash": "cb200dfb99319a06",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על בבא קמא",
-"hash": "afc523d2df2c5ea9",
+"hash": "bb122e372d2b2ea8",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על ביצה",
-"hash": "d7285aa9512e40d0",
+"hash": "c8d049c5f2ac3997",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על גיטין",
-"hash": "a5e6f04467d9e57a",
+"hash": "28e980c4843e31ab",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על חגיגה",
-"hash": "96e20385c4b3e3fe",
+"hash": "e633c885bf394939",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על יבמות",
-"hash": "0109792badd500e1",
+"hash": "295ccc5be0d8751c",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על יומא",
-"hash": "4fdd26c7115f84dd",
+"hash": "6b37688dadfebb2f",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על כתובות",
-"hash": "cbc0ad45069cfe4b",
+"hash": "c1e8ce29cd00c446",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על מגילה מהדורא קמא",
-"hash": "099a67a47db6b015",
+"hash": "973a4db69e9ead93",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על מגילה מהדורא תנינא",
-"hash": "523586ba18c868bf",
+"hash": "1facf0f21ea55063",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על מועד קטן",
-"hash": "58d2768062ac00bb",
+"hash": "c89c5c87e1cea742",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על נדה",
-"hash": "9c6eb68c6ee3bb2f",
+"hash": "bfa18add2da5a57a",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על נדרים",
-"hash": "d232b5dfaa97c136",
+"hash": "206b1b5939da8440",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על נזיר",
-"hash": "181d48a7bda9ba68",
+"hash": "5d1ac1b9866a7b70",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על סוכה",
-"hash": "b0656de27cffea0a",
+"hash": "442bde6367a126e0",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על עבודה זרה מהדורא קמא",
-"hash": "ab827067af393730",
+"hash": "85f316d05284ca38",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על עבודה זרה מהדורא תליתאה",
-"hash": "25cf9ec73acb2cba",
+"hash": "39d8a93fe08aba96",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על עבודה זרה מהדורא תנינא",
-"hash": "b035fbaab9ce5c19",
+"hash": "697114a4c0c0cf53",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על עירובין מהדורא תנינא",
-"hash": "3acf36bc08b2c71d",
+"hash": "868f3473119966b1",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על פסחים",
-"hash": "31b42835af07ccd5",
+"hash": "b802a121507f805a",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על קידושין",
-"hash": "1a02f8841f12d657",
+"hash": "22f374cc83b193e5",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על ראש השנה",
-"hash": "d87f99b9a32593df",
+"hash": "e73a3ee504147b5a",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על שבת",
-"hash": "b6ea4e40b8b492d0",
+"hash": "2aae688e0631409e",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תוספות רי\"ד על תענית",
-"hash": "41c82725f1cca43e",
+"hash": "e70ff99e8b29b373",
 "source_name": "Sefaria"
 },
 {
@@ -39382,7 +39507,7 @@
 },
 {
 "canonical_he_title": "תוספתא זבים",
-"hash": "96bd191222ba0c52",
+"hash": "df24b86cea2cc6b0",
 "source_name": "Sefaria"
 },
 {
@@ -39612,7 +39737,7 @@
 },
 {
 "canonical_he_title": "תוספתא עדויות",
-"hash": "63d377e55390aa24",
+"hash": "9cac7bbb5b11b6b6",
 "source_name": "Sefaria"
 },
 {
@@ -39822,7 +39947,7 @@
 },
 {
 "canonical_he_title": "תורת משה - אלשיך",
-"hash": "06a7960b49f886ec",
+"hash": "342b949fc7be7b18",
 "source_name": "Sefaria"
 },
 {
@@ -40037,7 +40162,7 @@
 },
 {
 "canonical_he_title": "תלמוד עשר הספירות",
-"hash": "4316260ac3a6a369",
+"hash": "67f6b6f8b72e7665",
 "source_name": "Sefaria"
 },
 {
@@ -40057,12 +40182,12 @@
 },
 {
 "canonical_he_title": "תנא דבי אליהו רבה",
-"hash": "e743d7d11ccb3820",
+"hash": "3eb28dc420ba7b4d",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תנחומא בובר",
-"hash": "c4685e01f310b94f",
+"hash": "5a5b90cd8a0c7176",
 "source_name": "Sefaria"
 },
 {
@@ -40102,7 +40227,7 @@
 },
 {
 "canonical_he_title": "תפארת שלמה",
-"hash": "98df9c13b975c0c6",
+"hash": "1e967401a8793ee0",
 "source_name": "Sefaria"
 },
 {
@@ -40152,12 +40277,12 @@
 },
 {
 "canonical_he_title": "תקון מדות הנפש",
-"hash": "0cd24edc66b2ac35",
+"hash": "f549ed1baa997585",
 "source_name": "Sefaria"
 },
 {
 "canonical_he_title": "תקוני הזהר",
-"hash": "8c67a0dd9ec7b8e0",
+"hash": "6be68c2ca2629b6b",
 "source_name": "Sefaria"
 },
 {
@@ -40177,7 +40302,7 @@
 },
 {
 "canonical_he_title": "תרגום אונקלוס על בראשית",
-"hash": "b1f47347c73e5761",
+"hash": "042d35d1de2941b3",
 "source_name": "Sefaria"
 },
 {
@@ -40457,7 +40582,7 @@
 },
 {
 "canonical_he_title": "תשובות הרדב\"ז חלק ה",
-"hash": "8b8c6a9f9c20f4b7",
+"hash": "d34c89b3ae634f2b",
 "source_name": "Sefaria"
 },
 {
@@ -40502,7 +40627,7 @@
 },
 {
 "canonical_he_title": "תשובות משיב דבר",
-"hash": "25b3b43ceceb68de",
+"hash": "bff25f15efe6556a",
 "source_name": "Sefaria"
 },
 {
@@ -40597,7 +40722,7 @@
 },
 {
 "canonical_he_title": "חברותא על ביצה",
-"hash": "8312633cf6b3df87",
+"hash": "81699ca7dcc9580b",
 "source_name": "ToratEmetToOtzaria"
 },
 {
@@ -40622,7 +40747,7 @@
 },
 {
 "canonical_he_title": "חברותא על זבחים",
-"hash": "ad732567afee9585",
+"hash": "b52e83a54d6e8213",
 "source_name": "ToratEmetToOtzaria"
 },
 {
@@ -40637,7 +40762,7 @@
 },
 {
 "canonical_he_title": "חברותא על יבמות",
-"hash": "ca49e51276a6d7cc",
+"hash": "199dc114b5e47e9c",
 "source_name": "ToratEmetToOtzaria"
 },
 {
@@ -40647,12 +40772,12 @@
 },
 {
 "canonical_he_title": "חברותא על כריתות",
-"hash": "430353f29443f4b6",
+"hash": "8ccd1dc7cfe01514",
 "source_name": "ToratEmetToOtzaria"
 },
 {
 "canonical_he_title": "חברותא על כתובות",
-"hash": "f62120de169b04f2",
+"hash": "3cc013018a0745a3",
 "source_name": "ToratEmetToOtzaria"
 },
 {
@@ -40732,7 +40857,7 @@
 },
 {
 "canonical_he_title": "חברותא על קידושין",
-"hash": "800e44f3f95e03e9",
+"hash": "6060d05757b9af65",
 "source_name": "ToratEmetToOtzaria"
 },
 {
@@ -40757,7 +40882,7 @@
 },
 {
 "canonical_he_title": "חברותא על תמורה",
-"hash": "bb7e2f3d4a063cea",
+"hash": "487a01c2053b3081",
 "source_name": "ToratEmetToOtzaria"
 },
 {
@@ -40802,7 +40927,7 @@
 },
 {
 "canonical_he_title": "ריבב״ן על שקלים",
-"hash": "2dd5c9b33ae0369a",
+"hash": "811e0b1c4b345dec",
 "source_name": "ToratEmetToOtzaria"
 },
 {
@@ -40824,396 +40949,6 @@
 "canonical_he_title": "שו״ת גם אני אודך - ג",
 "hash": "a3b3f18be6e71574",
 "source_name": "ToratEmetToOtzaria"
-},
-{
-"canonical_he_title": "חידושי רבי שמעון - קונטרסים מכתבים ותשובות",
-"hash": "ba24e3a8e0412943",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "חידושי רבי שמעון על יבמות",
-"hash": "8fc66e1a4a53c22d",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "חידושי רבי שמעון על כתובות",
-"hash": "20a6dd45f878c494",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "ים של שלמה על בבא קמא",
-"hash": "b7692a34530625f2",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "לבוש הבוץ וארגמן אבן העזר",
-"hash": "53aaa3321543d452",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "לבוש החור אורח חיים",
-"hash": "a39646a7333c6eb3",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "לבוש התכלת אורח חיים",
-"hash": "3f35b51ab165275b",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "לבוש עטרת זהב יורה דעה",
-"hash": "855b3045b742c9bb",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על בבא קמא",
-"hash": "423ca45793fa5dc7",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על ביצה",
-"hash": "670ccb5dcdb98351",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על ברכות",
-"hash": "8db1dc13a22d52f5",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על גיטין",
-"hash": "b30ab44f1946b824",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על חולין",
-"hash": "9e76a0047760a5fc",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על יבמות",
-"hash": "bd7aadbef398a6b7",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על יומא",
-"hash": "3d67f5ba427cc17c",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על כתובות",
-"hash": "15a6643d37c36c68",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על מגילה",
-"hash": "34cfec5e6e780473",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על מועד קטן",
-"hash": "610c8d1a31a1217c",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על מנחות",
-"hash": "cb30655077a22c67",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על נדה",
-"hash": "b148481dd4377e3b",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על סוכה",
-"hash": "65a73ca9c650ffa1",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על סנהדרין",
-"hash": "672feb16bd70c3e2",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על עבודה זרה",
-"hash": "19b0fec08bde9d26",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על עירובין",
-"hash": "247aecf9e825e613",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על פסחים",
-"hash": "3a3ddce5d07bfbaa",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על קידושין",
-"hash": "7d91b2afcef28ddf",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על ראש השנה",
-"hash": "766cabbeb8b2d104",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על שבועות",
-"hash": "cc5717c962053c6f",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על שבת",
-"hash": "ab906d10f182a8e0",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרדכי על תענית",
-"hash": "138a938c1f8d9d57",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת אהלות",
-"hash": "588d045bc2d3fbf9",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת בבא בתרא",
-"hash": "a9aac9478580958f",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת בבא מציעא",
-"hash": "724f0aaf7ba1e5e1",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת בבא קמא",
-"hash": "22b4cdf9eb6fe239",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת ביצה",
-"hash": "e24c86964fa218c9",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת בכורות",
-"hash": "adfb20e209beb107",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת גיטין",
-"hash": "e3b8ebeeb36e0fd2",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת הוריות",
-"hash": "a5d47582fc3a1e12",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת זבחים",
-"hash": "95ec6c2b2b167ed7",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת זבים",
-"hash": "6690b99b419b3b85",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת חגיגה",
-"hash": "15b92225de0dd97d",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת חולין",
-"hash": "eb5d9923cc5d88eb",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת טבול יום",
-"hash": "cdf39da13973b2dc",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת טהרות",
-"hash": "2f010e0d6d006d42",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת יבמות",
-"hash": "4305f951ce3fa91b",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת ידים",
-"hash": "f5fedf6c11913698",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת יומא",
-"hash": "26ca5c9880d65f4c",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת כלים",
-"hash": "92688b26973c2293",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת כריתות",
-"hash": "a662a8e2785fee7b",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת כתובות",
-"hash": "fe0c85a244f62ae9",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת מגילה",
-"hash": "0d3a09c94fd78531",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת מכות",
-"hash": "3addbb491af0a132",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת מכשירין",
-"hash": "07ffa8886af70879",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת מנחות",
-"hash": "80cb34a9952bde48",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת מעילה",
-"hash": "175dc3af3c8fde6f",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת מקואות",
-"hash": "e7134bc5aecd0a00",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת נגעים",
-"hash": "69cce011e486cb7a",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת נדה",
-"hash": "a13555e6464eec9c",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת נדרים",
-"hash": "e6ee17e22d3e3c49",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת נזיר",
-"hash": "fc65653ed02d63de",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת סוטה",
-"hash": "91f582886736b5bc",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת סוכה",
-"hash": "310da2b4cfcb7775",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת סנהדרין",
-"hash": "f351a60850dc1280",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת עבודה זרה",
-"hash": "aaeb60e05f83541c",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת עדיות",
-"hash": "1136997401dcba38",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת עוקצין",
-"hash": "816ab29504a1a3af",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת פסחים",
-"hash": "2418caed2c12bcd1",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת פרה",
-"hash": "8b56479b84c63c3b",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת קידושין",
-"hash": "30ef47c6c0c2055f",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת ראש השנה",
-"hash": "a1e9a9fed2992b12",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת שבועות",
-"hash": "e66dc061422a2c68",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת תמורה",
-"hash": "c699efc749e95813",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "מרומי שדה על מסכת תענית",
-"hash": "2fe5421d72d78475",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "שו״ת הרשב״א חלק א",
-"hash": "c0edadaad1029eb2",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "שו״ת הרשב״א חלק ב",
-"hash": "1fcc7d4cc1510481",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "שו״ת הרשב״א חלק ג",
-"hash": "d2a85bc324e5ff37",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "תוספות הרא״ש על סוכה",
-"hash": "6211af8183565d48",
-"source_name": "hameshivToOtzaria"
-},
-{
-"canonical_he_title": "תוספות רבנו פרץ על בבא קמא",
-"hash": "727510c3accf9200",
-"source_name": "hameshivToOtzaria"
 },
 {
 "canonical_he_title": "אמת השחי על בירת מגדל עוז",
@@ -41247,7 +40982,7 @@
 },
 {
 "canonical_he_title": "ברכי יוסף על אורח חיים",
-"hash": "295a2d28010b9de0",
+"hash": "b304dc6a35a66873",
 "source_name": "pninimToOtzaria"
 },
 {
@@ -41382,7 +41117,7 @@
 },
 {
 "canonical_he_title": "כלי יקר על נביאים",
-"hash": "77bc89f8c27c0231",
+"hash": "df8a95e5b349b5e4",
 "source_name": "pninimToOtzaria"
 },
 {
@@ -41392,7 +41127,7 @@
 },
 {
 "canonical_he_title": "מגילת ספר",
-"hash": "866ca629edb5ec4e",
+"hash": "8aafe75931ff3f64",
 "source_name": "pninimToOtzaria"
 },
 {
@@ -41417,7 +41152,7 @@
 },
 {
 "canonical_he_title": "עזרה להבין",
-"hash": "5b0f695d8b6462fc",
+"hash": "30371dcad6fb4508",
 "source_name": "pninimToOtzaria"
 },
 {
@@ -41447,7 +41182,7 @@
 },
 {
 "canonical_he_title": "צאן קדשים על זבחים",
-"hash": "de6b24c7ca378b06",
+"hash": "30a66c4f5022c896",
 "source_name": "pninimToOtzaria"
 },
 {
@@ -41472,12 +41207,12 @@
 },
 {
 "canonical_he_title": "צידה לדרך",
-"hash": "73a3a6a2cabfaa66",
+"hash": "685cfb9376688297",
 "source_name": "pninimToOtzaria"
 },
 {
 "canonical_he_title": "צפנת פענח על האבן עזרא",
-"hash": "5d74bdb58dfa7ab7",
+"hash": "1faf5d6134670d21",
 "source_name": "pninimToOtzaria"
 },
 {
@@ -41487,12 +41222,12 @@
 },
 {
 "canonical_he_title": "תורת נביאים",
-"hash": "81ea5623a6d7921e",
+"hash": "d85b035dfbb89328",
 "source_name": "pninimToOtzaria"
 },
 {
 "canonical_he_title": "דברי יואל על המועדים",
-"hash": "5f0a1d0f8cc8a6b6",
+"hash": "fa5ef116b0e639b0",
 "source_name": "tashmaToOtzaria"
 },
 {
@@ -41502,7 +41237,7 @@
 },
 {
 "canonical_he_title": "שער הציון",
-"hash": "9c81b421538e97ed",
+"hash": "d4c4c69b113994c3",
 "source_name": "tashmaToOtzaria"
 },
 {
@@ -41512,12 +41247,12 @@
 },
 {
 "canonical_he_title": "דבר אברהם",
-"hash": "1740f0fd8a44e3d0",
+"hash": "641ca9ad1fd11512",
 "source_name": "wikiJewishBooksToOtzaria"
 },
 {
 "canonical_he_title": "דברי חיים",
-"hash": "4061f395f5c40a38",
+"hash": "f9cb5d8c665b4862",
 "source_name": "wikiJewishBooksToOtzaria"
 },
 {
@@ -41527,7 +41262,7 @@
 },
 {
 "canonical_he_title": "טורי אבן",
-"hash": "5816427518afe989",
+"hash": "2815686e2dad2fd1",
 "source_name": "wikiJewishBooksToOtzaria"
 },
 {
@@ -41537,7 +41272,7 @@
 },
 {
 "canonical_he_title": "מגיני שלמה",
-"hash": "893dbddaa3bf9266",
+"hash": "96872fb8db0fc0e2",
 "source_name": "wikiJewishBooksToOtzaria"
 },
 {
@@ -41582,7 +41317,7 @@
 },
 {
 "canonical_he_title": "שער אפרים",
-"hash": "01e73904f6b5cb31",
+"hash": "f519ed40515d586e",
 "source_name": "wikiJewishBooksToOtzaria"
 },
 {
@@ -41596,8 +41331,28 @@
 "source_name": "wikiJewishBooksToOtzaria"
 },
 {
+"canonical_he_title": "אזהרות לרבי סעדיה גאון",
+"hash": "c0e2a103bbd7127a",
+"source_name": "wikisourceToOtzaria"
+},
+{
+"canonical_he_title": "אחות אשר לך כספת",
+"hash": "9f361dda5386d676",
+"source_name": "wikisourceToOtzaria"
+},
+{
 "canonical_he_title": "אלדד הדני",
-"hash": "0f4b2d6c13042422",
+"hash": "f7c92bff57d9c001",
+"source_name": "wikisourceToOtzaria"
+},
+{
+"canonical_he_title": "אתה הנחלת",
+"hash": "91e2e8c3d7b41764",
+"source_name": "wikisourceToOtzaria"
+},
+{
+"canonical_he_title": "אתה כוננת מישרים",
+"hash": "f4c5d5e3e5048f51",
 "source_name": "wikisourceToOtzaria"
 },
 {
@@ -41608,6 +41363,11 @@
 {
 "canonical_he_title": "בית יד",
 "hash": "cb905923f5d8cf11",
+"source_name": "wikisourceToOtzaria"
+},
+{
+"canonical_he_title": "ברכת השיר על ההגדה - אחד מי יודע",
+"hash": "fa6af8935ade8c7d",
 "source_name": "wikisourceToOtzaria"
 },
 {
@@ -41641,8 +41401,23 @@
 "source_name": "wikisourceToOtzaria"
 },
 {
+"canonical_he_title": "הקדמת עין יעקב",
+"hash": "08187edd973eaa13",
+"source_name": "wikisourceToOtzaria"
+},
+{
+"canonical_he_title": "וארץ איכף לאלהי ואתחנן",
+"hash": "7ba8d5e4aea1892f",
+"source_name": "wikisourceToOtzaria"
+},
+{
 "canonical_he_title": "ובחרת בחיים",
 "hash": "2143d13f043e0500",
+"source_name": "wikisourceToOtzaria"
+},
+{
+"canonical_he_title": "ויכוח ברצלונה",
+"hash": "30bad276fd6cbcb9",
 "source_name": "wikisourceToOtzaria"
 },
 {
@@ -41652,7 +41427,7 @@
 },
 {
 "canonical_he_title": "חבור יפה מהישועה",
-"hash": "1d8e935c05d11609",
+"hash": "585e889a34068b5f",
 "source_name": "wikisourceToOtzaria"
 },
 {
@@ -41666,13 +41441,33 @@
 "source_name": "wikisourceToOtzaria"
 },
 {
+"canonical_he_title": "לבוש אבן העזר",
+"hash": "c1a2e3da6e75fb9e",
+"source_name": "wikisourceToOtzaria"
+},
+{
+"canonical_he_title": "לבוש עטרת זהב גדולה",
+"hash": "a690b091200570e5",
+"source_name": "wikisourceToOtzaria"
+},
+{
 "canonical_he_title": "מאירי על משנה חלה",
 "hash": "260560e82f6cd9ae",
 "source_name": "wikisourceToOtzaria"
 },
 {
 "canonical_he_title": "מאירי על משנה מידות",
-"hash": "155b7febe1f221d6",
+"hash": "ab300185887f6f7c",
+"source_name": "wikisourceToOtzaria"
+},
+{
+"canonical_he_title": "מבצרי הדת",
+"hash": "86c79e854eef061e",
+"source_name": "wikisourceToOtzaria"
+},
+{
+"canonical_he_title": "מגילת איבה",
+"hash": "adead62e6afc81b0",
 "source_name": "wikisourceToOtzaria"
 },
 {
@@ -41686,13 +41481,28 @@
 "source_name": "wikisourceToOtzaria"
 },
 {
+"canonical_he_title": "מעשה הגזרות (שלמה בן שמעון)",
+"hash": "0e5baf3253b9e4a1",
+"source_name": "wikisourceToOtzaria"
+},
+{
+"canonical_he_title": "מעשה צדיקים",
+"hash": "9b14f819d624df65",
+"source_name": "wikisourceToOtzaria"
+},
+{
 "canonical_he_title": "מעשה רוקח על המשנה",
-"hash": "8492611ac79f82a5",
+"hash": "a22ee5399bcf02db",
 "source_name": "wikisourceToOtzaria"
 },
 {
 "canonical_he_title": "משפחות סופרים",
 "hash": "7c496026d00ea083",
+"source_name": "wikisourceToOtzaria"
+},
+{
+"canonical_he_title": "סימן סיבה והבדלה",
+"hash": "7b502626b1031e54",
 "source_name": "wikisourceToOtzaria"
 },
 {
@@ -41727,7 +41537,7 @@
 },
 {
 "canonical_he_title": "ספר מכלול",
-"hash": "d965fc0b812e8eb8",
+"hash": "209e40963903cf13",
 "source_name": "wikisourceToOtzaria"
 },
 {
@@ -41761,6 +41571,11 @@
 "source_name": "wikisourceToOtzaria"
 },
 {
+"canonical_he_title": "צורת העולם",
+"hash": "de9c46301acc5c6a",
+"source_name": "wikisourceToOtzaria"
+},
+{
 "canonical_he_title": "קהלת משה (משה הכהן)",
 "hash": "b18ec008ca894979",
 "source_name": "wikisourceToOtzaria"
@@ -41772,7 +41587,7 @@
 },
 {
 "canonical_he_title": "ראה מעשה",
-"hash": "01dc3abc50bfaa80",
+"hash": "6a3bf131ed603e10",
 "source_name": "wikisourceToOtzaria"
 },
 {
@@ -41787,94 +41602,9 @@
 },
 {
 "canonical_he_title": "תולדות תנאים ואמוראים",
-"hash": "cda1ee4fec54568f",
+"hash": "05e183439939c586",
 "source_name": "wikisourceToOtzaria"
-},
-{
-"canonical_he_title": "דברי אמת (דרשות)",
-"hash": "a4548eea5f1c7643",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "הגהות רבי העשיל על הסמ״ג",
-"hash": "7f87431448495db2",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "הליכות עולם - כללי הגמרא",
-"hash": "7ffd95942b5a9dda",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "זכרון לאברהם",
-"hash": "1c1af64aad29fc44",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "חזון איש, חושן משפט נזיקין",
-"hash": "6db9d05f9e5d5386",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "חידושי רבי אריה ליב מאלין",
-"hash": "852555ce16a15e80",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "ילקוט מעם לועז - במדבר",
-"hash": "b9bcfaaf3aa190d2",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "ילקוט מעם לועז - בראשית",
-"hash": "8ff26b689f1df7e6",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "ילקוט מעם לועז - ויקרא",
-"hash": "aedfde01973d5635",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "ילקוט מעם לועז - שמות",
-"hash": "c446b976f1f2da7d",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "מנחת ברוך אורח חיים",
-"hash": "3a9717c8bb1efe32",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "ספר המנהיג",
-"hash": "3ecef99268c0e7c8",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "פחד יצחק חלק ט",
-"hash": "78c9ad288d45bec2",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "פחד יצחק חלק י",
-"hash": "7f02456ad15788b5",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "קונטרס זכר למקדש",
-"hash": "658d34e29ae56994",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "קונטרס מחול הכרם על מסכת סוטה",
-"hash": "c5ea924c0928728b",
-"source_name": "yam-HaHachmaToOtzaria"
-},
-{
-"canonical_he_title": "שו״ת ושב הכהן",
-"hash": "0ec61bdcc299ebe7",
-"source_name": "yam-HaHachmaToOtzaria"
 }
 ],
-"engine_fingerprint": "dump=44e55916743983b8;engine_src=d4b4eabf264cdeea;gpu-server=d9da16119e9c0de64224d7b187cd999b2ead4bad;he_ref_ner=37ff5191562e8655;he_subref_ner=4480a8acec08bae0;python_runtime=d4dc6ca766526322;sefaria=59291d9f8754de0062711bc1cd49214b0e618fc5;sefaria_patch=9293747186dd7ce9;policy=drop;bavli=0"
+"engine_fingerprint": "dump=44e55916743983b8;engine_src=4b8f2ef6bcd7ce86;gpu-server=d9da16119e9c0de64224d7b187cd999b2ead4bad;he_ref_ner=37ff5191562e8655;he_subref_ner=4480a8acec08bae0;python_runtime=d4dc6ca766526322;sefaria=59291d9f8754de0062711bc1cd49214b0e618fc5;sefaria_patch=9293747186dd7ce9;policy=drop;bavli=0"
 }
